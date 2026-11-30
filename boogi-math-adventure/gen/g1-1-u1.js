@@ -1,37 +1,8 @@
 // 스쿨 go 문제 생성기 — 초1 1학기 1단원 「9까지의 수」 (22개정)
 // 출처: 스쿨플랫 학습지 「초1 9까지의 수 · 1, 2, 3, 4, 5 알아보기 ~ 9까지 수의 활용」 대표 문제 30개를 유형별 틀로 바꿨어요.
 // 부를 때마다 수·사물·이름이 바뀌어요. 모든 수는 0~9 안에서만 나와요 (음수·분수·소수 없음).
-// 결과: { id, type, diff: '하'|'중', q, c: [보기 4개], a: 정답 번호(0~3), e: 해설 }
-// 난이도: 원본 정답률 80% 이상 = 하, 80% 미만 = 중
-const GEN_1_1_1 = (() => {
-  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  const pick = arr => arr[R(0, arr.length - 1)];
-  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const sample = (arr, n) => shuffle(arr).slice(0, n);
-  const SINO = ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
-  const NATIVE = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'];
-  const COUNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'];   // 한 개, 두 개 …
-  const ORD = ['', '첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째'];
-  const BAT = [1, 1, 0, 1, 0, 0, 1, 1, 1, 0];   // 숫자를 읽었을 때 받침이 있는지 (영 일 이 삼 사 오 육 칠 팔 구)
-  const hasBat = w => { const s = String(w), ch = s[s.length - 1]; if (/\d/.test(ch)) return !!BAT[+ch]; const c = ch.charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 > 0 : false; };
-  const J = (w, a, b) => `${w}${hasBat(w) ? a : b}`;   // J('사과', '은', '는') → 사과는
-  const Y = w => J(w, '이에요', '예요');   // 4예요 / 3이에요
-  const NAMES = ['민수', '지아', '서준', '하윤', '도윤', '수아', '준호', '유진', '부기', '송이', '달이', '로키', '샌디'];
-  const THINGS = [{ n: '사과', e: '🍎', u: '개' }, { n: '귤', e: '🍊', u: '개' }, { n: '야구공', e: '⚾', u: '개' }, { n: '자동차', e: '🚗', u: '대' }, { n: '자전거', e: '🚲', u: '대' },
-    { n: '당근', e: '🥕', u: '개' }, { n: '도토리', e: '🌰', u: '개' }, { n: '쿠키', e: '🍪', u: '개' }, { n: '풍선', e: '🎈', u: '개' }, { n: '연필', e: '✏️', u: '자루' }, { n: '별', e: '⭐', u: '개' }, { n: '꽃', e: '🌷', u: '송이' }];
-  const ANIMALS = [{ n: '고양이', e: '🐱' }, { n: '벌', e: '🐝' }, { n: '참새', e: '🐦' }, { n: '나비', e: '🦋' }, { n: '다람쥐', e: '🐿️' }, { n: '토끼', e: '🐰' }, { n: '거북', e: '🐢' }, { n: '강아지', e: '🐶' }];
-  const BEADS = [{ n: '빨간색', e: '🔴' }, { n: '노란색', e: '🟡' }, { n: '파란색', e: '🔵' }, { n: '초록색', e: '🟢' }, { n: '보라색', e: '🟣' }, { n: '검은색', e: '⚫' }, { n: '주황색', e: '🟠' }];
-  const rep = (e, n) => n ? Array(n).fill(e).join('') : '(없음)';
-  const clamp = v => Math.max(0, Math.min(9, v));
-  // 정답 1개 + 오답 후보에서 겹치지 않는 3개를 골라 섞어요
-  const mk = (q, ans, wrongs, e) => {
-    const A = String(ans), W = [...new Set(wrongs.map(String))].filter(w => w !== A).slice(0, 3);
-    if (W.length < 3) throw new Error('오답이 모자라요: ' + q);
-    const c = shuffle([A, ...W]);
-    return { q, c, a: c.indexOf(A), e };
-  };
-  const near = (n, lo = 0, hi = 9) => shuffle([n - 1, n + 1, n - 2, n + 2, n + 3, n - 3].filter(v => v >= lo && v <= hi));   // 가까운 수부터 오답 후보
-
+const GEN_1_1_1 = (C => {
+  const { R, pick, shuffle, sample, SINO, NATIVE, COUNT, ORD, J, Y, NAMES, THINGS, ANIMALS, BEADS, rep, clamp, mk, near } = C;
   const T = {
     // 01 | 1부터 5까지의 수 알아보기
     1: () => { const n = R(1, 5), forms = k => [rep('○', k), NATIVE[k], SINO[k]], fi = R(0, 2), o = shuffle([1, 2, 3, 4, 5].filter(v => v !== n));
@@ -133,17 +104,6 @@ const GEN_1_1_1 = (() => {
     16: ['몇째에 놓인 수 카드의 수 구하기', 77], 17: ['순서 사이에 있는 물건 알아보기', 82], 18: ['순서 사이에 있는 물건 알아보기', 72], 19: ['아무것도 없는 것을 나타내는 수 알아보기', 78], 20: ['아무것도 없는 것을 수로 쓰기', 76],
     21: ['아무것도 없는 것을 수로 쓰기', 79], 22: ['많습니다, 적습니다', 91], 23: ['많습니다, 적습니다', 87], 24: ['큽니다, 작습니다', 86], 25: ['수를 세어 두 수를 비교하기', 67],
     26: ['수의 순서를 이용하여 두 수를 비교하기', 73], 27: ['가장 큰 수와 가장 작은 수 찾기', 70], 28: ['크기 비교 실생활 문제 해결하기', 74], 29: ['□ 안에 알맞은 수 구하기', 52], 30: ['조건을 만족하는 수 구하기', 59] };
-  const ids = Object.keys(T).map(Number);
-  const make = id => { const [type, rate] = META[id]; return { id, type, diff: rate >= 80 ? '하' : '중', ...T[id]() }; };
-  const all = () => ids.map(make);
-  // 게임용: 6묶음 × 2세트 (세트 = 같은 유형의 문제 2개: 본 문제 + 쌍둥이 문제). 앞 묶음일수록 쉬워요
-  const BANDS = [[1, 2, 3, 4, 5], [6, 7, 8, 20, 21], [14, 15, 17, 23, 24], [10, 11, 12, 13, 22], [9, 16, 18, 19, 25], [26, 27, 28, 29, 30]];
-  const strip = ({ q, c, a, e }) => ({ q, c, a, e });
-  // prev: 지난번 유형 번호(6×2), keep: 유형을 그대로 둘 자리('묶음-세트', 예: 오답으로 남은 문제). 수는 부를 때마다 새로 뽑아요
-  const stages = (prev, keep) => BANDS.map((b, bi) => { const old = (prev && prev[bi]) || [], held = k => !!(keep && keep.has(`${bi}-${k}`) && b.includes(old[k]));
-    const ids = [null, null]; [0, 1].forEach(k => { if (held(k) && !ids.includes(old[k])) ids[k] = old[k]; });
-    [0, 1].forEach(k => { if (ids[k] === null) ids[k] = pick(b.filter(v => !ids.includes(v))); });
-    return ids.map(id => { const m = make(id); let t = make(id); for (let i = 0; i < 8 && t.q === m.q && t.c.join() === m.c.join(); i++) t = make(id); return { main: strip(m), twin: strip(t), gen: id }; }); });
-  return { unit: '9까지의 수', key: '1-1-0', ids, make, all, stages, META };
-})();
+  return C.unit({ unit: '9까지의 수', key: '1-1-0', max: 9, T, META, bands: [[1, 2, 3, 4, 5], [6, 7, 8, 20, 21], [14, 15, 17, 23, 24], [10, 11, 12, 13, 22], [9, 16, 18, 19, 25], [26, 27, 28, 29, 30]] });
+})(typeof GENCORE !== 'undefined' ? GENCORE : require('./core.js'));
 if (typeof module !== 'undefined' && module.exports) module.exports = GEN_1_1_1;
