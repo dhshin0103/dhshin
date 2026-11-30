@@ -206,6 +206,8 @@ kbd { font-family: var(--body); font-size: 0.85em; border: 1px solid var(--line)
 .hintbtn { font-family: var(--display); font-size: 1rem; border: 2px solid #b07a00; background: #fff7c2; color: #8a5a00; border-radius: 999px; padding: 5px 14px; cursor: pointer; }
 .hintbtn:disabled { opacity: 0.45; cursor: not-allowed; }
 .qtools { gap: 8px; flex-wrap: wrap; }
+.qtools { justify-content: space-between; align-items: center; margin-top: 2px; padding-top: 12px; border-top: 2px dashed #d6e8f7; }
+.qtools .hintbtn { min-height: 46px; font-size: 1.08rem; padding: 6px 18px; }
 .calcbtn { border-color: #2f6fc0; background: #e6f1ff; color: #1d4f8f; }
 #qModal .card { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; }
 .guide-card { width: min(640px, 100%); gap: 12px; max-height: calc(100dvh - 32px); overflow-y: auto; }
@@ -1717,7 +1719,6 @@ body.touch .tutbar { top: 22%; }
     <p class="cluenote" id="clueNote" hidden>밑줄 친 단서 2개를 찾아 식을 세워 봐요.</p>
     <div class="choices" id="qChoices"></div>
     <p class="keytip" id="keyTip"><span aria-hidden="true">⌨️</span> 키보드 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 를 누르면 바로 답해요</p>
-    <div class="qtools"><button type="button" class="hintbtn skipq" id="qSkip"><span class="no5">5</span> 모르겠어요, 넘어가기 ⏭</button><button type="button" class="hintbtn calcbtn" id="calcBtn" hidden>계산기</button><button type="button" class="hintbtn" id="hintBtn" hidden>힌트 뽑기</button><button type="button" class="hintbtn notebtn" id="noteBtn" aria-expanded="false" aria-controls="notePane"><span class="no5">6</span> 📒 필기노트 펼치기</button></div>
     <div class="hintroll" id="hintRoll" hidden aria-live="polite"></div>
     <div class="calc" id="calcPad" hidden>
       <div class="calc-top"><span class="calc-name">부기의 계산기</span><button type="button" class="calc-x" id="calcClose" aria-label="계산기 닫기">✕</button></div>
@@ -1730,6 +1731,7 @@ body.touch .tutbar { top: 22%; }
       <p id="qExText"></p>
       <button type="button" class="btn" id="twinBtn"><span class="keyno wide">스페이스</span> 비슷한 문제로 다시 도전</button><button type="button" class="btn pass" id="qPass" hidden>통과하고 계속 가기 ▶</button>
     </div>
+    <div class="qtools"><button type="button" class="hintbtn skipq" id="qSkip"><span class="no5">5</span> 모르겠어요, 넘어가기 ⏭</button><button type="button" class="hintbtn calcbtn" id="calcBtn" hidden>계산기</button><button type="button" class="hintbtn" id="hintBtn" hidden>힌트 뽑기</button><button type="button" class="hintbtn notebtn" id="noteBtn" aria-expanded="false" aria-controls="notePane"><span class="no5">6</span> 📒 필기노트 펼치기</button></div>
   </div>
   <aside class="notepane" id="notePane" aria-label="필기노트" hidden>
     <div class="note-top"><b>📒 필기노트</b><span class="note-tools"><button type="button" class="nt on" data-nt="pen" aria-pressed="true">✏️ 펜</button><button type="button" class="nt" data-nt="erase" aria-pressed="false">🧽 지우개</button><button type="button" class="nt ntcalc" id="noteCalc">🧮 계산기</button><button type="button" class="nt x" id="noteClose" aria-label="필기노트 닫기">✕</button></span></div>
@@ -4038,7 +4040,7 @@ body.touch .tutbar { top: 22%; }
         return mk(`${rep(t.e, n)}\n${t.n}의 수를 숫자로 바르게 쓴 것은 어느 것일까요?`, n, near(n, 0, 9), `하나씩 세면 ${NATIVE[n]}, 숫자로 ${J(n, '이라고', '라고')} 써요.`); },
       // 05 | 1부터 5까지의 수 쓰기
       5: () => { const n = R(1, 5), t = pick(THINGS);
-        return mk(`${rep(t.e, n)}\n${J(t.n, '은', '는')} 몇 ${t.u}일까요?`, `${n}${t.u}`, near(n, 1, 9).map(v => `${v}${t.u}`), `수를 ${Array.from({ length: n }, (_, i) => i + 1).join(', ')}(으)로 세어 봐요. 모두 ${n}${Y(t.u)}.`); },
+        return mk(`${rep(t.e, n)}\n${J(t.n, '은', '는')} 몇 ${t.u}일까요?`, `${n}${t.u}`, near(n, 1, 9).map(v => `${v}${t.u}`), `하나씩 짚으며 ${Array.from({ length: n }, (_, i) => NATIVE[i + 1]).join(', ')}! 하고 세어 봐요. 모두 ${n}${Y(t.u)}.`); },
       // 06 | 6부터 9까지의 수 쓰기
       6: () => { const n = R(6, 9), t = pick(THINGS);
         return mk(`${rep(t.e, n)}\n그림을 세어 보고, □ 안에 알맞은 수를 고르세요.`, n, near(n, 3, 9), `그림의 수를 세어 보면 ${Y(n)}.`); },
@@ -4130,12 +4132,19 @@ body.touch .tutbar { top: 22%; }
     // 게임용: 6묶음 × 2세트 (세트 = 같은 유형의 문제 2개: 본 문제 + 쌍둥이 문제). 앞 묶음일수록 쉬워요
     const BANDS = [[1, 2, 3, 4, 5], [6, 7, 8, 20, 21], [14, 15, 17, 23, 24], [10, 11, 12, 13, 22], [9, 16, 18, 19, 25], [26, 27, 28, 29, 30]];
     const strip = ({ q, c, a, e }) => ({ q, c, a, e });
-    const stages = () => BANDS.map(b => sample(b, 2).map(id => { const m = make(id); let t = make(id); for (let i = 0; i < 8 && t.q === m.q; i++) t = make(id); return { main: strip(m), twin: strip(t), gen: id }; }));
+    // prev: 지난번 유형 번호(6×2), keep: 유형을 그대로 둘 자리('묶음-세트', 예: 오답으로 남은 문제). 수는 부를 때마다 새로 뽑아요
+    const stages = (prev, keep) => BANDS.map((b, bi) => { const old = (prev && prev[bi]) || [], held = k => !!(keep && keep.has(`${bi}-${k}`) && b.includes(old[k]));
+      const ids = [null, null]; [0, 1].forEach(k => { if (held(k) && !ids.includes(old[k])) ids[k] = old[k]; });
+      [0, 1].forEach(k => { if (ids[k] === null) ids[k] = pick(b.filter(v => !ids.includes(v))); });
+      return ids.map(id => { const m = make(id); let t = make(id); for (let i = 0; i < 8 && t.q === m.q && t.c.join() === m.c.join(); i++) t = make(id); return { main: strip(m), twin: strip(t), gen: id }; }); });
     return { unit: '9까지의 수', key: '1-1-0', ids, make, all, stages, META };
   })();
   if (typeof module !== 'undefined' && module.exports) module.exports = GEN_1_1_1;
   // ==== 문제 생성기 끝 ====
-  CONTENT['1-1-0'] = { badge: '9까지의 수 마스터 배지', stages: GEN_1_1_1.stages() };   // 열 때마다 새 문제
+  const GENS = { '1-1-0': GEN_1_1_1 };
+  CONTENT['1-1-0'] = { badge: '9까지의 수 마스터 배지', stages: GEN_1_1_1.stages() };
+  // 단계를 시작할 때마다 수를 새로 뽑아요. 오답으로 남은 문제는 유형을 그대로 둬요
+  function regenContent(key) { const G = GENS[key]; if (!G) return; try { M.genMap = M.genMap || {}; const keep = new Set(((M.prog[key] || {}).wrong || []).map(([s2, k]) => `${s2}-${k}`)); const st = G.stages(M.genMap[key], keep); M.genMap[key] = st.map(b2 => b2.map(x => x.gen)); CONTENT[key].stages = st; } catch (e) { console.error(e); } }
   const ukey = (gs, u) => `${gs}-${u}`;
   const unitTot = gs => { const k = unitsOf(gs).filter((_, u) => CONTENT[ukey(gs, u)]).length; return k || unitsOf(gs).length; };
   const n5of = (n, tot) => n >= tot ? 5 : Math.min(4, Math.floor(n * 5 / tot));
@@ -4144,6 +4153,7 @@ body.touch .tutbar { top: 22%; }
   // 단계별 문제: 콘텐츠의 6묶음(개념·어휘·연산·적용·서술·실생활)을 5단계로 다시 묶어요
   // 설정한 문항 수(3~20)에 맞춰 단계 문제를 늘리거나 줄여요. 모자라면 같은 단원의 다른 문제·쌍둥이 문제로 채워요
   function stageQuestions(key, i) {
+    regenContent(key);
     const base = stageQuestionsBase(key, i), N = qCount(), C = CONTENT[key], G = GUARD[i];
     if (base.length >= N) return base.slice(0, N);
     const seen = new Set(base.map(q => q.src.join('-') + (q.swap ? 't' : 'm')));

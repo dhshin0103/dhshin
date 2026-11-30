@@ -47,7 +47,7 @@ const GEN_1_1_1 = (() => {
       return mk(`${rep(t.e, n)}\n${t.n}의 수를 숫자로 바르게 쓴 것은 어느 것일까요?`, n, near(n, 0, 9), `하나씩 세면 ${NATIVE[n]}, 숫자로 ${J(n, '이라고', '라고')} 써요.`); },
     // 05 | 1부터 5까지의 수 쓰기
     5: () => { const n = R(1, 5), t = pick(THINGS);
-      return mk(`${rep(t.e, n)}\n${J(t.n, '은', '는')} 몇 ${t.u}일까요?`, `${n}${t.u}`, near(n, 1, 9).map(v => `${v}${t.u}`), `수를 ${Array.from({ length: n }, (_, i) => i + 1).join(', ')}(으)로 세어 봐요. 모두 ${n}${Y(t.u)}.`); },
+      return mk(`${rep(t.e, n)}\n${J(t.n, '은', '는')} 몇 ${t.u}일까요?`, `${n}${t.u}`, near(n, 1, 9).map(v => `${v}${t.u}`), `하나씩 짚으며 ${Array.from({ length: n }, (_, i) => NATIVE[i + 1]).join(', ')}! 하고 세어 봐요. 모두 ${n}${Y(t.u)}.`); },
     // 06 | 6부터 9까지의 수 쓰기
     6: () => { const n = R(6, 9), t = pick(THINGS);
       return mk(`${rep(t.e, n)}\n그림을 세어 보고, □ 안에 알맞은 수를 고르세요.`, n, near(n, 3, 9), `그림의 수를 세어 보면 ${Y(n)}.`); },
@@ -139,7 +139,11 @@ const GEN_1_1_1 = (() => {
   // 게임용: 6묶음 × 2세트 (세트 = 같은 유형의 문제 2개: 본 문제 + 쌍둥이 문제). 앞 묶음일수록 쉬워요
   const BANDS = [[1, 2, 3, 4, 5], [6, 7, 8, 20, 21], [14, 15, 17, 23, 24], [10, 11, 12, 13, 22], [9, 16, 18, 19, 25], [26, 27, 28, 29, 30]];
   const strip = ({ q, c, a, e }) => ({ q, c, a, e });
-  const stages = () => BANDS.map(b => sample(b, 2).map(id => { const m = make(id); let t = make(id); for (let i = 0; i < 8 && t.q === m.q; i++) t = make(id); return { main: strip(m), twin: strip(t), gen: id }; }));
+  // prev: 지난번 유형 번호(6×2), keep: 유형을 그대로 둘 자리('묶음-세트', 예: 오답으로 남은 문제). 수는 부를 때마다 새로 뽑아요
+  const stages = (prev, keep) => BANDS.map((b, bi) => { const old = (prev && prev[bi]) || [], held = k => !!(keep && keep.has(`${bi}-${k}`) && b.includes(old[k]));
+    const ids = [null, null]; [0, 1].forEach(k => { if (held(k) && !ids.includes(old[k])) ids[k] = old[k]; });
+    [0, 1].forEach(k => { if (ids[k] === null) ids[k] = pick(b.filter(v => !ids.includes(v))); });
+    return ids.map(id => { const m = make(id); let t = make(id); for (let i = 0; i < 8 && t.q === m.q && t.c.join() === m.c.join(); i++) t = make(id); return { main: strip(m), twin: strip(t), gen: id }; }); });
   return { unit: '9까지의 수', key: '1-1-0', ids, make, all, stages, META };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GEN_1_1_1;
