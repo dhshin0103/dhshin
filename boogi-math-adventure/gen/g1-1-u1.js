@@ -80,7 +80,7 @@ const GEN_1_1_1 = (C => {
     // 25 | 수를 세어 두 수를 비교하기
     25: () => { let cards, k, cnt; do { cards = sample([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 6); k = R(2, 6); cnt = cards.filter(v => v > k).length; } while (cnt < 1 || cnt > 5);
       const big = cards.filter(v => v > k).sort((x, y) => x - y);
-      return mk(`수 카드: ${cards.join('  ')}\n수 카드 중 ${k}보다 큰 수는 모두 몇 장일까요?`, `${cnt}장`, [6 - cnt, cnt + 1, cnt - 1, cnt + 2].filter(v => v >= 0 && v <= 6).map(v => `${v}장`), `${k}보다 큰 수는 ${big.join(', ')}(으)로 모두 ${cnt}장이에요.`); },
+      return mk(`수 카드: ${cards.join('  ')}\n수 카드 중 ${k}보다 큰 수는 모두 몇 장일까요?`, `${cnt}장`, [6 - cnt, cnt + 1, cnt - 1, cnt + 2].filter(v => v >= 0 && v <= 6).map(v => `${v}장`), `${k}보다 큰 수는 ${big.join(', ')}의 ${cnt}장이에요.`); },
     // 26 | 수의 순서를 이용하여 두 수를 비교하기 (원본은 정답 2개 고르기 → 모두 고른 묶음 1개 고르기로 바꿈)
     26: () => { const s = R(1, 4), nums = [0, 1, 2, 3, 4, 5].map(i => s + i).filter(v => v <= 9), k = s + 2, ok = nums.filter(v => v < k);
       return mk(`수: ${shuffle(nums).join('  ')}\n${k}보다 작은 수를 모두 고른 것은 어느 것일까요?`, ok.join(', '), [[...ok, k].join(', '), nums.filter(v => v > k).slice(0, 2).join(', '), [ok[0]].join(', '), [ok[1], k].join(', ')], `수를 순서대로 썼을 때 ${k}보다 작은 수는 ${k}보다 앞에 있는 수예요. 그래서 ${Y(ok.join(', '))}.`); },
@@ -92,7 +92,7 @@ const GEN_1_1_1 = (C => {
       return mk(`${nm.map((x, j) => `${J(x, '은', '는')} ${J(t.n, '을', '를')} ${ns[j]}${t.u}`).join(', ')} 가지고 있어요. 누가 ${J(t.n, '을', '를')} 가장 ${less ? '적게' : '많이'} 가지고 있을까요?`, nm[i], [...nm.filter((_, j) => j !== i), `세 사람이 가진 ${t.n} 수가 같아요.`], `${ns.join(', ')} 중에서 가장 ${less ? '작은' : '큰'} 수는 ${Y(target)}. 그래서 ${t.n} ${target}${J(t.u, '을', '를')} 가진 ${J(nm[i], '이', '가')} 가장 ${less ? '적게' : '많이'} 가지고 있어요.`); },
     // 29 | □ 안에 알맞은 수 구하기
     29: () => { const [p, q] = sample([2, 3, 4, 5, 6, 7], 2), m = Math.min(p, q), list = Array.from({ length: m }, (_, i) => i);
-      return mk(`• ${J(p, '은', '는')} □보다 큽니다.\n• □은(는) ${q}보다 작습니다.\n0부터 9까지의 수 중에서 □ 안에 공통으로 들어갈 수 있는 수는 모두 몇 개일까요?`, `${m}개`, [Math.max(p, q), m - 1, m + 1, Math.max(p, q) - 1, m + 2].filter(v => v >= 1 && v <= 9).map(v => `${v}개`), `${p}보다 작은 수는 ${Array.from({ length: p }, (_, i) => i).join(', ')}, ${q}보다 작은 수는 ${Array.from({ length: q }, (_, i) => i).join(', ')}이에요. 공통으로 들어갈 수 있는 수는 ${list.join(', ')}(으)로 모두 ${m}개예요. (0도 세어요.)`); },
+      return mk(`• ${J(p, '은', '는')} □보다 큽니다.\n• □는 ${q}보다 작습니다.\n0부터 9까지의 수 중에서 □ 안에 공통으로 들어갈 수 있는 수는 모두 몇 개일까요?`, `${m}개`, [Math.max(p, q), m - 1, m + 1, Math.max(p, q) - 1, m + 2].filter(v => v >= 1 && v <= 9).map(v => `${v}개`), `${p}보다 작은 수는 ${Array.from({ length: p }, (_, i) => i).join(', ')}, ${q}보다 작은 수는 ${Array.from({ length: q }, (_, i) => i).join(', ')}이에요. 공통으로 들어갈 수 있는 수는 ${list.join(', ')}의 ${m}개예요. (0도 세어요.)`); },
     // 30 | 조건을 만족하는 수 구하기
     30: () => { const [n1, n2] = sample(NAMES, 2), x = R(4, 7), k = R(2, Math.min(5, x)), ans = x - k;
       return mk(`${n1}: ${x - 3}보다 크고 ${x + 1}보다 작은 수를 뽑았어요. 또, 이 수는 ${x - 1}보다 크고 ${x + 2}보다 작아요.\n${n2}: ${J(n1, '이', '가')} 뽑은 수보다 ${k}만큼 더 작은 수를 뽑았어요.\n${J(n2, '이', '가')} 뽑은 수를 고르세요.`, ans, [x, k, ans + 1, ans - 1, x - 1, ans + 2].filter(v => v >= 0 && v <= 9), `${x - 3}보다 크고 ${x + 1}보다 작은 수는 ${x - 2}, ${x - 1}, ${x}이고, ${x - 1}보다 크고 ${x + 2}보다 작은 수는 ${x}, ${Y(x + 1)}. 그래서 ${J(n1, '이', '가')} 뽑은 수는 ${Y(x)}. ${J(n2, '이', '가')} 뽑은 수는 ${x}보다 ${k}만큼 더 작은 수인 ${Y(ans)}.`); }
