@@ -47,7 +47,7 @@ const GEN_4_1_6 = (C => {
   // ---------- 29~30: 달력의 한 부분 (가운데 수 c) ----------
   const block = c => [-7, 0, 7].map(d => `${c + d - 1} ${c + d} ${c + d + 1}`).join('\n');
   const F = (s, v) => ({ s, v, full: s.replace('□', v) });
-  const calQ = (c, same, odd) => { const e = `${same.map(x => x.full).join(', ')}이므로 세 식의 □는 모두 ${Y(c)}. ${odd.full}이므로 이 식의 □는 ${Y(odd.v)}. 따라서 □ 안에 알맞은 수가 다른 하나는 「${odd.s}」예요.`;
+  const calQ = (c, same, odd) => { const e = `${same.map(x => x.full).join(', ')}이므로 세 식의 □는 모두 ${Y(c)}. ${odd.full}이므로 이 식의 □는 ${Y(odd.v)}. 따라서 □ 안에 알맞은 수가 다른 하나는 「${odd.s}」 식이에요.`;
     return mk(`${block(c)}\n달력에서 색칠한 부분이에요. 색칠한 수를 이용하여 규칙적인 계산식을 만들었어요. □ 안에 알맞은 수가 다른 하나는 어느 것일까요?`, odd.s, same.map(x => x.s), e); };
 
   const T = {
@@ -56,9 +56,9 @@ const GEN_4_1_6 = (C => {
       return mk(`⚖️ 저울의 오른쪽 접시에 ${p}(${a} g)${C.hasBat(p) ? '과' : '와'} ${q}(${b} g)${C.hasBat(q) ? '을' : '를'} 올렸어요.\n왼쪽 접시에 무엇을 올리면 저울이 어느 쪽으로도 기울지 않아 양쪽 무게를 등호(=)로 나타낼 수 있을까요?`, f(names[0], s), ws.map((w, i) => f(names[i + 1], w)),
         `어느 한쪽으로 기울어지지 않으면 양쪽 무게가 같아요. ${J(p, '과', '와')} ${q}의 무게의 합은 ${a} + ${b} = ${s}(g)이므로 ${s} g인 ${J(names[0], '을', '를')} 올리면 돼요. → ${s} = ${a} + ${b}`); },
     2: () => { const ok = pick(TRUE)(), bad = FALSE.map(f => f());
-      return mk('등호(=)를 바르게 사용한 식은 어느 것일까요?', ok.s, shuffle(bad).map(x => x.s), `등호의 왼쪽과 오른쪽의 값이 같아야 해요. ${ok.l} = ${ok.L}, ${ok.r} = ${ro(ok.R)} 같으므로 바르게 쓴 식은 「${ok.s}」예요.`); },
+      return mk('등호(=)를 바르게 사용한 식은 어느 것일까요?', ok.s, shuffle(bad).map(x => x.s), `등호의 왼쪽과 오른쪽의 값이 같아야 해요. ${ok.l} = ${ok.L}, ${ok.r} = ${ro(ok.R)} 같으므로 「${ok.s}」 식이 등호를 바르게 사용했어요.`); },
     3: () => { const bad = pick(FALSE)(), ok = sample(TRUE, 3).map(f => f());
-      return mk('등호(=)를 사용한 식이 잘못된 것은 어느 것일까요?', bad.s, ok.map(x => x.s), `${bad.l} = ${bad.L}, ${bad.r} = ${ro(bad.R)} 양쪽의 값이 서로 달라요. 그래서 잘못된 식은 「${bad.s}」예요.`); },
+      return mk('등호(=)를 사용한 식이 잘못된 것은 어느 것일까요?', bad.s, ok.map(x => x.s), `${bad.l} = ${bad.L}, ${bad.r} = ${ro(bad.R)} 양쪽의 값이 서로 달라요. 그래서 「${bad.s}」 식이 잘못되었어요.`); },
     4: () => { for (;;) { const N = R(6, 9), a = R(6, 9), M = pick([70, 80, 90, 100]), S = M - N, b = R(21, Math.floor((S - 1) / 2)), c = S - b, sm = sample(range(5, 9).filter(v => v !== a), 2), d = R(21, 60), box = [a, ...sm, b, c, d];
         if (new Set(box).size < 6 || !onePair(box, S)) continue;
         return mk(`${J(N, '을', '를')} 등호를 사용한 두 가지 식으로 나타내려고 해요.\n〈보기〉 ${box.slice().sort((x, y) => x - y).join(', ')}\n${N} = ${N * a} ÷ ㉠\n${N} = ${M} - ㉡ - ㉢\n〈보기〉에서 ㉠, ㉡, ㉢에 알맞은 수를 찾아 차례로 쓴 것은 어느 것일까요? (㉡은 ㉢보다 작은 수예요.)`, abc(a, b, c),
@@ -83,7 +83,7 @@ const GEN_4_1_6 = (C => {
       return mk(`${s.join(' → ')} → □\n수 배열의 규칙에 따라 빈칸 □에 알맞은 수는 얼마일까요?`, ans, shuffle([ans - 20, ans + 20, ans - 40, ans + 40, ans - 60]),
         `${s[0]} × ${r} = ${s[1]}, ${s[1]} × ${r} = ${s[2]}, ${s[2]} × ${r} = ${s[3]}이므로 ${a}부터 시작하여 ${r}씩 곱한 수가 오른쪽에 있는 규칙이에요. 따라서 빈칸에 알맞은 수는 ${s[3]} × ${r} = ${Y(ans)}.`); },
     8: () => { const base = 1000 * R(1, 4) + R(1, 9), cs = pick([11, 101, 110, 102, 201, 120, 210]), g = grid(base, cs, 1000), row = g[R(0, 3)];
-      return mk(`${show(g)}\n수 배열표에서 가로(→)는 ${row[0]}부터 시작하여 오른쪽으로 얼마씩 커지는 규칙일까요?`, cs, shuffle([Math.floor(cs / 100) * 100, 1000, 1000 + cs % 100, cs % 100 || 10, cs + 10, 10].filter(v => v > 0)),
+      return mk(`${show(g)}\n수 배열표에서 가로(→)는 ${row[0]}부터 시작하여 오른쪽으로 얼마씩 커지는 규칙일까요?`, cs, shuffle([Math.floor(cs / 100) * 100, 1000, 1000 + cs % 100, cs % 100 < 10 ? cs % 100 + 10 : cs % 100, cs + 10, 10].filter(v => v > 0)),
         `${row[0]}, ${row[1]}, ${row[2]}……로 ${row[0]}부터 시작하여 오른쪽으로 ${cs}씩 커지는 규칙이에요.`); },
     9: () => { const base = 1000 * R(1, 3) + R(1, 9), cs = pick([100, 10, 200]), rs = pick([1000, 1001, 1010, 1100, 2000]), g = grid(base, cs, rs), ci = R(0, 4), col = g.map(r => r[ci]);
       return mk(`${show(g)}\n수 배열표에서 세로(↓)는 ${col[0]}부터 시작하여 아래쪽으로 얼마씩 커지는 규칙일까요?`, rs, shuffle([cs, 10, 100, 101, 1000, 1001, rs + cs, 1100]),
@@ -93,7 +93,7 @@ const GEN_4_1_6 = (C => {
         `${rows[0]} + ${cols[0]} = ${rows[0] + cols[0]}, ${rows[1]} + ${cols[0]} = ${rows[1] + cols[0]}, ${rows[2]} + ${cols[1]} = ${rows[2] + cols[1]}……이므로 두 수의 덧셈 결과에서 ${P[p]}의 자리 숫자를 쓰는 규칙이에요.`); },
     11: () => { const { rows, cols, p } = addT(), ri = R(1, 2), ci = R(0, 3), v = dg(rows[ri] + cols[ci], p), top = dg(rows[0] + cols[0], p), mode = pick(['rule', 'a', 'vert', 'horiz']);
       const rule = pl => `두 수의 덧셈 결과에서 ${P[pl]}의 자리 숫자를 쓰는 규칙입니다.`, aSt = x => `㉠에 알맞은 수는 ${x}입니다.`, vert = k => `${top}에서 시작하는 세로(↓) 방향의 수들은 ${k}씩 커집니다.`, HZ = '가로(→) 방향으로는 같은 수가 놓입니다.';
-      const st = { rule: rule(p), a: aSt(v), vert: vert(1), horiz: HZ }, bad = { rule: rule(pick([0, 1, 2].filter(x => x !== p))), a: aSt(pick([v + 1, v - 1].filter(x => x >= 0))), vert: vert(2), horiz: '가로(→) 방향의 수들은 1씩 커집니다.' }[mode];
+      const st = { rule: rule(p), a: aSt(v), vert: vert(1), horiz: HZ }, bad = { rule: rule(pick([0, 1, 2].filter(x => x !== p))), a: aSt(pick([v + 1, v - 1].filter(x => x >= 0 && x <= 9))), vert: vert(2), horiz: '가로(→) 방향의 수들은 1씩 커집니다.' }[mode];
       return mk(`${tbl('+', cols, rows, (r, c, i, j) => i === ri && j === ci ? '㉠' : dg(r + c, p))}\n덧셈을 이용한 수 배열표예요. 잘못 설명한 것은 어느 것일까요?`, bad, Object.keys(st).filter(k => k !== mode).map(k => st[k]),
         `${rows[0]} + ${cols[0]} = ${rows[0] + cols[0]}, ${rows[1]} + ${cols[0]} = ${rows[1] + cols[0]}……이므로 두 수의 덧셈 결과에서 ${P[p]}의 자리 숫자를 쓰는 규칙이에요. ㉠은 ${rows[ri]} + ${cols[ci]} = ${rows[ri] + cols[ci]}에서 ${v}이고, 세로(↓) 방향으로는 1씩 커지고 가로(→) 방향으로는 같은 수가 놓여요.`); },
     12: () => { for (;;) { const rows = sample(range(11, 49), 4).sort((x, y) => x - y), c0 = R(11, 26), cols = range(c0, c0 + 3), p = pick([0, 1, 2]), G = o => rows.map(r => cols.map(c => dg(r * c, o))).join();
@@ -165,10 +165,10 @@ const GEN_4_1_6 = (C => {
       const xs = range(1, 4).map(i => a * 10 ** (i + 1) + b), good = ['곱해지는 수의 0이 1개씩 늘어납니다.', `곱하는 수는 ${ro(m)} 일정합니다.`, '두 수를 곱한 결과의 0이 1개씩 늘어납니다.', '두 수를 곱한 결과의 자리 수가 1개씩 늘어납니다.'];
       const bad = ['곱해지는 수의 0이 2개씩 늘어납니다.', '곱하는 수는 1씩 커집니다.', '두 수를 곱한 결과의 0이 1개씩 줄어듭니다.', '두 수를 곱한 결과의 자리 수는 변하지 않습니다.'], f = R(0, 3);
       return mk(`${xs.map((x, i) => `${ORDK[i]}: ${x} × ${m} = ${x * m}`).join('\n')}\n곱셈식을 보고 잘못 설명한 것은 어느 것일까요?`, bad[f], good.filter((_, i) => i !== f),
-        `곱해지는 수의 0이 1개씩 늘어나고 곱하는 수는 ${ro(m)} 일정해요. 이때 두 수를 곱한 결과도 0이 1개씩 늘어나요. 따라서 잘못 설명한 것은 「${bad[f]}」예요.`); },
+        `곱해지는 수의 0이 1개씩 늘어나고 곱하는 수는 ${ro(m)} 일정해요. 이때 두 수를 곱한 결과도 0이 1개씩 늘어나요. 따라서 「${bad[f]}」 설명이 잘못되었어요.`); },
     28: () => { const s = R(1, 40), w = pick([6, 7, 8]), xs = () => { const x = s + R(0, w - 3); return [x, x + 1, x + 2]; }, set = f => xs().map(f).join(', ');
       const RULE = [['연속하는 세 수 중 양 끝의 두 수의 합은 가운데 수의 2배와 같습니다.', x => `${x} + ${x + 2} = ${x + 1} × 2`], ['↘ 방향의 두 수의 합과 ↙ 방향의 두 수의 합은 같습니다.', x => `${x} + ${x + w + 1} = ${x + 1} + ${x + w}`],
-        ['연속하는 세 수의 합은 가운데 수의 3배와 같습니다.', x => `${x} + ${x + 1} + ${x + 2} = ${x + 1} × 3`], [`위아래로 이웃한 두 수 중 아래의 수에서 위의 수를 빼면 항상 ${Y(w).replace('요', '')}`.replace(/(이에|예)$/, m => m === '이에' ? '입니다.' : '입니다.'), x => `${x + w} - ${x} = ${w}`]];
+        ['연속하는 세 수의 합은 가운데 수의 3배와 같습니다.', x => `${x} + ${x + 1} + ${x + 2} = ${x + 1} × 3`], [`위아래로 이웃한 두 수 중 아래의 수에서 위의 수를 빼면 항상 ${w}입니다.`, x => `${x + w} - ${x} = ${w}`]];
       const sets = RULE.map(r => set(r[1])), i = R(0, 3);
       return mk(`${range(0, 1).map(r => range(0, w - 1).map(c => s + r * w + c).join(' ')).join('\n')}\n수 배열표를 보고 주어진 규칙에 따라 계산식을 쓴 것은 어느 것일까요?\n[규칙] ${RULE[i][0]}`, sets[i], sets.filter((_, j) => j !== i),
         `규칙 「${RULE[i][0]}」에 맞는 계산식은 ${Y(sets[i])}.`); },
@@ -177,7 +177,7 @@ const GEN_4_1_6 = (C => {
       return calQ(c, same, odd); },
     30: () => { const c = R(9, 22), cross = pick([`${c - 8} + □ = ${c - 7} + ${c - 1}`, `□ + ${c + 8} = ${c + 1} + ${c + 7}`, `${c - 1} + ${c + 7} = □ + ${c + 6}`, `${c - 7} + ${c + 1} = ${c - 6} + □`]);
       const same = sample([F(`${c - 1} + ${c} + ${c + 1} = □ × 3`, c), F(`${c - 7} + ${c} + ${c + 7} = □ × 3`, c), F(`${c - 8} + ${c} + ${c + 8} = ${c + 6} + □ + ${c - 6}`, c), F(cross, c)], 3), t = c + pick([7, -7]), u = c + pick([1, -1]);
-      const odd = pick([F(`${t - 1} + ${t} + ${t + 1} = □ × 3`, t), F(`${u - 7} + ${u} + ${u + 7} = □ × 3`, u), F(`${c - 8} + ${c} = ${c - 7} + □`, c - 1), F(`${c} + ${c + 8} = □ + ${c + 7}`, c + 1), F(`${c - 7} + □ = ${c - 6} + ${c}`, c + 1), F(`□ + ${c + 6} = ${c} + ${c - 1}`, c + 7)]);
+      const odd = pick([F(`${t - 1} + ${t} + ${t + 1} = □ × 3`, t), F(`${u - 7} + ${u} + ${u + 7} = □ × 3`, u), F(`${c - 8} + ${c} = ${c - 7} + □`, c - 1), F(`${c} + ${c + 8} = □ + ${c + 7}`, c + 1), F(`${c - 7} + □ = ${c - 6} + ${c}`, c + 1), F(`□ + ${c - 1} = ${c} + ${c + 6}`, c + 7)]);
       return calQ(c, same, odd); }
   };
   const META = { 1: ['하나의 수를 식으로 나타내기', 93], 2: ['두 식을 등호를 사용한 식으로 나타내기', 77], 3: ['두 식을 등호를 사용한 식으로 나타내기', 78], 4: ['하나의 수를 여러 가지 식으로 나타내기', 81], 5: ['하나의 수를 여러 가지 식으로 나타내기', 84], 6: ['수의 배열에서 규칙 찾기', 90], 7: ['수의 배열에서 규칙 찾기', 87], 8: ['수 배열표에서 규칙 찾기', 86], 9: ['수 배열표에서 규칙 찾기', 94], 10: ['덧셈, 뺄셈을 이용한 수 배열표에서 규칙 찾기', 70],
