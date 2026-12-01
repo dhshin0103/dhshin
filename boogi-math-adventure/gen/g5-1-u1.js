@@ -109,7 +109,7 @@ const GEN_5_1_1 = (C => {
       return mk(`${S.intro}\n${S.it} ${n}${J(S.un, '을', '를')} ${m}명에게 똑같이 나누어 주면 한 사람이 ${J(S.it, '을', '를')} 몇 ${S.u}씩 받을까요?\n이 문제를 식으로 바르게 나타낸 것은 어느 것일까요?`, `${k} × ${n} ÷ ${m}`,
         shuffle([`${n + m} ÷ ${n}`, `${k} ÷ ${m} ÷ ${n}`, `${k} ÷ ${n} × ${m}`, `${m} ÷ ${n} × ${k}`, `${k} × ${m} ÷ ${n}`]),
         `${S.it} ${n}${J(S.un, '은', '는')} ${k} × ${n}(${S.u})${C.hasBat(S.u) ? '이에요' : '예요'}. 이것을 ${m}명에게 똑같이 나누어 주므로 한 사람이 받는 ${S.it} 수는 ${k} × ${n} ÷ ${Y(m)}.`); },
-    11: () => { const b = R(2, 9), c = R(2, 9), p = b * c, d = R(2, 20), plus = Math.random() < 0.6, o1 = plus ? '+' : '−', o2 = plus ? '−' : '+', a = plus ? R(11, 40) : p + R(3, 30);
+    11: () => { const b = R(2, 9), c = R(2, 9), p = b * c, d = R(2, 20), plus = Math.random() < 0.6, o1 = plus ? '+' : '−', o2 = plus ? '−' : '+', a = plus ? R(17, 40) : p + R(3, 30);   // a + p가 d(최대 20)보다 항상 커서 음수가 나오지 않아요
       const ch = v => { const s = plus ? a + v : a - v, r = plus ? s - d : s + d; return [v, s, r]; }, [, s, r] = ch(p), f = t => t.join(', ');
       const ws = [ch(p + 1), ch(p - 1), ch(b + c), [p, s + 1, r + 1], [p, s - 1, r - 1], [p, s + 10, r + 10]].filter(t => t.every(v => v >= 0)).map(f);
       return mk(`${a} ${o1} ${b} × ${c} ${o2} ${d} = ${a} ${o1} □ ${o2} ${d}\n= □ ${o2} ${d}\n= □\n□ 안에 알맞은 수를 차례대로 바르게 쓴 것은 어느 것일까요?`, f([p, s, r]), [...shuffle(ws.slice(0, 3)), ...shuffle(ws.slice(3))],
