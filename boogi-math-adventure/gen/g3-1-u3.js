@@ -11,7 +11,7 @@ const GEN_3_1_3 = (C => {
   const fact = (lo = 2, hi = 9, maxD = 81) => { let a, b; do { [a, b] = sample(range(lo, hi), 2); } while (a * b > maxD); return [a, b, a * b]; };
   const div = (D, a, b) => `${D} ÷ ${a} = ${b}`, mul = (a, b) => `${a} × ${b} = ${a * b}`;
   // D의 다른 곱셈식 (a를 쓰지 않는 것)
-  const others = (D, a) => range(1, D).filter(c => D % c === 0 && c !== a && D / c !== a && c <= 12 && D / c <= 12).map(c => mul(c, D / c));
+  const others = (D, a) => range(2, 9).filter(c => D % c === 0 && c !== a && D / c !== a && D / c >= 2 && D / c <= 9).map(c => mul(c, D / c));
   const groups = (e, size, cnt) => Array(cnt).fill(rep(e, size)).join('  ');
 
   // 5·6: 똑같이 나누기
@@ -30,7 +30,7 @@ const GEN_3_1_3 = (C => {
     return mk(`「${t[0]} ${D}${J(t[1], '을', '를')} ${t[2]} 한 개에 ${a}${t[1]}씩 담으려면 ${J(t[2], '은', '는')} 모두 ${b}개가 있어야 해요.」\n위 문장을 나눗셈식으로 바르게 나타낸 것은 어느 것일까요?`, div(D, a, b), shuffle([div(D, b, a), mul(a, b), mul(b, a), `${D} − ${a} = ${D - a}`]), `${t[0]} ${D}${J(t[1], '을', '를')} ${a}${t[1]}씩 묶으면 ${b}묶음이 되므로 나눗셈식으로 바르게 나타낸 것은 ${Y(div(D, a, b))}.`); };
   // 21~24: 몫을 구할 때 필요한 곱셈식
   const needMul = say => () => { const a = R(2, 9), b = R(2, 9), D = a * b, ok = mul(a, b);
-    const w = uniq([...shuffle(others(D, a)).slice(0, 2), ...shuffle([b - 1, b + 1, b + 2, b - 2, b + 3].filter(v => v >= 1 && v <= 9)).map(v => mul(a, v))]);
+    const w = uniq([...shuffle(others(D, a)).slice(0, 2), ...shuffle([b - 1, b + 1, b + 2, b - 2].filter(v => v >= 1 && v <= 9)).map(v => mul(a, v)), ...shuffle([a - 1, a + 1].filter(v => v >= 2 && v <= 9)).map(v => mul(v, b))]);
     return mk(say(`${D} ÷ ${a}`), ok, w, `${D} ÷ ${a} = □ ↔ ${a} × □ = ${D}. ${a}단 곱셈구구에서 ${ok}이므로 몫은 ${Y(b)}.`); };
   // 29·30: ○단 곱셈구구로 몫을 구할 수 있는 나눗셈
   const whichDan = say => () => { const k = R(3, 9), b = R(2, 9), ok = `${k * b} ÷ ${k}`;
@@ -55,8 +55,8 @@ const GEN_3_1_3 = (C => {
       return mk(`${rep(t.e, D)}\n${t.n} ${D}개를 ${box} ${a}개에 똑같이 나누어 담으려고 해요. ${J(t.n, '을', '를')} 알맞게 나눈 것은 어느 것일까요?`, f(b, a), shuffle([f(a, b), f(b + 1, a), f(b - 1, a), f(b, a + 1)]), `${t.n} ${D}개를 ${box} ${a}개에 똑같이 나누어 담아야 하므로 ${box} 한 개에 ${b}개씩 담아야 해요.`); },
     7: bundlePic, 8: bundlePic,
     9: () => { const [b, a] = pick([[3, 4], [4, 3], [2, 6], [6, 2], [3, 6], [6, 3], [2, 9], [4, 6], [6, 4], [3, 8], [4, 5], [5, 4], [2, 8], [2, 10]]), D = a * b, t = pick(FOOD), first = Math.random() < 0.5;   // b개씩 a묶음
-      const ok = first ? div(D, b, a) : div(D, a, b), alt = range(2, 12).filter(c => D % c === 0 && c !== a && c !== b && D / c >= 2 && D / c <= 12).map(c => div(D, c, D / c));
-      return mk(`${Array(a).fill(rep(t.e, b)).join('  ')}\n그림을 보고 알맞게 나타낸 나눗셈식은 어느 것일까요?`, ok, [mul(b, a), ...shuffle(alt).slice(0, 2), `${D} − ${b} = ${D - b}`, div(D + b, b, a + 1)], `${t.n} ${D}개를 ${b}개씩 묶으면 ${a}묶음이에요. → ${div(D, b, a)}, ${div(D, a, b)}`); },
+      const ok = first ? div(D, b, a) : div(D, a, b);
+      return mk(`${Array(a).fill(rep(t.e, b)).join('  ')}\n그림을 보고 알맞게 나타낸 나눗셈식은 어느 것일까요?`, ok, [mul(b, a), `${D} − ${b} = ${D - b}`, div(D + b, b, a + 1), div(D - b, b, a - 1)], `${t.n} ${D}개를 ${b}개씩 묶으면 ${a}묶음이에요. → ${div(D, b, a)}, ${div(D, a, b)}`); },
     10: subBlank, 11: subBlank,
     12: subToDiv(4, 6), 13: subToDiv(5, 7),
     14: give,
@@ -69,7 +69,7 @@ const GEN_3_1_3 = (C => {
     18: () => { const [a, b, D] = fact(), [n1, n2] = sample(NAMES, 2), big = Math.max(a, b), small = Math.min(a, b), who = a > b ? n1 : n2, other = a > b ? n2 : n1, f = (n, v) => `${n}, □ = ${v}`;   // n1의 □ = a, n2의 □ = b
       return mk(`${J(mul(a, b), '을', '를')} ${J(n1, '과', '와')} ${J(n2, '이', '가')} 나눗셈식으로 각각 나타냈어요.\n${n1}: ${D} ÷ □ = ${b}\n${n2}: ${D} ÷ □ = ${a}\n□ 안에 알맞은 수가 더 큰 사람과 그 수를 바르게 짝 지은 것은 어느 것일까요?`, f(who, big), [f(other, big), f(who, small), f(other, small)], `${n1}: ${div(D, a, b)}이므로 □ = ${a}, ${n2}: ${div(D, b, a)}이므로 □ = ${Y(b)}. □ 안에 알맞은 수가 더 큰 사람은 ${Y(who)}.`); },
     19: () => { const [a, b, D] = fact(), ok = Math.random() < 0.5 ? mul(a, b) : mul(b, a);
-      return mk(`${div(D, a, b)}\n나눗셈식을 곱셈식으로 바르게 나타낸 것은 어느 것일까요?`, ok, shuffle([mul(a, a), mul(b, b), mul(a, b > 2 ? b - 1 : b + 1), mul(b, a < 9 ? a + 1 : a - 1)]), `하나의 나눗셈식을 곱셈식 2개로 나타낼 수 있어요. ${div(D, a, b)} → ${mul(a, b)}, ${mul(b, a)}`); },
+      return mk(`${div(D, a, b)}\n나눗셈식을 곱셈식으로 바르게 나타낸 것은 어느 것일까요?`, ok, shuffle([mul(a, a), mul(b, b), ...[b - 1, b + 1].filter(v => v >= 2 && v <= 9).map(v => mul(a, v)), ...[a - 1, a + 1].filter(v => v >= 2 && v <= 9).map(v => mul(b, v))]), `하나의 나눗셈식을 곱셈식 2개로 나타낼 수 있어요. ${div(D, a, b)} → ${mul(a, b)}, ${mul(b, a)}`); },
     20: () => { const [a, b, D] = fact(), ok = Math.random() < 0.5 ? div(D, a, b) : div(D, b, a);
       return mk(`곱셈식 ${J(mul(a, b), '을', '를')} 나눗셈식으로 바르게 나타낸 것은 어느 것일까요?`, ok, shuffle([div(b, a, D), div(a, b, D), div(D, a, a), div(D, b, b), `${Math.max(a, b)} ÷ ${Math.min(a, b)} = ${Math.max(a, b) - Math.min(a, b)}`]), `하나의 곱셈식을 나눗셈식 2개로 나타낼 수 있어요. ${mul(a, b)} → ${div(D, a, b)}, ${div(D, b, a)}`); },
     21: needMul(x => `${x}의 몫을 구할 때 필요한 곱셈식은 어느 것일까요?`),
@@ -87,7 +87,7 @@ const GEN_3_1_3 = (C => {
       const tb = [`× | ${cols.join(' ')}`, ...rows.map(r => `${r} | ${cols.map(c => r * c).join(' ')}`)].join('\n');
       return mk(`${tb}\n곱셈표를 보고 ${ro(k)} 똑같이 나누어지는 수를 찾으면 어느 것일까요?`, ans, shuffle(w), `${ro(k)} 똑같이 나누어지는 수는 ${k}단 곱셈구구에 있는 수예요. ${mul(k, ans / k)}이므로 ${Y(ans)}.`); },
     27: () => { const [a, b, D] = fact();
-      return mk(`${D} ÷ ${a}의 몫을 구하려고 할 때 이용해야 할 곱셈구구는 몇 단 곱셈구구일까요?`, `${a}단 곱셈구구`, shuffle(range(2, 9).filter(v => D % v !== 0)).map(v => `${v}단 곱셈구구`), `${D} ÷ ${a}의 몫을 구하려면 나누는 수인 ${a}단 곱셈구구를 이용해야 해요. → ${mul(a, b)}`); },
+      return mk(`${D} ÷ ${a}의 몫을 구하려고 할 때 이용해야 할 곱셈구구는 몇 단 곱셈구구일까요?`, `${a}단 곱셈구구`, shuffle(range(2, 9).filter(v => v !== a && v !== b)).map(v => `${v}단 곱셈구구`), `${D} ÷ ${a}의 몫을 구하려면 나누는 수인 ${a}단 곱셈구구를 이용해야 해요. → ${mul(a, b)}`); },
     28: () => { const [a, b, D] = fact(), a2 = pick(range(2, 9).filter(v => v !== a && v !== b));
       return mk(`${D} ÷ ${a}의 몫을 구할 때 필요한 곱셈구구는 어느 것일까요?`, mul(a, b), shuffle([...[b - 1, b + 1, b - 2, b + 2].filter(v => v >= 1 && v <= 9).map(v => mul(a, v)), mul(a2, pick(range(2, 9).filter(v => a2 * v !== D)))]), `${D} ÷ ${a}의 몫을 구할 때에는 ${a}단 곱셈구구를 이용해요. → ${mul(a, b)}`); },
     29: whichDan(k => `${k}단 곱셈구구를 이용하여 몫을 구할 수 있는 나눗셈은 어느 것일까요?`),
