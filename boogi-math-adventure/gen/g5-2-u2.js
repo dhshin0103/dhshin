@@ -37,6 +37,7 @@ const GEN_5_2_2 = (C => {
     return mk(q, S(V, L), [...shuffle(extra), ...shuffle([[V + 1, L], [V - 1, L], [V + L, L], [V - L, L], [V + 2, L], [V - 2, L]])].filter(([n, d]) => n > 0 && d > 0 && n * L !== V * d).map(([n, d]) => S(n, d)), e); };
   const classic = o => { const [a, b] = o.ts; return [a[0] * b[0] * a[2] * b[2] + a[1] * b[1], a[2] * b[2]]; };   // 자연수끼리, 분수끼리 곱한 실수
   const grid = (a, b, n, e) => [...Array(b - 1).fill(rp('⬜', a)), rp(e, n) + rp('⬜', a - n)].join('\n');   // 가로 a칸, 세로 b칸. 맨 아래 줄 n칸 색칠
+  const ro = n => `${n}${[1, 7, 8].includes(n % 10) || !C.hasBat(n) ? '로' : '으로'}`;   // 2로 / 3으로
   const fracOf = (d, n) => `${d}분의 ${n}`;
 
   const mixNat = (wlo, whi, dlo, dhi, klo, khi, raw) => until(() => P([mx(wlo, whi, dlo, dhi), nat(R(klo, khi))], raw), notNat);
@@ -45,7 +46,7 @@ const GEN_5_2_2 = (C => {
   const mm = (whi, dlo, dhi, raw) => P([mx(1, whi, dlo, dhi), mx(1, whi, dlo, dhi)], raw);
   const mmCut = () => until(() => mm(4, 2, 9), o => o.g > 1 && o.N / o.D < 30);
   const three = (dlo, dhi, raw) => P([pf(dlo, dhi), pf(dlo, dhi), pf(dlo, dhi)], raw);
-  const unitFill = same => () => { const a = R(3, 7), b = same ? a : pick(range(3, 8).filter(v => v !== a)), n = pr(a, 2), g = gcd(n, b);
+  const unitFill = same => () => { const a = R(3, 7), b = same ? a : pick(range(3, 8).filter(v => v !== a)), n = pr(b, 2), g = gcd(n, a);
     if (g > 1) return unitFill(same)();
     const ans = F(n, a * b);
     return mk(`㉠, ㉡, ㉢에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${F(1, a)} × ${F(n, b)} = (㉡ × ${b})분의 (1 × ㉠) = ㉢`, `${n}, ${a}, ${ans}`,
@@ -54,13 +55,13 @@ const GEN_5_2_2 = (C => {
   const picCalc = unit => () => { const a = unit ? R(2, 5) : R(3, 6), b = pick(range(2, 5).filter(v => v !== a)), n = unit ? 1 : pr(a, 2);
     if (gcd(n, b) > 1) return picCalc(unit)();
     const A = F(n, a), B = F(1, b), pre = `${A} × ${B} = `;
-    return mk(`전체의 ${jo(A, '을', '를')} 다시 똑같이 ${b}로 나눈 것 중의 1(🟪)을 색칠했어요.\n${grid(a, b, n, '🟪')}\n그림을 보고 ${A} × ${jo(B, '을', '를')} 바르게 계산한 것은 어느 것일까요?`,
+    return mk(`전체의 ${jo(A, '을', '를')} 다시 똑같이 ${ro(b)} 나눈 것 중의 1(🟪)을 색칠했어요.\n${grid(a, b, n, '🟪')}\n그림을 보고 ${A} × ${jo(B, '을', '를')} 바르게 계산한 것은 어느 것일까요?`,
       `${pre}(${a} × ${b})분의 (${n} × 1) = ${F(n, a * b)}`,
       [`${pre}(${a} + ${b})분의 (${n} + 1) = ${F(n + 1, a + b)}`, `${pre}(${a} + ${b})분의 (${n} × 1) = ${F(n, a + b)}`, `${pre}(${a} × ${b})분의 (${n} + 1) = ${F(n + 1, a * b)}`, `${pre}(${a} × 1)분의 (${n} × ${b}) = ${F(n * b, a)}`],
       `분자는 분자끼리, 분모는 분모끼리 곱해요. 색칠한 부분은 전체 ${a * b}칸 중 ${n}칸이므로 ${A} × ${B} = ${ye(F(n, a * b))}.`); };
 
   const T = {
-    1: () => { const d = R(3, 9), n = pr(d), k = until(() => R(3, 7), v => n * v > d && (n * v) % d !== 0), A = F(n, d), s = S(n * k, d), f = v => `${v}, ${n * k}, ${s}`;
+    1: () => { const [d, n, k] = until(() => { const d = R(3, 9); return [d, pr(d), R(3, 7)]; }, ([d, n, k]) => n * k > d && (n * k) % d !== 0), A = F(n, d), s = S(n * k, d), f = v => `${v}, ${n * k}, ${s}`;
       return mk(`□ 안에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${Array(k).fill(A).join(' + ')}\n= ${A} × □ = ${d}분의 □ = □`, f(k), shuffle([k - 1, k + 1, k - 2, k + 2, k + 3]).map(f),
         `${jo(A, '을', '를')} ${k}번 더한 것이므로 ${A} × ${k} = ${ye(chain([F(n * k, d), s]))}.`); },
     2: () => { const d = R(4, 9), n = pr(d, 2), k = until(() => R(2, 5), v => v !== n && v < d && (n * v) % d !== 0), A = F(n, d), s = S(n * k, d), kind = R(0, 2), add = m => Array(m).fill(A).join(' + ');
@@ -72,7 +73,7 @@ const GEN_5_2_2 = (C => {
     3: () => { const d = R(3, 9), n = pr(d), k = until(() => R(2, 5), v => !(v === 2 && n === 2)), A = F(n, d), adds = Array(k).fill(n).join(' + '), ok = [`${d}분의 (${n} × ${k})`, `${d}분의 (${adds})`];
       return mk(`${A}의 ${k}배와 같은 것은 어느 것일까요?`, pick(ok),
         shuffle([`${A} + ${k}`, `(${d} × ${k})분의 ${n}`, `(${d} × ${k})분의 (${n} × ${k})`, `${d}분의 (${n} + ${k})`, `(${Array(k).fill(d).join(' + ')})분의 (${adds})`]),
-        `${A}의 ${k}배는 ${A} × ${Y(k)}. 분모는 그대로 두고 분자에만 ${J(k, '을', '를')} 곱하므로 ${ok[0]} = ${ok[1]} = ${ye(F(n * k, d))}.`); },
+        `${A}의 ${k}배는 ${A} × ${Y(k)}. 분모는 그대로 두고 분자에만 ${J(k, '을', '를')} 곱하므로 ${ok[0]} = ${ok[1]} = ${ye(chain([F(n * k, d), S(n * k, d)]))}.`); },
     4: () => { const o = mixNat(2, 5, 3, 9, 2, 9, true), [w, n, d] = o.ts[0], k = o.ts[1][0];
       return val(`다음을 계산한 값은 어느 것일까요?\n${o.ex}`, o, [[w * k * d + n, d], [w * d + n * k, d], [w * k * d + n * k + d, d]], `대분수를 가분수로 고쳐서 계산해요. ${ye(o.why)}.`); },
     5: () => { const o = until(() => mixNat(1, 3, 4, 9, 2, 12), v => gcd(v.ts[1][0], v.ts[0][2]) > 1), [w, n, d] = o.ts[0], k = o.ts[1][0], im = imp(o.ts[0]), c = 10 * w + n, pre = `${o.ex} = `;
@@ -113,7 +114,7 @@ const GEN_5_2_2 = (C => {
     16: unitFill(true),
     17: unitFill(false),
     18: () => { const o = pp(3, 9, true), [[, n1, d1], [, n2, d2]] = o.ts;
-      return val(`다음을 계산하면 얼마일까요?\n${o.ex}`, o, [[n1 * d2, d1 * n2], [d1 * d2, n1 * n2], [n2, d1], [n1, d2], [n1 + n2, d1 + d2]], `분자는 분자끼리, 분모는 분모끼리 곱해요. ${ye(o.why)}.`); },
+      return val(`다음을 계산하면 얼마일까요?\n${o.ex}`, o, [[n1 * d2, d1 * n2], [n2, d1], [n1, d2], [n1 + n2, d1 + d2]], `분자는 분자끼리, 분모는 분모끼리 곱해요. ${ye(o.why)}.`); },
     19: () => { const os = distinct(4, ppCut), bad = os[0];
       return mk('다음 중 계산이 틀린 것은 어느 것일까요?', `${bad.ex} = ${S(pick([bad.N + 1, bad.N - 1].filter(v => v > 0)), bad.D)}`, os.slice(1).map(o => `${o.ex} = ${o.s}`), `약분하여 계산하면 ${ye(bad.why)}.`); },
     20: () => { const os = distinct(4, () => pp(3, 9)), ok = os[0], q = o => o.ts.map(t => [t[1], t[2]]);
