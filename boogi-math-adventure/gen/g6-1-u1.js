@@ -55,7 +55,7 @@ const GEN_6_1_1 = (C => {
   // 분자가 자연수의 배수인 (진분수) ÷ (자연수)
   const mult = () => { const d = R(5, 19), [n, k] = until(() => [R(1, 6), R(2, 6)], ([x, y]) => x * y < d && gcd(x * y, d) === 1); return dv([0, n * k, d], k); };
   // 분자가 자연수의 배수가 아닌 (분수) ÷ (자연수): 크기가 같은 분수로 바꿔서 분자를 나눠요
-  const nonMult = (dlo, dhi, klo, khi, improper) => () => { const d = R(dlo, dhi), k = R(klo, khi), n = until(() => improper ? pr(d, d + 1, 2 * d + 3) : pr(d, 2), v => gcd(v, k) === 1), o = dv([0, n, d], k);
+  const nonMult = (dlo, dhi, klo, khi, improper) => () => { const [d, k, n] = until(() => { const d = R(dlo, dhi); return [d, R(klo, khi), improper ? pr(d, d + 1, 2 * d + 3) : pr(d, 2)]; }, ([, y, v]) => gcd(v, y) === 1), o = dv([0, n, d], k);
     return val(`□ 안에 알맞은 분수는 어느 것일까요?\n${o.ex} = □`, o, [[n, d], [k, d], [1, d * k], [n * k, d], [n, d * (k + 1)], [n, d + k]],
       `분자가 ${k}의 배수가 아니므로 크기가 같은 분수로 바꿔서 계산해요. ${o.ex} = ${F(n * k, d * k)} ÷ ${k} = ${d * k}분의 (${n * k} ÷ ${k}) = ${ye(chain([F(n, d * k), o.s]))}.`); };
   const mixMult = (whi, dlo, dhi) => until(() => dv(mixed(1, whi, dlo, dhi), R(2, 6)), o => o.im % o.k === 0 && o.D > 1);   // 가분수로 고친 분자가 나누는 수의 배수
@@ -82,7 +82,7 @@ const GEN_6_1_1 = (C => {
     13: nonMult(5, 11, 2, 3),
     14: nonMult(8, 12, 3, 5),
     15: nonMult(2, 6, 2, 5, true),
-    16: () => { const k = R(2, 4), d = pick(range(3, 7).filter(v => v !== k)), n = until(() => pr(d, 2), v => gcd(v, k) === 1), A = F(n, d), f = (x, y) => `${x}, ${y}`;
+    16: () => { const [k, d, n] = until(() => { const k = R(2, 4), d = pick(range(3, 7).filter(v => v !== k)); return [k, d, pr(d, 2)]; }, ([x, , v]) => gcd(v, x) === 1), A = F(n, d), f = (x, y) => `${x}, ${y}`;
       return mk(`직사각형을 세로로 똑같이 ${d}칸으로 나눈 것 중 ${n}칸(전체의 ${A})을 다시 가로로 똑같이 ${k}줄로 나누고, 그중 한 줄(🟩)만 색칠했어요.\n${[...Array(k - 1).fill(rp('⬜', d)), rp('🟩', n) + rp('⬜', d - n)].join('\n')}\n그림을 보고 ㉠, ㉡에 알맞은 분수를 차례로 쓴 것은 어느 것일까요?\n${A} ÷ ${k} = ${A} × ㉠ = ㉡`,
         f(F(1, k), F(n, d * k)), shuffle([f(F(1, k), F(1, d * k)), f(F(1, d), F(n, d * k)), f(F(1, k + 1), F(n, d * (k + 1))), f(F(1, k), F(n, d + k)), f(F(1, d), F(n, d * d)), f(F(1, k), S(n * k, d))]),
         `색칠한 부분은 ${jo(A, '을', '를')} 똑같이 ${k}줄로 나눈 것 중의 한 줄이므로 ${A}의 ${ye(F(1, k))}. ${A} ÷ ${k} = ${A} × ${F(1, k)} = ${ye(F(n, d * k))}.`); },
