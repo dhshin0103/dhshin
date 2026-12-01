@@ -4,14 +4,14 @@
 const GEN_3_1_4 = (C => {
   const { R, pick, shuffle, sample, J, Y, NAMES, mk } = C;
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-  const ro = n => `${n}${[1, 7, 8].includes(n % 10) || !C.hasBat(n) ? '로' : '으로'}`;   // 3으로 / 4로 / 7로
+  const ro = w => `${w}${[1, 7, 8].includes(+String(w).slice(-1)) || !C.hasBat(w) ? '로' : '으로'}`;   // 3으로 / 4로 / 7로 (식 끝의 수에도 써요)
   const ex = (n, m) => `${n} × ${m}`;
   const eq = (n, m, v = n * m) => `${n} × ${m} = ${v}`;
   // (두 자리 수)×(한 자리 수)를 올림 종류로 나눠요. none: 올림 없음, tens: 십의 자리에서만, ones: 일의 자리에서만, both: 둘 다
   const kind = (n, m) => { const t = Math.floor(n / 10), o = n % 10, c = Math.floor(o * m / 10); return (c ? (t * m + c >= 10 ? 'both' : 'ones') : (t * m >= 10 ? 'tens' : 'none')); };
   const ALL = range(10, 99).flatMap(n => range(2, 9).map(m => [n, m]));
   const POOL = { none: [], tens: [], ones: [], both: [], tens0: [], round: [] };
-  ALL.forEach(([n, m]) => { const k = kind(n, m); if (n % 10) POOL[k].push([n, m]); else { POOL.round.push([n, m]); if (k === 'tens') POOL.tens0.push([n, m]); } });
+  ALL.forEach(([n, m]) => { const k = kind(n, m); if (n % 10) POOL[k].push([n, m]); else { if (n >= 20) POOL.round.push([n, m]); if (k === 'tens') POOL.tens0.push([n, m]); } });
   const carry = (n, m) => Math.floor((n % 10) * m / 10);
   // 서로 다른 수(곱해지는 수)·서로 다른 곱을 가진 식 k개
   const distinct = (pool, k) => { const out = []; for (const x of shuffle(pool)) { if (out.every(y => y[0] !== x[0] && y[0] * y[1] !== x[0] * x[1])) out.push(x); if (out.length === k) break; } return out; };
@@ -22,10 +22,10 @@ const GEN_3_1_4 = (C => {
     const items = fs.map((f, i) => { const a = as[i], n = f === 1 ? R(3, 4) : pick(range(2, 9).filter(v => v !== a / 10)); return { a, n, s: FORMS[f](a, n) }; });
     const bad = ({ a, n }) => pick([`${a / 10} × ${n}`, `${a / 10} × ${n * 10 === a ? n * 10 + 10 : n * 10 + 10 > 90 ? n * 10 - 10 : n * 10 + 10}`, ex(a, n + 1 > 9 ? n - 1 : n + 1), ex(a + 10 > 90 ? a - 10 : a + 10, n), `${n} × ${a / 10}`]);
     const ok = items[0], line = (it, r) => `${it.s} → ${r}`;
-    return mk(ask, line(ok, ex(ok.a, ok.n)), items.slice(1).map(it => line(it, bad(it))), `${J(ok.s, '은', '는')} ${ok.a}${J(ok.n, '을', '를')} 곱하는 것이므로 ${ro(ex(ok.a, ok.n).replace(/(\d+)$/, '$1')).replace(/^.*$/, s => s)} 나타내요. ${items.slice(1).map(it => `${J(it.s, '은', '는')} ${ex(it.a, it.n)}`).join(', ')}${J(items[3].n, '이에요', '예요')}.`); };
+    return mk(ask, line(ok, ex(ok.a, ok.n)), items.slice(1).map(it => line(it, bad(it))), `${J(ok.s, '은', '는')} ${ro(ex(ok.a, ok.n))} 나타내요. ${items.slice(1).map((it, i) => `${J(it.s, '은', '는')} ${i === 2 ? Y(ex(it.a, it.n)) : ex(it.a, it.n)}`).join(', ')}.`); };
   // 4·9·17번: 곱이 가장 작은(큰) 것
   const extreme = (pools, small, ask) => () => { const xs = distinct(pools.flatMap(p => POOL[p]), 4), so = xs.slice().sort((x, y) => x[0] * x[1] - y[0] * y[1]), ok = small ? so[0] : so[3];
-    return mk(ask, ex(...ok), xs.filter(x => x !== ok).map(x => ex(...x)), `${xs.map(x => eq(...x)).join(', ')}${J(xs[3][0] * xs[3][1], '이므로', '이므로')} ${small ? '곱이 가장 작은' : '계산한 결과가 가장 큰'} 것은 ${Y(ex(...ok))}.`); };
+    return mk(ask, ex(...ok), xs.filter(x => x !== ok).map(x => ex(...x)), `${xs.map(x => eq(...x)).join(', ')}이므로 ${small ? '곱이 가장 작은' : '계산한 결과가 가장 큰'} 것은 ${Y(ex(...ok))}.`); };
   // 11·13·14번: 계산이 틀린 것 하나 찾기
   const findWrong = (badPool, okPools, ask, how) => () => { const b = pick(POOL[badPool]), [n, m] = b, p = n * m, t = Math.floor(n / 10), o = n % 10, c = carry(n, m);
     const wv = how === 'carry' ? p - 10 * c : pick([t * m * 10, p + 10, p - 10].filter(v => v !== p && v > 0));
@@ -39,7 +39,7 @@ const GEN_3_1_4 = (C => {
   // 24·25번: 정사각형의 네 변
   const SQ = range(13, 24).filter(s => kind(s, 4) === 'ones');
   const square = wire => () => { const s = pick(SQ), p = s * 4, w = pick(['철사', '끈', '색 테이프', '수수깡']);
-    return mk(wire ? `${J(w, '을', '를')} 겹치지 않게 사용하여 한 변의 길이가 ${s} cm인 정사각형을 만들었어요. 이 정사각형을 만드는 데 사용한 ${w}의 길이는 몇 cm일까요?` : `□ 한 변의 길이가 ${s} cm인 정사각형이 있어요. 이 정사각형의 네 변의 길이의 합은 몇 cm일까요?`,
+    return mk(wire ? `${J(w, '을', '를')} 겹치지 않게 사용하여 한 변의 길이가 ${s} cm인 정사각형을 만들었어요. 이 정사각형을 만드는 데 사용한 ${w}의 길이는 몇 cm일까요?` : `한 변의 길이가 ${s} cm인 정사각형이 있어요. 이 정사각형의 네 변의 길이의 합은 몇 cm일까요?`,
       `${p} cm`, shuffle([p - 4, p + 4, p - 8, p + 8, p - 10, s * 2 + 4]).map(v => `${v} cm`), `정사각형은 네 변의 길이가 모두 같아요. ${wire ? `사용한 ${w}의 길이는` : '네 변의 길이의 합은'} ${s} × 4 = ${p}(cm)예요.`); };
   // 26·27번: 이어 붙인 길이
   const TAPE = POOL.both.filter(([n, m]) => n >= 12 && n <= 45 && m >= 4);
@@ -64,7 +64,7 @@ const GEN_3_1_4 = (C => {
   const T = {
     1: toMul('다음 중 곱셈으로 바르게 나타낸 것은 어느 것일까요?'),
     2: toMul('다음 중 곱셈으로 나타낸 것 중 옳은 것은 어느 것일까요?'),
-    3: () => { const a = R(2, 9), n = R(2, 9), P = a * 10 * n, w = [[a + 1, n], [a - 1, n], [a, n + 1], [a, n - 1], [a + 1, n - 1], [a - 1, n + 1]].filter(([x, y]) => x >= 1 && x <= 9 && y >= 2 && y <= 9 && x * y !== a * n);
+    3: () => { const a = R(2, 9), n = R(2, 9), P = a * 10 * n, w = [[a + 1, n], [a - 1, n], [a, n + 1], [a, n - 1], [a + 1, n - 1], [a - 1, n + 1], [a - 2, n], [a, n - 2], [a - 1, n - 1]].filter(([x, y]) => x >= 1 && x <= 9 && y >= 2 && y <= 9 && x * y !== a * n);
       return mk(`곱이 ${P}인 곱셈식은 어느 것일까요?`, ex(a * 10, n), shuffle(w).map(([x, y]) => ex(x * 10, y)), `${a} × ${n} = ${a * n}이므로 ${a * 10} × ${n} = ${Y(P)}.`); },
     4: extreme(['none'], true, '곱이 가장 작은 것은 어느 것일까요?'),
     5: () => { const k = R(3, 4), d = k === 3 ? 3 : 2, n = R(1, d) * 10 + R(1, d);
@@ -85,12 +85,12 @@ const GEN_3_1_4 = (C => {
       return mk(`${n} × ${m} = □\n□ 안에 알맞은 수는 어느 것일까요?`, p, [t * m + o * m, ...shuffle([p - 40, p + m, p + 10, p - 10, p + 28])].filter(v => v > 0), `${t * 10} × ${m} = ${t * 10 * m}, ${o} × ${m} = ${o * m}이므로 ${n} × ${m} = ${Y(p)}.`); },
     11: findWrong('tens', ['tens'], '계산이 틀린 것은 어느 것일까요?', 'any'),
     12: () => { const xs = distinct(ONES1, 4), [ok, ...bads] = xs, wr = ([n, m], i) => { const p = n * m; return [p - 10 * carry(n, m), p + 10, p - 10 * carry(n, m)][i]; };
-      return mk('다음 중 옳은 것은 어느 것일까요?', eq(...ok), bads.map((x, i) => eq(x[0], x[1], wr(x, i))), `${bads.map(x => eq(...x)).join(', ')}${J(bads[2][0] * bads[2][1], '으로', '로').slice(String(bads[2][0] * bads[2][1]).length)} 고쳐야 해요. 옳은 것은 ${Y(eq(...ok))}.`); },
+      return mk('다음 중 옳은 것은 어느 것일까요?', eq(...ok), bads.map((x, i) => eq(x[0], x[1], wr(x, i))), `${eq(...bads[0])}, ${eq(...bads[1])}, ${ro(eq(...bads[2]))} 고쳐야 해요. 옳은 것은 ${Y(eq(...ok))}.`); },
     13: findWrong('ones', ['ones', 'ones', 'tens', 'round'], '다음 중 계산이 틀린 것은 어느 것일까요?', 'carry'),
     14: findWrong('ones', ['ones', 'ones', 'tens', 'round'], '다음 중에서 곱셈이 틀린 것은 어느 것일까요?', 'carry'),
     15: () => { const [tot, k] = pick(P15), a = Math.floor(tot / 2) + R(-1, 1), b = tot - a, need = tot * k, [it, u] = pick([['공책', '권'], ['연필', '자루'], ['지우개', '개'], ['색종이', '장']]), nm = pick(NAMES);
       const have = 10 * Math.floor((need - 1) / 10) - 10 * R(0, 1), [s, c] = pick([10, 20, 30, 40].flatMap(v => range(2, 9).filter(q => v * q === have).map(q => [v, q]))), ans = need - have;
-      return mk(`${nm}네 학교 3학년 1반은 ${a}명, 2반은 ${b}명이에요. 1반과 2반 학생들에게 한 명당 ${J(it, '을', '를')} ${k}${u}씩 나누어 주려고 해요. 지금 한 상자에 ${s}${u}씩 들어 있는 ${J(it, '을', '를')} ${c}상자 가지고 있다면, 더 필요한 ${J(it, '은', '는')} 몇 ${u}일까요?`, `${ans}${u}`, shuffle([ans - 2, ans + 2, ans - 4, ans + 4, ans + 6, ans - 6]).filter(v => v > 0).map(realTotal(u)), `전체 학생은 ${a} + ${b} = ${tot}(명), 필요한 ${J(it, '은', '는')} ${tot} × ${k} = ${need}(${u}), 가지고 있는 ${J(it, '은', '는')} ${s} × ${c} = ${have}(${u})예요. 더 필요한 ${J(it, '은', '는')} ${need} − ${have} = ${ans}(${u})예요.`); },
+      return mk(`${nm}네 학교 3학년 1반은 ${a}명, 2반은 ${b}명이에요. 1반과 2반 학생들에게 한 명당 ${J(it, '을', '를')} ${k}${u}씩 나누어 주려고 해요. 지금 한 상자에 ${s}${u}씩 들어 있는 ${J(it, '을', '를')} ${c}상자 가지고 있다면, 더 필요한 ${J(it, '은', '는')} 몇 ${u}일까요?`, `${ans}${u}`, shuffle([ans - 2, ans + 2, ans - 4, ans + 4, ans + 6, ans - 6]).filter(v => v > 0).map(realTotal(u)), `전체 학생은 ${a} + ${b} = ${tot}(명), 필요한 ${J(it, '은', '는')} ${tot} × ${k} = ${need}(${u}), 가지고 있는 ${J(it, '은', '는')} ${s} × ${c} = ${have}(${u})${C.hasBat(u) ? '이에요' : '예요'}. 더 필요한 ${J(it, '은', '는')} ${need} − ${have} = ${ans}(${u})${C.hasBat(u) ? '이에요' : '예요'}.`); },
     16: () => { const [s, d] = pick(P16), b = R(5, Math.floor((s - 1) / 2)), a = s - b, [M, L] = pick(MONTHS), ed = R(1, d - 1), sd = L - (d - ed) + 1, read = s * d, rem = R(1, 7) * 2, N = read + rem, nm = pick(NAMES), bk = pick(['동화책', '위인전', '과학책']);
       return mk(`${J(nm, '은', '는')} ${J(bk, '을', '를')} 매일 오전에는 ${a}쪽, 오후에는 ${b}쪽씩 읽어요. ${N}쪽짜리 ${J(bk, '을', '를')} ${M}월 ${sd}일부터 ${M + 1}월 ${ed}일까지 읽었다면 남은 쪽수는 몇 쪽일까요?`, `${rem}쪽`, shuffle([rem - 2, rem + 2, rem - 4, rem + 4, rem + s, rem + 6]).filter(v => v > 0).map(realTotal('쪽')), `하루에 ${a} + ${b} = ${s}(쪽)씩 읽고, ${M}월은 ${L}일까지 있으므로 ${d}일 동안 읽었어요. 읽은 쪽수는 ${s} × ${d} = ${read}(쪽)이므로 남은 쪽수는 ${N} − ${read} = ${rem}(쪽)이에요.`); },
     17: extreme(['both'], true, '다음 중 곱이 가장 작은 것은 어느 것일까요?'),

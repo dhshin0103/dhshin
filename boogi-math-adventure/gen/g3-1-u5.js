@@ -58,7 +58,7 @@ const GEN_3_1_5 = (C => {
 
   const T = {
     1: () => { const n = R(1, 9);
-      return mk(`「${n}mm」를 바르게 읽은 것은 어느 것일까요?`, `${n} 밀리미터`, shuffle([`${n} 센티미터`, `${n} 미터`, `${n} 미리미터`, `${NATIVE[n]} 밀리미터`, `${n} 킬로미터`]), `${n}mm는 「${n} 밀리미터」라고 읽어요.`); },
+      return mk(`「${n}mm」를 바르게 읽은 것은 어느 것일까요?`, `${n} 밀리미터`, shuffle([`${n} 센티미터`, `${n} 미터`, `${n} 미리미터`, `${n} 킬로미터`, `${n} 밀리 센티미터`]), `${n}mm는 「${n} 밀리미터」라고 읽어요.`); },
     2: () => { const ok = pick(SHORT);
       return mk('길이가 1cm보다 더 짧은 것은 어느 것일까요?', ok, sample(LONG, 3), `${J(ok, '은', '는')} 1cm보다 짧아서 mm 단위로 나타내요.`); },
     3: () => { const mmN = sample(range(2, 99), 2), cmN = sample(range(2, 99), 2).map(c => [c, R(1, 9)]);
@@ -85,7 +85,7 @@ const GEN_3_1_5 = (C => {
       return mk(`${n}m를 몇 km 몇 m로 바르게 바꾼 것은 어느 것일까요?`, kmm(a, b), shuffle([kmm(a, t), kmm(a, t * 100), kmm(a * 10, b), kmm(a * 10, t * 100)]), `${n}m = ${a * 1000}m + ${b}m = ${a}km + ${b}m = ${kmm(a, b)}`); },
     13: () => { const a = R(1, 9), t = R(1, 9), b = t * 10, who = pick(NAMES), place = pick(['백화점', '도서관', '박물관', '수영장', '공원', '기차역']);
       return mk(`${who}네 집에서 ${a}km보다 ${b}m 더 먼 거리에 ${J(place, '이', '가')} 있어요. ${who}네 집에서 ${place}까지의 거리를 바르게 읽은 것은 어느 것일까요?`, `${a} 킬로미터 ${b} 미터`, shuffle([`${a} 미터 ${t} 킬로미터`, `${a} 미터 ${b} 킬로미터`, `${a} 킬로미터 ${t} 미터`, `${a} 킬로미터 ${b * 10} 미터`]), `${a}km보다 ${b}m 더 먼 거리는 ${kmm(a, b)}이고, 「${a} 킬로미터 ${b} 미터」라고 읽어요.`); },
-    14: () => { const vs = sample(['기차', '승용차', '버스', '지하철', '오토바이', '트럭'], 4), k = R(1, 2);
+    14: () => { const vs = sample(['기차', '승용차', '버스', '지하철', '오토바이', '트럭'], 4), k = 1;
       const rows = shuffle([R(1, 9) * 10, R(1, 9) * 10, R(1, 9) * 100 + R(1, 9) * 10, R(1, 9) * 100 + R(1, 9) * 10]).map((m, i) => ({ v: vs[i], k, m, n: k * 1000 + m }));
       const bad = pick(rows), wrongN = bad.m < 100 ? pick([bad.k * 1000 + bad.m * 10, bad.k * 1000 + bad.m / 10]) : bad.k * 1000 + Math.floor(bad.m / 100) * 10 + (bad.m % 100) / 10;
       const st = (r, n) => `${J(r.v, '은', '는')} 1분 동안 ${n}m를 이동해요.`;
