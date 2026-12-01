@@ -73,10 +73,10 @@ const GEN_2_1_3 = (C => {
     22: () => { let d; do { d = sub22(); } while (d.b === d.r); const { a, b, r } = d;
       return mk(`뺄셈식 ${a} − ${b} = ${J(r, '을', '를')} 보고, 서로 다른 덧셈식 2개를 만들었어요.\n${b} + ㉠ = ${a}\n㉡ + ㉢ = ${a}\n㉠, ㉡, ㉢에 알맞은 수를 바르게 짝 지은 것은 어느 것일까요?`, f3([r, r, b]), shuffle([[r, r, b + 10], [r, b, b], [r - 10, r - 10, b], [r + 10, r + 10, b], [r, r - 10, b]]).map(f3), `${a} − ${b} = ${r}  ➜  ${b} + ${r} = ${a}, ${r} + ${b} = ${a}`); },
     23: blankAdd,
-    24: () => { const as = sample(range(4, 12), 4), conv = a => { const b = pick([0, a, R(1, a - 1), R(1, a - 1), R(1, a - 1)]), c = a - b; return `${a} − ${b} = ${c}  ➜  ${Math.random() < 0.5 ? `${c} + ${b}` : `${b} + ${c}`} = ${a}`; };
-      const tri = Math.random() < 0.5, c = tri ? R(1, 4) : 0, a = tri ? 3 * c : as[0], b = tri ? 2 * c : pick(range(1, a - 1).filter(v => v * 2 !== a)), cc = a - b;
+    24: () => { const conv = (a, i) => { const b = i === 0 ? pick([0, a, R(1, a - 1)]) : R(1, a - 1), c = a - b; return `${a} − ${b} = ${c}  ➜  ${Math.random() < 0.5 ? `${c} + ${b}` : `${b} + ${c}`} = ${a}`; };   // 0이 들어간 식은 많아야 하나
+      const tri = Math.random() < 0.5, c = tri ? R(1, 4) : 0, a = tri ? 3 * c : R(4, 12), b = tri ? 2 * c : pick(range(1, a - 1).filter(v => v * 2 !== a)), cc = a - b;
       const bad = `${a} − ${b} = ${cc}  ➜  ${tri ? `${cc} + ${cc} = ${b}` : `${cc} + ${a} = ${b}`}`;
-      return mk('뺄셈식을 보고 덧셈식으로 잘못 고친 것은 어느 것일까요?', bad, as.slice(1).filter(v => v !== a).map(conv), `${a} − ${b} = ${cc}  ➜  ${cc} + ${b} = ${a} 또는 ${b} + ${cc} = ${ro(a)} 고쳐야 해요.`); },
+      return mk('뺄셈식을 보고 덧셈식으로 잘못 고친 것은 어느 것일까요?', bad, sample(range(4, 12).filter(v => v !== a), 3).map(conv), `${a} − ${b} = ${cc}  ➜  ${cc} + ${b} = ${a} 또는 ${b} + ${cc} = ${ro(a)} 고쳐야 해요.`); },
     25: () => { const t = pick(THINGS), a = R(2, 6), n = R(a + 1, 9), w = [`${a} + ${n} = □`, `${a} + □ = ${a + n}`, `${n} + □ = ${a}`, `${n - a} + □ = ${a === n - a ? n + 1 : a}`, `${a} − □ = ${n}`];
       return mk(`${rep(t.e, a)} + [ ? ]  ➜  ${rep(t.e, n)}\n${t.n} ${a}${t.u}에 몇 ${J(t.u, '을', '를')} 더했더니 ${n}${J(t.u, '이', '가')} 되었어요. □가 있는 덧셈식을 바르게 만든 것은 어느 것일까요?`, `${a} + □ = ${n}`, shuffle(w), `처음 ${t.n} ${a}${t.u}에 모르는 수만큼 더했더니 전체가 ${n}${J(t.u, '이', '가')} 되었어요. 모르는 수를 □로 나타내어 덧셈식을 만들면 ${a} + □ = ${Y(n)}.`); },
     26: () => { const t = pick([{ n: '곰 인형', e: '🧸' }, ...THINGS.filter(v => v.u === '개')]), b = R(2, 5), x = pick(range(2, 6).filter(v => v !== b)), n = x + b;
