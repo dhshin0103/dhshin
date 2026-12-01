@@ -1081,6 +1081,8 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 .cheer-char .pc { --pch: 104px; }
 @media (max-height: 500px) { .done-pc { --pch: 72px; } }
 @media (prefers-reduced-motion: reduce) { .pc-rig, .pc-rig img, .pcs-rig, .pcs-rig image, .qm-bub, .qm-fx { animation: none !important; } }
+.homefs.is-night .isle .vg-house:not(.lit) .vg-b, .homefs.is-night .isle .lm-w:not(.lit) { filter: brightness(.66) saturate(.75); } .homefs.is-dusk .isle .vg-house:not(.lit) .vg-b { filter: brightness(.88); }
+.homefs.is-night .isle .vg-house.lit .vg-halo { animation-name: vghaloN; } @keyframes vghaloN { from { opacity: .55; } to { opacity: 1; } }
 .isle .wire-flow { animation: wireflow var(--wd, 1.6s) linear infinite; } @keyframes wireflow { to { stroke-dashoffset: -48; } }
 .isle .lm-water { stroke-dasharray: 14 10; animation: wireflow .8s linear infinite; }
 .isle .vg-halo { animation: vghalo 2.4s ease-in-out infinite alternate; } @keyframes vghalo { from { opacity: .18; } to { opacity: .7; } }
@@ -14564,7 +14566,7 @@ body.touch .tutbar { top: 22%; }
   function isleTheme(s, gs) {
     const g = +gs[0], th = GRADE_THEMES[g] || GRADE_THEMES[3], host = $('homeModal'), nx = isleNext(gs), u = nx < 0 ? 0 : nx, [hx, hy] = ISLE.H[u] || ISLE.H[0];
     const nm = `▶ ${u + 1}. ${unitName(gs, u)}`, w = 30 + nm.length * 14.500, tx = Math.min(Math.max(hx + (u === 0 ? 44 : 0), w / 2 + 8), 992 - w / 2);
-    s = s.replace('<path class="is-night"', `<g pointer-events="none" class="start-tag"${nx < 0 ? ' display="none"' : ''}><rect x="${tx - w / 2}" y="${hy + 33}" width="${w}" height="30" rx="15" fill="#ffd34d" stroke="#2b3a55" stroke-width="2.5"/><text x="${tx}" y="${hy + 54}" text-anchor="middle" font-family="Jua" font-size="16" fill="#2b3a55">${esc(nm)}</text></g><path class="is-night"`);
+    s = s.replace('<g id="isTagSlot"></g>', `<g pointer-events="none" class="start-tag"${nx < 0 ? ' display="none"' : ''}><rect x="${tx - w / 2}" y="${hy + 57}" width="${w}" height="30" rx="15" fill="#ffd34d" stroke="#2b3a55" stroke-width="2.5"/><text x="${tx}" y="${hy + 78}" text-anchor="middle" font-family="Jua" font-size="16" fill="#2b3a55">${esc(nm)}</text></g>`);
     host.dataset.gt = g; let sky = host.querySelector(':scope > .daysky'); if (sky && !sky.querySelector('.gp')) sky.insertAdjacentHTML('beforeend', Array.from({ length: 8 }, (_, k) => `<i class="gp" style="left:${(k * 13 + 6) % 100}%;animation-delay:${-k * 1.7}s"></i>`).join(''));
     setTimeout(skyTick, 0);
     if (!th.sea) return s;
@@ -14727,10 +14729,10 @@ body.touch .tutbar { top: 22%; }
     const BNAME = ['모닥불 화로', '물레방아', '풍차', '태엽 톱니바퀴', '태양광 집열탑', '메인 코어 발전소'];
     const houses = H.map(([x, y], i) => {
       const nxt = lit.indexOf(false), G = hostOf(i), on = lit[i], cur = i === nxt, met = true, actv = on || stars[i] > 0, [body, hw0, top0, lights] = B5[i](true), sd = side[i], hl = [[0, -18, 46], [6, -44, 48], [0, -72, 42], [0, -49, 46], [0, -142, 42], [-30, -56, 42]][i], k = sc[i], hw = hw0 * k, top = top0 * k;
-      return `<g class="vg-house" data-house="${i}" role="button" tabindex="0" aria-label="${i + 1}단원 ${esc(names[i])}, 퍼즐 ${pcs[i]}/${NSTG}${on ? ', 완료' : ''}" style="cursor:pointer">
+      return `<g class="vg-house${actv ? ' lit' : ''}" data-house="${i}" role="button" tabindex="0" aria-label="${i + 1}단원 ${esc(names[i])}, 퍼즐 ${pcs[i]}/${NSTG}${on ? ', 완료' : ''}" style="cursor:pointer">
         ${cur ? `<ellipse class="vg-cur" cx="${x}" cy="${y + 4}" rx="${hw + 22}" ry="22" fill="#ffd34d" fill-opacity=".28" stroke="#ffd34d" stroke-width="5"/>` : ''}
         <ellipse cx="${x}" cy="${y + 3}" rx="${hw + 8}" ry="9" fill="#2f7d3c" opacity=".22"/>
-        <g transform="translate(${x},${y}) scale(${k})">${body}${lights.map(l => glow(...l)).join('')}${actv ? `<circle class="vg-halo" cx="${hl[0]}" cy="${hl[1]}" r="${hl[2]}" fill="url(#isGlow)" style="animation-delay:${-i * 0.4}s"/>` : ''}</g>
+        <g class="vg-b" transform="translate(${x},${y}) scale(${k})">${body}${lights.map(l => glow(...l)).join('')}${actv ? `<circle class="vg-halo" cx="${hl[0]}" cy="${hl[1]}" r="${hl[2]}" fill="url(#isGlow)" style="animation-delay:${-i * 0.4}s"/>` : ''}</g>
         ${(() => { const nm = BNAME[i], w = 52 + nm.length * 12.500; return `<g transform="translate(${x},${y + 20})"><rect x="${-w / 2}" y="-11" width="${w}" height="22" rx="11" fill="#fff7e6" stroke="#c9a04a" stroke-width="2"/><circle cx="${-w / 2 + 12}" cy="0" r="8" fill="#d39a2c"/><text x="${-w / 2 + 12}" y="4" text-anchor="middle" font-family="Jua" font-size="11" fill="#fff">${i + 1}</text><text x="${-w / 2 + 25}" y="4.500" font-family="Jua" font-size="12.500" fill="#6b4a1f"><tspan fill="#e0a000">★</tspan> ${nm}</text>${on ? `<g transform="translate(${w / 2 + 2} -9)"><circle r="7.500" fill="#30a46c" stroke="#fff" stroke-width="1.5"/><path d="M-3.500 0 l2.500 3 l4.500 -5.500" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ''}<g transform="translate(0,23)"><rect x="-33" y="-9.500" width="66" height="19" rx="9.500" fill="#2b3a55" stroke="#fff" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-family="Jua" font-size="11.500" fill="#fff">${i + 1} <tspan fill="#ffd34d">★</tspan> ${stars[i]}/${NSTG * 3}</text></g></g>`; })()}
         ${on ? `<g class="vg-spark" fill="${fresh[i] ? '#ffd34d' : '#fff'}"><path d="M${x + hw - 4} ${y - top + 4} l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g>` : ''}
       </g>`;
@@ -14787,11 +14789,12 @@ body.touch .tutbar { top: 22%; }
       ${[[330, 300], [356, 294], [140, 300], [128, 318], [146, 334], [226, 284], [250, 276], [674, 172], [684, 190], [690, 208], [556, 96], [574, 92], [592, 98], [312, 552], [326, 560]].map(([x, y], k) => stone(x, y, k % 2 ? .7 : .9)).join('')}
       ${[[270, 300], [470, 170], [660, 262], [448, 392], [716, 400], [866, 420], [640, 112], [300, 430], [760, 470]].map(([x, y], k) => grass(x, y, k % 3 ? .9 : 1.1)).join('')}
       ${shop}
+      <path class="is-night" d="${ISLE.path}" fill="#16245e" stroke="#16245e" stroke-width="26" stroke-linejoin="round"/>
       ${wire}
-      <g transform="translate(${T[0] - 450},${T[1] - 268})"><g class="${lmFresh ? 'lm-pop' : ''}">${isleLM(gs, n, tower, glow, nR, tot)}</g></g>
+      <g transform="translate(${T[0] - 450},${T[1] - 268})"><g class="lm-w${lmDone ? ' lit' : ''}${lmFresh ? ' lm-pop' : ''}">${isleLM(gs, n, tower, glow, nR, tot)}</g></g>
       ${houses}
       ${pcSVG(H[pcU][0] + 60 * sc[pcU], H[pcU][1] + 12, 62, 'idle', 'id="islePc"')}
-      <path class="is-night" d="${ISLE.path}" fill="#16245e" stroke="#16245e" stroke-width="26" stroke-linejoin="round"/>
+      <g id="isTagSlot"></g>
     </svg>`;
   }
   // ---------- 낮·노을·밤: 실시간 해/달, 바다색, 파도, 별 ----------
