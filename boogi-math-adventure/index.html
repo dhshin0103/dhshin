@@ -14774,7 +14774,7 @@ body.touch .tutbar { top: 22%; }
     new MutationObserver(() => { const c = $('cheer'), g = +M.sel.gs[0]; if (!c || c.querySelector('.cheer-next') || g >= 6) return; if (unitsOf(M.sel.gs).every((_, i) => piecesOf(ukey(M.sel.gs, i)) >= NSTG)) c.querySelector('.cheer-ok').insertAdjacentHTML('afterend', '<button type="button" class="btn cheer-next">🚀 다음 학년 섬으로 올라가기</button>'); }).observe(host, { childList: true });
   } catch (e) { console.error(e); } }, 0);
   // ---------- 새 섬 지도: 모닥불 → 텐트 → 집 → 좋은 집 → 더 좋은 집 → 시계탑으로 이어지는 지그재그 길, 섬 안 상점, 밤 불빛 ----------
-  const ISLE = { path: 'M60 330 C40 200 150 95 330 85 C480 60 640 70 780 95 C900 110 975 220 962 340 C955 470 860 560 700 568 C540 590 380 580 240 560 C120 545 70 440 60 330 Z', H: [[168, 455], [296, 240], [372, 492], [528, 240], [612, 494]], T: [888, 318], sc: [.92, .94, .9, .82, .72], S: [70, 532], side: [1, 1, 1, 1, 1], H6: [[168, 455], [296, 240], [372, 492], [528, 240], [612, 494], [806, 520]], sc6: [.92, .94, .9, .82, .72, .92], B6: [0, 1, 2, 3, 5, 4], side6: [1, 1, 1, 1, -1, 1], BR: [705, 346] };
+  const ISLE = { path: 'M60 330 C40 200 150 95 330 85 C480 60 640 70 780 95 C900 110 975 220 962 340 C955 470 860 560 700 568 C540 590 380 580 240 560 C120 545 70 440 60 330 Z', H: [[168, 455], [296, 240], [372, 492], [528, 240], [612, 494]], T: [888, 318], sc: [1.08, 1.1, 1.06, .96, .84], S: [62, 540], side: [1, 1, 1, 1, 1], H6: [[168, 455], [296, 240], [372, 492], [528, 240], [612, 494], [806, 520]], sc6: [1.08, 1.1, 1.06, .96, .84, 1.08], B6: [0, 1, 2, 3, 5, 4], side6: [1, 1, 1, 1, -1, 1], BR: [705, 346] };
   function isleSVG(gs) {
     const OL = '#2b3a55', names = unitsOf(gs), pcs = names.map((_, u) => piecesOf(ukey(gs, u))), lit = pcs.map(v => v >= NSTG), nR = lit.filter(Boolean).length, tot = unitTot(gs), n = n5of(nR, tot);
     const won0 = M.won || {}, fresh = lit.map((v, u) => v && !won0[ukey(gs, u)]);
@@ -14881,7 +14881,7 @@ body.touch .tutbar { top: 22%; }
       </g>`;
     }).join('');
     const [sx, sy] = S, dot = notifications.hasShopNotice;
-    const shop = `<g class="vg-shop" data-shopbtn="1" role="button" tabindex="0" aria-label="보물선 상점(꾸미기 상점) 열기${dot ? ', 새 소식 있음' : ''}" style="cursor:pointer"><g transform="translate(${sx},${sy + 6}) scale(.8)">
+    const shop = `<g class="vg-shop" data-shopbtn="1" role="button" tabindex="0" aria-label="보물선 상점(꾸미기 상점) 열기${dot ? ', 새 소식 있음' : ''}" style="cursor:pointer"><g transform="translate(${sx},${sy + 6}) scale(.6)">
       <defs><clipPath id="isSailA"><path d="M-46 -104 Q-18 -112 10 -104 Q17 -72 9 -42 Q-18 -34 -46 -42 Q-53 -72 -46 -104 Z"/></clipPath><clipPath id="isSailB"><path d="M18 -92 Q38 -98 58 -92 Q63 -68 57 -46 Q38 -40 18 -46 Q13 -68 18 -92 Z"/></clipPath></defs>
       <g stroke="${BR}" stroke-width="2.200" stroke-linejoin="round"><path d="M84 -8 l44 -16 l24 12 l-44 18 Z" fill="#c9965a"/><path d="M96 -4 l44 -17 M108 2 l44 -17" stroke-width="1.3" opacity=".6"/><path d="M92 4 v18 M128 14 v18 M146 -6 v16" stroke-width="5" stroke="#8a5a33" stroke-linecap="round"/></g>
       <path d="M-20 -24 V-124 M36 -24 V-106" stroke="${BR}" stroke-width="6.500" stroke-linecap="round"/><path d="M-20 -24 V-124 M36 -24 V-106" stroke="#8a5a33" stroke-width="3.500" stroke-linecap="round"/>
