@@ -2973,6 +2973,7 @@ body.touch .tutbar { top: 22%; }
   const GAME_VB = [-24, -44, 148, 148];
   // 캐릭터 파츠(몸·팔·눈·꼬리/망토)를 캔버스에 겹쳐 그려 걷는 모션을 만들어요.
   // 다리: 몸 그림의 아래쪽을 좌우로 나눠 번갈아 들어 올려요. 팔·꼬리: 걸음에 맞춰 흔들려요
+  const PC_FACE = { explorer: 1, dino: -1, hero: -1, wizard: -1 };
   const PC_RIG = { explorer: { cut: .8, split: .52, arm: [.787, .541], tail: [.242, .283] }, dino: { cut: .78, split: .51, arm: [.213, .399], tail: [.778, .703] },
     hero: { cut: .8, split: .52, arm: [.375, .527], cape: [.652, .542] }, wizard: { cut: .86, split: .58, arm: [.285, .494], fx: [.157, .191] } };
   const PCPART = {};
@@ -2987,6 +2988,7 @@ body.touch .tutbar { top: 22%; }
     if (P) {
       const R = PC_RIG[id], idle = !s && !armUp, br = idle ? Math.sin(now * 2.4) * 0.012 : 0;
       if (s && !armUp) { const k = 1 - Math.abs(sn); ctx.fillStyle = `rgba(255,255,255,${(0.4 * k).toFixed(2)})`; ctx.beginPath(); ctx.arc(-14 - 6 * k, 25, 2 + 4 * k, 0, Math.PI * 2); ctx.arc(-22 - 8 * k, 23, 1.5 + 3 * k, 0, Math.PI * 2); ctx.fill(); }   // 발밑 먼지
+      ctx.scale(PC_FACE[id], 1);   // 그림이 왼쪽을 보는 캐릭터는 뒤집어서 진행 방향을 보게 해요
       if (armUp) ctx.scale(0.97, 1.04); else if (br) ctx.scale(1 + br, 1 - br);
       const part = (q, ang, alpha) => { const im = P[q], pv = R[q]; if (!im) return; if (alpha !== undefined) ctx.globalAlpha = alpha;
         if (pv && ang) { ctx.save(); ctx.translate(L + pv[0] * ww, T + pv[1] * hh); ctx.rotate(ang); ctx.drawImage(im, -pv[0] * ww, -pv[1] * hh, ww, hh); ctx.restore(); } else ctx.drawImage(im, L, T, ww, hh);
@@ -3003,7 +3005,7 @@ body.touch .tutbar { top: 22%; }
         else if (q === 'fx') part('fx', 0, 0.55 + 0.45 * Math.sin(now * 5));
         else part(q, 0);
       }
-    } else { const pim = pcImage(id); if (pim.complete && pim.naturalWidth) ctx.drawImage(pim, L, T, ww, hh); else { ctx.fillStyle = h.bg; ctx.beginPath(); ctx.arc(0, -4, 24, 0, Math.PI * 2); ctx.fill(); } }
+    } else { ctx.scale(PC_FACE[id], 1); const pim = pcImage(id); if (pim.complete && pim.naturalWidth) ctx.drawImage(pim, L, T, ww, hh); else { ctx.fillStyle = h.bg; ctx.beginPath(); ctx.arc(0, -4, 24, 0, Math.PI * 2); ctx.fill(); } }
     ctx.restore();
     if (medal) { ctx.fillStyle = '#ffc53d'; ctx.beginPath(); ctx.arc(cx, y + 34 - bob, 7, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ab6400'; ctx.lineWidth = 1.5; ctx.stroke(); }
   }
@@ -15786,7 +15788,7 @@ body.touch .tutbar { top: 22%; }
   }
   // 점들을 따라 el 을 옮겨요. hop: 통통 뛰는 높이, 끝나면 반짝임 0.15초 뒤 done()
   function pcWalk(el, pts, dur, hop, done) {
-    const fl = el.querySelector('.pcs-fl'), seg = [0]; for (let i = 1; i < pts.length; i++) seg.push(seg[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const fl = el.querySelector('.pcs-fl'), face = PC_FACE[pcId()] || 1, seg = [0]; for (let i = 1; i < pts.length; i++) seg.push(seg[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const L = seg[seg.length - 1] || 1, t0 = performance.now(), steps = Math.max(3, Math.round(L / 46));
     el.classList.remove('mood-idle'); el.classList.add('mood-walk');
     const end = () => { const [x, y] = pts[pts.length - 1]; el.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`); el.classList.remove('mood-walk'); el.classList.add('mood-idle');
@@ -15794,7 +15796,7 @@ body.touch .tutbar { top: 22%; }
     if (RMOT) { end(); return; }
     const tick = now => { const t = Math.min(1, (now - t0) / dur), d = t * L; let i = 1; while (i < seg.length - 1 && seg[i] < d) i++;
       const k = (d - seg[i - 1]) / ((seg[i] - seg[i - 1]) || 1), x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, y = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k, dx = pts[i][0] - pts[i - 1][0];
-      if (Math.abs(dx) > 0.5 && fl) fl.setAttribute('transform', dx < 0 ? 'scale(-1,1)' : 'scale(1,1)');
+      if (Math.abs(dx) > 0.5 && fl) fl.setAttribute('transform', (dx < 0 ? -1 : 1) * face < 0 ? 'scale(-1,1)' : 'scale(1,1)');
       el.setAttribute('transform', `translate(${x.toFixed(1)},${(y - Math.abs(Math.sin(t * Math.PI * steps)) * hop).toFixed(1)})`);
       if (t < 1) requestAnimationFrame(tick); else end(); };
     requestAnimationFrame(tick);
