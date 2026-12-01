@@ -3993,7 +3993,7 @@ body.touch .tutbar { top: 22%; }
           '달이의 회전판은 모두 노란색으로 칠해져 있어요. 화살이 초록색에 멈출 가능성을 수로 나타내면?', ['1', '[1/2]', '0', '6'], 2, '초록색 칸이 없어서 불가능해요. 수로는 0이에요.')]
     ] },
   };
-  // ==== 문제 생성기 (gen/ 폴더의 core.js, g1-1-u1.js, g1-1-u2.js, g1-1-u3.js, g1-1-u4.js, g1-1-u5.js, g1-2.js, g2-1-u1.js, g2-1-u2.js, g2-1-u3.js, g2-1-u4.js, g2-1-u5.js, g2-1-u6.js, g2-2-u1.js, g2-2-u2.js, g2-2-u3.js, g2-2-u4.js, g2-2-u5.js, g2-2-u6.js, g3-1-u1.js, g3-1-u2.js, g3-1-u3.js, g3-1-u4.js, g3-1-u5.js, g3-1-u6.js, g3-2-u1.js, g3-2-u2.js, g3-2-u3.js, g3-2-u4.js, g3-2-u5.js, g3-2-u6.js, g4-1-u1.js, g4-1-u2.js, g4-1-u3.js, g4-1-u4.js, g4-1-u5.js, g4-1-u6.js, g4-2-u1.js, g4-2-u2.js, g4-2-u3.js, g4-2-u4.js, g4-2-u5.js, g4-2-u6.js, g5-1-u1.js, g5-1-u2.js, g5-1-u3.js, g5-1-u4.js, g5-1-u5.js, g5-1-u6.js 와 같은 내용) ====
+  // ==== 문제 생성기 (gen/ 폴더의 core.js, g1-1-u1.js, g1-1-u2.js, g1-1-u3.js, g1-1-u4.js, g1-1-u5.js, g1-2.js, g2-1-u1.js, g2-1-u2.js, g2-1-u3.js, g2-1-u4.js, g2-1-u5.js, g2-1-u6.js, g2-2-u1.js, g2-2-u2.js, g2-2-u3.js, g2-2-u4.js, g2-2-u5.js, g2-2-u6.js, g3-1-u1.js, g3-1-u2.js, g3-1-u3.js, g3-1-u4.js, g3-1-u5.js, g3-1-u6.js, g3-2-u1.js, g3-2-u2.js, g3-2-u3.js, g3-2-u4.js, g3-2-u5.js, g3-2-u6.js, g4-1-u1.js, g4-1-u2.js, g4-1-u3.js, g4-1-u4.js, g4-1-u5.js, g4-1-u6.js, g4-2-u1.js, g4-2-u2.js, g4-2-u3.js, g4-2-u4.js, g4-2-u5.js, g4-2-u6.js, g5-1-u1.js, g5-1-u2.js, g5-1-u3.js, g5-1-u4.js, g5-1-u5.js, g5-1-u6.js, g5-2-u1.js, g5-2-u2.js, g5-2-u3.js, g5-2-u4.js, g5-2-u5.js, g5-2-u6.js 와 같은 내용) ====
   // 스쿨 go 문제 생성기 공통 도구 — 단원 파일(g1-1-u1.js, g1-2.js …)이 함께 써요
   // 문제 1개: { id, type, diff: '하'|'중', q, c: [보기 4개], a: 정답 번호(0~3), e: 해설 }
   // 난이도: 원본 정답률 80% 이상 = 하, 80% 미만 = 중
@@ -10768,6 +10768,912 @@ body.touch .tutbar { top: 22%; }
     return C.unit({ unit: '다각형의 둘레와 넓이', key: '5-1-5', max: 1000000, T, META, allowDecimal: true });
   })(typeof GENCORE !== 'undefined' ? GENCORE : require('./core.js'));
   if (typeof module !== 'undefined' && module.exports) module.exports = GEN_5_1_6;
+  // 스쿨 go 문제 생성기 — 초5 2학기 1단원 「수의 범위와 어림하기」 (22개정)
+  // 출처: 스쿨플랫 학습지 「초5 [5-2] 01. 수의 범위와 어림하기」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
+  // 부를 때마다 수·이름·상황이 바뀌고, 모든 수는 0~100000 안에서만 나와요. 소수·분수는 글자로만 만들고 크기 비교는 자연수 부분으로 해요 (실수 계산 없음).
+  const GEN_5_2_1 = (C => {
+    const { R, pick, shuffle, sample, J, Y, NAMES, mk } = C;
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    // 분수([1/3])·소수로 끝나는 글 뒤의 조사: 분수는 분자를 마지막으로 읽어요
+    const jx = (t, a, b) => { const s = String(t), m = /\[(\d+)\/\d+\]$/.exec(s); return s + (C.hasBat(m ? m[1] : s) ? a : b); };
+    const yx = t => jx(t, '이에요', '예요');
+    // 수 하나: t = 보이는 글, a = 자연수 부분, i = 자연수인지. 대분수·소수는 a보다 크고 a+1보다 작아요
+    const FR = ['[1/2]', '[1/3]', '[2/3]', '[1/4]', '[3/4]', '[2/5]', '[3/5]'];
+    const I = a => ({ t: String(a), a, i: true }), M = a => ({ t: `${a}${pick(FR)}`, a, i: false }), D = a => ({ t: `${a}.${R(1, 9)}`, a, i: false });
+    const rel = (x, k) => x.i && x.a === k ? `${J(k, '과', '와')} 같아요` : `${k}보다 ${x.a < k ? '작아요' : '커요'}`;
+    const WORDS = ['이상', '이하', '초과', '미만'];
+
+    // □ 안에 알맞은 말 고르기 (1, 10, 11번)
+    const wordQ = (w, lo, hi) => () => { const n = R(lo, hi), s = w === '이상' ? `${J(n, '과', '와')} 같거나 큰 수` : `${n}보다 큰 수`;
+      return mk(`「${J(s, '을', '를')} ${n} □인 수라고 해요.」\n□ 안에 알맞은 말은 어느 것일까요?`, w, WORDS.filter(v => v !== w), `${J(s, '을', '를')} ${n} ${w}인 수라고 해요.`); };
+    // □ 안에 알맞은 설명 고르기 (2, 12번)
+    const phraseQ = (w, lo, hi) => () => { const n = R(lo, hi), P = { 이상: `${J(n, '과', '와')} 같거나 큰`, 이하: `${J(n, '과', '와')} 같거나 작은`, 초과: `${n}보다 큰`, 미만: `${n}보다 작은` };
+      return mk(`「□ 수를 ${n} ${w}인 수라고 해요.」\n□ 안에 알맞은 말은 어느 것일까요?`, P[w], WORDS.filter(v => v !== w).map(v => P[v]), `${P[w]} 수를 ${n} ${w}인 수라고 해요.`); };
+
+    // 수직선 그림을 글로: ● = 그 수를 포함, ○ = 포함하지 않음
+    const NOTE = '(●은 색칠한 점, ○은 색칠하지 않은 점이에요.)';
+    const SYM = { 이상: '●', 이하: '●', 초과: '○', 미만: '○' }, DIR = { 이상: '오른쪽', 초과: '오른쪽', 이하: '왼쪽', 미만: '왼쪽' };
+    const ray = (k, sym, dir) => `${k}에 ${sym}을 찍고 ${dir}으로 선을 그어요.`;
+    const why = (k, w) => `${k} ${w}인 수는 ${J(k, '을', '를')} ${SYM[w] === '●' ? '포함하므로 ●을' : '포함하지 않으므로 ○을'} 찍고, ${k}보다 ${DIR[w] === '오른쪽' ? '큰 쪽인 오른쪽' : '작은 쪽인 왼쪽'}으로 선을 그어요.`;
+    const lineQ = (w, lo, hi) => () => { const k = R(lo, hi), all = ['●', '○'].flatMap(s => ['오른쪽', '왼쪽'].map(d => [s, d]));
+      return mk(`「${k} ${w}인 수」를 수직선에 나타내려고 해요. 바르게 나타내는 방법은 어느 것일까요?\n${NOTE}`, ray(k, SYM[w], DIR[w]),
+        all.filter(([s, d]) => s !== SYM[w] || d !== DIR[w]).map(([s, d]) => ray(k, s, d)), why(k, w)); };
+    // 두 수 사이의 범위를 수직선에 나타내기 (21, 22번)
+    const seg = (l, h, s1, s2) => s1 === s2 ? `${J(l, '과', '와')} ${h}에 각각 ${s1}을 찍고, 두 점 사이에 선을 그어요.` : `${l}에 ${s1}을, ${h}에 ${s2}을 찍고, 두 점 사이에 선을 그어요.`;
+    const segQ = (lows, highs) => () => { const l = R(11, 90), h = l + R(3, 6), lw = pick(lows), hw = pick(highs), s1 = SYM[lw], s2 = SYM[hw];
+      const others = [['●', '●'], ['●', '○'], ['○', '●'], ['○', '○']].filter(([a, b]) => a !== s1 || b !== s2).map(([a, b]) => seg(l, h, a, b));
+      return mk(`「${l} ${lw} ${h} ${hw}인 수」를 수직선에 나타내려고 해요. 바르게 나타내는 방법은 어느 것일까요?\n${NOTE}`, seg(l, h, s1, s2),
+        shuffle([...others, `${J(l, '과', '와')} ${h}에 각각 ${s1}을 찍고, ${l}의 왼쪽과 ${h}의 오른쪽으로 선을 그어요.`]),
+        `수의 범위를 나타낼 때 이상과 이하는 ●으로, 초과와 미만은 ○으로 나타내요. ${l} ${lw} ${h} ${hw}인 수는 ${l}에 ${s1}, ${h}에 ${s2}을 찍고 그 사이에 선을 그어요.`); };
+
+    // 올림·버림 (23~27번). P = 나타낼 자리(10, 100), len = 자리 수
+    const PN = { 10: '십', 100: '백', 1000: '천' };
+    const roundQ = (len, P, up) => () => { const ds = range(1, len).map(i => i === 1 ? R(1, 8) : R(1, 9)), n = +ds.join('');
+      const fl = (v, p) => Math.floor(v / p) * p, ce = (v, p) => Math.ceil(v / p) * p, ans = up ? ce(n, P) : fl(n, P), first = up ? fl(n, P) : ce(n, P);
+      const rest = [fl(n, P / 10), ce(n, P / 10), fl(n, P * 10), ce(n, P * 10), up ? ans + P : ans - P, up ? first - P : first + P].filter(v => v !== n && v > 0);
+      const q = len === 4 || P === 10 ? `${J(n, '을', '를')} ${up ? '올림' : '버림'}하여 ${PN[P]}의 자리까지 나타낸 수는 어느 것일까요?` : `다음 수를 ${up ? '올림' : '버림'}하여 ${PN[P]}의 자리까지 나타낸 수는 어느 것일까요?\n${n}`;
+      return mk(q, ans, [first, ...shuffle(rest)], `${PN[P]}의 자리 아래 수를 ${up ? '올려서' : '버려서'} 나타내요. ${n} → ${ans}`); };
+
+    const T = {
+      1: wordQ('이상', 5, 99),
+      2: phraseQ('이상', 5, 99),
+      3: () => { const k = R(10, 50), ans = Math.random() < 0.4 ? k : k + R(1, 9);
+        return mk(`다음 중 ${k} 이상인 수는 어느 것일까요?`, ans, sample(range(k - 9, k - 1), 3), `${k} 이상인 수는 ${J(k, '과', '와')} 같거나 큰 수예요. 그래서 ${k} 이상인 수는 ${Y(ans)}.`); },
+      4: () => { const k = R(6, 40), x = pick([I(k), M(k - 1)]);
+        return mk(`다음 중 ${k} 이하인 수는 어느 것일까요?`, x.t, [M(k), D(k), D(k + 1), I(k + 1)].map(v => v.t), `${k} 이하인 수는 ${J(k, '과', '와')} 같거나 작은 수예요. ${jx(x.t, '은', '는')} ${rel(x, k)}. 나머지는 모두 ${k}보다 커요.`); },
+      5: () => { const k = R(5, 40), x = pick([D(k - 1), D(k - 1), I(k), M(k - 2)]);
+        return mk(`다음 중 ${k} 이하인 수는 어느 것일까요?`, x.t, [I(k + 1), M(k), D(k), M(k + 2)].map(v => v.t), `${k} 이하인 수는 ${J(k, '과', '와')} 같거나 ${k}보다 작은 수예요. ${jx(x.t, '은', '는')} ${rel(x, k)}. 나머지는 모두 ${k}보다 커요.`); },
+      6: () => { const k = R(10, 40), x = pick([M(k), D(k)]);
+        return mk(`다음 중 ${k} 이하인 수가 아닌 것은 어느 것일까요?`, x.t, [I(k), D(k - R(1, 2)), M(k - R(3, 6))].map(v => v.t), `${k} 이하인 수는 ${J(k, '과', '와')} 같거나 작은 수예요. ${jx(x.t, '은', '는')} ${k}보다 크므로 ${k} 이하인 수가 아니에요.`); },
+      7: lineQ('이상', 5, 30),
+      8: lineQ('이하', 5, 60),
+      9: () => { const [what, k, w, s] = pick([
+          ['지하철을 무료로 이용할 수 있는 나이의 범위', R(60, 70), '이상', k => `나이가 ${k}세 □인 어른은 지하철 요금이 무료예요.`],
+          ['어느 놀이 기구를 탈 수 있는 키의 범위', R(10, 14) * 10, '이상', k => `키가 ${k} cm □인 사람은 이 놀이 기구를 탈 수 있어요.`],
+          ['어느 박물관에서 어린이 요금을 내는 나이의 범위', R(10, 13), '이하', k => `나이가 ${k}세 □인 사람은 어린이 요금을 내요.`],
+          ['비행기에 무료로 실을 수 있는 짐의 무게의 범위', pick([15, 20, 23, 30]), '이하', k => `무게가 ${k} kg □인 짐은 무료로 실을 수 있어요.`]]);
+        return mk(`${J(what, '을', '를')} 수직선에 나타냈더니, ${k}에 ●을 찍고 ${DIR[w]}으로 선을 그은 모양이었어요.\n「${s(k)}」\n□ 안에 알맞은 말은 어느 것일까요?`, w, WORDS.filter(v => v !== w),
+          `수직선에 나타낸 수의 범위는 ${J(k, '과', '와')} 같거나 ${w === '이상' ? '큰' : '작은'} 수예요. 즉, ${s(k).replace('□', w)}`); },
+      10: wordQ('초과', 10, 99),
+      11: wordQ('초과', 10, 99),
+      12: phraseQ('초과', 5, 99),
+      13: () => { const k = R(20, 80), cnt = R(2, 5), inc = Math.random() < 0.8, lows = sample(range(k - 12, k - 1), cnt).sort((a, b) => a - b), highs = sample(range(k + 1, k + 15), inc ? 6 - cnt : 7 - cnt);
+        const ns = [...lows, ...(inc ? [k] : []), ...highs].sort((a, b) => a - b);
+        return mk(`다음 중 ${k} 미만인 수는 모두 몇 개일까요?\n${ns.join('   ')}`, `${cnt}개`, [cnt + 1, ...shuffle([cnt - 1, cnt + 2, cnt - 2, cnt + 3]).filter(v => v >= 1 && v <= 7)].map(v => `${v}개`),
+          `${k} 미만인 수는 ${k}보다 작은 수이므로 ${J(lows.join(', '), '이고', '고')}, 모두 ${cnt}개예요.${inc ? ` ${J(k, '은', '는')} ${k} 미만인 수가 아니에요.` : ''}`); },
+      14: () => { const k = R(10, 40), x = pick([D(k + 1), D(k), M(k), I(k)]);
+        return mk(`다음 중 ${k} 미만인 수가 아닌 것은 어느 것일까요?`, x.t, [I(k - R(3, 6)), M(k - R(1, 3)), D(k - 1)].map(v => v.t),
+          `${k} 미만인 수는 ${k}보다 작은 수예요. ${jx(x.t, '은', '는')} ${x.i ? `${J(k, '과', '와')} 같으므로` : `${k}보다 크므로`} ${k} 미만인 수가 아니에요.`); },
+      15: lineQ('미만', 5, 19),
+      16: lineQ('미만', 20, 60),
+      17: () => { const [q, k, w] = pick([
+          (a => [`어느 영화는 ${a}세 미만 관람 불가예요. 이 영화를 볼 수 없는 나이의 범위를`, a, '미만'])(pick([12, 15, 18, 19])),
+          (h => [`어느 놀이 기구는 키가 ${h} cm 미만인 사람은 탈 수 없어요. 이 놀이 기구를 탈 수 없는 키의 범위를`, h, '미만'])(R(10, 14) * 10),
+          (t => [`어느 다리는 무게가 ${t}톤 초과인 차는 지나갈 수 없어요. 이 다리를 지나갈 수 없는 차의 무게의 범위를`, t, '초과'])(R(5, 30)),
+          (h => [`어느 주차장은 높이가 ${h} m 초과인 차는 들어갈 수 없어요. 이 주차장에 들어갈 수 없는 차의 높이의 범위를`, h, '초과'])(R(2, 4))]);
+        const d = DIR[w], o = d === '왼쪽' ? '오른쪽' : '왼쪽';
+        return mk(`${q} 수직선에 바르게 나타내는 방법은 어느 것일까요?\n${NOTE}`, ray(k, '○', d), [ray(k, '●', d), ...shuffle([ray(k, '○', o), ray(k, '●', o), ray(w === '미만' ? k - 1 : k + 1, '○', d)])],
+          `${k} ${w}${w === '미만' ? '은' : '는'} ${k}보다 ${w === '미만' ? '작은' : '큰'} 수예요. ${J(k, '을', '를')} 포함하지 않으므로 ${k}에 ○을 찍고 ${d}으로 선을 그어요.`); },
+      18: () => { const a = R(10, 80), b = a + R(5, 8), ins = range(a, b - 1), mid = range(a + 1, b - 1), so = v => v.slice().sort((x, y) => x - y).join(', ');
+        const ok = Math.random() < 0.5 ? [a, ...sample(mid, 2)] : sample(ins, 3), two = () => sample(mid, 2);
+        return mk(`${a} 이상 ${b} 미만인 수로만 이루어진 것은 어느 것일까요?`, so(ok), shuffle([[a - 1, ...two()], [...two(), b], [a, pick(mid), b], [...two(), b + 1], [a - 1, a, pick(mid)]]).map(so),
+          `${a} 이상 ${b} 미만인 수는 ${J(a, '과', '와')} 같거나 크고 ${b}보다 작은 수예요. 자연수 중에서는 ${Y(ins.join(', '))}.`); },
+      19: () => { const a = R(10, 90), fl = a + R(1, 3), d = R(1, 9), U = `${fl}.${d}`;
+        const ins = sample([`${a}`, `${a + 1}`, `${a}.${R(1, 9)}`, `${fl}.${d - 1}${pick(['25', '75', '5'])}`], 3), r = Math.random();
+        const [ans, e] = r < 0.6 ? [U, `${a} 이상 ${U} 미만인 수에 ${J(a, '은', '는')} 포함되고 ${J(U, '은', '는')} 포함되지 않아요.`]
+          : r < 0.8 ? [`${U}5`, `${J(`${U}5`, '은', '는')} ${U}보다 크므로 ${a} 이상 ${U} 미만인 수가 아니에요.`]
+          : [`${a - 1}.9`, `${a - 1}.9는 ${a}보다 작으므로 ${a} 이상 ${U} 미만인 수가 아니에요.`];
+        return mk(`다음 중 ${a} 이상 ${U} 미만인 수가 아닌 것은 어느 것일까요?`, ans, ins, e); },
+      20: () => { const a = R(3, 30), b = a + R(1, 2), x = pick([I(b), I(b), M(a), D(a)]);
+        return mk(`다음 중 ${a} 초과 ${b} 이하인 수는 어느 것일까요?`, x.t, [I(a), ...shuffle([M(a - 1), I(a - 2), D(a - 2), M(b), D(b), I(b + 1)])].map(v => v.t),
+          `${a} 초과 ${b} 이하인 수는 ${a}보다 크고 ${J(b, '과', '와')} 같거나 작은 수예요. 초과는 그 수를 포함하지 않고, 이하는 그 수를 포함해요. 그래서 알맞은 수는 ${yx(x.t)}.`); },
+      21: segQ(['초과'], ['미만']),
+      22: segQ(['초과', '이상'], ['미만', '이하']),
+      23: roundQ(4, 100, true),
+      24: roundQ(5, 100, true),
+      25: roundQ(5, 10, true),
+      26: roundQ(4, 100, false),
+      27: roundQ(5, 100, false),
+      28: () => { const t = R(11, 98) * 10, o = R(1, 9), n = t + o, ans = o >= 5 ? t + 10 : t, oth = o >= 5 ? t : t + 10;
+        return mk(`수직선에서 ${J(t, '과', '와')} ${t + 10} 사이를 똑같이 10칸으로 나누었어요. ${J(n, '은', '는')} ${t}에서 오른쪽으로 ${o}칸 간 곳에 있어요.\n${J(n, '을', '를')} 반올림하여 십의 자리까지 나타낸 수는 어느 것일까요?`, ans, [oth, ...shuffle([t + 5, t - 10, t + 20])],
+          o === 5 ? `${J(n, '은', '는')} ${J(t, '과', '와')} ${t + 10}의 한가운데에 있어요. 일의 자리 숫자가 5이면 올리므로 반올림하여 십의 자리까지 나타내면 ${J(ans, '이', '가')} 돼요.`
+            : `${J(n, '은', '는')} ${J(t, '과', '와')} ${t + 10} 중에서 ${ans}에 더 가까우므로 반올림하여 십의 자리까지 나타내면 ${J(ans, '이', '가')} 돼요.`); },
+      29: () => { const [place, things, u] = pick([['목장', ['말', '당나귀', '양', '소', '염소'], '마리'], ['과수원', ['사과나무', '배나무', '감나무', '복숭아나무'], '그루'], ['도서관', ['동화책', '과학책', '역사책', '만화책'], '권'], ['꽃 가게', ['장미', '튤립', '백합', '국화'], '송이']]);
+        const [A, B] = sample(things, 2), x = R(1, 9) * 10 + R(1, 9), y = R(10, 98) * 10 + R(1, 9), fx = x - x % 10, fy = y - y % 10, cx = fx + 10, cy = fy + 10, f = (p, q) => `${A} 약 ${p}${u}, ${B} 약 ${q}${u}`;
+        return mk(`어느 ${place}에 ${J(A, '이', '가')} ${x}${u}, ${J(B, '이', '가')} ${y}${u} 있어요. ${J(A, '과', '와')} ${B}의 수를 각각 올림하여 십의 자리까지 바르게 나타낸 것은 어느 것일까요?`, f(cx, cy),
+          shuffle([f(fx, fy), f(fx, cy), f(cx, fy), f(cx, y - y % 100)]).filter(v => !v.includes(' 약 0')), `올림하여 십의 자리까지 나타내면 ${x} → ${cx}, ${y} → ${cy}이에요. 그래서 ${J(A, '은', '는')} 약 ${cx}${u}, ${J(B, '은', '는')} 약 ${Y(cy + u)}.`); },
+      30: () => { const name = pick(NAMES), item = pick(['가방', '운동화', '이어폰', '시계', '책상', '자전거 헬멧']), [ta, tb] = sample(range(11, 88), 2), hs = shuffle([R(5, 9), R(1, 4)]);
+        const pa = ta * 1000 + hs[0] * 100 + R(0, 9) * 10, pb = tb * 1000 + hs[1] * 100 + R(0, 9) * 10, fl = v => v - v % 1000, f = (p, q) => `A 쇼핑몰: ${p}원, B 쇼핑몰: ${q}원`;
+        return mk(`${J(name, '이가', '가')} 사려는 ${item}의 판매가는 A 쇼핑몰에서 ${pa}원, B 쇼핑몰에서 ${pb}원이에요. 두 쇼핑몰의 판매가를 각각 올림하여 천의 자리까지 바르게 나타낸 것은 어느 것일까요?`, f(fl(pa) + 1000, fl(pb) + 1000),
+          shuffle([f(fl(pa), fl(pb)), f(fl(pa) + 1000, fl(pb)), f(fl(pa), fl(pb) + 1000), f(Math.ceil(pa / 10000) * 10000, Math.ceil(pb / 10000) * 10000)]),
+          `천의 자리 아래 수를 올려서 나타내요. A 쇼핑몰: ${pa} → ${fl(pa) + 1000}(원), B 쇼핑몰: ${pb} → ${fl(pb) + 1000}(원)`); }
+    };
+    const META = { 1: ['이상', 98], 2: ['이상', 98], 3: ['이상', 97], 4: ['이하', 94], 5: ['이하', 96], 6: ['이하', 94], 7: ['이상, 이하를 수직선에 나타내기', 88], 8: ['이상, 이하를 수직선에 나타내기', 88], 9: ['이상, 이하인 수의 실생활 문제 해결하기', 86], 10: ['초과', 98],
+      11: ['초과', 93], 12: ['초과', 97], 13: ['미만', 91], 14: ['미만', 96], 15: ['초과, 미만을 수직선에 나타내기', 89], 16: ['초과, 미만을 수직선에 나타내기', 87], 17: ['초과, 미만인 수의 실생활 문제 해결하기', 79], 18: ['수의 범위에 속하는 수 구하기', 95], 19: ['수의 범위에 속하는 수 구하기', 88], 20: ['수의 범위에 속하는 수 구하기', 89],
+      21: ['수의 범위를 수직선에 나타내기', 90], 22: ['수의 범위를 수직선에 나타내기', 91], 23: ['올림', 90], 24: ['올림', 91], 25: ['올림', 89], 26: ['버림', 86], 27: ['버림', 89], 28: ['반올림', 91], 29: ['올림, 버림, 반올림의 실생활 문제 해결하기', 80], 30: ['올림, 버림, 반올림의 실생활 문제 해결하기', 75] };
+    return C.unit({ unit: '수의 범위와 어림하기', key: '5-2-0', max: 100000, allowDecimal: true, T, META });
+  })(typeof GENCORE !== 'undefined' ? GENCORE : require('./core.js'));
+  if (typeof module !== 'undefined' && module.exports) module.exports = GEN_5_2_1;
+  // 스쿨 go 문제 생성기 — 초5 2학기 2단원 「분수의 곱셈」 (22개정)
+  // 출처: 스쿨플랫 학습지 「초5 [5-2] 02. 분수의 곱셈」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
+  // 분수는 [3/4], 대분수는 1[3/4]처럼 써요. 계산은 분자·분모 정수로 정확히 하고, 답은 기약분수(1보다 크면 대분수)로 나타내요.
+  // 분자·분모에 식이나 빈칸이 들어가는 분수는 그릴 수 없어서 「5분의 (3 × 4)」, 「5분의 ㉠」처럼 읽는 순서대로 써요.
+  const GEN_5_2_2 = (C => {
+    const { R, pick, shuffle, sample, J, Y, mk } = C;
+    const gcd = (a, b) => b ? gcd(b, a % b) : a;
+    const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+    const rp = (e, n) => Array(Math.max(0, n)).fill(e).join('');
+    const F = (n, d) => `[${n}/${d}]`;
+    const M = (w, n, d) => w ? (n ? `${w}[${n}/${d}]` : `${w}`) : `[${n}/${d}]`;   // 대분수 (자연수 부분이 0이면 진분수, 분자가 0이면 자연수)
+    const U = (n, d) => M(Math.floor(n / d), n % d, d);   // n/d를 약분하지 않고 대분수로
+    const S = (n, d) => { const k = gcd(n, d); return U(n / k, d / k); };   // n/d를 기약분수(대분수)로
+    const Ms = t => M(t[0], t[1], t[2]);   // 항 [자연수, 분자, 분모]. 자연수 k는 [k, 0, 1]
+    const imp = t => t[0] * t[2] + t[1];   // 가분수로 고친 분자
+    // 분수는 「7분의 2」처럼 분자로 끝나게 읽으므로 조사는 분자로 정해요
+    const tail = s => { const m = /\[(\d+)\/\d+\]$/.exec(String(s)); return m ? m[1] : String(s); };
+    const jo = (s, a, b) => `${s}${C.hasBat(tail(s)) ? a : b}`;
+    const ye = s => jo(s, '이에요', '예요');
+    const chain = st => st.filter((s, i) => i === 0 || s !== st[i - 1]).join(' = ');
+    const pr = (d, lo = 1) => pick(range(lo, d - 1).filter(n => gcd(n, d) === 1));   // 기약 진분수의 분자
+    const pf = (dlo, dhi, lo = 1) => { const d = R(dlo, dhi); return [0, pr(d, lo), d]; };   // 진분수
+    const mx = (wlo, whi, dlo, dhi) => { const d = R(dlo, dhi); return [R(wlo, whi), pr(d), d]; };   // 대분수
+    const nat = k => [k, 0, 1];
+    // 곱셈: 대분수는 가분수로 고쳐서 곱하고 기약분수로. raw이면 약분하기 전 곱도 풀이에 보여요
+    const P = (ts, raw) => { const n0 = ts.reduce((a, t) => a * imp(t), 1), d0 = ts.reduce((a, t) => a * t[2], 1), g = gcd(n0, d0), N = n0 / g, D = d0 / g;
+      const ex = ts.map(Ms).join(' × '), st = [ex, ts.map(t => t[2] === 1 ? `${t[0]}` : F(imp(t), t[2])).join(' × ')];
+      if (raw) st.push(d0 === 1 ? `${n0}` : F(n0, d0));
+      if (D > 1) st.push(F(N, D));
+      st.push(S(N, D));
+      return { ts, n0, d0, g, N, D, ex, s: S(N, D), why: chain(st) }; };
+    const until = (f, ok) => { for (;;) { const o = f(); if (ok(o)) return o; } };
+    const distinct = (n, f) => { for (;;) { const a = Array.from({ length: n }, f); if (new Set(a.map(o => o.ex)).size === n) return a; } };
+    const notNat = o => o.D > 1;
+    // 값을 고르는 문제: 정답 V/L(기약), 오답은 [분자, 분모] 쌍 (값이 정답과 같으면 빼요)
+    const val = (q, o, extra, e) => { const V = o.N, L = o.D;
+      return mk(q, S(V, L), [...shuffle(extra), ...shuffle([[V + 1, L], [V - 1, L], [V + L, L], [V - L, L], [V + 2, L], [V - 2, L]])].filter(([n, d]) => n > 0 && d > 0 && n * L !== V * d).map(([n, d]) => S(n, d)), e); };
+    const classic = o => { const [a, b] = o.ts; return [a[0] * b[0] * a[2] * b[2] + a[1] * b[1], a[2] * b[2]]; };   // 자연수끼리, 분수끼리 곱한 실수
+    const grid = (a, b, n, e) => [...Array(b - 1).fill(rp('⬜', a)), rp(e, n) + rp('⬜', a - n)].join('\n');   // 가로 a칸, 세로 b칸. 맨 아래 줄 n칸 색칠
+    const ro = n => `${n}${[1, 7, 8].includes(n % 10) || !C.hasBat(n) ? '로' : '으로'}`;   // 2로 / 3으로
+    const fracOf = (d, n) => `${d}분의 ${n}`;
+
+    const mixNat = (wlo, whi, dlo, dhi, klo, khi, raw) => until(() => P([mx(wlo, whi, dlo, dhi), nat(R(klo, khi))], raw), notNat);
+    const pp = (dlo, dhi, raw) => until(() => P([pf(dlo, dhi, 2), pf(dlo, dhi)].sort(() => Math.random() - 0.5), raw), o => o.ts[0][2] !== o.ts[1][2] || o.ts[0][1] !== o.ts[1][1]);
+    const ppCut = () => until(() => pp(4, 12), o => o.g > 1);   // 약분이 되는 진분수의 곱
+    const mm = (whi, dlo, dhi, raw) => P([mx(1, whi, dlo, dhi), mx(1, whi, dlo, dhi)], raw);
+    const mmCut = () => until(() => mm(4, 2, 9), o => o.g > 1 && o.N / o.D < 30);
+    const three = (dlo, dhi, raw) => P([pf(dlo, dhi), pf(dlo, dhi), pf(dlo, dhi)], raw);
+    const unitFill = same => () => { const a = R(3, 7), b = same ? a : pick(range(3, 8).filter(v => v !== a)), n = pr(b, 2), g = gcd(n, a);
+      if (g > 1) return unitFill(same)();
+      const ans = F(n, a * b);
+      return mk(`㉠, ㉡, ㉢에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${F(1, a)} × ${F(n, b)} = (㉡ × ${b})분의 (1 × ㉠) = ㉢`, `${n}, ${a}, ${ans}`,
+        [`1, ${a}, ${F(1, a * b)}`, `${a}, ${n}, ${S(a, n * b)}`, `${n}, ${b}, ${F(n, b * b)}`, `${n}, ${a}, ${F(n, a + b)}`, `${n}, ${a}, ${F(n + 1, a * b)}`, `1, ${n}, ${F(1, n * b)}`],
+        `분자는 분자끼리, 분모는 분모끼리 곱해요. ${F(1, a)} × ${F(n, b)} = (${a} × ${b})분의 (1 × ${n}) = ${jo(ans, '이므로', '이므로')} ㉠ = ${n}, ㉡ = ${a}, ㉢ = ${ye(ans)}.`); };
+    const picCalc = unit => () => { const a = unit ? R(2, 5) : R(3, 6), b = pick(range(2, 5).filter(v => v !== a)), n = unit ? 1 : pr(a, 2);
+      if (gcd(n, b) > 1) return picCalc(unit)();
+      const A = F(n, a), B = F(1, b), pre = `${A} × ${B} = `;
+      return mk(`전체의 ${jo(A, '을', '를')} 다시 똑같이 ${ro(b)} 나눈 것 중의 1(🟪)을 색칠했어요.\n${grid(a, b, n, '🟪')}\n그림을 보고 ${A} × ${jo(B, '을', '를')} 바르게 계산한 것은 어느 것일까요?`,
+        `${pre}(${a} × ${b})분의 (${n} × 1) = ${F(n, a * b)}`,
+        [`${pre}(${a} + ${b})분의 (${n} + 1) = ${F(n + 1, a + b)}`, `${pre}(${a} + ${b})분의 (${n} × 1) = ${F(n, a + b)}`, `${pre}(${a} × ${b})분의 (${n} + 1) = ${F(n + 1, a * b)}`, `${pre}(${a} × 1)분의 (${n} × ${b}) = ${F(n * b, a)}`],
+        `분자는 분자끼리, 분모는 분모끼리 곱해요. 색칠한 부분은 전체 ${a * b}칸 중 ${n}칸이므로 ${A} × ${B} = ${ye(F(n, a * b))}.`); };
+
+    const T = {
+      1: () => { const [d, n, k] = until(() => { const d = R(3, 9); return [d, pr(d), R(3, 7)]; }, ([d, n, k]) => n * k > d && (n * k) % d !== 0), A = F(n, d), s = S(n * k, d), f = v => `${v}, ${n * k}, ${s}`;
+        return mk(`□ 안에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${Array(k).fill(A).join(' + ')}\n= ${A} × □ = ${d}분의 □ = □`, f(k), shuffle([k - 1, k + 1, k - 2, k + 2, k + 3]).map(f),
+          `${jo(A, '을', '를')} ${k}번 더한 것이므로 ${A} × ${k} = ${ye(chain([F(n * k, d), s]))}.`); },
+      2: () => { const d = R(4, 9), n = pr(d, 2), k = until(() => R(2, 5), v => v !== n && v < d && (n * v) % d !== 0), A = F(n, d), s = S(n * k, d), kind = R(0, 2), add = m => Array(m).fill(A).join(' + ');
+        const ans = [`${F(k, d)} × ${n}`, s, add(k)][kind];
+        const tip = [`${F(k, d)} × ${n}도 ${chain([F(k * n, d), s])}이므로 계산 결과가 같아요.`, `그래서 계산 결과가 같은 것은 ${ye(s)}.`, `${jo(A, '을', '를')} ${k}번 더한 것과도 같아요.`][kind];
+        return mk(`${A} × ${J(k, '과', '와')} 계산 결과가 같은 것은 어느 것일까요?`, ans,
+          shuffle([`${k}${A}`, `(${d} × ${k})분의 (${n} × ${k})`, add(k - 1), add(k + 1), `${A} + ${k}`, S(n * k + d, d), S(n * (k + 1), d), `${F(k, d)} × ${n + 1}`]),
+          `${A} × ${k} = ${ye(chain([F(n * k, d), s]))}. ${tip}`); },
+      3: () => { const d = R(3, 9), n = pr(d), k = until(() => R(2, 5), v => !(v === 2 && n === 2)), A = F(n, d), adds = Array(k).fill(n).join(' + '), ok = [`${d}분의 (${n} × ${k})`, `${d}분의 (${adds})`];
+        return mk(`${A}의 ${k}배와 같은 것은 어느 것일까요?`, pick(ok),
+          shuffle([`${A} + ${k}`, `(${d} × ${k})분의 ${n}`, `(${d} × ${k})분의 (${n} × ${k})`, `${d}분의 (${n} + ${k})`, `(${Array(k).fill(d).join(' + ')})분의 (${adds})`]),
+          `${A}의 ${k}배는 ${A} × ${Y(k)}. 분모는 그대로 두고 분자에만 ${J(k, '을', '를')} 곱하므로 ${ok[0]} = ${ok[1]} = ${ye(chain([F(n * k, d), S(n * k, d)]))}.`); },
+      4: () => { const o = mixNat(2, 5, 3, 9, 2, 9, true), [w, n, d] = o.ts[0], k = o.ts[1][0];
+        return val(`다음을 계산한 값은 어느 것일까요?\n${o.ex}`, o, [[w * k * d + n, d], [w * d + n * k, d], [w * k * d + n * k + d, d]], `대분수를 가분수로 고쳐서 계산해요. ${ye(o.why)}.`); },
+      5: () => { const o = until(() => mixNat(1, 3, 4, 9, 2, 12), v => gcd(v.ts[1][0], v.ts[0][2]) > 1), [w, n, d] = o.ts[0], k = o.ts[1][0], im = imp(o.ts[0]), c = 10 * w + n, pre = `${o.ex} = `;
+        const wrong = [pre + chain([F(im, d * k), S(im, d * k)]), pre + M(w * k, n, d), `${pre}${F(im, d)} × ${k} = ${S(im * k + d, d)}`];
+        if (c !== im) wrong.push(`${pre}${F(c, d)} × ${k} = ${S(c * k, d)}`);
+        return mk(`${jo(o.ex, '을', '를')} 바르게 계산한 것은 어느 것일까요?`, `${pre}${F(im, d)} × ${k} = ${o.s}`, shuffle(wrong), `대분수를 가분수로 고친 다음 분자에 자연수를 곱해요. ${ye(o.why)}.`); },
+      6: () => { const os = distinct(4, () => mixNat(1, 4, 3, 8, 2, 11)), ok = os[0];
+        const bad = o => { const [w, n, d] = o.ts[0], k = o.ts[1][0]; return `${o.ex} = ${pick([M(w * k, n, d), S(w * d + n * k, d), S(o.N + o.D, o.D), M(w * k, n, d)])}`; };
+        return mk('다음 중 바르게 계산한 것은 어느 것일까요?', `${ok.ex} = ${ok.s}`, os.slice(1).map(bad), `대분수를 가분수로 고쳐서 계산해요. ${ye(ok.why)}.`); },
+      7: () => { const o = until(() => P([nat(R(2, 9)), pf(3, 9, 2)], true), notNat), k = o.ts[0][0], [, n, d] = o.ts[1], pre = `${o.ex} = `, line = (a, b) => pre + chain([F(a, b), S(a, b)]);
+        return mk(`다음 중 ${jo(o.ex, '을', '를')} 바르게 계산한 것은 어느 것일까요?`, line(k * n, d),
+          shuffle([[n, k * d], [k + n, k + d], [n, k + d], [k + n, d]].filter(([a, b]) => a * d !== k * n * b)).map(([a, b]) => line(a, b)),
+          `자연수와 진분수의 곱은 분모는 그대로 두고 자연수를 분자에 곱해요. ${ye(o.why)}.`); },
+      8: () => { const os = distinct(4, () => { const d = R(3, 9), m = R(2, 5), n = pr(d, 2); return { d, m, n, ex: `${d * m} × ${F(n, d)}` }; }), bad = os[0], v = bad.m * bad.n;
+        return mk('다음 중 잘못 계산한 것은 어느 것일까요?', `${bad.ex} = ${pick([v + bad.m, v - bad.m, v + bad.n, v + 2])}`, os.slice(1).map(o => `${o.ex} = ${o.m * o.n}`),
+          `자연수와 분모를 약분하여 계산해요. ${bad.ex} = ${bad.m} × ${bad.n} = ${Y(v)}.`); },
+      9: () => { const d = R(4, 6), m = R(2, 5), N = d * m, [a1, a2, a3] = sample(range(1, d - 1), 3), f = a => F(a, d), kind = R(0, 1);
+        const of = (a, v) => `${N}의 ${jo(f(a), '은', '는')} ${Y(v)}.`, by = (a, v) => `${N} × ${jo(f(a), '은', '는')} ${Y(v)}.`, cmp = (a, w) => `${N} × ${jo(f(a), '은', '는')} ${N}보다 ${w}.`;
+        const ans = kind ? of(a2, m * a2 + m) : cmp(a1, '커요'), tr = kind ? [of(a1, m * a1), by(a3, m * a3), cmp(a1, '작아요')] : [of(a2, m * a2), by(a3, m * a3), of(a1, m * a1)];
+        return mk(`0부터 ${N}까지를 똑같이 ${d}칸으로 나눈 띠예요. (한 칸의 크기는 ${m})\n0 ${rp('🟨', d)} ${N}\n띠를 보고 잘못 설명한 것은 어느 것일까요?`, ans, tr,
+          kind ? `${N}의 ${jo(f(a2), '은', '는')} ${m}씩 ${a2}칸이므로 ${N} × ${f(a2)} = ${Y(m * a2)}.` : `${N} × ${f(a1)} = ${m * a1}이므로 ${N}보다 작아요. 자연수에 진분수를 곱하면 처음 수보다 작아져요.`); },
+      10: () => { const k = R(2, 5), t = until(() => mx(1, 3, 3, 9), v => gcd(k, v[2]) === 1), d = t[2], im = imp(t), f = (i, p) => `${i}, ${p}, ${Math.floor(p / d)}, ${p % d}`;
+        return mk(`㉠, ㉡, ㉢, ㉣에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${k} × ${Ms(t)} = ${k} × ${fracOf(d, '㉠')} = ${fracOf(d, '㉡')} = ㉢와 ${fracOf(d, '㉣')}`, f(im, k * im),
+          shuffle([f(im - 1, k * (im - 1)), f(im, k + im), f(im - 1, k + im - 1), f(im + 1, k * (im + 1)), f(t[0] * d, k * t[0] * d)]),
+          `${k} × ${Ms(t)} = ${k} × ${F(im, d)} = ${F(k * im, d)} = ${jo(U(k * im, d), '이므로', '이므로')} ㉠ = ${im}, ㉡ = ${k * im}, ㉢ = ${Math.floor(k * im / d)}, ㉣ = ${Y(k * im % d)}.`); },
+      11: () => { const k = R(2, 6), t = until(() => mx(1, 3, 3, 9), v => gcd(k, v[2]) === 1), o = P([nat(k), t], true);
+        return mk(`(자연수) × (대분수)의 계산에 대한 설명이에요. □ 안에 공통으로 들어갈 말은 어느 것일까요?\n예: ${o.ex}\n· 대분수는 □로 고쳐서 계산해요.\n· 계산 결과가 □이면 대분수로 고쳐요.`, '가분수',
+          sample(['진분수', '대분수', '기약분수', '단위분수', '자연수'], 3), `대분수는 가분수로 고쳐서 계산하고, 계산 결과가 가분수이면 대분수로 고쳐요. ${ye(o.why)}.`); },
+      12: () => { const os = distinct(4, () => { const [a, b] = sample(range(2, 9), 2); return { a, b, ex: `${F(1, a)} × ${F(1, b)}` }; }), bad = os[0];
+        return mk('다음 중 잘못 계산한 것은 어느 것일까요?', `${bad.ex} = ${F(1, pick([bad.a + bad.b, bad.a + bad.b, Math.max(bad.a, bad.b), bad.a * bad.b + 1]))}`, os.slice(1).map(o => `${o.ex} = ${F(1, o.a * o.b)}`),
+          `단위분수끼리의 곱은 분자는 1이고 분모는 두 분모의 곱이에요. ${bad.ex} = ${ye(F(1, bad.a * bad.b))}.`); },
+      13: () => { const a = R(2, 6), b = R(2, 6), f = (x, y) => `${F(1, x)} × ${F(1, y)}`;
+        return mk(`한 변의 길이가 1인 정사각형의 가로를 ${a}칸, 세로를 ${b}칸으로 똑같이 나누고 한 칸(🟩)만 색칠했어요.\n${grid(a, b, 1, '🟩')}\n색칠한 부분을 곱셈식으로 바르게 나타낸 것은 어느 것일까요?`, f(a, b),
+          shuffle([[a - 1, b], [a, b - 1], [a + 1, b], [a, b + 1], [a + 1, b + 1], [a, a], [b, b], [2, a + b]]).filter(([x, y]) => x >= 2 && y >= 2 && x * y !== a * b).map(([x, y]) => f(x, y)),
+          `색칠한 부분은 가로가 ${F(1, a)}, 세로가 ${F(1, b)}이므로 ${f(a, b)} = ${ye(F(1, a * b))}.`); },
+      14: picCalc(true),
+      15: picCalc(false),
+      16: unitFill(true),
+      17: unitFill(false),
+      18: () => { const o = pp(3, 9, true), [[, n1, d1], [, n2, d2]] = o.ts;
+        return val(`다음을 계산하면 얼마일까요?\n${o.ex}`, o, [[n1 * d2, d1 * n2], [n2, d1], [n1, d2], [n1 + n2, d1 + d2]], `분자는 분자끼리, 분모는 분모끼리 곱해요. ${ye(o.why)}.`); },
+      19: () => { const os = distinct(4, ppCut), bad = os[0];
+        return mk('다음 중 계산이 틀린 것은 어느 것일까요?', `${bad.ex} = ${S(pick([bad.N + 1, bad.N - 1].filter(v => v > 0)), bad.D)}`, os.slice(1).map(o => `${o.ex} = ${o.s}`), `약분하여 계산하면 ${ye(bad.why)}.`); },
+      20: () => { const os = distinct(4, () => pp(3, 9)), ok = os[0], q = o => o.ts.map(t => [t[1], t[2]]);
+        const ways = sample([(n1, d1, n2, d2) => `(${d1} × ${d2})분의 (${n1} + ${n2})`, (n1, d1, n2, d2) => `(${d1} + ${d2})분의 (${n1} + ${n2})`, (n1, d1, n2, d2) => `(${d1} × ${n2})분의 (${n1} × ${d2})`, (n1, d1, n2, d2) => `(${d1} + ${d2})분의 (${n1} × ${n2})`], 3);
+        const [[n1, d1], [n2, d2]] = q(ok), right = `(${d1} × ${d2})분의 (${n1} × ${n2})`;
+        return mk('다음 중 진분수의 곱셈 방법을 바르게 나타낸 것은 어느 것일까요?', `${ok.ex} = ${right}`, os.slice(1).map((o, i) => { const [[a, b], [c, e]] = q(o); return `${o.ex} = ${ways[i](a, b, c, e)}`; }),
+          `진분수의 곱셈은 분모는 분모끼리, 분자는 분자끼리 곱해요. ${ok.ex} = ${right} = ${ye(chain([F(ok.n0, ok.d0), ok.s]))}.`); },
+      21: () => { const o = until(() => three(2, 6, true), v => v.ts.filter(t => t[1] === 1).length >= 1), [a, b, c] = o.ts, pair = (x, y) => [x[1] * y[1], x[2] * y[2]];
+        return val(`다음을 계산한 값은 어느 것일까요?\n${o.ex}`, o, [pair(a, b), pair(b, c), [o.n0, o.D], [a[1] + b[1] + c[1], a[2] + b[2] + c[2]], [o.N, o.D * 2]], `분자는 분자끼리, 분모는 분모끼리 곱해요. ${ye(o.why)}.`); },
+      22: () => { const os = until(() => distinct(3, () => until(() => three(2, 9), v => v.g > 1 && v.D <= 100)), a => new Set(a.map(o => o.s)).size === 3);
+        const lab = ['가', '나', '다'], mark = ['㉠', '㉡', '㉢'], p = shuffle([0, 1, 2]), res = []; p.forEach((pos, i) => { res[pos] = os[i].s; });
+        const f = q => lab.map((l, i) => `${l}-${mark[q[i]]}`).join(', '), all = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+        return mk(`계산 결과를 찾아 바르게 이은 것은 어느 것일까요?\n${os.map((o, i) => `${lab[i]}: ${o.ex}`).join('\n')}\n${res.map((s, i) => `${mark[i]} ${s}`).join('   ')}`, f(p), shuffle(all.map(f)),
+          `약분하여 계산하면 ${ye(os.map((o, i) => `${lab[i]}: ${o.ex} = ${o.s}`).join(', '))}.`); },
+      23: () => { const o = until(() => three(5, 17), v => v.g > 1 && v.D <= 150 && new Set(v.ts.map(t => t[2])).size === 3), [a, b, c] = o.ts, pair = (x, y) => [x[1] * y[1], x[2] * y[2]];
+        return val(`세 분수의 곱은 얼마일까요?\n${o.ts.map(Ms).join('     ')}`, o, [pair(a, b), pair(b, c), pair(a, c), [o.N * 2, o.D]], `세 분수를 곱할 때 약분하여 계산해요. ${ye(o.why)}.`); },
+      24: () => { const o = until(() => mm(2, 3, 7, true), v => v.ts[0][2] !== v.ts[1][2] && v.D > 1), [x, y] = o.ts;
+        return val(`㉮에 알맞은 수는 어느 것일까요?\n${o.ex} = ${fracOf(x[2], '□')} × ${fracOf(y[2], '□')} = ${fracOf(o.d0, '□')} = ㉮`, o, [classic(o), [(x[0] + y[0]) * o.d0 + x[1] * y[1], o.d0], [x[0] * y[0] * o.d0 + x[1] * y[2] + y[1] * x[2], o.d0]],
+          `대분수를 가분수로 고쳐서 계산해요. ${ye(o.why)}.`); },
+      25: () => { const os = distinct(4, mmCut), ok = os[0], bad = o => `${o.ex} = ${S(...pick([classic(o), classic(o), [o.N + o.D, o.D], [o.N > o.D ? o.N - o.D : o.N + 2 * o.D, o.D]]))}`;
+        return mk('다음 중 계산이 옳은 것은 어느 것일까요?', `${ok.ex} = ${ok.s}`, os.slice(1).map(bad), `대분수를 가분수로 고친 다음 약분하여 계산해요. ${ye(ok.why)}.`); },
+      26: () => { const o = until(mmCut, v => v.ts[0][0] <= 3 && v.ts[1][0] <= 3), [x, y] = o.ts;
+        return val(`다음을 바르게 계산한 값은 어느 것일까요?\n${o.ex}`, o, [classic(o), [x[0] * y[0] * o.d0 + x[1] * y[2] + y[1] * x[2], o.d0], [(x[0] + y[0]) * o.d0 + x[1] * y[1], o.d0]], `대분수를 가분수로 고친 다음 약분하여 계산해요. ${ye(o.why)}.`); },
+      27: () => { const k = R(2, 6), o = until(() => P([mx(1, 3, 2, 6), mx(1, 3, 2, 6), nat(k)]), v => v.ts[0][2] !== v.ts[1][2]), [x, y] = o.ts, two = P([x, y]), cl = classic(two);
+        return val(`다음을 계산한 값은 어느 것일까요?\n${o.ex}`, o, [[two.N, two.D], [cl[0] * k, cl[1]], [imp(x) * k, x[2]], [x[0] * y[0] * k * o.d0 + x[1] * y[1], o.d0]], `대분수를 가분수로 고쳐서 차례로 곱해요. ${ye(o.why)}.`); },
+      28: () => { const k = R(2, 9), x = mx(1, 2, 3, 9), c = R(2, 9), o = P([x, [0, 1, c], nat(k)]);
+        return val(`다음을 계산한 값은 어느 것일까요?\n${o.ex}`, o, [[imp(x), x[2] * c], [imp(x) * k, x[2]], [k, x[2] * c], [x[0] * x[2] * c * k + x[1] * k, x[2] * c]], `대분수를 가분수로 고친 다음 분자는 분자끼리, 분모는 분모끼리 곱해요. ${ye(o.why)}.`); },
+      29: () => { for (;;) { const k = R(2, 5), [b, d] = sample(range(2, 6), 2), a = pr(b), c = pr(d), L = b * d / gcd(b, d), x = a * L / b - c * L / d, e = R(2, 4), t = mx(1, 3, 2, 5), im = imp(t), f = t[2];
+        if (x <= 0) continue;
+        const o = { N: (k * L + x) * im, D: L * e * f }, g = gcd(o.N, o.D); o.N /= g; o.D /= g;
+        if (o.D > 120 || o.D === 1) continue;
+        const mid = S(x, L), inn = F(k * L + x, L);
+        return val(`다음을 계산한 값은 어느 것일까요?\n{${k} + (${F(a, b)} - ${F(c, d)})} × ${F(1, e)} × ${Ms(t)}`, o, [[x * im, L * e * f], [k * L + x, L], [(k * L + x) * im, L * f], [(k * L + x), L * e], [(k * L + a * L / b + c * L / d) * im, L * e * f]],
+          `괄호 안을 먼저 계산해요. ${F(a, b)} - ${F(c, d)} = ${chain([`${F(a * L / b, L)} - ${F(c * L / d, L)}`, F(x, L), mid])}이고 ${k} + ${mid} = ${jo(inn, '이므로', '이므로')} ${inn} × ${F(1, e)} × ${F(im, f)} = ${ye(chain([F(o.N, o.D), S(o.N, o.D)]))}.`); } },
+      30: () => { const w = R(1, 2), d = pick([2, 3, 4, 5, 6, 10, 12, 15, 20, 30]), n = pr(d), m = n * 60 / d, t = [w, n, d], tot = w * 60 + m, f = (h, v) => `${h}시간 ${v}분`;
+        return mk(`${Ms(t)}시간은 몇 시간 몇 분일까요?`, f(w, m),
+          shuffle([[w === 1 ? 3 : 1, m], [w, n], [w, m + 10], [w, m - 10], [w, m + 20], [w, m - 20], [w + 1, m], [w, d]].filter(([h, v]) => v > 0 && v < 60)).map(([h, v]) => f(h, v)),
+          `1시간은 60분이므로 ${Ms(t)} × 60 = ${F(imp(t), d)} × 60 = ${tot}(분)이에요. ${tot} ÷ 60 = ${w} … ${m}이므로 ${ye(f(w, m))}.`); }
+    };
+    const A1 = '(진분수)×(자연수) 알아보기', A2 = '(대분수)×(자연수) 알아보기', A3 = '(자연수)×(진분수) 알아보기', A4 = '(자연수)×(대분수) 알아보기', B1 = '(단위분수)×(단위분수) 알아보기', B2 = '(단위분수)×(진분수)',
+      B3 = '(진분수)×(진분수) 알아보기', D = '세 분수의 곱셈', E = '(대분수)×(대분수) 알아보기', G = '여러 가지 분수의 곱셈';
+    const META = { 1: [A1, 94], 2: [A1, 81], 3: [A1, 87], 4: [A2, 88], 5: [A2, 86], 6: [A2, 79], 7: [A3, 93], 8: [A3, 88], 9: [A3, 86], 10: [A4, 90],
+      11: [A4, 93], 12: [B1, 94], 13: [B1, 86], 14: [B1, 96], 15: [B2, 94], 16: [B2, 89], 17: [B2, 88], 18: [B3, 93], 19: [B3, 81], 20: [B3, 89],
+      21: [D, 92], 22: [D, 86], 23: [D, 85], 24: [E, 88], 25: [E, 71], 26: [E, 85], 27: [G, 83], 28: [G, 85], 29: [G, 73], 30: ['시간 문제 해결하기', 82] };
+    return C.unit({ unit: '분수의 곱셈', key: '5-2-1', max: 200, T, META });
+  })(typeof GENCORE !== 'undefined' ? GENCORE : require('./core.js'));
+  if (typeof module !== 'undefined' && module.exports) module.exports = GEN_5_2_2;
+  // 스쿨 go 문제 생성기 — 초5 2학기 3단원 「합동과 대칭」 (22개정)
+  // 출처: 스쿨플랫 학습지 「초5 [5-2] 03. 합동과 대칭」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
+  // 원본은 거의 모두 그림 문제라서, 그림을 꼭짓점 이름·대응점·변의 길이·각의 크기·모눈 칸 수를 적은 말로 풀어 썼어요.
+  // 꼭짓점 이름(ㄱ 기역, ㄴ 니은 …)은 모두 받침이 있어서 뒤에 「이/은/과/을」을 그대로 붙였어요. 「°」는 '도', 「cm」는 '센티미터'로 읽어 받침이 없어요.
+  const GEN_5_2_3 = (C => {
+    const { R, pick, shuffle, sample, J, Y, NAMES, mk } = C;
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    const sum = arr => arr.reduce((s, v) => s + v, 0);
+    const md = (x, n) => ((x % n) + n) % n;
+    const LET = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊ', GA = ['가', '나', '다', '라'];
+    const NAME = { 3: '삼각형', 4: '사각형', 5: '오각형', 6: '육각형', 8: '팔각형' };
+    const seg = (V, i, j) => V[Math.min(i, j)] + V[Math.max(i, j)];           // 두 점을 이름 순서대로
+    const side = (V, i) => seg(V, md(i, V.length), md(i + 1, V.length));       // i번째 변
+    const ang = (V, i, f = x => x) => { const n = V.length; return V[f(md(i - 1, n))] + V[f(md(i, n))] + V[f(md(i + 1, n))]; };   // i번째 꼭짓점의 각
+    const pts = arr => arr.map(v => `점 ${v}`);
+    const cm = v => `${v} cm`, deg = v => `${v}°`;
+    const EN = l => l + ('LMNR'.includes(l) ? '은' : '는');   // 알파벳 이름(엘, 엠, 엔, 알)의 받침
+    const OPP = { 왼쪽: '오른쪽', 오른쪽: '왼쪽', 위쪽: '아래쪽', 아래쪽: '위쪽' };
+
+    // 합동인 두 다각형: V의 i번째 꼭짓점 ↔ W의 m(i)번째 꼭짓점
+    const cong = n => { const V = LET.slice(0, n), W = LET.slice(n, 2 * n); let s, d; do { s = R(0, n - 1); d = pick([1, -1]); } while (s === 0 && d === 1);
+      const m = i => md(s + d * i, n);
+      return { V, W, m, head: `${NAME[n]} ${V}과 ${NAME[n]} ${W}은 서로 합동이고, 점 ${V.split('').join(', ')}의 대응점은 차례로 점 ${range(0, n - 1).map(i => W[m(i)]).join(', ')}이에요.` }; };
+    // 5·6: 대응변의 길이
+    const congSide = (n, lo, hi) => () => { const { V, W, m, head } = cong(n), L = sample(range(lo, hi), n), t = R(0, n - 1), rest = shuffle(range(0, n - 1).filter(i => i !== t));
+      const g1 = rest.slice(0, n - 2).sort((a, b) => a - b), g2 = [t, rest[n - 2]], s2 = i => seg(W, m(i), m(md(i + 1, n)));
+      return mk(`${head}\n${g1.map(i => `변 ${side(V, i)} ${cm(L[i])}`).join(', ')}\n${shuffle(g2).map(i => `변 ${s2(i)} ${cm(L[i])}`).join(', ')}\n변 ${side(V, t)}의 길이는 몇 cm일까요?`, cm(L[t]),
+        [...shuffle(range(0, n - 1).filter(i => i !== t).map(i => L[i])), L[t] + 1, L[t] - 1].map(cm), `변 ${side(V, t)}의 대응변은 변 ${s2(t)}이에요. 합동인 도형에서 대응변의 길이는 서로 같으므로 (변 ${side(V, t)}) = (변 ${s2(t)}) = ${cm(L[t])}`); };
+    // 꼭짓점을 지나는 대칭축이 있는 선대칭도형: p번째 꼭짓점이 대칭축 위, i번째 꼭짓점 ↔ (2p − i)번째 꼭짓점
+    const lineSym = n => { const V = LET.slice(0, n), p = R(0, n - 1), f = i => md(2 * p - i, n), h = Math.floor((n - 1) / 2);
+      const pairs = range(1, h).map(k => `점 ${V[md(p + k, n)]}과 점 ${V[md(p - k, n)]}`).join(', ');
+      const axis = n % 2 ? `점 ${V[p]}과 변 ${side(V, p + h)}의 한가운데 점을 지나는 직선` : `점 ${V[p]}과 점 ${V[md(p + n / 2, n)]}을 지나는 직선`;
+      return { V, p, f, n, head: `선대칭도형인 ${NAME[n]} ${V}이 있어요. 대칭축은 ${axis}이고, 대칭축을 따라 접으면 ${pairs}이 겹쳐요.` }; };
+    // 점대칭도형: i번째 꼭짓점 ↔ (i + n/2)번째 꼭짓점
+    const pointSym = n => { const V = LET.slice(0, n), O = LET[n], f = i => md(i + n / 2, n);
+      return { V, O, f, n, head: `점 ${O}을 대칭의 중심으로 하는 점대칭도형인 ${NAME[n]} ${V}이 있어요. 점 ${V.slice(0, n / 2).split('').join(', ')}의 대응점은 차례로 점 ${V.slice(n / 2).split('').join(', ')}이에요.` }; };
+
+    const T = {
+      1: () => { let a, b, c; do { [a, b, c] = sample(range(3, 12), 3).sort((x, y) => x - y); } while (a + b <= c);
+        const ok = `세 변의 길이가 ${cm(a)}, ${cm(b)}, ${cm(c)}인 삼각형`;
+        return mk('다음 중 어느 한 직선으로 잘라도 잘린 두 도형이 서로 합동이 되지 않는 것은 어느 것일까요?', ok, sample(['정삼각형', '정사각형', '직사각형', '원', '정육각형', '마름모', '평행사변형', '정오각형', '이등변삼각형'], 3),
+          `${J(ok, '은', '는')} 세 변의 길이가 모두 달라서 어떻게 잘라도 잘린 두 도형이 완전히 겹치지 않아요. 나머지 도형은 알맞은 직선으로 자르면 합동인 두 도형이 돼요.`); },
+      2: () => { const w = R(7, 15), c = R(1, Math.floor((w - 1) / 2));
+        const YES = ['원을 지름을 따라 자른 것', '평행사변형을 한 대각선을 따라 자른 것', '직사각형을 한 대각선을 따라 자른 것', '정오각형을 한 꼭짓점과 마주 보는 변의 한가운데를 잇는 선을 따라 자른 것', '정사각형을 마주 보는 두 변의 한가운데를 잇는 선을 따라 자른 것', '정육각형을 마주 보는 두 꼭짓점을 잇는 선을 따라 자른 것', '마름모를 한 대각선을 따라 자른 것'];
+        const NO = [`가로가 ${cm(w)}인 직사각형을 세로로 잘라 가로가 ${cm(c)}, ${cm(w - c)}인 두 직사각형으로 나눈 것`, '원을 중심을 지나지 않는 직선을 따라 자른 것', '정삼각형을 한 변과 평행한 선을 따라 잘라 삼각형과 사다리꼴로 나눈 것', '정사각형을 잘라 삼각형과 오각형으로 나눈 것'];
+        const k = R(2, 3), items = shuffle([...sample(YES, k).map(d => [d, 1]), ...sample(NO, 4 - k).map(d => [d, 0])]), lab = f => GA.filter((g, i) => f(i)).join(', ');
+        const ans = lab(i => items[i][1]), subs = range(3, 15).filter(b => [3, 5, 6, 9, 10, 12, 7, 11, 13, 14, 15].includes(b)).map(b => lab(i => b >> i & 1));
+        return mk(`도형을 점선을 따라 잘랐어요.\n${items.map((it, i) => `${GA[i]}: ${it[0]}`).join('\n')}\n잘린 두 도형이 서로 합동인 것을 모두 찾은 것은 어느 것일까요?`, ans, shuffle(subs),
+          `잘린 두 도형을 포개었을 때 완전히 겹치면 합동이에요. 완전히 겹치는 것은 ${Y(ans)}.`); },
+      3: () => { const V = 'ㄱㄴㄷㄹ', W = 'ㅁㅂㅅㅇ', L = sample(range(4, 12), 4); let s, d; do { s = R(0, 3); d = pick([1, -1]); } while (s === 0 && d === 1);
+        const m = i => md(s + d * i, 4), L2 = []; range(0, 3).forEach(i => { const a = m(i), b = m(md(i + 1, 4)); L2[(Math.min(a, b) === 0 && Math.max(a, b) === 3) ? 3 : Math.min(a, b)] = L[i]; });
+        const k = R(0, 3), a = L[md(k - 1, 4)], b = L[k];
+        return mk(`사각형 ${V}과 사각형 ${W}은 서로 합동이에요.\n사각형 ${V}: ${range(0, 3).map(i => `변 ${side(V, i)} ${cm(L[i])}`).join(', ')}\n사각형 ${W}: ${range(0, 3).map(i => `변 ${side(W, i)} ${cm(L2[i])}`).join(', ')}\n점 ${V[k]}의 대응점은 어느 것일까요?`, `점 ${W[m(k)]}`, pts(W.split('').filter(v => v !== W[m(k)])),
+          `두 도형을 포개었을 때 완전히 겹치는 점이 대응점이에요. 점 ${V[k]}은 ${cm(a)}인 변과 ${cm(b)}인 변이 만나는 점이므로, 대응점은 사각형 ${W}에서 ${cm(a)}인 변과 ${cm(b)}인 변이 만나는 점 ${W[m(k)]}이에요.`); },
+      4: () => { const E = '서로 합동인 두 도형을 포개었을 때 완전히 겹치는 점을 대응점, 겹치는 변을 대응변, 겹치는 각을 대응각이라고 해요.';
+        if (Math.random() < 0.5) { const P = shuffle(['점', '변', '각']), tri = a => a.map(v => '대응' + v).join(', '), X = shuffle(['점', '변', '각']);
+          return mk(`서로 합동인 두 도형을 포개었을 때 완전히 겹치는 ${P[0]}을 ㉠, 겹치는 ${P[1]}을 ㉡, 겹치는 ${P[2]}을 ㉢이라고 해요. ㉠, ㉡, ㉢에 알맞은 말을 차례로 쓴 것은 어느 것일까요?`, tri(P),
+            [...shuffle([[P[1], P[0], P[2]], [P[0], P[2], P[1]], [P[2], P[1], P[0]], [P[1], P[2], P[0]]]).map(tri), `대응${X[0]}, 합동, 대응${X[1]}`], E); }
+        const k = R(0, 2), V = 'ㄱㄴㄷㄹ', W = 'ㅁㅂㅅㅇ', i = R(0, 3), what = [`점 ${V[i]}과 점 ${W[i]}이`, `변 ${side(V, i)}과 변 ${side(W, i)}이`, `각 ${ang(V, i)}과 각 ${ang(W, i)}이`][k], ans = ['대응점', '대응변', '대응각'][k];
+        return mk(`사각형 ${V}과 사각형 ${W}은 서로 합동이에요. 두 도형을 포개었더니 ${what} 완전히 겹쳤어요. 이 둘을 서로 무엇이라고 할까요?`, ans, shuffle(['대응점', '대응변', '대응각', '대칭축', '대각선', '대칭의 중심']), E); },
+      5: congSide(4, 5, 15),
+      6: congSide(5, 6, 20),
+      7: () => { const V = 'ㄱㄴㄷ', W = 'ㄹㅁㅂ', pm = shuffle([0, 1, 2]), m = i => pm[i]; let A; do { const a = R(5, 20) * 5, b = R(5, 20) * 5; A = [a, b, 180 - a - b]; } while (A[2] < 25 || new Set(A).size < 3);
+        const g = R(0, 2), [t, o] = shuffle([0, 1, 2].filter(i => i !== g)), wn = i => W[m(md(i - 1, 3))] + W[m(i)] + W[m(md(i + 1, 3))];
+        return mk(`삼각형 ${V}과 삼각형 ${W}은 서로 합동이고, 점 ${V.split('').join(', ')}의 대응점은 차례로 점 ${[0, 1, 2].map(i => W[m(i)]).join(', ')}이에요.\n각 ${ang(V, g)} = ${deg(A[g])}, ${shuffle([t, o]).map(i => `각 ${wn(i)} = ${deg(A[i])}`).join(', ')}\n각 ${ang(V, t)}의 크기는 몇 도일까요?`, deg(A[t]),
+          [A[o], A[g], A[t] + 10, A[t] - 10, A[t] + 5, 180 - A[t]].filter(v => v > 0 && v < 180).map(deg), `각 ${ang(V, t)}의 대응각은 각 ${wn(t)}이에요. 합동인 도형에서 대응각의 크기는 서로 같으므로 (각 ${ang(V, t)}) = ${deg(A[t])}`); },
+      8: () => { const { V, W, m, head } = cong(4); let A; do { A = sample(range(12, 26).map(v => v * 5), 3); A.push(360 - sum(A)); } while (A[3] < 60 || A[3] > 130 || new Set(A).size < 4);
+        A = shuffle(A); const [g1, g2, h1, h2] = shuffle([0, 1, 2, 3]), wn = i => W[m(md(i - 1, 4))] + W[m(i)] + W[m(md(i + 1, 4))];
+        return mk(`${head}\n각 ${ang(V, g1)} = ${deg(A[g1])}, 각 ${ang(V, g2)} = ${deg(A[g2])}, 각 ${wn(h1)} = ${deg(A[h1])}, 각 ${wn(h2)} = ${deg(A[h2])}\n각 ${wn(g1)}의 크기는 몇 도일까요?`, deg(A[g1]),
+          [...shuffle([A[g2], A[h1], A[h2]]), A[g1] + 10, A[g1] - 10].map(deg), `각 ${wn(g1)}의 대응각은 각 ${ang(V, g1)}이에요. 합동인 도형에서 대응각의 크기는 서로 같으므로 (각 ${wn(g1)}) = ${deg(A[g1])}`); },
+      9: () => { if (Math.random() < 0.4) { const sh = pick(['하트 모양', '나비 모양', '이등변삼각형', '화살표 모양', '나뭇잎 모양', '집 모양']);
+          return mk(`종이에 그린 ${J(sh, '을', '를')} 한 직선을 따라 접었더니 완전히 겹쳤어요. 이와 같은 도형을 무엇이라고 할까요?`, '선대칭도형', ['점대칭도형', ...sample(['평행사변형', '대칭축', '대응점', '대칭의 중심'], 2)], '한 직선을 따라 접었을 때 완전히 겹치는 도형을 선대칭도형이라고 해요. 이때 그 직선을 대칭축이라고 해요.'); }
+        const ok = pick(['A', 'M', 'T', 'U', 'V', 'W', 'Y']), w = sample(['F', 'G', 'J', 'L', 'N', 'P', 'R', 'S', 'Z'], 3);
+        return mk('다음 알파벳 대문자 모양 중에서 선대칭도형인 것은 어느 것일까요?', ok, w, `${EN(ok)} 가운데에 세로로 그은 직선을 따라 접으면 완전히 겹치므로 선대칭도형이에요. 나머지 글자는 어떤 직선으로 접어도 완전히 겹치지 않아요.`); },
+      10: () => { const ok = pick(['정삼각형', '이등변삼각형', '직사각형', '마름모', '정사각형', '정오각형', '정육각형', '원', '평행하지 않은 두 변의 길이가 같은 사다리꼴']);
+        return mk('다음 중 선대칭도형은 어느 것일까요?', ok, sample(['세 변의 길이가 모두 다른 삼각형', '직사각형도 마름모도 아닌 평행사변형', '네 변의 길이가 모두 다른 사다리꼴', '네 변의 길이가 모두 다른 사각형', '세 변의 길이가 3 cm, 4 cm, 5 cm인 직각삼각형'], 3),
+          `한 직선을 따라 접었을 때 완전히 겹치는 도형이 선대칭도형이에요. ${J(ok, '은', '는')} 반으로 접으면 완전히 겹쳐요.`); },
+      11: () => { const V = 'ㄱㄴㄷ', M = 'ㄹㅁㅂ', p = R(0, 2), a = R(5, 12), b = pick(range(3, 2 * a - 1).filter(v => v !== a && v <= 20)), L = [0, 1, 2].map(i => md(i + 1, 3) === p || i === p ? a : b);
+        const med = i => `직선 ${V[i]}${M[md(i + 1, 3)]}`;   // 꼭짓점 i와 마주 보는 변(i+1번째 변)의 한가운데 점을 지나는 직선
+        return mk(`삼각형 ${V}은 변 ${side(V, 0)} ${cm(L[0])}, 변 ${side(V, 1)} ${cm(L[1])}, 변 ${side(V, 2)} ${cm(L[2])}인 선대칭도형이에요. 점 ㄹ, ㅁ, ㅂ은 차례로 변 ㄱㄴ, 변 ㄴㄷ, 변 ㄱㄷ의 한가운데 점이에요. 이 도형의 대칭축은 어느 것일까요?`, med(p),
+          [med(md(p + 1, 3)), med(md(p + 2, 3)), ...shuffle([`직선 ${side(V, p + 1)}`, `직선 ${seg(M, p, md(p + 2, 3))}`])],
+          `길이가 같은 두 변이 만나는 점 ${V[p]}과 마주 보는 변의 한가운데 점 ${M[md(p + 1, 3)]}을 지나는 직선으로 접으면 완전히 겹쳐요. 그래서 대칭축은 ${med(p)}이에요.`); },
+      12: () => { const s = R(0, 2), V = LET.slice(s, s + 4), M = LET.slice(s + 4, s + 8), ln = x => `직선 ${x}`, mids = `점 ${M.split('').join(', ')}은 차례로 변 ${range(0, 3).map(i => side(V, i)).join(', 변 ')}의 한가운데 점이에요.`;
+        const dg = [V[0] + V[2], V[1] + V[3]], mm = [M[0] + M[2], M[1] + M[3]], adj = shuffle([M[0] + M[1], M[1] + M[2], M[2] + M[3], M[0] + M[3]]);
+        if (Math.random() < 0.5) { const [a, b] = sample(range(4, 15), 2), ok = pick(mm);
+          return mk(`직사각형 ${V}은 가로가 ${cm(Math.max(a, b))}, 세로가 ${cm(Math.min(a, b))}인 선대칭도형이에요. ${mids} 이 도형의 대칭축은 어느 것일까요?`, ln(ok), [...dg, adj[0], adj[1]].map(ln),
+            `마주 보는 두 변의 한가운데 점을 지나는 ${ln(ok)}으로 접으면 완전히 겹쳐요. 가로와 세로의 길이가 다른 직사각형은 대각선을 따라 접으면 완전히 겹치지 않아요.`); }
+        const x = pick([40, 50, 60, 70, 80, 100, 110, 120]), ok = pick(dg);
+        return mk(`마름모 ${V}은 한 각의 크기가 ${deg(x)}인 선대칭도형이에요. ${mids} 이 도형의 대칭축은 어느 것일까요?`, ln(ok), [...mm, adj[0], adj[1]].map(ln),
+          `마름모는 대각선인 ${ln(ok)}으로 접으면 완전히 겹쳐요. 직각이 없는 마름모는 마주 보는 두 변의 한가운데 점을 지나는 직선으로 접으면 완전히 겹치지 않아요.`); },
+      13: () => { const { V, f, n, head } = lineSym(pick([6, 8])), i = R(0, n - 1), j = md(f(i) - 1, n);
+        return mk(`${head}\n변 ${side(V, i)}의 대응변은 어느 것일까요?`, `변 ${side(V, j)}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== j)).map(k => `변 ${side(V, k)}`),
+          `대칭축을 따라 접었을 때 겹치는 변이 대응변이에요. ${[i, md(i + 1, n)].map(x => f(x) === x ? `점 ${V[x]}은 대칭축 위에 있어 제자리에 있고` : `점 ${V[x]}은 점 ${V[f(x)]}과 겹치고`).join(', ').replace(/고$/, '므로')} 변 ${side(V, i)}의 대응변은 변 ${side(V, j)}이에요.`); },
+      14: () => { const k = R(2, 3), hs = sample(range(1, 7), k).sort((a, b) => b - a), ds = hs.map(() => R(1, 5)), top = R(hs[0], 8), bot = R(0, hs[k - 1]);
+        const P = [{ d: 0, h: top }, ...hs.map((h, i) => ({ d: ds[i], s: '왼쪽', h })), { d: 0, h: bot }, ...hs.map((h, i) => ({ d: ds[i], s: '오른쪽', h })).reverse()].map((p, i) => ({ ...p, l: LET[i] }));
+        const where = p => p.d ? `대칭축에서 ${p.s}으로 ${p.d}칸, 높이 ${p.h}칸` : `대칭축 위의 점, 높이 ${p.h}칸`, q = pick(P.filter(p => p.d)), r = P.find(p => p.d && p !== q && p.h === q.h);
+        return mk(`모눈종이에 세로로 그은 직선을 대칭축으로 하는 선대칭도형을 그렸어요. 꼭짓점의 위치는 다음과 같아요.\n${P.map(p => `점 ${p.l}: ${where(p)}`).join('\n')}\n점 ${q.l}의 대응점은 어느 것일까요?`, `점 ${r.l}`, pts(shuffle(P.filter(p => p !== q && p !== r).map(p => p.l))),
+          `대응점은 대칭축에서 같은 거리만큼 반대쪽으로 떨어진, 같은 높이의 점이에요. 점 ${q.l}은 ${q.s}으로 ${q.d}칸, 높이 ${q.h}칸이므로 대응점은 ${r.s}으로 ${r.d}칸, 높이 ${r.h}칸인 점 ${r.l}이에요.`); },
+      15: () => { const { V, p, f, n, head } = lineSym(pick([6, 8])), L = sample(range(3, 15), n / 2), half = range(0, n / 2 - 1).map(k => md(p + k, n)), t = R(0, n / 2 - 1), i = Math.random() < 0.5 ? half[t] : md(f(half[t]) - 1, n), j = md(f(i) - 1, n);
+        return mk(`${head}\n대칭축의 한쪽에 있는 변의 길이는 ${half.map((s, k) => `변 ${side(V, s)} ${cm(L[k])}`).join(', ')}로 모두 달라요.\n변 ${side(V, i)}과 길이가 같은 변은 어느 것일까요?`, `변 ${side(V, j)}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== j)).map(k => `변 ${side(V, k)}`),
+          `선대칭도형에서 대응변의 길이는 서로 같아요. 변 ${side(V, i)}의 대응변은 변 ${side(V, j)}이므로 두 변의 길이는 ${cm(L[t])}로 같아요.`); },
+      16: () => { const { V, p, f, n, head } = lineSym(5), L = sample(range(4, 15), 3), k = R(0, 1), i = md(p - 1 - k, n), j = md(p + k, n);
+        return mk(`${head}\n변 ${side(V, p)} ${cm(L[0])}, 변 ${side(V, p + 1)} ${cm(L[1])}, 변 ${side(V, p + 2)} ${cm(L[2])}\n변 ${side(V, i)}의 길이는 몇 cm일까요?`, cm(L[k]),
+          [L[1 - k], L[2], L[k] + 1, L[k] - 1, L[k] * 2].map(cm), `선대칭도형에서 대응변의 길이는 서로 같아요. 변 ${side(V, i)}의 대응변은 변 ${side(V, j)}이므로 (변 ${side(V, i)}) = (변 ${side(V, j)}) = ${cm(L[k])}`); },
+      17: () => { const { V, p, f, n, head } = lineSym(pick([6, 8])), i = pick(range(0, n - 1).filter(k => k !== p && k !== md(p + n / 2, n))), ans = ang(V, i, f);
+        return mk(`${head}\n각 ${ang(V, i)}과 크기가 같은 대응각은 어느 것일까요?`, `각 ${ans}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== f(i))).map(k => `각 ${ang(V, k)}`),
+          `선대칭도형에서 대응각의 크기는 서로 같아요. 점 ${ang(V, i).split('').join(', ')}의 대응점은 차례로 점 ${ans.split('').join(', ')}이므로 각 ${ang(V, i)}의 대응각은 각 ${ans}이에요.`); },
+      18: () => { const k = R(0, 3), E = '선대칭도형에서 대응점끼리 이은 선분은 대칭축과 수직으로 만나고, 대칭축에 의해 똑같이 둘로 나누어져요.';
+        if (k < 2) { const { V, p, n, head } = lineSym(pick([6, 8])), d = R(1, n / 2 - 1), a = md(p + d, n), b = md(p - d, n);
+          return mk(`${head}\n대칭축에 의해 길이가 똑같이 둘로 나누어지는 선분은 어느 것일까요?`, `선분 ${seg(V, a, b)}`, shuffle(range(0, n - 1)).map(i => `선분 ${side(V, i)}`), `${E} 점 ${V[a]}과 점 ${V[b]}은 대응점이므로 선분 ${seg(V, a, b)}이 똑같이 둘로 나누어져요.`); }
+        const [a, b, x] = sample(LET.slice(0, 8).split(''), 3), head = `선대칭도형에서 점 ${a}의 대응점은 점 ${b}이고, 선분 ${a}${b}이 대칭축과 만나는 점은 점 ${x}이에요.`;
+        if (k === 2) { const h = R(3, 15);
+          return mk(`${head} 선분 ${a}${b}의 길이가 ${cm(2 * h)}일 때 선분 ${a}${x}의 길이는 몇 cm일까요?`, cm(h), [2 * h, 4 * h, h + 1, h - 1, h + 2].map(cm), `${E} (선분 ${a}${x}) = ${2 * h} ÷ 2 = ${h}(cm)`); }
+        return mk(`${head} 선분 ${a}${b}과 대칭축이 만나서 이루는 각의 크기는 몇 도일까요?`, '90°', sample(['45°', '60°', '120°', '180°', '30°'], 3), `${E} 그래서 선분 ${a}${b}과 대칭축이 만나서 이루는 각은 90°예요.`); },
+      19: () => { const ver = Math.random() < 0.5, s = pick(ver ? ['왼쪽', '오른쪽'] : ['위쪽', '아래쪽']), d = R(2, 6), l = pick(LET.slice(0, 6).split('')), at = (sd, n) => `대칭축에서 ${sd}으로 ${n}칸 떨어진 곳`;
+        return mk(`모눈종이에 대칭축을 ${ver ? '세로' : '가로'}로 그었어요. 점 ${l}은 대칭축에서 ${s}으로 ${d}칸 떨어진 곳에 있어요. 선대칭도형을 그리려면 점 ${l}의 대응점을 어디에 찍어야 할까요? (점 ${l}에서 대칭축에 그은 수선 위에서 찾아요.)`, at(OPP[s], d),
+          shuffle([at(OPP[s], d - 1), at(OPP[s], d + 1), at(OPP[s], 2 * d), at(s, d), at(s, 2 * d)]), `대응점은 대칭축까지의 거리가 같도록 반대쪽에 찍어요. 점 ${l}이 ${s}으로 ${d}칸 떨어져 있으므로 대응점은 ${at(OPP[s], d)}에 찍어요.`); },
+      20: () => { const s = pick(['왼쪽', '오른쪽']), o = OPP[s], [d1, d2] = sample(range(1, 6), 2), [h1, h2] = sample(range(1, 8), 2), [a, b] = sample(LET.slice(0, 6).split(''), 2).sort();
+        const opt = (sd, x1, y1, x2, y2) => `${sd}으로 ${x1}칸·높이 ${y1}칸, ${sd}으로 ${x2}칸·높이 ${y2}칸`;
+        return mk(`모눈종이에 세로로 그은 직선을 대칭축으로 하는 선대칭도형을 그리려고 해요.\n점 ${a}: 대칭축에서 ${s}으로 ${d1}칸, 높이 ${h1}칸\n점 ${b}: 대칭축에서 ${s}으로 ${d2}칸, 높이 ${h2}칸\n점 ${a}, 점 ${b}의 대응점의 위치를 차례로 바르게 나타낸 것은 어느 것일까요?`, opt(o, d1, h1, d2, h2),
+          shuffle([opt(o, d2, h1, d1, h2), opt(o, d1, h2, d2, h1), opt(s, d1, h1, d2, h2), opt(o, d1 + 1, h1, d2 + 1, h2), opt(o, h1, d1, h2, d2)]),
+          `대응점은 대칭축에서 같은 거리만큼 반대쪽으로 떨어진, 같은 높이의 점이에요. 그래서 점 ${a}의 대응점은 ${o}으로 ${d1}칸·높이 ${h1}칸, 점 ${b}의 대응점은 ${o}으로 ${d2}칸·높이 ${h2}칸이에요.`); },
+      21: () => { const ok = pick(['정육각형', '평행사변형', '직사각형', '마름모', '정사각형', '원', '정팔각형']);
+        return mk('다음 중 점대칭도형인 것은 어느 것일까요?', ok, sample(['정삼각형', '정오각형', '이등변삼각형', '평행하지 않은 두 변의 길이가 같은 사다리꼴', '별 모양(★)', '하트 모양(♥)', '반원'], 3),
+          `어떤 점을 중심으로 180° 돌렸을 때 처음 도형과 완전히 겹치는 도형이 점대칭도형이에요. ${J(ok, '은', '는')} 180° 돌리면 처음 도형과 완전히 겹쳐요.`); },
+      22: () => { const E = '어떤 점을 중심으로 180° 돌렸을 때 처음 도형과 완전히 겹치는 도형이 점대칭도형이에요.';
+        if (Math.random() < 0.5) { const ok = pick(['응', '표', '를', '근', '늑']), w = sample(['놈', '을', '극', '곰', '눈', '봄', '산', '집', '달'], 3);
+          return mk('다음 한글 글자 모양 중에서 점대칭도형인 것은 어느 것일까요?', ok, w, `${E} 「${ok}」${J(ok, '은', '는').slice(-1)} 180° 돌려도 처음 모양과 같아요.`); }
+        const ok = pick(['H', 'I', 'N', 'O', 'S', 'X', 'Z']), w = sample(['A', 'B', 'C', 'D', 'E', 'K', 'M', 'T', 'U', 'V', 'W', 'Y'], 3);
+        return mk('다음 알파벳 대문자 모양 중에서 점대칭도형인 것은 어느 것일까요?', ok, w, `${E} ${EN(ok)} 180° 돌려도 처음 모양과 같아요.`); },
+      23: () => { const sh = pick(['평행사변형', '직사각형', '마름모', '정사각형']), s = R(0, 4), V = LET.slice(s, s + 4), o = LET[s + 4];
+        return mk(`${sh} ${V}은 점대칭도형이에요. 두 대각선 ${V[0]}${V[2]}과 ${V[1]}${V[3]}이 만나는 점을 점 ${o}이라고 할 때, 이 도형의 대칭의 중심은 어느 점일까요?`, `점 ${o}`, pts(V.split('')),
+          `대칭의 중심은 대응점끼리 이은 선분이 만나는 점이에요. 점 ${o}을 중심으로 180° 돌리면 처음 도형과 완전히 겹치므로 대칭의 중심은 점 ${o}이에요.`); },
+      24: () => { const k = R(0, 3);
+        if (k < 2) { const [a, b, c, d, x] = sample(LET.slice(0, 8).split(''), 5);
+          return mk(`점대칭도형에서 점 ${a}의 대응점은 점 ${b}, 점 ${c}의 대응점은 점 ${d}이에요. 선분 ${a}${b}과 선분 ${c}${d}이 만나는 점이 점 ${x}일 때, 이 도형의 대칭의 중심은 어느 점일까요?`, `점 ${x}`, pts([a, b, c, d]),
+            `점대칭도형에서 대응점끼리 이은 선분은 모두 대칭의 중심에서 만나요. 그래서 대칭의 중심은 점 ${x}이에요.`); }
+        if (k === 2) return mk('어떤 점을 중심으로 180° 돌렸을 때 처음 도형과 완전히 겹치는 도형을 점대칭도형이라고 해요. 이때 그 점을 무엇이라고 할까요?', '대칭의 중심', sample(['대칭축', '대응점', '대응변', '꼭짓점', '대응각'], 3), '점대칭도형에서 180° 돌릴 때 중심이 되는 점을 대칭의 중심이라고 해요.');
+        const sh = pick(['평행사변형', '직사각형', '마름모', '정사각형', '정육각형', '원']);
+        return mk(`${J(sh, '은', '는')} 점대칭도형이에요. ${sh}에서 대칭의 중심은 모두 몇 개일까요?`, '1개', ['2개', '4개', '0개', '6개', '3개'], '점대칭도형에서 대칭의 중심은 항상 1개예요.'); },
+      25: () => { const { V, f, n, head } = pointSym(pick([6, 8])), i = R(0, n - 1), ans = ang(V, i, f);
+        return mk(`${head}\n각 ${ang(V, i)}의 대응각은 어느 것일까요?`, `각 ${ans}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== f(i))).map(k => `각 ${ang(V, k)}`),
+          `점 ${ang(V, i).split('').join(', ')}의 대응점은 차례로 점 ${ans.split('').join(', ')}이에요. 그래서 각 ${ang(V, i)}의 대응각은 각 ${ans}이에요.`); },
+      26: () => { const { V, O, f, n, head } = pointSym(pick([6, 8])), i = R(0, n - 1), j = f(i);
+        return mk(`${head}\n변 ${side(V, i)}의 대응변은 어느 것일까요?`, `변 ${side(V, j)}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== j)).map(k => `변 ${side(V, k)}`),
+          `점 ${O}을 중심으로 180° 돌렸을 때 겹치는 변이 대응변이에요. 점 ${V[i]}은 점 ${V[f(i)]}과, 점 ${V[md(i + 1, n)]}은 점 ${V[f(i + 1)]}과 겹치므로 변 ${side(V, i)}의 대응변은 변 ${side(V, j)}이에요.`); },
+      27: () => { const { V, f, n, head } = pointSym(6), L = sample(range(3, 15), 3), s = R(0, 5), k = R(0, 2), i = md(s + k, n), j = f(i);
+        return mk(`${head}\n${[0, 1, 2].map(x => `변 ${side(V, s + x)} ${cm(L[x])}`).join(', ')}\n변 ${side(V, j)}의 길이는 몇 cm일까요?`, cm(L[k]),
+          [...shuffle(L.filter((v, x) => x !== k)), L[k] + 1, L[k] - 1, L[k] * 2].map(cm), `점대칭도형에서 대응변의 길이는 서로 같아요. 변 ${side(V, j)}의 대응변은 변 ${side(V, i)}이므로 (변 ${side(V, j)}) = (변 ${side(V, i)}) = ${cm(L[k])}`); },
+      28: () => { const [a, b] = sample('ㄱㄴㄷㄹㅁㅂ'.split(''), 2), h = R(3, 15), head = `점 ㅇ을 대칭의 중심으로 하는 점대칭도형에서 점 ${a}의 대응점은 점 ${b}이에요.`, E = '대칭의 중심은 대응점끼리 이은 선분을 똑같이 둘로 나누어요.';
+        return Math.random() < 0.5 ? mk(`${head} 선분 ${a}ㅇ의 길이가 ${cm(h)}일 때 선분 ${a}${b}의 길이는 몇 cm일까요?`, cm(2 * h), [h, 2 * h + 1, 2 * h - 1, h + 2, 2 * h + 2].map(cm), `${E} (선분 ${a}${b}) = ${h} × 2 = ${2 * h}(cm)`)
+          : mk(`${head} 선분 ${a}${b}의 길이가 ${cm(2 * h)}일 때 선분 ${b}ㅇ의 길이는 몇 cm일까요?`, cm(h), [2 * h, 4 * h, h + 1, h - 1, h + 2].map(cm), `${E} (선분 ${b}ㅇ) = ${2 * h} ÷ 2 = ${h}(cm)`); },
+      29: () => { const sx = pick(['왼쪽', '오른쪽']), sy = pick(['위쪽', '아래쪽']), [x, y] = sample(range(1, 6), 2), l = pick('ㄱㄴㄷㄹㅁㅂ'.split('')), at = (a, m, b, k) => `점 ㅇ에서 ${a}으로 ${m}칸, ${b}으로 ${k}칸 간 곳`;
+        return mk(`모눈종이에 점 ㅇ을 대칭의 중심으로 하는 점대칭도형을 그리려고 해요. 점 ${l}은 ${at(sx, x, sy, y)}에 있어요. 점 ${l}의 대응점을 어디에 찍어야 할까요?`, at(OPP[sx], x, OPP[sy], y),
+          shuffle([at(OPP[sx], x, sy, y), at(sx, x, OPP[sy], y), at(OPP[sx], y, OPP[sy], x), at(OPP[sx], x + 1, OPP[sy], y), at(OPP[sx], x, OPP[sy], y + 1)]),
+          `대응점은 점 ${l}에서 대칭의 중심 ㅇ을 지나는 직선 위에, 점 ㅇ까지의 거리가 같도록 반대쪽에 찍어요. 그래서 ${at(OPP[sx], x, OPP[sy], y)}에 찍어요.`); },
+      30: () => { const seen = new Set(), P = []; while (P.length < 4) { const p = { sx: pick(['왼쪽', '오른쪽']), x: R(1, 6), sy: pick(['위쪽', '아래쪽']), y: R(1, 5) }, key = [p.sx, p.x, p.sy, p.y].join(); if (!seen.has(key)) { seen.add(key); P.push(p); } }
+        const w = R(0, 3), wk = R(0, 3), at = (a, m, b, k) => `${a}으로 ${m}칸, ${b}으로 ${k}칸`, right = p => at(OPP[p.sx], p.x, OPP[p.sy], p.y);
+        const bad = p => [at(OPP[p.sx], p.x, OPP[p.sy], p.y + 1), at(OPP[p.sx], p.x + 1, OPP[p.sy], p.y), at(OPP[p.sx], p.x, p.sy, p.y), at(p.sx, p.x, OPP[p.sy], p.y)][wk];
+        return mk(`점 ㅇ을 대칭의 중심으로 하는 점대칭도형을 그리려고 각 점의 대응점을 표시했어요. 위치는 모두 점 ㅇ에서 간 칸 수예요.\n${P.map((p, i) => `점 ${GA[i]}(${at(p.sx, p.x, p.sy, p.y)}) → 대응점 ${LET[i]}(${i === w ? bad(p) : right(p)})`).join('\n')}\n대응점을 잘못 표시한 것은 어느 것일까요?`, `점 ${LET[w]}`, pts(range(0, 3).filter(i => i !== w).map(i => LET[i])),
+          `대응점은 대칭의 중심 ㅇ에서 반대 방향으로 같은 거리만큼 떨어져 있어요. 점 ${GA[w]}의 대응점은 ${right(P[w])}인 곳에 표시해야 하는데, 점 ${LET[w]}을 잘못 표시했어요.`); }
+    };
+    const META = { 1: ['합동인 도형 알아보기', 94], 2: ['합동인 도형 알아보기', 88], 3: ['합동인 두 도형에서 대응점, 대응변, 대응각 알아보기', 94], 4: ['합동인 두 도형에서 대응점, 대응변, 대응각 알아보기', 88], 5: ['대응변의 성질 알아보기(1)', 95], 6: ['대응변의 성질 알아보기(1)', 92], 7: ['대응각의 성질 알아보기(1)', 89], 8: ['대응각의 성질 알아보기(1)', 91], 9: ['선대칭도형 알아보기', 95], 10: ['선대칭도형 알아보기', 92],
+      11: ['대칭축 알아보기', 94], 12: ['대칭축 알아보기', 89], 13: ['선대칭도형에서 대응점, 대응변, 대응각 알아보기', 96], 14: ['선대칭도형에서 대응점, 대응변, 대응각 알아보기', 89], 15: ['대응변의 성질 알아보기(2)', 93], 16: ['대응변의 성질 알아보기(2)', 94], 17: ['대응각의 성질 알아보기(2)', 90], 18: ['대응점끼리 이은 선분과 대칭축 사이의 관계 알아보기', 86], 19: ['선대칭도형 그리기', 93], 20: ['선대칭도형 그리기', 95],
+      21: ['점대칭도형 알아보기', 87], 22: ['점대칭도형 알아보기', 92], 23: ['대칭의 중심 알아보기', 97], 24: ['대칭의 중심 알아보기', 97], 25: ['점대칭도형에서 대응점, 대응변, 대응각 알아보기', 87], 26: ['점대칭도형에서 대응점, 대응변, 대응각 알아보기', 91], 27: ['대응변의 성질 알아보기(3)', 96], 28: ['대응변의 성질 알아보기(3)', 95], 29: ['점대칭도형 그리기', 91], 30: ['점대칭도형 그리기', 64] };
+    return C.unit({ unit: '합동과 대칭', key: '5-2-2', max: 360, T, META });
+  })(typeof GENCORE !== 'undefined' ? GENCORE : require('./core.js'));
+  if (typeof module !== 'undefined' && module.exports) module.exports = GEN_5_2_3;
+  // 스쿨 go 문제 생성기 — 초5 2학기 4단원 「소수의 곱셈」 (22개정)
+  // 출처: 스쿨플랫 학습지 「초5 [5-2] 04. 소수의 곱셈」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
+  // 소수 계산은 모두 정수(자연수의 곱)로 한 다음 소수점 자리만 정해 글자로 바꿔요. 실수 계산(0.1 × 0.2)은 쓰지 않아요.
+  const GEN_5_2_4 = (C => {
+    const { R, pick, shuffle, sample, J, Y, NAMES, mk } = C;
+    const P10 = [1, 10, 100, 1000, 10000, 100000, 1000000];
+    const CNT = ['', '한', '두', '세', '네', '다섯', '여섯'];
+    // fx(605, 2) → 6.05, fx(512, 4) → 0.0512 (끝자리 0을 남겨요), st(1070, 2) → 10.7 (끝자리 0을 지워요)
+    const fx = (n, p) => { if (!p) return String(n); const s = String(n).padStart(p + 1, '0'); return `${s.slice(0, -p)}.${s.slice(-p)}`; };
+    const st = (n, p) => { while (p > 0 && n % 10 === 0) { n /= 10; p--; } return fx(n, p); };
+    const num = (v, p) => p < 0 ? String(v * P10[-p]) : fx(v, p);   // num(827, -1) → 8270, num(827, 3) → 0.827
+    const nz = (lo, hi) => { let v; do { v = R(lo, hi); } while (v % 10 === 0); return v; };   // 끝자리가 0이 아닌 수
+    const pair = (x, y) => `㉠ ${x}, ㉡ ${y}`;
+
+    // 자연수의 곱셈식과 계산 결과 고르기 (2, 7, 12번)
+    const natQ = (X, Yv, a, b, s, da, db) => { const N = a * b, eq = (x, y, r) => `${x} × ${y} = ${x * y}, ${r}`, ok = eq(a, b, st(N, s));
+      return mk(`${X} × ${J(Yv, '을', '를')} 자연수의 곱셈을 이용하여 계산하려고 해요.\n필요한 자연수의 곱셈식과 계산 결과를 차례로 바르게 짝 지은 것은 어느 것일까요?`, ok,
+        [eq(a, b, st(N, s + 1)), eq(a, b, st(N, s - 1)), eq(da, db, st(da * db, s)), eq(da, db, st(da * db, s - 1)), eq(a, b, st(N, s + 2))],
+        `${a} × ${b} = ${N}이므로 ${X} × ${Yv} = ${Y(st(N, s))}.`); };
+    // ㉠ × n = ㉡ ([1/100]배, 4~6번)
+    const hundQ = (a, n) => { const N = a * n, A = fx(a, 2), B = st(N, 2);
+      return mk(`${a} × ${n} = ${N}\n${J(a, '과', '와')} ${J(N, '을', '를')} 각각 [1/100]배 하면\n㉠ × ${n} = ㉡\n㉠, ㉡에 들어갈 수를 바르게 짝 지은 것은 어느 것일까요?`, pair(A, B),
+        [pair(st(a, 1), st(N, 1)), pair(st(a, 3), st(N, 3)), pair(A, st(N, 1)), pair(st(a, 1), B), pair(A, st(N, 3))],
+        `${a}의 [1/100]배는 ${A}이고, ${N}의 [1/100]배는 ${Y(B)}. → ${A} × ${n} = ${B}`); };
+    // 식 여러 개 가운데 틀린 것 하나 고르기 (8, 9, 13번): gen() → { a, b, p, q } (a × b를 소수점 아래 p, q자리로)
+    const wrongOne = (q, gen, withBase) => { const L = []; for (let i = 0; i < 5; i++) L.push(gen());
+      const line = ({ a, b, p, q: qq }, sh) => `${withBase ? `${a} × ${b} = ${a * b}이므로 ` : ''}${num(a, p)} × ${num(b, qq)} = ${st(a * b, p + qq + sh)}`;
+      const w = L[0], sh = pick([1, -1]), s = w.p + w.q;
+      return mk(q, line(w, sh), L.slice(1).map(v => line(v, 0)),
+        `${w.a} × ${w.b} = ${w.a * w.b}이고, 소수점을 왼쪽으로 ${CNT[s]} 자리 옮기면 ${num(w.a, w.p)} × ${num(w.b, w.q)} = ${Y(st(w.a * w.b, s))}.`); };
+    // 식 여러 개 가운데 바르게 계산한 것 하나 고르기 (14~17번)
+    const rightOne = shifts => () => { const g = () => { const f = R(0, 2), a = f === 1 ? R(2, 9) : nz(11, 99), b = f === 0 ? R(2, 9) : nz(11, 99), p = f === 1 ? 1 : 2, q = f === 0 ? 1 : 2; return { a, b, p, q }; };
+      const line = ({ a, b, p, q }, sh) => `${fx(a, p)} × ${fx(b, q)} = ${st(a * b, p + q + sh)}`, L = [0, 1, 2, 3, 4].map(g), o = L[0], s = o.p + o.q;
+      return mk('다음 중 바르게 계산한 것은 어느 것일까요?', line(o, 0), L.slice(1).map(v => line(v, pick(shifts))),
+        `${o.a} × ${o.b} = ${o.a * o.b}이고, 소수점을 왼쪽으로 ${CNT[s]} 자리 옮기면 ${fx(o.a, o.p)} × ${fx(o.b, o.q)} = ${Y(st(o.a * o.b, s))}.`); };
+    // 자연수의 곱을 알 때 소수점을 잘못 찍은 것 고르기 (25~30번): forms = [a의 소수점 아래 자리 수, b의 소수점 아래 자리 수] (-1은 10배)
+    const pointQ = (bLo, bHi, forms, tail) => () => { const a = nz(101, 999), b = nz(bLo, bHi), N = a * b, F = sample(forms, 4), sh = pick([1, -1]);
+      const line = ([p, q], d) => `${num(a, p)} × ${num(b, q)} = ${st(N, p + q + d)}`, s = F[0][0] + F[0][1];
+      return mk(`${a} × ${b} = ${N}일 때, ${tail}`, line(F[0], sh), F.slice(1).map(f => line(f, 0)),
+        `${num(a, F[0][0])} × ${num(b, F[0][1])}의 곱은 ${N}의 소수점을 왼쪽으로 ${CNT[s]} 자리 옮긴 수예요. 그래서 ${Y(line(F[0], 0))}.`); };
+
+    const T = {
+      1: () => { const a = nz(11, 99), n = R(2, 9), N = a * n, A = fx(a, 1), ok = [a, n, N, st(N, 1)].map(String), bad = pick([st(N, 2), fx(n, 1), String(a * 10)]);
+        return mk(`${A} × ${J(n, '은', '는')} 0.1이 □개씩 □묶음 있으므로 0.1이 □개 있다고 볼 수 있어요.\n${A} × ${n} = □\n다음 중 □ 안에 들어갈 수 있는 수가 아닌 것은 어느 것일까요?`, bad, shuffle(ok),
+          `${A} × ${J(n, '은', '는')} 0.1이 ${a}개씩 ${n}묶음 있으므로 0.1이 ${N}개 있어요. 그래서 ${A} × ${n} = ${st(N, 1)}이고, ${J(bad, '은', '는')} 들어갈 수 없어요.`); },
+      2: () => { const a = nz(11, 99), n = R(2, 9); return natQ(fx(a, 1), n, a, n, 1, a % 10, n); },
+      3: () => { const a = nz(11, 99), n = R(11, 99), N = a * n, r = Math.round(a / 10), A = fx(a, 2);
+        return mk(`${A} × ${n}의 값으로 예상되는 것은 어느 것일까요?`, st(N, 2), [st(N, 1), st(N, 3), st(N, 0), st(N, 4)],
+          `${J(A, '은', '는')} 약 ${Y(st(r, 1))}. ${st(r, 1)} × ${n} = ${st(r * n, 1)}이므로 ${st(r * n, 1)}에 가장 가까운 수는 ${Y(st(N, 2))}.`); },
+      4: () => hundQ(R(2, 9), R(2, 9)),
+      5: () => hundQ(nz(11, 49), R(2, 9)),
+      6: () => hundQ(R(2, 9), R(2, 9)),
+      7: () => { const n = R(11, 39), b = nz(11, 99); return natQ(n, fx(b, 1), n, b, 1, n, pick([b % 10, Math.floor(b / 10)])); },
+      8: () => wrongOne('자연수의 곱을 이용하여 자연수와 소수의 곱을 구했어요.\n옳지 않은 것은 어느 것일까요?', () => ({ a: R(2, 49), b: nz(11, 99), p: 0, q: pick([1, 2]) }), true),
+      9: () => wrongOne('계산 결과를 잘못 나타낸 것은 어느 것일까요?', () => ({ a: R(2, 49), b: nz(11, 99), p: 0, q: pick([1, 2]) }), false),
+      10: () => { const u = R(1, 6), N = 4 * u, k = pick([125, 150, 175]), K = st(k, 2), L = u * k / 25;
+        return mk(`수직선에서 ${N}의 1배는 ${N}, ${N}의 2배는 ${Y(2 * N)}.\n${N}의 0.25배는 ㉠이므로\n${N}의 ${K}배는 ${N} × ${K} = ㉡이에요.\n㉠, ㉡에 들어갈 수를 바르게 짝 지은 것은 어느 것일까요?`, pair(u, L),
+          [pair(st(u * 5, 1), L), pair(2 * u, 2 * N), pair(u, L + u), pair(2 * u, L), pair(u, L - u)],
+          `${N}의 0.25배는 ${Y(u)}. ${J(K, '은', '는')} 0.25의 ${k / 25}배이므로 ${N}의 ${K}배는 ${u} × ${k / 25} = ${Y(L)}.`); },
+      11: () => { const n = R(2, 9), m = nz(101, 999), N = n * m, A = fx(m, 2), B = st(N, 2);
+        return mk(`${n} × ${m} = ${N}\n${J(m, '과', '와')} ${J(N, '을', '를')} 각각 [1/100]배 하면\n${n} × ㉠ = ㉡\n㉠, ㉡에 들어갈 수를 바르게 짝 지은 것은 어느 것일까요?`, pair(A, B),
+          [pair(A, st(N, 1)), pair(fx(m, 1), st(N, 1)), pair(fx(m, 1), B), pair(fx(m, 3), st(N, 3)), pair(A, st(N, 3))],
+          `${m}의 [1/100]배는 ${A}이고, ${N}의 [1/100]배는 ${Y(B)}. → ${n} × ${A} = ${B}`); },
+      12: () => { const a = nz(11, 99), b = R(2, 9); return natQ(fx(a, 1), fx(b, 1), a, b, 2, a % 10, b); },
+      13: () => wrongOne('자연수의 곱을 이용하여 소수와 소수의 곱을 구했어요.\n옳지 않은 것은 어느 것일까요?', () => ({ a: Math.random() < 0.5 ? R(2, 9) : nz(11, 99), b: nz(11, 99), p: pick([1, 1, 2]), q: pick([1, 1, 2]) }), true),
+      14: rightOne([-1, -2]),
+      15: rightOne([-1, -2, 1]),
+      16: rightOne([-1, -2, 1]),
+      17: rightOne([-1, -2]),
+      18: () => { const DV = [['0.5', 2, 0], ['0.25', 4, 0], ['0.2', 5, 0], ['0.125', 8, 0], ['0.04', 25, 0], ['0.4', 25, 1]];
+        const g = f => { const a = f === 2 ? R(2, 9) : nz(11, 99), b = nz(11, 99), p = f === 0 ? 2 : 1, s = p + 1, P = a * b, [d, m, sh] = pick(DV);
+          return { l: `${fx(a, p)} × ${fx(b, 1)}`, r: `${st(P * m, s + sh)} × ${d}`, v: P * P10[3 - s], t: st(P, s) }; };
+        const g5 = f => { for (let i = 0; i < 100; i++) { const x = g(f); const h = x.r.split(' ')[0]; if (h.split('.')[0].length <= 2 && h.replace('.', '').length <= 5 && !x.l.split(' × ').includes(h)) return x; } return g(f); };
+        let S; for (let i = 0; i < 50; i++) { S = shuffle([0, 1, 2]).map(g5); if (new Set(S.map(x => x.v)).size === 3) break; }
+        if (new Set(S.map(x => x.v)).size < 3) throw new Error('곱이 겹쳐요');
+        const LN = ['가', '나', '다'], RN = ['ㄱ', 'ㄴ', 'ㄷ'], ord = shuffle([0, 1, 2]), pr = (i, j) => `${LN[i]} - ${RN[j]}`;   // 오른쪽 j번째 줄은 S[ord[j]]
+        const good = [0, 1, 2].map(i => pr(i, ord.indexOf(i))), bads = []; [0, 1, 2].forEach(i => [0, 1, 2].forEach(j => { if (ord[j] !== i) bads.push(pr(i, j)); }));
+        const ans = pick(good);
+        return mk(`${[0, 1, 2].map(i => `${LN[i]}. ${S[i].l}    ${RN[i]}. ${S[ord[i]].r}`).join('\n')}\n곱이 같은 것끼리 바르게 짝 지은 것은 어느 것일까요?`, ans, shuffle(bads),
+          `${[0, 1, 2].map(i => `${LN[i]} ${S[i].t}`).join(', ')}, ${[0, 1, 2].map(j => `${RN[j]} ${S[ord[j]].t}`).join(', ')}${C.hasBat(S[ord[2]].t) ? '이에요' : '예요'}. 곱이 같은 것은 ${good.join(', ')}이고, 이 가운데 보기에 있는 것은 ${ans}이에요.`); },
+      19: () => { const a = nz(11, 99), b = nz(11, 99), N = a * b, A = fx(a, 1), B = fx(b, 2), name = pick(NAMES), keys = [...A, '×', ...B, '='].join(' → ');
+        return mk(`${J(name, '이가', '가')} 다음과 같은 순서로 계산기의 숫자와 기호를 눌렀어요.\n${keys}\n계산기에 나타나는 수는 어느 것일까요?`, st(N, 3), [st(N, 2), st(N, 4), st(a * 10 + b, 2), st(N, 1), st(a * 10 + b, 3)],
+          `누른 순서대로 식을 세우면 ${A} × ${Y(B)}. ${a} × ${b} = ${N}이므로 계산기에 나타나는 수는 ${Y(st(N, 3))}.`); },
+      20: () => { const a = R(2, 9), b = nz(11, 99), c = nz(11, 99), N = a * b * c, A = fx(a, 1), B = fx(b, 1), D = fx(c, 1), f = (x, y, den, r) => `${x}, ${y}, [${N}/${den}], ${r}`;
+        return mk(`${A} × ${B} × ${J(D, '을', '를')} 분수의 곱셈으로 계산해요.\n${A} = ${a}/㉠,  ${B} = ㉡/10,  ${D} = ${c}/10\n${A} × ${B} × ${D} = ㉢ = ㉣\n㉠, ㉡, ㉢, ㉣에 들어갈 수를 차례로 쓴 것은 어느 것일까요?`, f(10, b, 1000, st(N, 3)),
+          [f(100, b, 10000, st(N, 4)), f(10, b, 100, st(N, 2)), f(10, b, 1000, st(N, 2)), f(10, b * 10, 1000, st(N, 3)), f(100, b, 1000, st(N, 3))],
+          `${A} × ${B} × ${D} = [${a}/10] × [${b}/10] × [${c}/10] = [${N}/1000] = ${Y(st(N, 3))}.`); },
+      21: () => { let a, b, c, N; for (let i = 0; i < 200; i++) { a = nz(101, 999); b = nz(101, 999); c = R(2, 9); N = a * b * c; if (N < 2000000) break; } if (!(N < 2000000)) { a = 328; b = 575; c = 6; N = a * b * c; }
+        const A = fx(a, 2), B = fx(b, 2), D = fx(c, 1), f = (x, y, z, w) => `${x}, ${y}, ${z}, ${w}`;
+        return mk(`${A} × ${B} × ${J(D, '을', '를')} 분수의 곱셈으로 계산해요.\n${A} = ${a}/㉠,  ${B} = ㉡/100,  ${D} = ${c}/㉢\n${A} × ${B} × ${D} = ${N}/㉣ = ${st(N, 5)}\n㉠, ㉡, ㉢, ㉣에 들어갈 수를 차례로 쓴 것은 어느 것일까요?`, f(100, b, 10, 100000),
+          [f(100, b, 100, 10000), f(10, b, 100, 100000), f(100, b, 10, 10000), f(100, b, 100, 1000000), f(100, b, 10, 1000000)],
+          `${A} × ${B} × ${D} = [${a}/100] × [${b}/100] × [${c}/10] = [${N}/100000] = ${Y(st(N, 5))}. 그래서 차례로 100, ${b}, 10, 100000이에요.`); },
+      22: () => { const a = nz(11, 99), b = nz(11, 99), c = nz(101, 199), N = a * b * c, A = fx(a, 1), B = fx(b, 3), D = fx(c, 2), f = (x, y, z, w, r) => `${x}, ${y}, ${z}, ${w}, ${r}`;
+        return mk(`${A} × ${B} × ${J(D, '을', '를')} 분수의 곱셈으로 계산해요.\n${A} = ㉠/10,  ${B} = ${b}/㉡,  ${D} = ${c}/㉢\n${A} × ${B} × ${D} = ${N}/㉣ = ㉤\n㉠~㉤에 들어갈 수를 차례로 쓴 것은 어느 것일까요?`, f(a, 1000, 100, 1000000, st(N, 6)),
+          [f(a, 100, 100, 1000000, st(N, 6)), f(a, 1000, 10, 100000, st(N, 6)), f(a, 1000, 100, 100000, st(N, 5)), f(a, 100, 100, 100000, st(N, 5)), f(a * 10, 1000, 100, 1000000, st(N, 6))],
+          `${A} × ${B} × ${D} = [${a}/10] × [${b}/1000] × [${c}/100] = [${N}/1000000] = ${Y(st(N, 6))}.`); },
+      23: () => { const m = nz(101, 999), k = R(1, 3), D = `${m}0`, put = i => i ? `${D.slice(0, i)}.${D.slice(i)}` : `0.${D}`;
+        return mk(`0.${m} × ${J(P10[k], '을', '를')} 계산하여 숫자 ${D.split('').join(', ')}${C.hasBat(0) ? '을' : '를'} 차례로 썼어요.\n소수점을 바르게 찍은 것은 어느 것일까요?`, put(k), [0, 1, 2, 3].filter(i => i !== k).map(put),
+          `곱하는 수가 ${P10[k]}이므로 곱의 소수점을 오른쪽으로 ${CNT[k]} 자리 옮겨요. 0.${m} × ${P10[k]} = ${Y(st(m, 3 - k))}.`); },
+      24: () => { const n = nz(101, 999), left = Math.random() < 0.5, opt = (l, c) => `${l ? '왼쪽' : '오른쪽'}으로 ${CNT[c]} 자리씩 옮겨져요`;
+        const lines = [1, 2, 3].map(k => left ? `${n} × ${fx(1, k)} = ${fx(n, k)}` : `${fx(n, 3)} × ${P10[k]} = ${st(n, 3 - k)}`).join('\n');
+        const cond = left ? '곱하는 소수의 소수점 아래 자리 수가 하나씩 늘어날 때마다' : '곱하는 수의 0이 하나씩 늘어날 때마다';
+        return mk(`${lines}\n${cond} 곱의 소수점은 어떻게 옮겨질까요?`, opt(left, 1), [opt(!left, 1), opt(left, 2), opt(!left, 2)],
+          `${cond} 곱의 소수점이 ${left ? '왼쪽' : '오른쪽'}으로 한 자리씩 옮겨져요.`); },
+      25: pointQ(101, 999, [[3, 0], [0, 2], [0, 3], [0, 4], [2, 0], [1, 0], [-1, 3], [0, 1]], '소수점을 잘못 찍은 것은 어느 것일까요?'),
+      26: pointQ(11, 99, [[0, 1], [0, 3], [0, 2], [2, 0], [3, 0], [1, 0]], '소수점이 잘못 찍힌 것은 어느 것일까요?'),
+      27: pointQ(11, 99, [[2, 2], [1, 1], [0, 3], [3, 0], [2, -1], [1, 2], [2, 1]], '곱이 틀린 것은 어느 것일까요?'),
+      28: pointQ(11, 99, [[0, 1], [1, 2], [0, 2], [2, 1], [2, 0], [1, 1]], '틀린 것은 어느 것일까요?'),
+      29: pointQ(101, 999, [[0, 3], [3, 0], [0, 1], [1, 0], [2, 1], [1, 2], [2, 2]], '소수점을 틀리게 찍은 것은 어느 것일까요?'),
+      30: pointQ(11, 99, [[0, 1], [1, 2], [0, 2], [2, 1], [2, 0], [3, 1]], '틀린 것은 어느 것일까요?')
+    };
+    const META = { 1: ['(소수 한 자리 수)×(자연수)', 77], 2: ['(소수 한 자리 수)×(자연수)', 76], 3: ['(소수 두 자리 수)×(자연수)', 89], 4: ['(소수 두 자리 수)×(자연수)', 91], 5: ['(소수 두 자리 수)×(자연수)', 89],
+      6: ['(소수 두 자리 수)×(자연수)', 90], 7: ['(자연수)×(소수 한 자리 수)', 71], 8: ['(자연수)×(소수 두 자리 수)', 85], 9: ['(자연수)×(소수 두 자리 수)', 78], 10: ['(자연수)×(소수 두 자리 수)', 88],
+      11: ['(자연수)×(소수 두 자리 수)', 89], 12: ['(소수 한 자리 수)×(소수 한 자리 수)', 79], 13: ['(소수)×(소수)', 78], 14: ['(소수)×(소수)', 83], 15: ['(소수)×(소수)', 81],
+      16: ['(소수)×(소수)', 78], 17: ['(소수)×(소수)', 75], 18: ['(소수)×(소수)', 68], 19: ['(소수)×(소수)', 84], 20: ['세 소수의 곱셈', 85],
+      21: ['세 소수의 곱셈', 74], 22: ['세 소수의 곱셈', 63], 23: ['자연수와 소수의 곱셈에서 곱의 소수점 위치', 69], 24: ['자연수와 소수의 곱셈에서 곱의 소수점 위치', 73], 25: ['자연수와 소수의 곱셈에서 곱의 소수점 위치', 67],
+      26: ['자연수와 소수의 곱셈에서 곱의 소수점 위치', 85], 27: ['(소수)×(소수)에서 곱의 소수점 위치', 74], 28: ['(소수)×(소수)에서 곱의 소수점 위치', 85], 29: ['(소수)×(소수)에서 곱의 소수점 위치', 86], 30: ['(소수)×(소수)에서 곱의 소수점 위치', 84] };
+    return C.unit({ unit: '소수의 곱셈', key: '5-2-3', max: 2000000, T, META, allowDecimal: true });
+  })(typeof GENCORE !== 'undefined' ? GENCORE : require('./core.js'));
+  if (typeof module !== 'undefined' && module.exports) module.exports = GEN_5_2_4;
+  // 스쿨 go 문제 생성기 — 초5 2학기 5단원 「직육면체」 (22개정)
+  // 출처: 스쿨플랫 학습지 「초5 [5-2] 05. 직육면체」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
+  // 원본은 대부분 그림(입체도형, 겨냥도, 전개도) 문제라서, 그림을 면의 모양·개수, 꼭짓점 이름, 전개도에서 면이 붙은 자리를 적은 말로 풀어 썼어요.
+  // 꼭짓점 이름(ㄱ 기역 … ㅇ 이응)과 ㉠·㉡은 모두 받침이 있어서 뒤에 「이/은/과」를 그대로 붙였어요.
+  const GEN_5_2_5 = (C => {
+    const { R, pick, shuffle, sample, J, Y, NAMES, ORD, mk } = C;
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    const gae = arr => arr.map(v => `${v}개`);
+    // 꼭짓점에 이름을 붙인 직육면체: 윗면 ㄱㄴㄷㄹ(0~3), 아랫면 ㅁㅂㅅㅇ(4~7), ㄱ 아래 ㅁ …
+    const V = 'ㄱㄴㄷㄹㅁㅂㅅㅇ';
+    const FACES = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], OPP = [1, 0, 4, 5, 2, 3];
+    const EDGES = [[0, 1], [1, 2], [2, 3], [0, 3], [4, 5], [5, 6], [6, 7], [4, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+    const fn = i => `면 ${FACES[i].map(v => V[v]).join('')}`, en = e => `모서리 ${V[e[0]]}${V[e[1]]}`;
+    const BOX = '직육면체의 윗면은 사각형 ㄱㄴㄷㄹ, 아랫면은 사각형 ㅁㅂㅅㅇ이고, 꼭짓점 ㄱ, ㄴ, ㄷ, ㄹ의 바로 아래에 차례로 꼭짓점 ㅁ, ㅂ, ㅅ, ㅇ이 있어요.';
+    const hid = () => { const h = R(4, 7); return { h, q: `${BOX}\n이 직육면체의 겨냥도를 그렸더니 보이지 않는 꼭짓점은 ${V[h]} 하나뿐이었어요.` }; };
+    // 구성 요소의 뜻
+    const DEF = [['선분으로 둘러싸인 부분', '면'], ['면과 면이 만나는 선분', '모서리'], ['모서리와 모서리가 만나는 점', '꼭짓점']];
+    const mis = () => { const o = []; DEF.forEach((d, i) => DEF.forEach((n, k) => { if (i !== k) o.push([d[0], n[1]]); })); return shuffle(o); };
+    const DEFE = '선분으로 둘러싸인 부분은 면, 면과 면이 만나는 선분은 모서리, 모서리와 모서리가 만나는 점은 꼭짓점이에요.';
+    // 옳은 것 / 옳지 않은 것 고르기
+    const tf = (head, TR, FA, e) => { const wantTrue = Math.random() < 0.5, ok = pick(wantTrue ? TR : FA);
+      return mk(`${head} 설명으로 ${wantTrue ? '옳은' : '옳지 않은'} 것은 어느 것일까요?`, ok, sample(wantTrue ? FA : TR, 3), e(ok, wantTrue)); };
+    // 정육면체 전개도(정사각형 4개 한 줄 + 위 1개 + 아래 1개)를 말로
+    const netDesc = (i, j, low = '아래') => `정사각형 4개를 옆으로 한 줄로 잇고, 왼쪽에서 ${ORD[i]} 정사각형의 위에 1개, ${ORD[j]} 정사각형의 ${low}에 1개를 붙인 모양`;
+    const goodNets = n => sample(range(0, 15), n).map(k => netDesc(Math.floor(k / 4) + 1, k % 4 + 1));
+    const badNets = () => { const [i, j] = sample([1, 2, 3, 4], 2);
+      return [['정사각형 6개를 옆으로 한 줄로 이은 모양', '접으면 겹치는 면이 생겨요'], ['정사각형을 한 줄에 3개씩 두 줄로 붙인 모양', '접으면 겹치는 면이 생겨요'],
+        [netDesc(i, j, '위'), '위에 붙인 두 면이 서로 겹치고 아래쪽 면이 없어요'], ['정사각형 5개를 옆으로 한 줄로 잇고, 가운데 정사각형의 위에 1개를 붙인 모양', '한 줄로 이은 5개 중 양 끝의 면이 서로 겹쳐요'],
+        ['가운데 정사각형 1개의 위, 아래, 왼쪽, 오른쪽에 정사각형을 1개씩 붙인 모양', '면이 5개뿐이에요'], ['정사각형 5개를 옆으로 한 줄로 잇고, 가운데 정사각형의 위와 아래에 1개씩 붙인 모양', '면이 7개예요']]; };
+    // 전개도에서 평행한 면: 네 면이 한 줄, 나머지 두 면이 양쪽에 하나씩
+    const netQ = (shape, vert, mixed, ask) => () => { const L = mixed ? shuffle(['가', '나', '다', '라', '마', '바']) : ['가', '나', '다', '라', '마', '바'], i = R(0, 3), j = R(0, 3);
+      const opp = { [L[0]]: L[2], [L[2]]: L[0], [L[1]]: L[3], [L[3]]: L[1], [L[4]]: L[5], [L[5]]: L[4] }, z = pick(L), ans = opp[z];
+      const [d0, s1, s2] = vert ? ['위에서부터', '왼쪽', '오른쪽'] : ['왼쪽부터', '위쪽', '아래쪽'];
+      return mk(`${shape}의 전개도예요. 면 ${L.slice(0, 4).join(', ')}가 ${d0} 차례로 한 줄로 이어져 있고, 면 ${J(L[4], '은', '는')} 면 ${L[i]}의 ${s1}에, 면 ${J(L[5], '은', '는')} 면 ${L[j]}의 ${s2}에 붙어 있어요.\n이 전개도를 접어서 ${J(shape, '을', '를')} 만들었을 때 ${ask(z)} 어느 것일까요?`,
+        `면 ${ans}`, shuffle(L.filter(v => v !== z && v !== ans)).map(v => `면 ${v}`),
+        `한 줄로 이어진 네 면은 한 칸 건너 있는 면끼리 평행하고(${L[0]}와 ${L[2]}, ${L[1]}와 ${L[3]}), 양쪽에 붙은 ${L[4]}와 ${J(L[5], '이', '가')} 서로 평행해요. 면 ${z}와 평행한 면은 면 ${Y(ans)}.`); };
+
+    const T = {
+      1: () => { const x = pick(['주사위', '과자 상자', '벽돌', '택배 상자', '휴지 상자', '두꺼운 사전', '냉장고', '신발 상자', '서랍장']);
+        return mk('다음 중 직육면체 모양인 물건은 어느 것일까요?', x, sample(['농구공', '통조림 캔', '음료수 캔', '피라미드 모형', '축구공', '고깔모자', '구슬', '두루마리 휴지', '탬버린', '삼각김밥', '훌라후프'], 3),
+          `직육면체는 직사각형 모양의 면 6개로 둘러싸인 도형이에요. 이런 모양인 물건은 ${Y(x)}.`); },
+      2: () => { const ok = '직사각형 모양의 면 6개로 둘러싸인 도형';
+        return mk('다음 중 직육면체는 어느 것일까요?', ok, sample(['원 모양의 면 2개와 굽은 면으로 둘러싸인 도형', '삼각형 모양의 면 2개와 직사각형 모양의 면 3개로 둘러싸인 도형', '사다리꼴 모양의 면 2개와 직사각형 모양의 면 4개로 둘러싸인 도형',
+          '삼각형 모양의 면 4개와 사각형 모양의 면 1개로 둘러싸인 도형', '굽은 면으로만 둘러싸인 공 모양의 도형', '오각형 모양의 면 2개와 직사각형 모양의 면 5개로 둘러싸인 도형', '직사각형 모양의 면 4개로만 이루어져 위와 아래가 뚫려 있는 도형'], 3),
+          '직육면체는 직사각형 모양의 면 6개로 둘러싸인 도형이에요.'); },
+      3: () => { const E = '직사각형 모양의 면 6개로 둘러싸인 도형을 직육면체라고 해요.', k = R(0, 2);
+        if (k === 0) return mk('직사각형 모양의 면 6개로 둘러싸인 도형을 무엇이라고 할까요?', '직육면체', sample(['원기둥', '직사각형', '육각형', '구', '사각형', '정사면체'], 3), E);
+        if (k === 1) return mk('직육면체는 어떤 도형 몇 개로 둘러싸인 도형일까요?', '직사각형 6개', sample(['직사각형 4개', '직사각형 8개', '삼각형 6개', '원 6개', '직사각형 12개', '삼각형 4개'], 3), E);
+        return mk('「직사각형 모양의 면 □개로 둘러싸인 도형을 직육면체라고 해요.」\n□ 안에 알맞은 수는 어느 것일까요?', 6, sample([3, 4, 5, 8, 12], 3), E); },
+      4: () => { const d = pick(DEF), sh = d => `${d[0]} → ${d[1]}`;
+        return mk('직육면체의 각 부분에 이름을 붙였어요. 이름을 바르게 쓴 것은 어느 것일까요?', sh(d), mis().filter(m => m[0] !== d[0]).map(sh), DEFE); },
+      5: () => { const d = pick(DEF), nm = sample(NAMES, 4), say = d => `${J(d[0], '을', '를')} ${J(d[1], '이라고', '라고')} 해요.`;
+        return mk('직육면체에 대해 이야기하고 있어요. 옳게 설명한 사람은 누구일까요?', `${nm[0]}: ${say(d)}`, mis().filter(m => m[0] !== d[0]).slice(0, 3).map((m, i) => `${nm[i + 1]}: ${say(m)}`),
+          `${DEFE} 옳게 설명한 사람은 ${Y(nm[0])}.`); },
+      6: () => { const [a, b, c] = sample(range(2, 9), 3).sort((x, y) => y - x), k = R(0, 2), head = `가로가 ${a} cm, 세로가 ${b} cm, 높이가 ${c} cm인 직육면체가 있어요.`;
+        if (k === 0) return tf(`${head}\n이 직육면체에 대한`, ['면은 모두 직사각형이에요.', '서로 마주 보는 면은 모양과 크기가 같아요.', '길이가 같은 모서리가 4개씩 3쌍 있어요.', `길이가 ${a} cm인 모서리는 4개예요.`],
+          ['모서리 12개의 길이가 모두 같아요.', '면 6개의 크기가 모두 같아요.', '면은 모두 정사각형이에요.', `길이가 ${pick([a, b, c])} cm인 모서리는 2개뿐이에요.`],
+          () => `직육면체의 면은 모두 직사각형이고, 마주 보는 면끼리 모양과 크기가 같아요. 길이가 같은 모서리가 4개씩 3쌍 있어서 모서리의 길이가 모두 같지는 않아요.`);
+        if (k === 1) { const x = pick([a, b, c]);
+          return mk(`${head}\n이 직육면체에서 길이가 ${x} cm인 모서리는 모두 몇 개일까요?`, '4개', gae(sample([1, 2, 3, 6, 8, 12], 4)), `직육면체에는 길이가 같은 모서리가 4개씩 3쌍 있어요. 길이가 ${x} cm인 모서리는 4개예요.`); }
+        const s = a + b + c, ans = 4 * s;
+        return mk(`${head}\n이 직육면체의 모든 모서리의 길이의 합은 몇 cm일까요?`, `${ans} cm`, shuffle([s, 2 * s, 3 * s, ans + 4, ans - 4]).map(v => `${v} cm`),
+          `길이가 ${a} cm, ${b} cm, ${c} cm인 모서리가 4개씩 있어요. (${a} + ${b} + ${c}) × 4 = ${ans}(cm)`); },
+      7: () => { const E = '정사각형 모양의 면 6개로 둘러싸인 도형을 정육면체라고 해요.', pr = (x, y) => `㉠ ${x}, ㉡ ${y}`;
+        return Math.random() < 0.5 ? mk('「정사각형 모양의 면 ㉠개로 둘러싸인 도형을 ㉡라고 해요.」\n㉠, ㉡에 알맞은 수와 말을 바르게 짝 지은 것은 어느 것일까요?', pr(6, '정육면체'),
+            shuffle([pr(4, '정육면체'), pr(8, '정육면체'), pr(6, '정사면체'), pr(4, '정사면체'), pr(12, '정육면체'), pr(3, '정육면체')]), E)
+          : mk('「정육면체는 ㉠ 모양의 면 ㉡개로 둘러싸인 도형이에요.」\n㉠, ㉡에 알맞은 말과 수를 바르게 짝 지은 것은 어느 것일까요?', pr('정사각형', 6),
+            shuffle([pr('정삼각형', 6), pr('정사각형', 4), pr('정사각형', 8), pr('원', 6), pr('정삼각형', 4), pr('정사각형', 12)]), E); },
+      8: () => { const ex = sample(['주사위', '큐브 퍼즐', '각설탕', '네모난 얼음 조각', '정육면체 모양 블록'], 2);
+        return mk(`${ex.join(', ')}처럼 정사각형 모양의 면 6개로 둘러싸인 도형을 무엇이라고 할까요?`, '정육면체', sample(['정사면체', '정사각형', '정육각형', '원기둥', '구', '육각형'], 3),
+          '정사각형 모양의 면 6개로 둘러싸인 도형을 정육면체라고 해요.'); },
+      9: () => { const a = R(2, 9), sq = v => `한 변의 길이가 ${v} cm인 정사각형`;
+        return mk(`한 모서리의 길이가 ${a} cm인 정육면체가 있어요. 이 정육면체의 한 면은 어떤 모양일까요?`, sq(a),
+          shuffle([`가로가 ${a * 2} cm, 세로가 ${a} cm인 직사각형`, sq(a + 1), `한 변의 길이가 ${a} cm인 정삼각형`, `지름이 ${a} cm인 원`, sq(a * 2), `가로가 ${a} cm, 세로가 ${a + 2} cm인 직사각형`]),
+          `정육면체는 정사각형 모양의 면 6개로 둘러싸인 도형이에요. 모서리의 길이가 모두 ${a} cm이므로 면은 ${sq(a)}이에요.`); },
+      10: () => { const P = shuffle([['면', 6], ['모서리', 12], ['꼭짓점', 8]]), sym = ['가', '나', '다'], sh = v => v.map((x, i) => `${sym[i]} ${x}`).join(', '), ok = P.map(p => p[1]);
+        const perms = [[0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(o => o.map(i => ok[i]));
+        return mk(`「정육면체에서 ${J(P[0][0], '은', '는')} 가개, ${J(P[1][0], '은', '는')} 나개, ${J(P[2][0], '은', '는')} 다개예요.」\n가, 나, 다에 알맞은 수를 바르게 짝 지은 것은 어느 것일까요?`, sh(ok),
+          shuffle([...perms, [3, 9, 7], [ok[0], ok[1], ok[2] + 1]]).map(sh), '정육면체에서 면은 6개, 모서리는 12개, 꼭짓점은 8개예요.'); },
+      11: () => { const d = pick(DEF), q = { 면: '정사각형 모양의 선분으로 둘러싸인 부분', 모서리: '면과 면이 만나는 선분', 꼭짓점: '모서리와 모서리가 만나는 점' }[d[1]];
+        return mk(`정육면체에서 ${J(q, '을', '를')} 무엇이라고 할까요?`, d[1], [...DEF.map(v => v[1]).filter(v => v !== d[1]), pick(['대각선', '각', '겨냥도', '전개도'])], DEFE); },
+      12: () => { if (Math.random() < 0.3) { const a = R(2, 9), ans = 12 * a;
+          return mk(`한 모서리의 길이가 ${a} cm인 정육면체가 있어요. 이 정육면체의 모든 모서리의 길이의 합은 몇 cm일까요?`, `${ans} cm`, shuffle([6 * a, 8 * a, 4 * a, ans + 12, 10 * a]).map(v => `${v} cm`),
+            `정육면체는 모서리 12개의 길이가 모두 같아요. ${a} × 12 = ${ans}(cm)`); }
+        return tf('정육면체에 대한', ['면 6개의 모양과 크기가 모두 같아요.', '모서리 12개의 길이가 모두 같아요.', '면은 모두 정사각형이에요.', '꼭짓점은 8개예요.', '면은 6개예요.'],
+          ['크기가 서로 다른 면이 있어요.', '길이가 서로 다른 모서리가 있어요.', '면은 모두 8개예요.', '꼭짓점은 12개예요.', '모서리는 6개예요.', '면은 모두 정삼각형이에요.'],
+          () => '정육면체는 크기가 같은 정사각형 6개로 둘러싸인 도형이에요. 면은 6개, 모서리는 12개, 꼭짓점은 8개이고, 모서리의 길이가 모두 같아요.'); },
+      13: () => tf('직육면체와 정육면체에 대한', ['정육면체는 직육면체라고 할 수 있어요.', '직육면체와 정육면체는 면의 수가 같아요.', '직육면체와 정육면체는 모서리의 수가 같아요.', '직육면체와 정육면체는 꼭짓점의 수가 같아요.'],
+        ['직육면체는 정육면체라고 할 수 있어요.', '정육면체는 직육면체라고 할 수 없어요.', '직육면체와 정육면체는 면의 수가 달라요.', '직육면체와 정육면체는 모서리의 수가 달라요.', '직육면체의 면은 모두 정사각형이에요.'],
+        () => '정사각형은 직사각형이라고 할 수 있으므로 정육면체는 직육면체라고 할 수 있어요. 하지만 직육면체는 정육면체라고 할 수 없어요. 두 도형 모두 면 6개, 모서리 12개, 꼭짓점 8개예요.'),
+      14: () => { const nm = sample(NAMES, 4), E = '겨냥도를 그릴 때 보이는 모서리는 실선으로, 보이지 않는 모서리는 점선으로 그려요.';
+        const [ok, ws] = Math.random() < 0.5 ? ['보이는 모서리는 실선으로, 보이지 않는 모서리는 점선으로 그렸어요.', ['보이는 모서리는 점선으로, 보이지 않는 모서리는 실선으로 그렸어요.', '모서리 12개를 모두 실선으로 그렸어요.', '모서리 12개를 모두 점선으로 그렸어요.', '보이는 모서리만 실선으로 그리고, 보이지 않는 모서리는 그리지 않았어요.']]
+          : ['실선으로 9개, 점선으로 3개의 모서리를 그렸어요.', ['실선으로 3개, 점선으로 9개의 모서리를 그렸어요.', '실선으로만 12개의 모서리를 그렸어요.', '실선으로 8개, 점선으로 4개의 모서리를 그렸어요.', '실선으로 6개, 점선으로 6개의 모서리를 그렸어요.', '실선으로 10개, 점선으로 2개의 모서리를 그렸어요.']];
+        return mk('직육면체의 겨냥도를 그렸어요. 바르게 그린 사람은 누구일까요?', `${nm[0]}: ${ok}`, sample(ws, 3).map((w, i) => `${nm[i + 1]}: ${w}`),
+          `${E} 보이는 모서리는 9개, 보이지 않는 모서리는 3개예요. 바르게 그린 사람은 ${Y(nm[0])}.`); },
+      15: () => { const sh = pick(['직육면체', '정육면체']), [q, ans, ws] = pick([['점선으로 그려야 하는 모서리는', 3, [1, 2, 4, 6, 9]], ['실선으로 그려야 하는 모서리는', 9, [3, 6, 8, 10, 12]], ['보이지 않는 모서리는', 3, [1, 2, 4, 6, 9]],
+          ['보이는 면은', 3, [1, 2, 4, 5, 6]], ['보이지 않는 꼭짓점은', 1, [2, 3, 4, 7]], ['보이는 꼭짓점은', 7, [1, 4, 6, 8]]]);
+        return mk(`${sh}의 겨냥도에서 ${q} 모두 몇 개일까요?`, `${ans}개`, gae(shuffle(ws)),
+          `${sh}의 겨냥도에서 보이는 모서리 9개는 실선으로, 보이지 않는 모서리 3개는 점선으로 그려요. 보이는 면은 3개, 보이는 꼭짓점은 7개, 보이지 않는 꼭짓점은 1개예요.`); },
+      16: () => { const { h, q } = hid(), hf = [0, 1, 2, 3, 4, 5].filter(i => FACES[i].includes(h)), vf = [0, 1, 2, 3, 4, 5].filter(i => !FACES[i].includes(h)), ok = pick(vf);
+        return mk(`${q}\n이 겨냥도에서 보이는 면은 어느 것일까요?`, fn(ok), hf.map(fn),
+          `보이지 않는 꼭짓점 ${V[h]}과 만나는 ${hf.map(fn).join(', ')}은 보이지 않는 면이에요. ${fn(ok)}은 실선으로 그려진 모서리로 둘러싸인, 보이는 면이에요.`); },
+      17: () => { const { h, q } = hid(), he = EDGES.filter(e => e.includes(h)), ok = pick(EDGES.filter(e => !e.includes(h)));
+        return mk(`${q}\n이 겨냥도에서 보이지 않는 모서리가 아닌 것은 어느 것일까요?`, en(ok), he.map(en),
+          `보이지 않는 모서리는 점선으로 나타내요. 보이지 않는 꼭짓점 ${V[h]}과 만나는 ${he.map(en).join(', ')}이 보이지 않는 모서리이고, ${en(ok)}은 보이는 모서리예요.`); },
+      18: () => { const f = R(0, 5);
+        return mk(`${BOX}\n이 직육면체에서 ${fn(f)}과 평행한 면은 어느 것일까요?`, fn(OPP[f]), shuffle([0, 1, 2, 3, 4, 5].filter(i => i !== f && i !== OPP[f])).map(fn),
+          `직육면체에서 마주 보는 두 면은 서로 평행해요. ${fn(f)}과 마주 보는 면은 ${fn(OPP[f])}이에요.`); },
+      19: () => { const k = R(0, 2);
+        if (k === 0) return mk('「직육면체에서 계속 늘여도 만나지 않는 두 면을 서로 평행하다고 해요. 이 두 면을 직육면체의 □이라고 해요.」\n□ 안에 알맞은 말은 어느 것일까요?', '밑면', sample(['옆면', '꼭짓점', '대각선', '수선', '직각'], 3),
+          '직육면체에서 계속 늘여도 만나지 않는 두 면을 서로 평행하다고 하고, 이 두 면을 직육면체의 밑면이라고 해요.');
+        if (k === 1) return mk('직육면체에서 서로 평행한 면은 모두 몇 쌍일까요?', '3쌍', sample([1, 2, 4, 6, 12], 3).map(v => `${v}쌍`), '직육면체에서 마주 보는 두 면은 서로 평행해요. 면 6개가 2개씩 마주 보므로 평행한 면은 3쌍이에요.');
+        return mk('직육면체에서 한 면과 평행한 면은 몇 개일까요?', '1개', gae(sample([2, 3, 4, 5, 6], 3)), '직육면체에서 한 면과 평행한 면은 마주 보는 면 1개뿐이에요.'); },
+      20: () => { const f = R(0, 5);
+        return mk(`${BOX}\n이 직육면체에서 ${fn(f)}과 수직으로 만나는 면이 아닌 것은 어느 것일까요?`, fn(OPP[f]), sample([0, 1, 2, 3, 4, 5].filter(i => i !== f && i !== OPP[f]), 3).map(fn),
+          `${fn(OPP[f])}은 ${fn(f)}과 마주 보는 면이라서 수직으로 만나지 않고 서로 평행해요. 나머지 면 4개는 ${fn(f)}과 수직으로 만나요.`); },
+      21: () => { const k = R(0, 2);
+        if (k === 0) return mk('「직육면체에서 직각으로 만나는 두 면을 서로 □이라고 해요.」\n□ 안에 알맞은 말은 어느 것일까요?', '수직', sample(['평행', '밑면', '옆면', '대각선', '직선'], 3), '직육면체에서 직각으로 만나는 두 면을 서로 수직이라고 해요.');
+        if (k === 1) return mk('직육면체에서 한 면과 수직으로 만나는 면은 모두 몇 개일까요?', '4개', gae(sample([1, 2, 3, 5, 6], 3)), '직육면체에서 한 면과 만나는 면은 4개이고, 이 면들은 모두 그 면과 수직으로 만나요.');
+        return mk('직육면체의 한 꼭짓점에서 만나는 면은 모두 몇 개일까요? (이 면들은 서로 수직으로 만나요.)', '3개', gae(sample([1, 2, 4, 6, 8], 3)), '직육면체의 한 꼭짓점에서는 면 3개가 만나고, 이 면들은 서로 수직이에요.'); },
+      22: () => { const f = R(0, 5), g = pick([0, 1, 2, 3, 4, 5].filter(i => i !== f && i !== OPP[f]));
+        return mk(`${BOX}\n이 직육면체에서 서로 만나는 두 면인 ${fn(f)}과 ${fn(g)}의 관계를 바르게 말한 것은 어느 것일까요?`, '서로 수직이에요.',
+          sample(['서로 평행해요.', '서로 마주 보고 있어요.', '계속 늘여도 만나지 않아요.', '직각보다 작은 각으로 비스듬히 만나요.'], 3), `직육면체에서 서로 만나는 두 면은 수직이에요. ${fn(f)}과 ${fn(g)}은 직각으로 만나요.`); },
+      23: () => { const sh = pick(['정육면체', '직육면체']), k = R(0, 2), E = `${sh}의 모서리를 잘라서 펼친 그림을 ${sh}의 전개도라고 해요.`;
+        if (k === 2) return mk(`정육면체의 전개도에는 정사각형 모양의 면이 모두 몇 개 있을까요?`, '6개', gae(sample([4, 5, 7, 8, 12], 3)), '정육면체의 면은 6개이므로 전개도에도 정사각형이 6개 있어요.');
+        return mk(k === 0 ? `${sh}의 모서리를 잘라서 펼친 그림을 ${sh}의 무엇이라고 할까요?` : `${J(sh, '을', '를')} 펼쳐서 잘린 모서리는 실선으로, 접히는 모서리는 점선으로 나타낸 그림을 ${sh}의 무엇이라고 할까요?`,
+          '전개도', sample(['겨냥도', '밑면', '옆면', '모서리', '꼭짓점'], 3), E); },
+      24: () => { const ok = goodNets(1)[0];
+        return mk('크기가 같은 정사각형을 변끼리 이어 붙여 만든 모양이에요. 정육면체의 전개도인 것은 어느 것일까요?', ok, sample(badNets(), 3).map(b => b[0]),
+          `접었을 때 겹치는 면 없이 면 6개로 정육면체가 되는 것을 찾아요. 한 줄로 이은 4개가 옆의 네 면이 되고, 위와 아래에 붙인 1개씩이 나머지 두 면이 돼요.`); },
+      25: () => { const b = pick(badNets());
+        return mk('크기가 같은 정사각형을 변끼리 이어 붙여 만든 모양이에요. 정육면체의 전개도가 아닌 것은 어느 것일까요?', b[0], goodNets(3),
+          `「${b[0]}」은 ${b[1]}. 그래서 정육면체의 전개도가 아니에요.`); },
+      26: netQ('정육면체', false, false, z => `면 ${z}와 평행한 면은`),
+      27: () => { const sh = pick(['직육면체', '정육면체']), pr = (x, y) => `㉠ ${x}, ㉡ ${y}`;
+        return Math.random() < 0.5 ? mk(`「${J(sh, '을', '를')} 펼쳐서 접혔던 부분을 ㉠으로 나타낸 그림을 ${sh}의 ㉡라고 해요.」\n㉠, ㉡에 알맞은 말을 바르게 짝 지은 것은 어느 것일까요?`, pr('점선', '전개도'),
+            [pr('실선', '전개도'), pr('점선', '겨냥도'), pr('실선', '겨냥도')], `${J(sh, '을', '를')} 펼쳐서 평면에 그린 그림을 ${sh}의 전개도라고 해요. 전개도에서 접히는 부분은 점선으로 나타내요.`)
+          : mk(`「${sh}의 전개도에서 잘린 모서리는 ㉠으로, 잘리지 않고 접히는 모서리는 ㉡으로 나타내요.」\n㉠, ㉡에 알맞은 말을 바르게 짝 지은 것은 어느 것일까요?`, pr('실선', '점선'),
+            [pr('점선', '실선'), pr('실선', '실선'), pr('점선', '점선')], '전개도에서 잘린 모서리는 실선으로, 접히는 모서리는 점선으로 나타내요.'); },
+      28: () => { const [a, b, c] = sample(range(2, 9), 3).sort((x, y) => y - x), sh = v => ['가', '나', '다'].map((s, i) => v[i] ? `${s} ${v[i]}개` : '').filter(Boolean).join(', ');
+        return mk(`가로가 ${a} cm, 세로가 ${b} cm, 높이가 ${c} cm인 직육면체의 전개도를 그리려고 해요.\n가: 두 변의 길이가 ${a} cm, ${b} cm인 직사각형\n나: 두 변의 길이가 ${a} cm, ${c} cm인 직사각형\n다: 두 변의 길이가 ${b} cm, ${c} cm인 직사각형\n전개도에 그려야 하는 면을 바르게 나타낸 것은 어느 것일까요?`, sh([2, 2, 2]),
+          shuffle([[4, 2, 0], [2, 2, 1], [3, 2, 1], [2, 4, 0], [2, 2, 3], [1, 2, 3], [2, 0, 4], [3, 3, 0]]).map(sh),
+          '직육면체의 전개도에는 면이 6개 있고, 모양과 크기가 같은 면이 2개씩 3쌍 있어요. 그래서 가, 나, 다를 2개씩 그려야 해요.'); },
+      29: netQ('직육면체', false, true, z => `면 ${z}와 평행한 면은`),
+      30: netQ('직육면체', true, true, z => `면 ${z}와 평행해서 서로 만나지 않는 면은`)
+    };
+    const META = { 1: ['직육면체 알아보기', 97], 2: ['직육면체 알아보기', 96], 3: ['직육면체 알아보기', 95], 4: ['직육면체의 구성요소', 95], 5: ['직육면체의 구성요소', 85], 6: ['직육면체 면의 모양과 모서리의 길이 알아보기', 89], 7: ['정육면체 알아보기', 94], 8: ['정육면체 알아보기', 96], 9: ['정육면체 알아보기', 94], 10: ['정육면체 구성요소', 90],
+      11: ['정육면체 구성요소', 95], 12: ['정육면체 구성요소', 90], 13: ['직육면체와 정육면체의 관계', 86], 14: ['직육면체의 겨냥도', 96], 15: ['직육면체의 겨냥도', 96], 16: ['겨냥도에서 보이는/보이지 않는 구성요소', 84], 17: ['겨냥도에서 보이는/보이지 않는 구성요소', 83], 18: ['평행한 면 알아보기', 96], 19: ['평행한 면 알아보기', 82], 20: ['수직인 면 알아보기', 90],
+      21: ['수직인 면 알아보기', 90], 22: ['수직인 면 알아보기', 81], 23: ['정육면체의 전개도 알아보기', 93], 24: ['정육면체의 전개도 알아보기', 82], 25: ['정육면체의 전개도 알아보기', 74], 26: ['정육면체의 전개도를 접었을 때 만나는 부분', 87], 27: ['직육면체의 전개도 알아보기', 82], 28: ['직육면체의 전개도 알아보기', 77], 29: ['직육면체의 전개도를 접었을 때 만나는 부분', 91], 30: ['직육면체의 전개도를 접었을 때 만나는 부분', 91] };
+    return C.unit({ unit: '직육면체', key: '5-2-4', max: 120, T, META });
+  })(typeof GENCORE !== 'undefined' ? GENCORE : require('./core.js'));
+  if (typeof module !== 'undefined' && module.exports) module.exports = GEN_5_2_5;
+  // 스쿨 go 문제 생성기 — 초5 2학기 6단원 「평균과 가능성」 (22개정)
+  // 출처: 스쿨플랫 학습지 「초5 [5-2] 06. 평균과 가능성」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
+  // 표는 「1회: 55번 · 2회: 53번」처럼 글줄로, 수직선은 「0 ──── [1/2] ──── 1」로, 회전판·주머니는 이모지로 옮겼어요.
+  // 평균은 정수 평균에서 거꾸로 자료를 만들어 항상 나누어떨어져요. 소수(18.8초)는 10배 한 정수로 계산하고 d1()로 적어요.
+  const GEN_5_2_6 = (C => {
+    const { R, pick, shuffle, sample, J, Y, BEADS, mk } = C;
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    const coin = () => Math.random() < 0.5;
+    const STU = ['민수', '지아', '서준', '하윤', '도윤', '수아', '준호', '유진', '지호', '서연', '예린', '현우', '다은', '태윤', '소라', '은영', '미란', '성은', '지우', '도경', '명진', '시우', '가은', '승현'];
+    const ni = n => C.hasBat(n) ? n + '이' : n;   // 서준이(의, 는, 가) / 지아(의, 는, 가)
+    const d1 = n => `${Math.floor(n / 10)}.${n % 10}`;   // 188 → 18.8, 180 → 18.0
+    const ro = n => `${n}${[2, 4, 5, 9, 1, 7, 8].includes(n % 10) ? '로' : '으로'}`;   // 3으로 / 4로 / 7로
+    const uy = u => C.hasBat(u) ? '이에요' : '예요', uga = u => C.hasBat(u) ? '이' : '가';
+    const sum = a => a.reduce((x, y) => x + y, 0);
+    // 합이 0인 편차 n개 (모두 0은 아님) → 평균이 항상 자연수
+    const devs = (n, lo, hi) => { let d; do { d = range(1, n).map(() => R(lo, hi)); } while (sum(d) !== 0 || d.every(v => v === 0)); return d; };
+    const tbl = (title, xs, vs, u) => `[${title}] ${xs.map((x, i) => `${x}: ${vs[i]}${vs[i] === '?' ? '' : u}`).join(' · ')}`;
+
+    // ---------- 가능성 ----------
+    const W = { imp: '불가능하다', un: '~아닐 것 같다', half: '반반이다', li: '~일 것 같다', sure: '확실하다' };
+    const NUM = { imp: '0', half: '[1/2]', sure: '1' }, NRO = { imp: '0으로', half: '[1/2]로', sure: '1로' };
+    const ORDER = ['imp', 'un', 'half', 'li', 'sure'], K3 = ['imp', 'half', 'sure'];
+    const q1 = s => `'${s}'`;
+    const LINE = '0 ──── [1/2] ──── 1';
+    const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+    const MEND = [[1, 31], [3, 31], [4, 30], [5, 31], [6, 30], [7, 31], [8, 31], [9, 30], [10, 31], [11, 30], [12, 31]];
+    const CARD = ['분홍색', '하늘색', '연두색', '노란색', '보라색', '주황색'];
+    // 일어날 가능성이 확실한 일 / 불가능한 일 / 반반인 일. t: 「~일 가능성」, w: 까닭
+    const EV = {
+      sure: [
+        () => { const [m, d] = pick(MEND), nm = m % 12 + 1; return { t: `오늘이 ${m}월 ${d}일일 때, 내일이 ${nm}월 1일일 가능성`, w: `${m}월 ${d}일 다음 날은 ${nm}월 1일이에요` }; },
+        () => { const i = R(0, 6), a = DAYS[i], b = DAYS[(i + 1) % 7]; return { t: `오늘이 ${a}요일일 때, 내일이 ${b}요일일 가능성`, w: `${a}요일 다음 날은 ${b}요일이에요` }; },
+        () => ({ t: `주사위를 한 번 굴릴 때, 나온 눈의 수가 ${pick(['6 이하', '1 이상'])}일 가능성`, w: '주사위의 눈의 수는 1부터 6까지예요' }),
+        () => { const c = pick(BEADS).n, n = R(3, 9); return { t: `${c} 공만 ${n}개 들어 있는 주머니에서 공 1개를 꺼낼 때, 꺼낸 공이 ${c}일 가능성`, w: `주머니에는 ${c} 공만 들어 있어요` }; },
+        () => ({ t: '내일 아침에 해가 동쪽에서 뜰 가능성', w: '해는 항상 동쪽에서 떠요' })
+      ],
+      imp: [
+        () => { const [a, b] = pick([[10, 100], [50, 500], [100, 500], [10, 50], [50, 100]]); return { t: `${a}원짜리 동전을 한 개 던졌을 때, ${b}원짜리 동전 한 개로 바뀌었을 가능성`, w: `${a}원짜리 동전이 ${b}원짜리 동전으로 바뀔 수는 없어요` }; },
+        () => { const i = R(0, 6), a = DAYS[i], b = DAYS[(i + 1) % 7], z = DAYS[(i + R(2, 5)) % 7]; return { t: `오늘이 ${a}요일일 때, 내일이 ${z}요일일 가능성`, w: `${a}요일 다음 날은 ${b}요일이에요` }; },
+        () => ({ t: `주사위를 한 번 굴릴 때, 나온 눈의 수가 ${R(7, 9)}일 가능성`, w: '주사위의 눈의 수는 1부터 6까지예요' }),
+        () => { const [c, o] = sample(BEADS, 2).map(v => v.n), n = R(3, 9); return { t: `${c} 공만 ${n}개 들어 있는 주머니에서 공 1개를 꺼낼 때, 꺼낸 공이 ${o}일 가능성`, w: `주머니에는 ${o} 공이 들어 있지 않아요` }; },
+        () => ({ t: '내일 아침에 해가 서쪽에서 뜰 가능성', w: '해는 항상 동쪽에서 떠요' })
+      ],
+      half: [
+        () => ({ t: `${pick([100, 500])}원짜리 동전을 한 개 던졌을 때, ${pick(['숫자', '그림'])} 면이 나올 가능성`, w: '동전을 던지면 숫자 면 또는 그림 면이 나와요' }),
+        () => { const ev = coin(); return { t: `주사위를 한 번 굴릴 때, 나온 눈의 수가 ${ev ? '짝수' : '홀수'}일 가능성`, w: `주사위의 눈 6개 중에서 ${ev ? '짝수는 2, 4, 6' : '홀수는 1, 3, 5'}로 3개예요` }; },
+        () => { const [c, o] = sample(BEADS, 2).map(v => v.n), n = R(2, 6); return { t: `${c} 공 ${n}개와 ${o} 공 ${n}개가 들어 있는 주머니에서 공 1개를 꺼낼 때, 꺼낸 공이 ${c}일 가능성`, w: `${c} 공과 ${o} 공의 수가 같아요` }; }
+      ]
+    };
+    const ev = k => pick(EV[k])();
+    const wk = main => Math.random() < 0.6 ? main : pick(K3.filter(k => k !== main));   // 원본의 답을 더 자주, 나머지도 가끔
+    const wk5 = () => Math.random() < 0.5 ? 'half' : pick(['imp', 'un', 'li', 'sure']);
+    const wordQ = (q, k, e) => mk(q, W[k], shuffle(ORDER.filter(v => v !== k).map(v => W[v])), e);
+    const word3 = (q, k, e, extra) => mk(q, W[k], [...K3.filter(v => v !== k).map(v => W[v]), extra || pick([W.li, W.un])], e);
+    const numQ = (q, k, e, extras = ['[1/4]', '[3/4]']) => mk(q, NUM[k], [...K3.filter(v => v !== k).map(v => NUM[v]), pick(extras)], e);
+    const exW = k => `그래서 가능성은 ${q1(W[k])}예요.`;
+    // 18·19 말로 표현하기 (카드 / 회전판)
+    const cnt5 = (k, n) => k === 'half' ? [n / 2, n / 2] : k === 'li' ? [n - 1, 1] : k === 'un' ? [1, n - 1] : [n, 0];
+    // 25~27 말과 수 짝 짓기
+    const pairQ = k => () => { const f = R(0, 2), base = `일이 일어날 가능성이 ${q1(W[k])}이면 ${NRO[k]} 표현해요.`, X = ['[1/4]', '[3/4]', '[1/3]', '2'];
+      if (f === 0) return numQ(`일이 일어날 가능성을 말과 수로 표현하려고 해요. ${q1(W[k])}와 같은 가능성을 나타내는 수는 어느 것일까요?`, k, base, X);
+      if (f === 1) return word3(`일이 일어날 가능성을 말과 수로 표현하려고 해요. 가능성을 수로 표현한 ${NUM[k]}과 같은 말은 어느 것일까요?`, k, base);
+      const v = ev(k);
+      return numQ(`${v.t}은 ${q1(W[k])}예요.\n이 가능성을 수로 표현한 것은 어느 것일까요?`, k, base, X); };
+    // 28~30 실험 결과 표를 보고 가능성 판단하기
+    const JELLY = [{ box: '봉지', it: '젤리', title: '모양별 나온 횟수', ks: ['곰돌이', '토끼', '물고기', '별 모양'], sp: ' ' }, { box: '통', it: '사탕', title: '맛별 나온 횟수', ks: ['딸기 맛', '포도 맛', '레몬 맛', '사과 맛'], sp: ' ' },
+      { box: '상자', it: '구슬', title: '색깔별 나온 횟수', ks: BEADS.map(v => v.n), sp: ' ' }, { box: '주머니', it: '공', title: '색깔별 나온 횟수', ks: BEADS.map(v => v.n), sp: ' ' }];
+
+    // ---------- 평균 ----------
+    // 06~08 평균을 구하려고 수를 옮겨 고르게 하기. toFirst: 받는 쪽 식을 먼저 써요
+    const level = (cfg, toFirst) => () => { const c = cfg(), n = c.xs.length, k = R(1, c.k), m = R(Math.max(c.lo, k + 1), c.hi), [hi, lo] = sample(range(0, n - 1), 2), v = c.xs.map((_, i) => i === hi ? m + k : i === lo ? m - k : m), u = c.u;
+      const H = c.xs[hi], L = c.xs[lo], eF = b => `${c.of(H)} ${m + k} − ${b} = `, eT = b => `${c.of(L)} ${m - k} + ${b} = `;
+      const st = (b, x, y) => toFirst ? `${eT(b)}${x}(${u}), ${eF(b)}${y}(${u})${uga(u)} 돼요.` : `${eF(b)}${x}(${u}), ${eT(b)}${y}(${u})${uga(u)} 돼요.`;
+      const mv = `${c.from(H)} ${k}${J(u, '을', '를')} ${c.to(L)} 옮기면`, f = (a, b) => `${a}, ${b}`;
+      return mk(`${c.q}\n${tbl(c.title, c.xs, v, u)}\n「${mv} ${st('□', '㉠', '㉡')}」\n□에는 같은 수가 들어가요. ㉠, ㉡에 알맞은 수를 차례로 쓴 것은 어느 것일까요?`, f(m, m),
+        [f(k, k), ...shuffle([f(2 * k, 2 * k), f(m, m + k), f(m + k, m), toFirst ? f(m, m + 2 * k) : f(m + 2 * k, m), toFirst ? f(m - k, m + k) : f(m + k, m - k)])],
+        `${mv} ${st(k, m, m)} 그래서 ㉠, ㉡에 알맞은 수는 ${m}, ${Y(m)}.`); };
+    // 09~11 내 기록과 평균 비교하기
+    const runQ = slow => () => { const w = ni(pick(STU)), [ev2, lo, hi] = pick([['100m 달리기', 165, 195], ['50m 달리기', 88, 108], ['200m 달리기', 350, 420]]), avg = R(lo, hi), d = R(2, 15), rec = slow ? avg + d : avg - d;
+      const f = (more, good) => `평균보다 시간이 ${more ? '더' : '덜'} 걸리므로 ${good ? '잘하는' : '못하는'} 편이에요`;
+      return mk(`${w}네 반 학생들의 ${ev2} 기록 평균: ${d1(avg)}초\n${w}의 ${ev2} 기록이 ${d1(rec)}초라면 ${w}는 반에서 달리기를 잘하는 편일까요, 못하는 편일까요?`, f(slow, !slow), [f(slow, slow), f(!slow, slow), f(!slow, !slow)],
+        `달리기는 걸린 시간이 짧을수록 빨라요. ${w}의 기록 ${d1(rec)}초는 반 평균 ${d1(avg)}초보다 ${slow ? '더 걸리므로 못하는' : '덜 걸리므로 잘하는'} 편이에요.`); };
+    // 15~17 평균 × 자료의 수 = 자료의 값의 합
+    const total = cfg => () => { const c = cfg(), n = c.xs.length, m = R(c.lo, c.hi), v = devs(n, -c.r, c.r).map(x => m + x), h = R(0, n - 1), f = k => `${k}, ${m * k}`;
+      return mk(`${c.q} 한 칸(?)이 비어 있어요.\n${tbl(c.title, c.xs, v.map((x, i) => i === h ? '?' : x), c.u)}\n${c.avg} 평균이 ${m}${c.u}일 때, ㉠, ㉡에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n「${c.xs[0]}부터 ${c.xs[n - 1]}까지 ${c.all} 모두 ${m} × ㉠ = ㉡(${c.u})${uy(c.u)}.」`, f(n),
+        shuffle(range(2, 8).filter(k => k !== n && Math.abs(k - n) <= 2).map(f)),
+        `(자료의 값의 합) = (평균) × (자료의 수)예요. ${c.xs[0]}부터 ${c.xs[n - 1]}까지 ${c.all} 모두 ${m} × ${n} = ${m * n}(${c.u})${uy(c.u)}.`); };
+
+    const T = {
+      1: () => { const a = pick(['빼서', '곱해']), b = pick(['곱한 값', '뺀 값', '더한 값']), f = (x, y) => `㉠ ${x}, ㉡ ${y}`;
+        return mk('㉠과 ㉡에 알맞은 말을 바르게 짝 지은 것은 어느 것일까요?\n「각 자료의 값을 모두 ㉠ 자료의 수로 ㉡을 평균이라고 해요.」', f('더해', '나눈 값'), [f('더해', b), f(a, '나눈 값'), f(a, b)], '각 자료의 값을 모두 더해 자료의 수로 나눈 값을 평균이라고 해요.'); },
+      2: () => { const e = '각 자료의 값을 모두 더하여 자료의 수로 나눈 값을 평균이라고 해요.', WR = ['곱하여', '빼어', '나누어'];
+        if (coin()) return mk('□ 안에 알맞은 말은 어느 것일까요?\n「각 자료의 값을 모두 □ 자료의 수로 나눈 값을 평균이라고 해요.」', '더하여', WR, e);
+        const w = ni(pick(STU)), act = pick(['줄넘기', '제기차기', '훌라후프', '턱걸이', '공 던지기', '멀리뛰기']), n = R(3, 6);
+        return mk(`${w}의 ${act} 기록 ${n}개의 평균을 구하려고 해요. □ 안에 알맞은 말은 어느 것일까요?\n「기록 ${n}개의 값을 모두 □ 기록의 수 ${ro(n)} 나눈 값이 평균이에요.」`, '더하여', WR, `${e} 기록 ${n}개의 값을 모두 더하여 ${ro(n)} 나누어요.`); },
+      3: () => { const s = pick(['「각 자료의 값을 모두 더해 자료의 수로 나눈 값을 □이라고 해요.」', '「각 자료의 값을 모두 더해 자료의 수로 나눈 값은 자료를 대표하는 값으로 □이라고 해요.」', '「(자료의 값을 모두 더한 수) ÷ (자료의 수)로 구한 값을 □이라고 해요.」']);
+        return mk(`□ 안에 알맞은 말은 어느 것일까요?\n${s}`, '평균', shuffle(['더한 값', '합계', '가장 큰 값', '자료의 수', '가장 작은 값']), '각 자료의 값을 모두 더해 자료의 수로 나눈 값은 자료를 대표하는 값으로 평균이라고 해요.'); },
+      4: () => { const [it, u] = pick([['색종이', '장'], ['붙임딱지', '장'], ['구슬', '개'], ['연필', '자루'], ['공책', '권']]), ns = sample(STU, 5), m = R(12, 40), v = devs(5, -2, 3).map(x => m + x), f = x => `${x}${u}`;
+        return mk(`${ni(ns[0])}네 모둠 학생들이 가지고 있는 ${it} 수를 나타낸 표예요. 대표적으로 한 학생이 ${J(it, '을', '를')} 몇 ${u} 가지고 있다고 말할 수 있을까요?\n${tbl(`${ni(ns[0])}네 모둠 학생들이 가지고 있는 ${it} 수`, ns, v, u)}`, f(m), shuffle([m - 1, m + 1, m - 2, m + 2, Math.max(...v), Math.min(...v)]).map(f),
+          `${it} 수 ${v.slice(0, 4).join(', ')}, ${J(v[4], '을', '를')} 고르게 하면 모두 ${m}${u}씩이에요. (${v.join(' + ')}) ÷ 5 = ${m}이므로 대표적으로 한 학생이 ${m}${u} 가지고 있다고 말할 수 있어요.`); },
+      5: () => { const w = ni(pick(STU)), [act, u] = pick([['줄넘기', '번'], ['훌라후프', '번'], ['제기차기', '개'], ['공 튀기기', '번']]), n = pick([4, 5]), o = 9 - n, m = R(35, 65), v = devs(n, -9, 9).map(x => m + x), S = m * n, So = Math.round(S / o) * o, f = (a, b, c) => `${a}, ${b}, ${c}`;
+        return mk(`${w}의 ${act} 기록을 나타낸 표예요. ㉠, ㉡, ㉢에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${tbl(`${w}의 ${act} 기록`, range(1, n).map(i => `${i}회`), v, u)}\n「${w}의 ${act} 기록의 평균은 ㉠ ÷ ㉡ = ㉢(${u})${uy(u)}.」`, f(S, n, m),
+          shuffle([f(S - n, n, m - 1), f(S + n, n, m + 1), f(So, o, So / o), f(So + o, o, So / o + 1), f(So - o, o, So / o - 1)]),
+          `자료의 값을 모두 더해 자료의 수로 나누어 평균을 구해요. (평균) = (${v.join(' + ')}) ÷ ${n} = ${S} ÷ ${n} = ${m}(${u})`); },
+      6: level(() => { const w = ni(pick(STU)), [q, title, nm] = pick([['가 화살을 쏘아 맞힌 화살 수를', '맞힌 화살 수', '화살 수는'], ['가 고리를 던져 건 고리 수를', '건 고리 수', '고리 수는'], ['가 공을 던져 넣은 공 수를', '넣은 공 수', '공 수는']]);
+        return { q: `${w}${q} 나타낸 표예요.`, title, xs: range(1, 4).map(i => `${i}회`), u: '개', lo: 4, hi: 9, k: 3, of: x => `${x}의 ${nm}`, from: x => `${x}에서`, to: x => `${x}로` }; }, false),
+      7: level(() => { const w = ni(pick(STU)), act = pick(['턱걸이', '팔 굽혀 펴기', '윗몸 말아 올리기']);
+        return { q: `${w}의 ${act} 기록을 나타낸 표예요.`, title: `${w}의 ${act} 기록`, xs: range(1, 4).map(i => `${i}회`), u: '번', lo: 4, hi: 12, k: 3, of: x => `${x}의 기록은`, from: x => `${x}에서`, to: x => `${x}로` }; }, true),
+      8: level(() => { const ns = sample(STU, 4), ev2 = pick(['50m 달리기', '60m 달리기', '50m 수영']), big = ev2.includes('수영');
+        return { q: `${ni(ns[0])}네 모둠의 ${ev2} 기록을 나타낸 표예요.`, title: `${ni(ns[0])}네 모둠의 ${ev2} 기록`, xs: ns, u: '초', lo: big ? 40 : 8, hi: big ? 55 : 12, k: 2, of: x => `${ni(x)}의 기록은`, from: x => `${ni(x)}의 기록에서`, to: x => `${ni(x)}의 기록으로` }; }, true),
+      9: runQ(true),
+      10: runQ(false),
+      11: () => { const w = ni(pick(STU)), [act, u] = pick([['제기차기', '개'], ['줄넘기', '번'], ['윗몸 말아 올리기', '번'], ['공 튀기기', '번'], ['훌라후프', '번']]), avg = R(12, 45), d = R(1, 6), up = coin(), rec = up ? avg + d : avg - d;
+        const f = (hi, good) => `기록이 평균보다 ${hi ? '높으므로' : '낮으므로'} ${good ? '잘하는' : '못하는'} 편이에요`;
+        return mk(`${w}네 반에서 ${act} 기록의 평균은 ${avg}${u}${uy(u)}. ${w}의 ${act} 기록이 ${rec}${u}${C.hasBat(u) ? '이라면' : '라면'} ${w}는 반에서 ${J(act, '을', '를')} 잘하는 편일까요, 못하는 편일까요?`, f(up, up), [f(up, !up), f(!up, up), f(!up, !up)],
+          `${w}의 ${act} 기록 ${rec}${u}${C.hasBat(u) ? '은' : '는'} 반 평균 ${avg}${u}보다 ${up ? '높으므로 잘하는' : '낮으므로 못하는'} 편이에요.`); },
+      12: () => { const [a, b] = sample(STU, 2), bk = pick(['동화책', '위인전', '과학책', '소설책']), [da, db] = sample(range(4, 8), 2), ra = R(22, 48), rb = pick(range(22, 48).filter(v => v !== ra && Math.abs(v - ra) <= 8)), P = ra * da, Q = rb * db;
+        const [wn, ln, rw, rl] = ra > rb ? [a, b, ra, rb] : [b, a, rb, ra], d = rw - rl, f = (x, y, k) => `${ni(x)}가 ${ni(y)}보다 ${k}쪽씩 더 읽었어요`;
+        return mk(`${ni(a)}는 ${P}쪽인 ${J(bk, '을', '를')} ${da}일 만에 다 읽었고, ${ni(b)}는 ${Q}쪽인 ${J(bk, '을', '를')} ${db}일 만에 다 읽었어요. 누가 하루에 몇 쪽씩 더 읽은 셈일까요?`, f(wn, ln, d),
+          [f(ln, wn, d), ...shuffle([f(wn, ln, d + 2), f(ln, wn, d + 2), f(wn, ln, d + 1), f(ln, wn, d + 3)])],
+          `${a}: ${P} ÷ ${da} = ${ra}(쪽), ${b}: ${Q} ÷ ${db} = ${rb}(쪽). ${ni(wn)}가 ${ni(ln)}보다 하루에 ${rw} − ${rl} = ${d}(쪽)씩 더 읽었어요.`); },
+      13: () => { const [a, b] = sample(STU, 2), [it, u] = pick([['페트병', '개'], ['빈 캔', '개'], ['우유갑', '개'], ['헌 책', '권'], ['도토리', '개']]), [na, nb] = sample(range(8, 16), 2), [ra, rb] = sample(range(18, 32), 2), A = na * ra, B = nb * rb, g = x => `${ni(x)}네 모둠`;
+        return mk(`한 사람당 모은 ${it}의 수가 더 많다고 할 수 있는 모둠은 어느 모둠일까요?\n${a}: 우리 모둠은 ${na}명이 모두 ${A}${J(u, '을', '를')} 모았어.\n${b}: 우리 모둠은 ${nb}명이 모두 ${B}${J(u, '을', '를')} 모았어.`, g(ra > rb ? a : b), [g(ra > rb ? b : a), '두 모둠이 같아요', '알 수 없어요'],
+          `(${g(a)}의 평균) = ${A} ÷ ${na} = ${ra}(${u}), (${g(b)}의 평균) = ${B} ÷ ${nb} = ${rb}(${u}). 한 사람당 모은 ${it}의 수가 더 많은 모둠은 ${g(ra > rb ? a : b)}이에요.`); },
+      14: () => { const w = ni(pick(STU)), s = pick(['수학', '과학', '국어', '사회', '영어']), ns = shuffle([3, 4, 5, 6]), av = sample(range(78, 96), 4), best = av.indexOf(Math.max(...av)), g = i => `모둠 ${i + 1}`;
+        return mk(`${w}네 반에서 ${s} 점수의 평균이 가장 높은 모둠을 ${s}왕 모둠으로 정하려고 해요. ${s}왕 모둠은 어느 모둠일까요?\n[모둠 친구 수와 ${s} 점수의 합]\n${range(0, 3).map(i => `${g(i)}: ${ns[i]}명, ${ns[i] * av[i]}점`).join('\n')}`, g(best), range(0, 3).filter(i => i !== best).map(g),
+          `${range(0, 3).map(i => `(${g(i)}의 평균) = ${ns[i] * av[i]} ÷ ${ns[i]} = ${av[i]}(점)`).join(', ')}. 점수의 평균이 가장 높은 모둠은 ${Y(g(best))}.`); },
+      15: total(() => { const w = ni(pick(STU)), act = pick(['훌라후프', '줄넘기', '공 튀기기']), n = R(4, 6);
+        return { q: `${w}의 ${act} 기록을 나타낸 표인데`, title: `${act} 기록`, xs: range(1, n).map(i => `${i}회`), u: '번', lo: 38, hi: 60, r: 8, avg: `${w}의 ${act} 횟수의`, all: `${act} 횟수는` }; }),
+      16: total(() => { const w = ni(pick(STU)), act = pick(['게임을 한', '책을 읽은', '운동을 한', '피아노를 연습한']), n = pick([5, 6, 7]);
+        return { q: `${w}가 요일별로 ${act} 시간을 나타낸 표인데`, title: `요일별 ${act} 시간`, xs: DAYS.slice(0, n).map(d => `${d}요일`), u: '분', lo: 25, hi: 45, r: 12, avg: `${w}가 ${act} 시간의`, all: `${act} 시간은` }; }),
+      17: total(() => { const w = ni(pick(STU)), n = R(4, 6), m0 = R(1, 7), what = pick(['도서관에서 빌린 책', '읽은 책', '학급 문고에서 빌린 책']);
+        return { q: `${w}가 월별로 ${what} 수를 나타낸 표인데`, title: `월별 ${what} 수`, xs: range(m0, m0 + n - 1).map(v => `${v}월`), u: '권', lo: 9, hi: 20, r: 7, avg: `${w}가 ${what} 수의`, all: `${what} 수는` }; }),
+      18: () => { const k = wk5(), [c1, c2, c3] = sample(CARD, 3), n = pick([6, 8, 10]), [a, b] = cnt5(k, n), ask = k === 'imp' ? c3 : c1;
+        const box = k === 'sure' ? `${c1} 카드만 ${a}장 들어 있는 상자` : k === 'imp' ? `${c1} 카드 ${n / 2}장, ${c2} 카드 ${n / 2}장이 들어 있는 상자` : `${c1} 카드 ${a}장, ${c2} 카드 ${b}장이 들어 있는 상자`;
+        const why = { half: `${c1} 카드와 ${c2} 카드의 수가 같아요.`, sure: `상자에는 ${c1} 카드만 들어 있어요.`, imp: `상자에는 ${c3} 카드가 들어 있지 않아요.`, li: `${c1} 카드가 ${c2} 카드보다 훨씬 많아요.`, un: `${c1} 카드가 ${c2} 카드보다 훨씬 적어요.` }[k];
+        return wordQ(`${box}에서 카드 1장을 꺼낼 때, 꺼낸 카드가 ${ask}일 가능성을 말로 바르게 표현한 것은 어느 것일까요?`, k, `${why} 그래서 꺼낸 카드가 ${ask}일 가능성은 ${q1(W[k])}예요.`); },
+      19: () => { const k = wk5(), [c1, c2, c3] = sample(BEADS, 3), n = pick([4, 6, 8]), [a, b] = k === 'imp' ? [n / 2, n / 2] : cnt5(k, n), ask = k === 'imp' ? c3 : c1;
+        const cells = k === 'half' || k === 'imp' ? range(1, n).map(i => i % 2 ? c1.e : c2.e) : shuffle([...Array(a).fill(c1.e), ...Array(b).fill(c2.e)]);
+        const desc = b ? `${c1.n} ${a}칸, ${c2.n} ${b}칸으로 이루어진` : `${n}칸이 모두 ${c1.n}인`;
+        const why = { half: `회전판에서 ${c1.n}과 ${c2.n}이 차지하는 넓이가 같아요.`, sure: `회전판이 모두 ${c1.n}이에요.`, imp: `회전판에 ${c3.n}은 없어요.`, li: `회전판의 대부분이 ${c1.n}이에요.`, un: `회전판의 대부분이 ${c2.n}이에요.` }[k];
+        return wordQ(`똑같이 ${n}칸으로 나누어 ${desc} 회전판이에요.\n회전판: ${cells.join('')}\n회전판을 돌릴 때 화살이 ${ask.n}에 멈출 가능성을 말로 바르게 표현한 것은 어느 것일까요?`, k, `${why} 그래서 화살이 ${ask.n}에 멈출 가능성은 ${q1(W[k])}예요.`); },
+      20: () => { const ask = R(0, 4), show = new Set(sample(range(0, 4).filter(i => i !== ask), R(1, 2))), hid = shuffle(range(0, 4).filter(i => i !== ask && !show.has(i))), vis = shuffle([...show]);
+        return mk(`일이 일어날 가능성의 정도를 비교하여 나타낸 것이에요. ㉠에 알맞은 말은 어느 것일까요?\n← 일이 일어날 가능성이 낮아요 · 일이 일어날 가능성이 높아요 →\n${range(0, 4).map(i => i === ask ? '㉠' : show.has(i) ? W[ORDER[i]] : '□').join(' ─ ')}`, W[ORDER[ask]], [...hid, ...vis].map(i => W[ORDER[i]]),
+          `가능성이 낮은 것부터 차례로 쓰면 ${ORDER.map(k => W[k]).join(', ')}예요. 그래서 ㉠에 알맞은 말은 ${q1(W[ORDER[ask]])}예요.`); },
+      21: () => { const k = wk('sure'), v = ev(k);
+        return word3(`다음 일이 일어날 가능성을 말로 바르게 표현한 것은 어느 것일까요?\n「${v.t}」`, k, `${v.w}. ${exW(k)}`); },
+      22: () => { const k = pick(K3), o = coin();
+        return word3(`일이 일어날 가능성을 수직선에 말로 표현하려고 해요. ㉠에 알맞은 말은 어느 것일까요?\n수: ${LINE}\n말: ${K3.map(x => x === k ? '㉠' : o ? W[x] : '□').join(' ──── ')}`, k,
+          `일이 일어날 가능성이 ${q1(W.imp)}이면 0, ${q1(W.half)}이면 [1/2], ${q1(W.sure)}이면 1로 표현할 수 있어요. ㉠은 ${NUM[k]}에 해당하므로 ${q1(W[k])}예요.`); },
+      23: () => { const k = wk('half'), [c1, c2, c3] = sample(BEADS.filter(v => v.n !== '검은색'), 3), n = R(2, 5), ask = k === 'imp' ? c3 : c1;
+        const bag = k === 'sure' ? `${c1.n} 공만 ${2 * n}개` : `${c1.n} 공 ${n}개와 ${c2.n} 공 ${n}개가`, balls = k === 'sure' ? c1.e.repeat(2 * n) : shuffle([...Array(n).fill(c1.e), ...Array(n).fill(c2.e)]).join('');
+        const why = { half: `주머니에서 꺼낸 공은 ${c1.n} 또는 ${c2.n}이고 두 색 공의 수가 같으므로`, sure: `주머니에는 ${c1.n} 공만 들어 있으므로`, imp: `주머니에는 ${c3.n} 공이 들어 있지 않으므로` }[k];
+        return numQ(`주머니 안에 ${bag} 들어 있어요.\n주머니: ${balls}\n주머니에서 공 1개를 꺼낼 때 꺼낸 공이 ${ask.n}일 가능성을 수직선에 ↓로 나타내려고 해요. ↓로 나타낼 곳의 수는 어느 것일까요?\n수직선: ${LINE}`, k,
+          `${why} 꺼낸 공이 ${ask.n}일 가능성은 ${q1(W[k])}예요. 그래서 ${NUM[k]}에 ↓로 나타내요.`); },
+      24: () => { const k = wk('imp'), v = ev(k);
+        return numQ(`${v.t}을 수직선에 ↓로 나타내려고 해요. ↓로 나타낼 곳의 수는 어느 것일까요?\n수직선: ${LINE}`, k, `${v.w}. 가능성이 ${q1(W[k])}이므로 ${NUM[k]}에 ↓로 나타내요.`); },
+      25: pairQ('half'), 26: pairQ('imp'), 27: pairQ('sure'),
+      28: () => { const s = pick(JELLY), [a, b] = sample(s.ks, 2), n = pick([10, 20, 30, 40]), X = `${a}${s.sp}${s.it}`;
+        return word3(`${X}만 들어 있는 ${s.box}에서 ${J(s.it, '을', '를')} ${n}번 뽑아 나온 횟수를 나타낸 표예요. □ 안에 알맞은 말은 어느 것일까요?\n[${s.title}] ${a}: ${n}번 · ${b}: 0번\n「${s.box}에는 ${X}만 들어 있으므로 ${J(s.it, '을', '를')} 뽑았을 때, ${J(X, '이', '가')} 나올 가능성은 '□'예요.」`, 'sure',
+          `${s.box}에는 ${X}만 들어 있으므로 ${J(s.it, '을', '를')} 뽑았을 때, ${J(X, '이', '가')} 나올 가능성은 ${q1(W.sure)}예요.`); },
+      29: () => { const [c1, c2] = sample(BEADS, 2).map(v => v.n), n = pick([20, 30, 40, 50]), a = n / 2 + pick([0, 0, 1, -1]), b = n - a, first = coin(), ask = first ? c1 : c2, ac = first ? a : b, oc = n - ac;
+        return word3(`${c1}과 ${c2}이 반씩 색칠된 회전판을 ${n}번 돌려 화살이 멈춘 횟수를 나타낸 표예요. □ 안에 알맞은 말은 어느 것일까요?\n[색깔별 나온 횟수] ${c1}: ${a}번 · ${c2}: ${b}번\n「표에서 화살이 ${c1}에 멈춘 횟수와 ${c2}에 멈춘 횟수가 비슷하므로 회전판을 돌렸을 때, 화살이 ${ask}에 멈출 가능성은 '□'예요.」`, 'half',
+          `화살이 ${c1}에 멈춘 횟수(${a}번)와 ${c2}에 멈춘 횟수(${b}번)가 비슷하므로 화살이 ${ask}에 멈출 가능성은 ${q1(W.half)}예요.`, ac > oc ? W.un : ac < oc ? W.li : undefined); },
+      30: () => { const s = pick(JELLY.slice(2)), [c1, c2, c3] = sample(s.ks, 3), n = pick([20, 30, 40, 50]), a = n / 2 + R(-5, 5), b = n - a;
+        return word3(`${c1} ${s.it}${C.hasBat(s.it) ? '과' : '와'} ${c2} ${s.it}만 들어 있는 ${s.box}에서 ${J(s.it, '을', '를')} ${n}번 뽑아 나온 횟수를 나타낸 표예요. □ 안에 알맞은 말은 어느 것일까요?\n[${s.title}] ${c1}: ${a}번 · ${c2}: ${b}번\n「${s.box}에는 ${c3} ${J(s.it, '이', '가')} 들어 있지 않으므로 ${J(s.it, '을', '를')} 뽑았을 때, ${c3}이 나올 가능성은 '□'예요.」`, 'imp',
+          `${s.box}에는 ${c3} ${J(s.it, '이', '가')} 들어 있지 않으므로 ${J(s.it, '을', '를')} 뽑았을 때, ${c3}이 나올 가능성은 ${q1(W.imp)}예요.`); }
+    };
+    const A = '평균의 뜻', B = '평균 구하기', D = '평균을 이용하여 실생활 문제 해결하기', E = '두 집단의 평균 비교', F = '평균을 이용하여 자료의 값의 합 구하기';
+    const G = '일이 일어날 가능성을 말로 표현하기', H = '일이 일어날 가능성을 수직선에 나타내기', I = '일이 일어날 가능성을 수로 표현하기', K = '일이 일어날 가능성을 예상하고 판단하기';
+    const META = { 1: [A, 92], 2: [A, 95], 3: [A, 97], 4: [A, 91], 5: [B, 90], 6: [B, 78], 7: [B, 78], 8: [B, 79], 9: [D, 77], 10: [D, 79],
+      11: [D, 92], 12: [E, 86], 13: [E, 84], 14: [E, 80], 15: [F, 90], 16: [F, 90], 17: [F, 89], 18: [G, 93], 19: [G, 94], 20: [G, 88],
+      21: [G, 94], 22: [H, 97], 23: [H, 95], 24: [H, 90], 25: [I, 97], 26: [I, 96], 27: [I, 97], 28: [K, 94], 29: [K, 95], 30: [K, 93] };
+    return C.unit({ unit: '평균과 가능성', key: '5-2-5', max: 1000, allowDecimal: true, T, META });
+  })(typeof GENCORE !== 'undefined' ? GENCORE : require('./core.js'));
+  if (typeof module !== 'undefined' && module.exports) module.exports = GEN_5_2_6;
   // ==== 문제 생성기 끝 ====
   const GENS = GENCORE.REG;
   Object.values(GENS).forEach(G => { CONTENT[G.key] = { badge: `${G.unit} 마스터 배지`, stages: G.stages() }; });
