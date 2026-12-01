@@ -22,7 +22,7 @@ for (const G of UNITS) {
     console.log(' ', String(id).padStart(2, '0'), G.META[id][0], '· 서로 다른 문제', seen.size);
   }
   // 게임용 묶음도 확인
-  for (let i = 0; i < 300; i++) { const st = G.stages(); if (st.length !== 6 || st.some(b => b.length !== 2 || b.some(x => !x.main || !x.twin))) { console.log('실패 stages', G.key); bad++; break; } }
+  for (let i = 0; i < 300; i++) { let st; try { st = G.stages(); } catch (e) { console.log('오류 stages', G.key, e.message.slice(0, 60)); bad++; break; } if (st.length !== 6 || st.some(b => b.length !== 2 || b.some(x => !x.main || !x.twin))) { console.log('실패 stages', G.key); bad++; break; } }
 }
 console.log(bad ? `문제 있음 ${bad}건` : '모두 통과');
 process.exit(bad ? 1 : 0);
