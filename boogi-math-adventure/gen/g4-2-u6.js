@@ -72,7 +72,7 @@ const GEN_4_2_6 = (C => {
     11: () => { const ns = [R(3, 6), R(3, 6), R(4, 6), R(4, 6), R(5, 6)], opt = (n, s) => `변의 길이가 ${cm(s)}인 ${NAME[n]}`;
       const bad = n => { const a = R(3, 8), s = Array(n).fill(a); s[R(0, n - 1)] = a + pick([-1, 1, 2]); if (Math.random() < 0.4) s[R(0, n - 1)] = a + 1; return s.every(v => v === s[0]) ? [...s.slice(1), a + 1] : s; };
       const a = R(2, 9), ok = opt(ns[0], Array(ns[0]).fill(a));
-      return mk('다음 중 변의 길이가 모두 같은 도형은 어느 것일까요?', ok, ns.slice(1).map(n => opt(n, bad(n))), `${ok}은 변 ${ns[0]}개의 길이가 모두 ${a} cm로 같아요. 나머지 도형에는 길이가 다른 변이 있어요.`); },
+      return mk('다음 중 변의 길이가 모두 같은 도형은 어느 것일까요?', ok, [...ns.slice(1), R(3, 6), R(4, 6), R(3, 5), R(4, 6)].map(n => opt(n, bad(n))), `${ok}은 변 ${ns[0]}개의 길이가 모두 ${a} cm로 같아요. 나머지 도형에는 길이가 다른 변이 있어요.`); },
     12: () => { const n = pick([3, 4, 5, 6, 8]), a = R(2, 9), [p, q] = sample(range(2, 7), 2), x = R(5, 8) * 10, e = R(3, 6);
       const ok = `변 ${n}개의 길이가 모두 ${a} cm이고, 각 ${n}개의 크기가 모두 ${ANG[n]}°인 ${NAME[n]}`;
       const w = [`변 4개의 길이가 모두 ${p} cm이고, 각의 크기가 ${x}°, ${180 - x}°, ${x}°, ${180 - x}°인 사각형`, `각 4개의 크기가 모두 90°이고, 변의 길이가 ${cm([p, q, p, q])}인 사각형`,

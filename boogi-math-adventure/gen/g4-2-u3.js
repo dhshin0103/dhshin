@@ -46,8 +46,9 @@ const GEN_4_2_3 = (C => {
     4: () => { const k = R(1, 9), p = pick([1, 2]), other = v => pick(range(0, 9).filter(x => x !== k && x !== v)), nzo = () => pick(range(1, 9).filter(x => x !== k));
       const make = (at, tens) => { const d = [other(-1), other(-1), nzo()]; d[at] = k; return `${tens || ''}${d[0]}.${d[1]}${d[2]}`; };   // k가 at번째(0 일의, 1 소수 첫째, 2 소수 둘째) 자리에만 있는 수
       const q = [0, 1, 2].filter(v => v !== p), name = POS[p + 1];
-      return mk(`다음 중 ${name} 자리 숫자가 ${k}인 수는 어느 것일까요?`, make(p, Math.random() < 0.4 ? nzo() : 0), [make(q[0], 0), make(q[1], Math.random() < 0.4 ? nzo() : 0), `${k}${other(-1)}.${other(-1)}${nzo()}`, make(q[1], nzo()), make(q[0], 0)],
-        `${name} 자리 숫자는 소수점 오른쪽 ${p === 1 ? '첫째' : '둘째'} 숫자예요. 보기의 수에서 ${name} 자리 숫자가 ${k}인 수를 찾아요.`); },
+      const ok = make(p, Math.random() < 0.4 ? nzo() : 0);
+      return mk(`다음 중 ${name} 자리 숫자가 ${k}인 수는 어느 것일까요?`, ok, [make(q[0], 0), make(q[1], Math.random() < 0.4 ? nzo() : 0), `${k}${other(-1)}.${other(-1)}${nzo()}`, make(q[1], nzo()), make(q[0], 0)],
+        `${name} 자리 숫자는 소수점 오른쪽 ${p === 1 ? '첫째' : '둘째'} 숫자예요. ${name} 자리 숫자가 ${k}인 수는 ${Y(ok)}.`); },
     5: () => { const two2 = () => { const [a, b] = sample(range(1, 9), 2); return a * 10 + b; }, ws = shuffle([0, R(1, 9), two2(), two2()]);
       const ns = ws.map(w => ({ w, d: sample(range(1, 9), 3) })), s = ({ w, d }) => `${w}.${d.join('')}`, rd = (w, d) => `${sinoN(w)} 점 ${d.map(v => SINO[v]).join('')}`;
       const bad = ({ w, d }, kind) => kind === 0 ? `${sinoN(w)} 점 ${sinoN(d[0] * 100 + d[1] * 10 + d[2])}` : kind === 1 ? rd(w, [d[0], d[2], d[1]]) : w >= 10 ? `${SINO[Math.floor(w / 10)]}${SINO[w % 10]} 점 ${d.map(v => SINO[v]).join('')}` : rd(w, [d[1], d[0], d[2]]);
@@ -74,7 +75,7 @@ const GEN_4_2_3 = (C => {
       y[p] = pick(range(p === 2 ? 1 : 0, 9).filter(v => v !== x[p])); if (p < 1) y[1] = R(0, 9); if (p < 2) y[2] = R(1, 9);
       const A = `${w}.${x.join('')}`, B = `${w}.${y.join('')}`, r = rel(x[p], y[p]), k = cmp(A, B, r);
       return mk(`${A} ○ ${B}\n두 수의 크기를 바르게 비교한 것은 어느 것일까요?`, k.ans, k.wr,
-        `높은 자리부터 차례로 비교해요. ${['일의 자리 수', '소수 첫째 자리 수까지', '소수 둘째 자리 수까지'][p]}가 같으므로 ${POS[p + 2]} 자리 수를 비교하면 ${x[p]} ${r} ${y[p]}이에요. 그래서 ${Y(k.ans)}.`.replace(/(\d)이에요\. 그래서/, (m, v) => `${Y(v)}. 그래서`)); },
+        `높은 자리부터 차례로 비교해요. ${['일의 자리 수', '소수 첫째 자리 수까지', '소수 둘째 자리 수까지'][p]}가 같으므로 ${POS[p + 2]} 자리 수를 비교하면 ${x[p]} ${r} ${Y(y[p])}. 그래서 ${Y(k.ans)}.`); },
     12: () => { const down = Math.random() < 0.5, k = pick([1, 1, 2, 2, 3]), { m, p } = shiftNum(k, down), n = dec(m, p), res = dec(m, down ? p + k : p - k);
       const op = down ? fr(k) : `${P10[k]}배`, opt = (right, c) => `${right ? '오른쪽' : '왼쪽'}으로 ${CNT[c]} 자리씩`, oc = [1, 2, 3].filter(v => v !== k);
       return mk(`${n}의 ${op}${down ? '을' : '를'} 구하려고 해요.\n소수점을 기준으로 수가 어느 쪽으로 몇 자리씩 이동할까요?`, opt(down, k), [opt(!down, k), ...shuffle([opt(down, oc[0]), opt(down, oc[1]), opt(!down, oc[0]), opt(!down, oc[1])])],
@@ -85,7 +86,7 @@ const GEN_4_2_3 = (C => {
     14: () => { const ks = [0, 1, 2].map(() => R(1, 3)), L = ['㉠', '㉡', '㉢'], sum = a => a.reduce((s, k) => s + P10[k], 0);
       const lines = ks.map((k, i) => { const { m, p } = shiftNum(k, false); return `${L[i]} ${J(dec(m, p - k), '은', '는')} ${dec(m, p)}의 □배예요.`; });
       const wr = []; ks.forEach((k, i) => [1, 2, 3].filter(v => v !== k).forEach(v => { const a = ks.slice(); a[i] = v; wr.push(sum(a)); }));
-      return mk(`${lines.join('\n')}\n□ 안에 알맞은 수를 모두 더하면 얼마일까요?`, sum(ks), shuffle(uniq(wr)),
+      return mk(`${lines.join('\n')}\n□ 안에 알맞은 수를 모두 더하면 얼마일까요?`, sum(ks), [...shuffle(uniq(wr)), ...shuffle([30, 120, 210, 300, 1020, 1110, 1200, 2010, 2100, 3000])],
         `□ 안에 알맞은 수는 ${ks.map((k, i) => `${L[i]} ${P10[k]}`).join(', ')}이에요. 모두 더하면 ${ks.map(k => P10[k]).join(' + ')} = ${Y(sum(ks))}.`); },
     15: () => { const c = nz(101, 999), K = R(1, 9), M = 10 * nz(11, 99), t = K * 1000 + M, ok1 = fx(c, 2), ok2 = st(t, 3), w3 = st(K * 1000 + M / 10, 3);
       return mk(`(1) ${c} cm = □ m\n(2) ${K} km ${M} m = □ km\n□ 안에 알맞은 수를 바르게 쓴 것은 어느 것일까요?`, two(ok1, ok2), shuffle([two(ok1, w3), two(fx(c, 1), ok2), two(c, t), two(fx(c, 1), w3), two(ok1, st(t, 2)), two(fx(c, 3), ok2)]),

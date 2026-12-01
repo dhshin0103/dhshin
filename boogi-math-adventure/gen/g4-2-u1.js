@@ -62,12 +62,12 @@ const GEN_4_2_1 = (C => {
   const oneIs = (lo, hiOff) => () => { const d = R(5, 12), k = R(lo, Math.max(lo, hiOff ? d - hiOff : 2)), ans = d - k, nm = pick(NAMES);
     return mk(`${J(nm, '은', '는')} 1을 분모가 ${d}인 진분수의 합으로 나타내려고 해요.\n1 = 「${d}분의 □」 + ${F(k, d)}\n□ 안에 알맞은 수는 어느 것일까요?`, ans,
       [...shuffle([ans - 1, ans + 1, d, k]), ans + 2, ans - 2].filter(v => v > 0),
-      `1 = ${F(d, d)}이므로 □ + ${k} = ${d}예요. 그래서 □ 안에 알맞은 수는 ${Y(ans)}.`.replace(/(\d+)예요\. 그/, (x, v) => `${Y(v)}. 그`)); };
+      `1 = ${F(d, d)}이므로 □ + ${k} = ${Y(d)}. 그래서 □ 안에 알맞은 수는 ${Y(ans)}.`); };
 
   const T = {
     1: sumIs(9, 15),
     2: sumIs(6, 9),
-    3: () => { const d = R(7, 13), n = R(4, d - 1), a = R(1, n - 1), b = n - a, a2 = pick(range(1, n - 1).filter(v => v !== a && v !== b).concat(a === b ? [] : [])) || pick(range(1, n - 1).filter(v => v !== a)), ex = (x, y) => `${F(x, d)} + ${F(y, d)}`;
+    3: () => { const d = R(7, 13), n = R(4, d - 1), a = R(1, n - 1), b = n - a, a2 = pick(range(1, n - 1).filter(v => v !== a && v !== b)), ex = (x, y) => `${F(x, d)} + ${F(y, d)}`;
       const wr = shuffle([n - 2, n - 1, n + 1, n + 2].filter(s => s >= 2 && s <= d - 1).flatMap(s => range(1, s - 1).map(x => ex(x, s - x))));
       return mk(`${jo(ex(a, b), '과', '와')} 계산 결과가 같은 것은 어느 것일까요?`, ex(a2, n - a2), wr,
         `${ex(a, b)} = ${F(n, d)}이고, ${ex(a2, n - a2)} = ${F(n, d)}이므로 계산 결과가 같아요.`); },
@@ -135,8 +135,8 @@ const GEN_4_2_1 = (C => {
         `${jo(F(n, d), '과', '와')} 분모가 같게 1을 ${ro(F(d, d))} 바꾸어야 해요. 그래서 똑같이 ${d}칸으로 나눈 것을 골라요.`); },
     20: () => { const d = R(4, 12), n = R(1, d - 1);
       return mkv(`${jo(`1 - ${F(n, d)}`, '을', '를')} 계산하려고 해요. 1을 바르게 바꾼 것은 어느 것일까요?`, [F(d, d), 1],
-        shuffle([[F(n, d), n / d], [F(d - n, d), (d - n) / d], [F(d + 1, d), 2], [F(d - 1, d), 0], [F(1, d), 0], ...(n > 1 ? [[F(d, n), d / n]] : [])]),
-        `${jo(F(n, d), '과', '와')} 분모가 같게 바꾸어야 해요. 1 = ${jo(F(d, d), '이므로', '이므로')} 1 - ${F(n, d)} = ${F(d, d)} - ${F(n, d)}${ro('').slice(0, 0)}로 계산해요.`); },
+        shuffle([[F(n, d), n / d], [F(d - n, d), (d - n) / d], [F(d + 1, d), (d + 1) / d], [F(d - 1, d), (d - 1) / d], [F(1, d), 1 / d], ...(n > 1 ? [[F(d, n), d / n]] : [])]),
+        `${jo(F(n, d), '과', '와')} 분모가 같게 바꾸어야 해요. 1 = ${jo(F(d, d), '이므로', '이므로')} 1 - ${F(n, d)} = ${ro(`${F(d, d)} - ${F(n, d)}`)} 계산해요.`); },
     21: natFrac(true),
     22: natFrac(false),
     23: () => { const W = R(3, 6), d = R(5, 9), n = R(1, d - 1), A = W * d, Cc = A - n, sy = ['㉠', '㉡', '㉢', '㉣', '㉤'], ex = `${W} - ${F(n, d)}`, u = F(1, d);
