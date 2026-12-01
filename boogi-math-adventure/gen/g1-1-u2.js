@@ -8,11 +8,12 @@ const GEN_1_1_2 = (C => {
   const lab = k => `${S[k].e} ${S[k].n}`;
   const RAW = {
     box: [['선물 상자', '🎁'], ['주사위', '🎲'], ['택배 상자', '📦'], ['동화책', '📕'], ['벽돌', '🧱'], ['각얼음', '🧊'], ['서랍장', '🗄️'], ['공구 상자', '🧰'], ['지우개'], ['냉장고'], ['휴지 상자'], ['구급상자'], ['과자 상자'], ['두부'], ['사전']],
-    cyl: [['음료수 캔', '🥫'], ['두루마리 휴지', '🧻'], ['북', '🥁'], ['건전지', '🔋'], ['양초', '🕯️'], ['통조림'], ['딱풀'], ['연필꽂이'], ['분유 통'], ['참치 캔'], ['김밥 한 줄']],
+    cyl: [['음료수 캔', '🥫'], ['두루마리 휴지', '🧻'], ['북', '🥁'], ['건전지', '🔋'], ['양초', '🕯️'], ['통조림'], ['딱풀'], ['감자칩 통'], ['분유 통'], ['참치 캔']],
     ball: [['축구공', '⚽'], ['농구공', '🏀'], ['야구공', '⚾'], ['배구공', '🏐'], ['테니스공', '🎾'], ['수박', '🍉'], ['오렌지', '🍊'], ['지구본', '🌍'], ['구슬', '🔮'], ['당구공', '🎱'], ['탁구공'], ['비치볼'], ['볼링공']]
   };
   const IT = {}; SK.forEach(k => { IT[k] = RAW[k].map(([n, e]) => ({ n, e, s: k })); });
   const show = x => x.e ? `${x.e} ${x.n}` : x.n;
+  const small = k => IT[k].filter(x => !['냉장고', '서랍장'].includes(x.n));
   const others = s => shuffle(SK.filter(k => k !== s));
   // 모양이 s가 아닌 물건 n개 (두 모양이 모두 섞이게)
   const notOf = (s, n = 3) => { const [a, b] = others(s), k = R(1, n - 1); return shuffle([...sample(IT[a], k), ...sample(IT[b], n - k)]); };
@@ -41,10 +42,10 @@ const GEN_1_1_2 = (C => {
   const same = s => () => { const [ref, ok] = sample(IT[s], 2), w = notOf(s);
     return mk(`${J(show(ref), '과', '와')} 같은 모양의 물건은 어느 것일까요?`, show(ok), w.map(show), `${J(ref.n, '은', '는')} ${lab(s)}이에요. ${J(ok.n, '도', '도')} ${S[s].n}이에요.`); };
   // 굴려 보기: 물건 고르기
-  const roll = (s, q, e) => () => { const ok = pick(IT[s]), w = notOf(s);
+  const roll = (s, q, e) => () => { const ok = pick(small(s)), w = notOf(s).filter(x => small(x.s).includes(x)); if (w.length < 3) return roll(s, q, e)();
     return mk(q, show(ok), w.map(show), `${J(ok.n, '은', '는')} ${lab(s)}이에요. ${e}`); };
   // 만든 모양
-  const THING = ['로봇', '기차', '자동차', '성', '집', '케이크', '탑', '기린', '강아지', '배', '다리', '의자'];
+  const THING = ['로봇', '기차', '자동차', '성', '집', '케이크', '탑', '기린', '강아지', '비행기', '미끄럼틀', '의자'];
   const row = cnt => shuffle(SK.flatMap(k => Array(cnt[k] || 0).fill(S[k].e))).join(' ');
   const say = (cnt, ks) => ks.map(k => `${lab(k)} ${cnt[k]}개`);
   const ALLUSED = '세 모양을 모두 사용했어요';
@@ -54,8 +55,8 @@ const GEN_1_1_2 = (C => {
   const FIGS = [
     { n: '기린', p: [['머리', ['cyl', 'box'], 1, 1], ['뿔', ['ball', 'cyl'], 2, 2], ['목', ['box', 'cyl'], 1, 1], ['몸통', ['box', 'cyl'], 1, 1], ['다리', ['cyl', 'box'], 4, 4]] },
     { n: '로봇', p: [['머리', ['ball', 'box', 'cyl'], 1, 1], ['몸통', ['box', 'cyl'], 1, 1], ['팔', ['cyl', 'box'], 2, 2], ['다리', ['cyl', 'box'], 2, 2], ['발', ['box', 'ball'], 2, 2]] },
-    { n: '자동차', p: [['몸통', ['box'], 1, 2], ['바퀴', ['cyl', 'ball'], 2, 4], ['전조등', ['ball', 'cyl'], 1, 2]] },
-    { n: '기차', p: [['몸통', ['box', 'cyl'], 2, 3], ['바퀴', ['cyl', 'ball'], 2, 4], ['굴뚝', ['cyl', 'box'], 1, 1]] },
+    { n: '자동차', p: [['몸통', ['box'], 1, 2], ['바퀴', ['cyl'], 2, 4], ['전조등', ['ball', 'cyl'], 1, 2]] },
+    { n: '기차', p: [['몸통', ['box', 'cyl'], 2, 3], ['바퀴', ['cyl'], 2, 4], ['굴뚝', ['cyl', 'box'], 1, 1]] },
     { n: '성', p: [['벽', ['box'], 2, 3], ['기둥', ['cyl', 'box'], 2, 3], ['지붕 장식', ['ball', 'box', 'cyl'], 1, 2]] },
     { n: '강아지', p: [['머리', ['ball', 'box'], 1, 1], ['몸통', ['box', 'cyl'], 1, 1], ['다리', ['cyl', 'box'], 4, 4], ['꼬리', ['cyl', 'ball'], 1, 1]] }
   ];
@@ -98,12 +99,12 @@ const GEN_1_1_2 = (C => {
     // 16~21 | 여러 가지 모양 굴려 보고 쌓아 보기
     16: roll('cyl', '눕혀서 굴렸을 때 한쪽 방향으로만 잘 굴러가는 물건은 어느 것일까요?', '둥근 기둥 모양은 눕히면 한쪽 방향으로만 잘 굴러가요. 공 모양은 어느 쪽으로나 잘 굴러가고, 상자 모양은 잘 굴러가지 않아요.'),
     17: roll('box', '굴렸을 때 잘 굴러가지 않는 물건은 어느 것일까요?', '상자 모양은 둥근 부분이 없어서 잘 굴러가지 않아요. 둥근 기둥 모양이나 공 모양은 잘 굴러가요.'),
-    18: () => { const b = pick(IT.ball), [c1, c2] = sample(IT.cyl, 2), x = pick(IT.box);
+    18: () => { const b = pick(IT.ball), [c1, c2] = sample(IT.cyl, 2), x = pick(small('box'));
       const xs = shuffle([{ ...b, go: 1 }, { ...c1, t: `눕혀 놓은 ${show(c1)}`, go: 1 }, { ...c2, t: `똑바로 세워 놓은 ${show(c2)}` }, x]);
       return pairQ(xs, v => v.go, '비스듬한 판 위에 물건을 위와 같이 놓았어요. 잘 굴러가는 것을 모두 찾아 바르게 짝 지은 것은 어느 것일까요?', (g, f) => `공 모양과 눕혀 놓은 둥근 기둥 모양은 둥근 부분이 닿아서 잘 굴러가요. 평평한 부분이 닿으면 굴러가지 않아요. 그래서 ${Y(f)}.`); },
     19: () => { const nm = pick(NAMES), q = pick([`${J(nm, '이', '가')} 여러 가지 모양을 굴려 보았어요. 어느 방향으로 굴려도 가장 잘 굴러가는 모양은 어느 것일까요?`, `${J(nm, '이', '가')} 여러 가지 모양을 굴려 보고 있어요. 어느 방향으로나 가장 잘 굴러가는 모양은 어느 것일까요?`, '어느 방향으로 굴려도 가장 잘 굴러가는 모양은 어느 것일까요?']);
       return mk(q, lab('ball'), [`눕혀 놓은 ${lab('cyl')}`, `세워 놓은 ${lab('cyl')}`, lab('box')], `${lab('ball')}은 전체가 둥글어서 어느 방향으로 굴려도 잘 굴러가요.`); },
-    20: () => { const xs = shuffle([...sample(IT.ball, 2), pick(IT.cyl), pick(IT.box)]);
+    20: () => { const xs = shuffle([...sample(IT.ball, 2), pick(IT.cyl), pick(small('box'))]);
       return pairQ(xs, v => v.s === 'ball', '어느 쪽으로 굴려도 잘 굴러가는 물건을 모두 찾아 바르게 짝 지은 것은 어느 것일까요?', (g, f) => `${g.map(v => v.n).join(', ')}${C.hasBat(g[1].n) ? '은' : '는'} 공 모양이라서 어느 쪽으로 굴려도 잘 굴러가요. 둥근 기둥 모양은 한쪽 방향으로만 굴러가고, 상자 모양은 잘 굴러가지 않아요.`); },
     21: roll('ball', '어느 방향에서 보아도 같은 모양이고, 어느 방향으로나 잘 굴러가는 물건은 어느 것일까요?', '공 모양은 어느 방향에서 보아도 동그랗고, 어느 방향으로나 잘 굴러가요.'),
     // 22 | 일부분만 보고 모양 알아맞히기
@@ -115,7 +116,7 @@ const GEN_1_1_2 = (C => {
     24: () => { const miss = pick(SK), [a, b] = others(miss), F = fig(cnt => cnt[a] > 0 && cnt[b] > 0, miss);
       return mk(`여러 가지 모양으로 ${J(F.n, '을', '를')} 만들었어요.\n${F.txt}\n${J(F.n, '을', '를')} 만드는 데 사용하지 않은 모양은 어느 것일까요?`, lab(miss), [lab(a), lab(b), ALLUSED], `${say(F.cnt, [a, b]).join(', ')}로 만든 모양이에요. ${lab(miss)}은 사용하지 않았어요.`); },
     25: () => { const miss = pick(SK), [a, b] = others(miss), cnt = { [a]: R(1, 5), [b]: R(1, 4) }, th = pick(THING);
-      return mk(`${say(cnt, [a, b]).join('와 ')}를 쌓아서 ${J(th, '을', '를')} 만들었어요. ${J(th, '을', '를')} 만드는 데 사용하지 않은 모양은 무엇일까요?`, lab(miss), [lab(a), lab(b), ALLUSED], `${J(S[a].n, '과', '와')} ${J(S[b].n, '을', '를')} 사용했어요. ${lab(miss)}은 사용하지 않았어요.`); },
+      return mk(`${say(cnt, [a, b]).join('와 ')}를 사용해서 ${J(th, '을', '를')} 만들었어요. ${J(th, '을', '를')} 만드는 데 사용하지 않은 모양은 무엇일까요?`, lab(miss), [lab(a), lab(b), ALLUSED], `${J(S[a].n, '과', '와')} ${J(S[b].n, '을', '를')} 사용했어요. ${lab(miss)}은 사용하지 않았어요.`); },
     26: () => { const s = pick(SK), [a, b] = others(s), ths = sample(THING, 4), e = k => S[k].e, mix = (...ks) => shuffle(ks).map(e).join('');
       const w = shuffle([rep(e(a), R(2, 4)), mix(s, s, a), mix(s, a, a, b), mix(s, s, s, b), mix(s, b)]).slice(0, 3);
       return mk(`${lab(s)}만 사용하여 만든 것은 어느 것일까요?`, `${ths[0]}: ${rep(e(s), R(2, 5))}`, w.map((v, i) => `${ths[i + 1]}: ${v}`), `${J(ths[0], '은', '는')} ${lab(s)}만 사용했어요. 나머지는 다른 모양을 사용했어요.`); },
