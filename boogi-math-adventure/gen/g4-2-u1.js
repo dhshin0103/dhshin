@@ -155,7 +155,7 @@ const GEN_4_2_1 = (C => {
       const badL = [o => `${o.L} = (${o.W} - ${o.w}) + ${F(o.n, o.d)} = ${M(o.W - o.w, o.n, o.d)}`, o => `${o.L} = ${o.W - 1}${F(o.d, o.d)} - ${o.m} = ${M(o.W - o.w, o.d - o.n, o.d)}`, o => `${o.L} = ${o.W - 1}${F(o.d, o.d)} - ${o.m} = ${M(o.W - 1 - o.w, o.n, o.d)}`];
       const ns = sample(NAMES, 4), os = ns.map(g), i = R(0, 3), bf = pick(badL);
       return mk(`친구들이 계산한 과정과 결과예요. 잘못 계산한 친구는 누구일까요?\n${ns.map((nm, j) => `${nm}: ${j === i ? bf(os[j]) : okL(os[j])}`).join('\n')}`, ns[i], ns.filter((x, j) => j !== i),
-        `잘못 계산한 친구는 ${Y(ns[i])}. 자연수에서 1만큼을 분수로 바꾸어 ${ye(okL(os[i]))}.`); },
+        `잘못 계산한 친구는 ${Y(ns[i])}. 바르게 계산하면 ${ye(okL(os[i]))}.`); },
     26: () => { const X = subBo(4, 9), o = subBo(5, 20), { d, W, N, n1, n2 } = o;
       return mkv(`〈보기〉와 같이 계산하면 얼마일까요?\n〈보기〉 ${X.why}\n${o.ex}`, mv(W, N, d),
         [...shuffle([mv(W + 1, N, d), mv(W + 1, n2 - n1, d), mv(W, n2 - n1, d)]), ...nearMix(W, N, d).slice(1)],
@@ -164,7 +164,7 @@ const GEN_4_2_1 = (C => {
       const okA = `= ${w1 - 1}${F(n1 + d, d)} - ${m2} = ${o.s}`, okB = `= ${F(w1 * d + n1, d)} - ${F(w2 * d + n2, d)} = ${F(V, d)} = ${o.s}`, ok = pick([okA, okB]);
       const wr = [`= ${w1}${F(n1 + d, d)} - ${m2} = ${M(W + 1, N, d)}`, `= ${F(w1 * d + n1, d)} - ${F(w2 * d + n2, d)} = ${F(V, d)} = ${M(W + 1, N, d)}`, `= ${F(w1 * d, d)} - ${F(w2 * d, d)} = ${F((w1 - w2) * d, d)} = ${w1 - w2}`,
         ...(d !== 10 ? [`= ${w1 - 1}${F(n1 + 10, d)} - ${m2} = ${W}${F(n1 + 10 - n2, d)}`] : []), ...(n2 - n1 !== N ? [`= ${w1 - 1}${F(n1 + d, d)} - ${m2} = ${M(W, n2 - n1, d)}`] : [])];
-      return mk(`${jo(o.ex, '을', '를')} 계산한 것이에요. 바르게 계산한 것은 어느 것일까요?\n${o.ex}`, ok, shuffle(wr),
+      return mk(`다음 식을 바르게 계산한 것은 어느 것일까요?\n${o.ex}`, ok, shuffle(wr),
         `자연수에서 1만큼을 분수로 바꾸거나, 대분수를 가분수로 고쳐서 계산해요. ${o.ex} ${ye(ok)}.`); },
     28: () => { const d = R(5, 9), W = R(2, 5), N = R(2, d - 2), V = W * d + N;
       const fA = v => { const w = Math.floor(v / d), n = v % d, x = R(1, n - 1), w2 = R(1, 4); return { s: `${M(w + 1 + w2, x, d)} - ${M(w2, x + d - n, d)}`, why: `${w + w2}${F(x + d, d)} - ${M(w2, x + d - n, d)}` }; };
