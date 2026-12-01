@@ -125,17 +125,17 @@ const GEN_4_1_4 = (C => {
     22: () => { const cards = sample([22, 25, 28, 52, 55, 58, 82, 85, 88], 4), d = pick(DIR), big = pick([false, false, true]);
       const f = n => { const a = Math.floor(n / 10), b = n % 10; return isLR(d) ? MIR[b] * 10 + MIR[a] : MIR[a] * 10 + MIR[b]; };
       const so = cards.slice().sort((x, y) => f(x) - f(y)), ok = big ? so[3] : so[0];
-      return mk(`디지털 숫자(전자시계에 나오는 숫자) 2, 5, 8로 만든 수 카드가 있어요.\n수 카드: ${cards.join('   ')}\n카드를 ${d}으로 뒤집었을 때 가장 ${big ? '큰' : '작은'} 수가 되는 카드는 어느 것일까요?`, ok, cards.filter(v => v !== ok), `디지털 숫자를 ${d}으로 뒤집으면 2는 5, 5는 2, 8은 8이 되${isLR(d) ? '고 숫자의 순서도 바뀌어요' : '어요'}. ${cards.map(v => `${v}→${f(v)}`).join(', ')}이므로 가장 ${big ? '큰' : '작은'} 수 ${J(f(ok), '이', '가')} 되는 카드는 ${Y(ok)}.`); },
+      return mk(`디지털 숫자(전자시계에 나오는 숫자) 2, 5, 8로 만든 수 카드가 있어요.\n수 카드: ${cards.join('   ')}\n카드를 ${d}으로 뒤집었을 때 가장 ${big ? '큰' : '작은'} 수가 되는 카드는 어느 것일까요?`, ok, cards.filter(v => v !== ok), `디지털 숫자를 ${d}으로 뒤집으면 2는 5, 5는 2, 8은 8이 ${isLR(d) ? '되고 숫자의 순서도 바뀌어요' : '돼요'}. ${cards.map(v => `${v}→${f(v)}`).join(', ')}이므로 가장 ${big ? '큰' : '작은'} 수 ${J(f(ok), '이', '가')} 되는 카드는 ${Y(ok)}.`); },
     23: () => { const [nm, g] = pick([['7', [[1, 1, 1], [0, 0, 1], [0, 0, 1]]], ['4', [[1, 0, 1], [1, 1, 1], [0, 0, 1]]], ['1', [[1, 1, 0], [0, 1, 0], [1, 1, 1]]]]), cw = pick([true, false]), deg = pick([90, 180, 270]), k = turnK(cw, deg), a = rotN(g, k);
       return gridQ(`모눈에 그린 숫자 ${nm}\n${draw(g, PAL1).join('\n')}\n이 숫자를 ${turnTxt(cw, deg)} 돌렸어요.`, `돌렸을 때의 모양은 어느 것일까요?`, a, [1, 2, 3].map(j => rotN(g, k + j)), PAL1, l => `${turnTxt(cw, deg)} 돌리면 숫자의 위쪽 부분이 ${TOP[k]}으로 가요. 알맞은 모양은 ${Y(l)}.`); },
     24: () => { const x = pick([6, 9]), y = pick([1, 2, 5, 8]), [a, b] = shuffle([x, y]), n = a * 10 + b, ans = HALF[b] * 10 + HALF[a], cw = pick([true, false]);
       return mk(`디지털 숫자(전자시계에 나오는 숫자)로 ${J(n, '이라고', '라고')} 쓴 카드가 있어요.\n이 카드를 ${turnTxt(cw, 180)} 돌리면 어떤 수가 될까요?`, ans, [HALF[a] * 10 + HALF[b], b * 10 + a, n, HALF[b] * 10 + a, b * 10 + HALF[a]], `디지털 숫자를 180°만큼 돌리면 6은 9, 9는 6 모양이 되고 1, 2, 5, 8은 그대로예요. 숫자의 순서도 바뀌므로 ${J(n, '은', '는')} ${J(ans, '이', '가')} 돼요.`); },
     25: () => { const ci = R(0, 3), h = pick(imgs(TET[ci])), H = 4, W = 5, r0 = R(0, H - h.length), c0 = R(0, W - h[0].length), board = Array.from({ length: H }, () => Array(W).fill(1));
       h.forEach((row, r) => row.forEach((v, c) => { if (v) board[r0 + r][c0 + c] = 0; }));
-      const kk = R(1, 3), okP = box3(rotN(h, kk)), others = TET.filter((_, i) => i !== ci).map(t => box3(pick(imgs(t))));
-      let back = 0; while (key(box3(rotN(okP.filter(r => r.some(v => v)).map(r => r.slice(0, rotN(h, kk)[0].length)), back))) !== key(box3(h))) back++;
+      const piece = rotN(h, R(1, 3)), okP = box3(piece), others = TET.filter((_, i) => i !== ci).map(t => box3(pick(imgs(t))));
+      let back = 0; while (back < 3 && key(rotN(piece, back)) !== key(h)) back++;   // 조각을 시계 방향으로 몇 번 돌리면 빈 곳과 같아지는지
       return gridQ(`${draw(board, ['⬜', '🟪']).join('\n')}\n🟪 조각들로 직사각형을 만들고 있어요. 빈 곳(⬜)에 꼭 맞게 채워질 모양 조각을 찾아요. (조각은 돌려서 넣을 수 있어요.)`, `빈 곳에 채워질 모양 조각은 어느 것일까요?`, okP, others, ['⬜', '🟩'], l => back ? `${l} 조각을 시계 방향으로 ${back * 90}°만큼 돌리면 빈 곳의 모양과 같아져서 꼭 맞게 들어가요.` : `${l} 조각은 빈 곳의 모양과 같아서 그대로 밀어 넣으면 꼭 맞아요.`); },
-    26: () => { if (R(0, 1)) { const d = pick(DIR), s = sample(['△ 삼각형', '□ 사각형', '○ 원', '⬠ 오각형', '▱ 평행사변형', '☆ 별 모양', '◇ 마름모 모양'], 3);
+    26: () => { if (R(0, 1)) { const d = pick(DIR), s = sample(['△ 삼각형', '□ 사각형', '○ 원', '오각형', '직사각형', '☆ 별 모양', '♡ 하트 모양'], 3);
         return mk(`다음 중 ${d}으로 밀었을 때 모양이 변하는 도형은 어느 것일까요?`, '없어요', s, '도형을 어느 방향으로 밀어도 모양은 변하지 않고 위치만 바뀌어요. 그래서 밀었을 때 모양이 변하는 도형은 없어요.'); }
       const d = pick(DIR), lr = isLR(d), ok = pick(lr ? ['A', 'H', 'M', 'T', 'U', 'V', 'W', 'X', 'Y'] : ['C', 'D', 'E', 'H', 'X']), w = sample(lr ? ['F', 'G', 'J', 'L', 'P', 'R', 'N', 'S', 'Z', 'C', 'D', 'E'] : ['A', 'F', 'G', 'J', 'L', 'M', 'P', 'R', 'T', 'U', 'V', 'W', 'Y'], 3);
       return mk(`알파벳 글자 카드가 있어요. 다음 중 ${d}으로 뒤집어도 처음과 모양이 같은 글자는 어느 것일까요?`, ok, w, `${d}으로 뒤집으면 ${swapTxt(d)}이 서로 바뀌어요. ${J(ok, '은', '는')} ${swapTxt(d)}의 모양이 같아서 뒤집어도 처음 모양과 같아요.`); },
