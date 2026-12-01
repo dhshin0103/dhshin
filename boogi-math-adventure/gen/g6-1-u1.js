@@ -56,7 +56,7 @@ const GEN_6_1_1 = (C => {
   const mult = () => { const d = R(5, 19), [n, k] = until(() => [R(1, 6), R(2, 6)], ([x, y]) => x * y < d && gcd(x * y, d) === 1); return dv([0, n * k, d], k); };
   // 분자가 자연수의 배수가 아닌 (분수) ÷ (자연수): 크기가 같은 분수로 바꿔서 분자를 나눠요
   const nonMult = (dlo, dhi, klo, khi, improper) => () => { const [d, k, n] = until(() => { const d = R(dlo, dhi); return [d, R(klo, khi), improper ? pr(d, d + 1, 2 * d + 3) : pr(d, 2)]; }, ([, y, v]) => gcd(v, y) === 1), o = dv([0, n, d], k);
-    return val(`□ 안에 알맞은 분수는 어느 것일까요?\n${o.ex} = □`, o, [[n, d], [k, d], [1, d * k], [n * k, d], [n, d * (k + 1)], [n, d + k]],
+    return val(`□ 안에 알맞은 분수는 어느 것일까요?\n${o.ex} = □`, o, [[n, d], [k, d], [1, d * k], [n * k, d], [n, d * (k + 1)], [n, d + k]].filter(([x, y]) => x % y),
       `분자가 ${k}의 배수가 아니므로 크기가 같은 분수로 바꿔서 계산해요. ${o.ex} = ${F(n * k, d * k)} ÷ ${k} = ${d * k}분의 (${n * k} ÷ ${k}) = ${ye(chain([F(n, d * k), o.s]))}.`); };
   const mixMult = (whi, dlo, dhi) => until(() => dv(mixed(1, whi, dlo, dhi), R(2, 6)), o => o.im % o.k === 0 && o.D > 1);   // 가분수로 고친 분자가 나누는 수의 배수
 
@@ -114,7 +114,7 @@ const GEN_6_1_1 = (C => {
     22: () => { const d = R(2, 6), n = pr(d, d + 1, 2 * d + 3), k = until(() => R(2, 7), v => v !== d), o = dv([0, n, d], k);
       return val(`${o.ex}의 몫을 분수로 나타낸 것은 어느 것일까요?`, o, [[d, n * k], [n * k, d], [n, d + k], [n, d], [1, d * k]],
         `(가분수) ÷ (자연수)는 (가분수) × (자연수)분의 1로 바꿔서 계산해요. ${ye(o.why)}.`); },
-    23: () => { const d = R(2, 6), k = until(() => R(2, 9), v => gcd(v, d) === 1), m = until(() => pr(d, d + 1, 4 * d + 3), v => v * k <= 50), o = dv([0, m * k, d], k);
+    23: () => { const [d, k, m] = until(() => { const d = R(2, 6); return [d, R(2, 9), pr(d, d + 1, 4 * d + 3)]; }, ([x, y, v]) => gcd(y, x) === 1 && v * y <= 50), o = dv([0, m * k, d], k);
       return val(`다음 나눗셈을 계산한 값은 어느 것일까요?\n${o.ex}`, o, [[1, d], [m * k, d * d], [m + 3 * d, d]], `분자가 ${k}의 배수이므로 분자를 자연수로 나눠요. ${ye(o.why)}.`); },
     24: () => { const o = mixMult(4, 2, 7), [w, n, d] = o.t, k = o.k, im = o.im, m = im / k, f = (a, b) => `${a}, ${b}`;
       return mk(`분수의 분자를 자연수로 나누어 (대분수) ÷ (자연수)를 계산하는 과정이에요. ㉠, ㉡에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${o.ex} = ${d}분의 ㉠ ÷ ${k} = ${d}분의 (㉠ ÷ ${k}) = ${d}분의 ㉡`, f(im, m),
@@ -148,6 +148,6 @@ const GEN_6_1_1 = (C => {
   const META = { 1: [A1, 96], 2: [A1, 95], 3: [A1, 95], 4: [A1, 97], 5: [A2, 93], 6: [A2, 83], 7: [A2, 83], 8: [B1, 72], 9: [B1, 67], 10: [B1, 95],
     11: [B1, 96], 12: [B2, 95], 13: [B2, 96], 14: [B2, 94], 15: [B2, 93], 16: [D1, 90], 17: [D1, 72], 18: [D1, 91], 19: [D1, 90], 20: [D2, 81],
     21: [D2, 80], 22: [D2, 95], 23: [D2, 95], 24: [E, 91], 25: [E, 85], 26: [E, 93], 27: [E, 88], 28: [G, 79], 29: [G, 86], 30: [G, 85] };
-  return C.unit({ unit: '분수의 나눗셈', key: '6-1-0', max: 200, T, META });
+  return C.unit({ unit: '분수의 나눗셈', key: '6-1-0', max: 100, T, META });
 })(typeof GENCORE !== 'undefined' ? GENCORE : require('./core.js'));
 if (typeof module !== 'undefined' && module.exports) module.exports = GEN_6_1_1;
