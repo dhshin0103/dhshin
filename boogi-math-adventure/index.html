@@ -755,7 +755,9 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 .me2-seg button { border: 0; background: #fff; color: var(--deep); font-family: var(--display); font-size: 1rem; padding: 5px 18px; cursor: pointer; }
 .me2-seg button + button { border-left: 2px solid var(--deep); }
 .me2-seg button[aria-pressed="true"] { background: var(--deep); color: #fff; }
-.me2-houses { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 14px 8px 12px; border-radius: 18px; background: #eef8ea; border: 2px solid #cfe8c4; }
+.me2-bld { position: relative; width: min(76px, 100%); height: 72px; display: grid; place-items: center; filter: grayscale(1); opacity: .5; } .me2-bld.mid { filter: grayscale(.45); opacity: .9; } .me2-bld.on { filter: none; opacity: 1; }
+.me2-bld svg { width: 100%; height: 72px; overflow: visible; } .me2-bld .nl { display: none; } .me2-star { position: absolute; right: -4px; top: -6px; width: 26px; height: 26px; }
+.me2-houses { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 14px 8px 12px; border-radius: 18px; background: #eef8ea; border: 2px solid #cfe8c4; }
 .me2-house { display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--display); font-size: 1rem; color: var(--deep); }
 .me2-house i { width: min(64px, 100%); aspect-ratio: 1 / .92; display: grid; place-items: center; padding-top: 22%; font-style: normal; font-size: 1.5rem; color: #fff; text-shadow: 0 2px 0 #b07800; clip-path: polygon(50% 0, 100% 42%, 100% 100%, 0 100%, 0 42%); background: linear-gradient(to top, #ffc53d var(--p), #dfe5ec var(--p)); }
 .me2-count { margin: 0; text-align: center; font-family: var(--display); font-size: 1.15rem; color: var(--deep); } .me2-count b { font-weight: 400; font-size: 1.5rem; color: #b07800; }
@@ -2969,24 +2971,48 @@ body.touch .tutbar { top: 22%; }
   const EYE_AT = { 1: [50, 45, 14], 2: [50, 50, 10], 3: [50, 32, 14], 4: [48, 43, 16], 5: [48, 42, 14], 6: [50, 45, 13], 7: [50, 45, 13] };
 
   const GAME_VB = [-24, -44, 148, 148];
+  // 캐릭터 파츠(몸·팔·눈·꼬리/망토)를 캔버스에 겹쳐 그려 걷는 모션을 만들어요.
+  // 다리: 몸 그림의 아래쪽을 좌우로 나눠 번갈아 들어 올려요. 팔·꼬리: 걸음에 맞춰 흔들려요
+  const PC_RIG = { explorer: { cut: .8, split: .52, arm: [.787, .541], tail: [.242, .283] }, dino: { cut: .78, split: .51, arm: [.213, .399], tail: [.778, .703] },
+    hero: { cut: .8, split: .52, arm: [.375, .527], cape: [.652, .542] }, wizard: { cut: .86, split: .58, arm: [.285, .494], fx: [.157, .191] } };
+  const PCPART = {};
+  function pcParts(id) { if (!PCPART[id]) { PCPART[id] = {}; PC_INFO[id].parts.forEach(q => { const im = new Image(); im.src = `${PC_BASE}${id}_anim/${q}.webp`; PCPART[id][q] = im; }); }
+    const P = PCPART[id]; return PC_INFO[id].parts.every(q => P[q].complete && P[q].naturalWidth) ? P : null; }
   function drawHero(x, y, f, bob, s, armUp, medal) {
-    const h = curHero();
-    
-    const cx = x + 20;
-    // 그림 자체에 발이 있어 발바닥을 땅(y+48)에 맞춰요. 걸을 때 살짝 기우뚱
+    const h = curHero(), id = pcId(), cx = x + 20, sn = Math.max(-1, Math.min(1, (s || 0) / 4)), now = performance.now() / 1000;
     ctx.save(); ctx.translate(cx, y + 24 - bob);
-    if (armUp) ctx.rotate(f * -0.12); else if (s) ctx.rotate(s * 0.02);
+    if (armUp) ctx.rotate(f * -0.1); else if (s) ctx.rotate(sn * 0.05);
     ctx.scale(f < 0 ? -1 : 1, 1);
-    const pim = pcImage(); if (pim.complete && pim.naturalWidth) { const hh = 68, ww = hh * pim.naturalWidth / pim.naturalHeight; ctx.drawImage(pim, -ww / 2, 27 - hh, ww, hh); }
-    else { ctx.fillStyle = h.bg; ctx.beginPath(); ctx.arc(0, -4, 24, 0, Math.PI * 2); ctx.fill(); }
+    const P = pcParts(id), I = PC_INFO[id], hh = 68, ww = hh * I.w / I.h, L = -ww / 2, T = 27 - hh;
+    if (P) {
+      const R = PC_RIG[id], idle = !s && !armUp, br = idle ? Math.sin(now * 2.4) * 0.012 : 0;
+      if (s && !armUp) { const k = 1 - Math.abs(sn); ctx.fillStyle = `rgba(255,255,255,${(0.4 * k).toFixed(2)})`; ctx.beginPath(); ctx.arc(-14 - 6 * k, 25, 2 + 4 * k, 0, Math.PI * 2); ctx.arc(-22 - 8 * k, 23, 1.5 + 3 * k, 0, Math.PI * 2); ctx.fill(); }   // 발밑 먼지
+      if (armUp) ctx.scale(0.97, 1.04); else if (br) ctx.scale(1 + br, 1 - br);
+      const part = (q, ang, alpha) => { const im = P[q], pv = R[q]; if (!im) return; if (alpha !== undefined) ctx.globalAlpha = alpha;
+        if (pv && ang) { ctx.save(); ctx.translate(L + pv[0] * ww, T + pv[1] * hh); ctx.rotate(ang); ctx.drawImage(im, -pv[0] * ww, -pv[1] * hh, ww, hh); ctx.restore(); } else ctx.drawImage(im, L, T, ww, hh);
+        ctx.globalAlpha = 1; };
+      for (const q of I.parts) {
+        if (q === 'body') { const im = P.body, nw = im.naturalWidth, nh = im.naturalHeight, cy = R.cut, sx = R.split;
+          const up = armUp ? [3, 3] : [Math.max(0, sn) * 5.5, Math.max(0, -sn) * 5.5], dx = armUp ? 0 : sn * 2.6;
+          ctx.drawImage(im, 0, cy * nh, sx * nw, (1 - cy) * nh, L + dx, T + cy * hh - up[0], sx * ww, (1 - cy) * hh);
+          ctx.drawImage(im, sx * nw, cy * nh, (1 - sx) * nw, (1 - cy) * nh, L + sx * ww - dx, T + cy * hh - up[1], (1 - sx) * ww, (1 - cy) * hh);
+          ctx.drawImage(im, 0, 0, nw, cy * nh + 2, L, T, ww, cy * hh + 2 * hh / nh); }
+        else if (q === 'arm') part('arm', armUp ? -0.38 : idle ? Math.sin(now * 2.2) * 0.06 : sn * 0.34);
+        else if (q === 'tail') part('tail', armUp ? 0.2 : idle ? Math.sin(now * 3) * 0.06 : sn * 0.22);
+        else if (q === 'cape') part('cape', armUp ? -0.22 : Math.sin(now * (idle ? 3 : 9)) * (idle ? 0.04 : 0.1));
+        else if (q === 'fx') part('fx', 0, 0.55 + 0.45 * Math.sin(now * 5));
+        else part(q, 0);
+      }
+    } else { const pim = pcImage(id); if (pim.complete && pim.naturalWidth) ctx.drawImage(pim, L, T, ww, hh); else { ctx.fillStyle = h.bg; ctx.beginPath(); ctx.arc(0, -4, 24, 0, Math.PI * 2); ctx.fill(); } }
     ctx.restore();
     if (medal) { ctx.fillStyle = '#ffc53d'; ctx.beginPath(); ctx.arc(cx, y + 34 - bob, 7, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ab6400'; ctx.lineWidth = 1.5; ctx.stroke(); }
   }
   function drawPlayer(t) {
     const p = player;
     if (p.inv > 0 && Math.floor(p.inv * 12) % 2 === 0) return;
-    const bob = p.onGround ? Math.abs(Math.sin(p.step)) * 2.5 : 0;
-    const s = p.onGround ? Math.sin(p.step) * 4 : 0;
+    const mv = p.onGround && Math.abs(p.vx) > 20;
+    const bob = mv ? Math.abs(Math.sin(p.step)) * 3 : 0;
+    const s = mv ? Math.sin(p.step) * 4 : 0;
     const hs = heroScale(), sc = hs > 1 ? Math.max(HERO_BASE, hs) : HERO_BASE, fx = p.x - camX + p.w / 2, fy = p.y + p.h;
     if (stats.star > 0) {
       const R = 52 * sc, cy = fy - 24 * sc;
@@ -14125,7 +14151,7 @@ body.touch .tutbar { top: 22%; }
     const G = GUARD[i];
     vnStage = i; vnI = 0;
     vnLines = [...vnIntro(i), `오늘의 미션: ${questOf(pick.key, i)}`, vnRule(i)];
-    try { pcImage(); } catch (_) {}   // 주인공 그림을 미리 불러 둬요 (출발 순간 끊김 방지)
+    try { pcImage(); pcParts(pcId()); } catch (_) {}   // 주인공 그림을 미리 불러 둬요 (출발 순간 끊김 방지)
     $('vn').style.setProperty('--vnbg', G.bg); $('vn').style.setProperty('--vnfloor', G.floor);
     $('vnChar').innerHTML = charSVG(G.art);
     $('vnName').textContent = G.name;
@@ -14692,6 +14718,7 @@ body.touch .tutbar { top: 22%; }
     if (lmFresh) setTimeout(() => { (M.lmWon || (M.lmWon = {}))[gs] = 1; saveM(); }, 2500);
     const pcU = M.pcAt && M.pcAt.gs === gs && M.pcAt.u < H.length ? M.pcAt.u : Math.max(0, lit.indexOf(false));
     ISLE.rt = { RD, H, sc, gs, at: pcU };
+    ISLE.b5 = B5;
     const BNAME = ['모닥불 화로', '물레방아', '풍차', '태엽 톱니바퀴', '태양광 집열탑', '메인 코어 발전소'];
     const houses = H.map(([x, y], i) => {
       const nxt = lit.indexOf(false), G = hostOf(i), on = lit[i], cur = i === nxt, met = true, actv = on || stars[i] > 0, [body, hw0, top0, lights] = B5[i](true), sd = side[i], hl = [[0, -18, 46], [6, -44, 48], [0, -72, 42], [0, -49, 46], [0, -142, 42], [-30, -56, 42]][i], k = sc[i], hw = hw0 * k, top = top0 * k;
@@ -15351,7 +15378,7 @@ body.touch .tutbar { top: 22%; }
     const L = M.log, lv = levelInfo(L.solved), st = streaks(), g = HUB.grade, gs = `${g}-${HUB.sem}`, us = unitsOf(gs), rep = repBadge();
     const lit = us.filter((_, u) => piecesOf(ukey(gs, u)) >= NSTG).length;
     const houses = us.map((nm, u) => { const pc = piecesOf(ukey(gs, u)), on = pc >= NSTG;
-      return `<div class="me2-house" title="${u + 1}단원 ${esc(nm)}" aria-label="${u + 1}단원 ${esc(nm)}, ${on ? '정복 완료' : pc ? '도전 중' : '아직 시작 전'}"><i style="--p:${Math.round(pc / NSTG * 100)}%">${on ? '★' : ''}</i>${u + 1}단원</div>`; }).join('');
+      return `<div class="me2-house" title="${u + 1}단원 ${esc(nm)}" aria-label="${u + 1}단원 ${esc(nm)}, ${on ? '정복 완료' : pc ? '도전 중' : '아직 시작 전'}">${bMini(u, pc)}${u + 1}단원</div>`; }).join('');
     return `<div class="me2-top"><span class="me2-avw"><span class="me-av" style="background:${CHAR_BG[PROFILE.art]}">${dressSVG(PROFILE.art)}</span><button type="button" class="me2-edit" data-go="shop:character" aria-label="캐릭터 바꾸기">✏️ 바꾸기</button></span>
         <div class="me2-id"><span class="me2-lv">Lv.${lv.L} ${lv.title}</span><span class="me2-name">${PROFILE.name}</span>
           <span class="me2-xp"><span class="lv-bar"><i style="width:${Math.round(lv.into / lv.need * 100)}%"></i></span><b>${lv.need - lv.into}문제 남음!</b></span></div>
@@ -15417,6 +15444,9 @@ body.touch .tutbar { top: 22%; }
   // ---------- 모달 ②: 꾸미기 상점 ----------
   const hubOwnedSel = () => { const s = HUB.sel; if (!s) return true; if (s.t === 'wear') { const w = WEAR_BY(s.id); return !w || ownsWear(w); } return ownsChar(s.id); };
   const COIN_IMG = '<img class="ui-coin" src="images/coin.webp" alt="">';
+  // 프로필 탐험 현황용 작은 거점 그림 (1 모닥불 화로 ~ 6 메인 코어 발전소). 시작 전은 흐리게, 정복하면 별
+  const bMini = (u, pc) => { const B = ISLE.b5 && ISLE.b5[u]; if (!B) return `<i style="--p:${Math.round(pc / NSTG * 100)}%">${pc >= NSTG ? '★' : ''}</i>`;
+    const [body, hw, top] = B(false); return `<span class="me2-bld${pc >= NSTG ? ' on' : pc ? ' mid' : ''}"><svg viewBox="${-hw - 6} ${-top - 8} ${2 * hw + 12} ${top + 22}" aria-hidden="true">${body}</svg>${pc >= NSTG ? `<img class="me2-star" src="${UI_BASE}star.webp" alt="">` : ''}</span>`; };
   function drawShop() {
     if (modalState.activeTab !== 'items') modalState.activeTab = 'character';
     const tab = modalState.activeTab;
@@ -15535,7 +15565,7 @@ body.touch .tutbar { top: 22%; }
       body = `<div class="me2-head"><h3>내 캐릭터 고르기</h3><span class="chip">${COIN_SVG}코인 ${M.coins}</span></div><div class="me-chars">${chars}</div><p class="note" id="meMsg" role="status"></p>`;
     } else {
       const houses = us.map((nm, u) => { const pc = piecesOf(ukey(gs, u)), on = pc >= NSTG;
-        return `<div class="me2-house" title="${u + 1}단원 ${esc(nm)}" aria-label="${u + 1}단원 ${esc(nm)}, ${on ? '정복 완료' : pc ? '도전 중' : '아직 시작 전'}"><i style="--p:${Math.round(pc / NSTG * 100)}%">${on ? '★' : ''}</i>${u + 1}단원</div>`; }).join('');
+        return `<div class="me2-house" title="${u + 1}단원 ${esc(nm)}" aria-label="${u + 1}단원 ${esc(nm)}, ${on ? '정복 완료' : pc ? '도전 중' : '아직 시작 전'}">${bMini(u, pc)}${u + 1}단원</div>`; }).join('');
       body = `<div class="me2-top"><span class="me2-avw"><span class="me-av" style="background:${CHAR_BG[PROFILE.art]}">${dressSVG(PROFILE.art)}</span><button type="button" class="me2-edit" data-metab="char" aria-label="캐릭터 바꾸기">✏️ 바꾸기</button></span>
           <div class="me2-id"><span class="me2-lv">Lv.${lv.L} ${lv.title}</span><span class="me2-name">${PROFILE.name}</span>
             <span class="me2-xp"><span class="lv-bar"><i style="width:${Math.round(lv.into / lv.need * 100)}%"></i></span><b>${lv.need - lv.into}문제 남음!</b></span></div>
