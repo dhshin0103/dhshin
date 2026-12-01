@@ -88,7 +88,7 @@ const GEN_6_1_1 = (C => {
         `색칠한 부분은 ${jo(A, '을', '를')} 똑같이 ${k}줄로 나눈 것 중의 한 줄이므로 ${A}의 ${ye(F(1, k))}. ${A} ÷ ${k} = ${A} × ${F(1, k)} = ${ye(F(n, d * k))}.`); },
     17: () => { const d = R(3, 9), n = pr(d, 2), k = until(() => R(2, 6), v => v !== d && v !== n), A = F(n, d), pre = `${A} ÷ ${k} = `, ok = [`${A} × ${F(1, k)}`, `(${d} × ${k})분의 ${n}`];
       return mk('다음 중 옳은 것은 어느 것일까요?', pre + pick(ok), shuffle([`${F(d, n)} × ${F(1, k)}`, `${d}분의 (${n} × ${k})`, `${F(d, n)} × ${k}`, `${A} × ${k}`, `${A} × ${F(1, d)}`]).map(s => pre + s),
-        `(진분수) ÷ (자연수)는 (진분수) × ${jo('(자연수)분의 1', '으로', '로')} 바꿔서 계산해요. ${pre}${ok[0]} = ${ok[1]} = ${ye(S(n, d * k))}.`); },
+        `(진분수) ÷ (자연수)는 (진분수) × (자연수)분의 1로 바꿔서 계산해요. ${pre}${ok[0]} = ${ok[1]} = ${ye(S(n, d * k))}.`); },
     18: () => { const kA = () => { const b = R(3, 9), a = pr(b, 2); return { ex: `${a} ÷ ${b}`, ok: F(a, b), no: F(b, a), why: `${a} ÷ ${b} = ${a} × ${F(1, b)} = ${F(a, b)}` }; };
       const kB = () => { const d = R(3, 9), n = pr(d), k = until(() => R(2, 6), v => v + d !== v * d), o = dv([0, n, d], k); return { ex: o.ex, ok: o.s, no: pick([F(n, d + k), ...(n > 1 && gcd(n, k) > 1 ? [F(n, d * k / gcd(n, k))] : []), F(n, d * k + d)]), why: o.why }; };
       const kC = () => { const o = nn(); return { ex: o.ex, ok: o.s, no: pick([M(o.q + 1, o.r, o.b), M(o.q, o.r, o.a), F(o.b, o.a)]), why: `${o.ex} = ${o.a} × ${F(1, o.b)} = ${chain([F(o.a, o.b), o.s])}` }; };
@@ -110,15 +110,15 @@ const GEN_6_1_1 = (C => {
         return { ex: `${A} ÷ ${k}`, ok: `${A} × ${F(1, k)}`, no: [`${F(d, n)} × ${F(1, k)}`, `${F(d, n)} × ${F(1, k)}`, `${A} × ${k}`, `${A} × ${F(1, d)}`] }; };
       const os = distinct(4, item), bad = os[0];
       return mk('나눗셈을 곱셈으로 잘못 나타낸 것은 어느 것일까요?', `${bad.ex} = ${pick(bad.no)}`, os.slice(1).map(o => `${o.ex} = ${o.ok}`),
-        `나누는 수가 자연수이면 ${jo('× (자연수)분의 1', '으로', '로')} 바꿔요. 나누어지는 수는 그대로 두어야 하므로 ${bad.ex} = ${ye(bad.ok)}.`); },
+        `나누는 수가 자연수이면 × (자연수)분의 1로 바꿔요. 나누어지는 수는 그대로 두어야 하므로 ${bad.ex} = ${ye(bad.ok)}.`); },
     22: () => { const d = R(2, 6), n = pr(d, d + 1, 2 * d + 3), k = until(() => R(2, 7), v => v !== d), o = dv([0, n, d], k);
       return val(`${o.ex}의 몫을 분수로 나타낸 것은 어느 것일까요?`, o, [[d, n * k], [n * k, d], [n, d + k], [n, d], [1, d * k]],
-        `(가분수) ÷ (자연수)는 (가분수) × ${jo('(자연수)분의 1', '으로', '로')} 바꿔서 계산해요. ${ye(o.why)}.`); },
-    23: () => { const d = R(2, 6), k = until(() => R(2, 9), v => gcd(v, d) === 1), m = until(() => pr(d, d + 1, 4 * d + 3), v => v * k <= 99), o = dv([0, m * k, d], k);
+        `(가분수) ÷ (자연수)는 (가분수) × (자연수)분의 1로 바꿔서 계산해요. ${ye(o.why)}.`); },
+    23: () => { const d = R(2, 6), k = until(() => R(2, 9), v => gcd(v, d) === 1), m = until(() => pr(d, d + 1, 4 * d + 3), v => v * k <= 50), o = dv([0, m * k, d], k);
       return val(`다음 나눗셈을 계산한 값은 어느 것일까요?\n${o.ex}`, o, [[1, d], [m * k, d * d], [m + 3 * d, d]], `분자가 ${k}의 배수이므로 분자를 자연수로 나눠요. ${ye(o.why)}.`); },
     24: () => { const o = mixMult(4, 2, 7), [w, n, d] = o.t, k = o.k, im = o.im, m = im / k, f = (a, b) => `${a}, ${b}`;
       return mk(`분수의 분자를 자연수로 나누어 (대분수) ÷ (자연수)를 계산하는 과정이에요. ㉠, ㉡에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${o.ex} = ${d}분의 ㉠ ÷ ${k} = ${d}분의 (㉠ ÷ ${k}) = ${d}분의 ㉡`, f(im, m),
-        shuffle([f(im, k), f(w, im), f(im, m + 1), f(im + k, m + 1), f(w * d, m), f(im, im * k), ...(m > 1 ? [f(im - k, m - 1)] : [])]),
+        shuffle([f(im, k), f(w, im), f(im, m + 1), f(im + k, m + 1), f(w * d, m), ...(m > 1 ? [f(im - k, m - 1)] : [])]),
         `대분수를 가분수로 바꾼 다음 분자를 자연수로 나눠요. ${Ms(o.t)} = ${jo(F(im, d), '이므로', '이므로')} ㉠ = ${im}, ${im} ÷ ${k} = ${m}이므로 ㉡ = ${Y(m)}.`); },
     25: () => { const o = until(() => dv(mixed(1, 3, 2, 7), R(2, 6)), v => gcd(v.im, v.k) === 1), [w, n, d] = o.t, k = o.k, im = o.im, f = (a, b, c) => `${a}, ${b}, ${c}`;
       return mk(`분수의 곱셈으로 나타내어 (대분수) ÷ (자연수)를 계산하는 과정이에요. ㉠, ㉡, ㉢에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${o.ex} = ${d}분의 ㉠ ÷ ${k} = ${d}분의 ㉠ × ㉡분의 1 = ㉢분의 ${im}`, f(im, k, d * k),
@@ -136,11 +136,11 @@ const GEN_6_1_1 = (C => {
         `괄호 안을 먼저 계산하면 ${Ms(B)} × ${b} = ${F(P, b)} × ${b} = ${Y(P)}. ${Ms(A)} ÷ ${P} ÷ ${e} = ${F(imA, dA)} × ${F(1, P)} × ${F(1, e)} = ${ye(chain([F(t, dA * e), S(t, dA * e)]))}.`); },
     29: () => { const A = mixed(1, 4, 2, 7), [k, m] = sample(range(2, 6), 2), im = imp(A), d = A[2], g = gcd(im * m, d * k), o = { N: im * m / g, D: d * k / g };
       if (gcd(im, k) === 1 || o.D === 1 || o.N >= 10 * o.D) return T[29]();
-      return val(`다음을 계산한 값은 어느 것일까요?\n${Ms(A)} ÷ ${k} × ${m}`, o, [[im, d * k * m], [im, d * k], [im * k * m, d], [im * k, d * m]],
+      return val(`다음을 계산한 값은 어느 것일까요?\n${Ms(A)} ÷ ${k} × ${m}`, o, [[im, d * k], [im * k, d * m], [im * m, d], [o.N, o.D * 2]],
         `대분수를 가분수로, 나눗셈을 곱셈으로 바꿔서 앞에서부터 차례로 계산해요. ${Ms(A)} ÷ ${k} × ${m} = ${F(im, d)} × ${F(1, k)} × ${m} = ${ye(chain([F(im * m, d * k), F(o.N, o.D), S(o.N, o.D)]))}.`); },
     30: () => { const A = mixed(1, 4, 2, 10), [k, m] = sample(range(2, 9), 2), im = imp(A), d = A[2], g = gcd(im * m, d * k), o = { N: im * m / g, D: d * k / g };
-      if (gcd(im, k) === 1 || gcd(m, d) === 1 || o.D === 1 || o.N >= 10 * o.D) return T[30]();
-      return val(`다음을 계산한 값은 어느 것일까요?\n${Ms(A)} × ${m} ÷ ${k}`, o, [[im, d * k * m], [im, d * k], [im * m, d], [im * k, d * m]],
+      if (gcd(im, k) === 1 || gcd(m, d) === 1 || o.D === 1 || o.N >= 10 * o.D || im * m > 120) return T[30]();
+      return val(`다음을 계산한 값은 어느 것일까요?\n${Ms(A)} × ${m} ÷ ${k}`, o, [[im, d * k], [im * k, d * m], [o.N, o.D * 2], [o.N * 2, o.D]],
         `대분수를 가분수로, 나눗셈을 곱셈으로 바꿔서 앞에서부터 차례로 계산해요. ${Ms(A)} × ${m} ÷ ${k} = ${F(im, d)} × ${m} × ${F(1, k)} = ${ye(chain([F(im * m, d * k), F(o.N, o.D), S(o.N, o.D)]))}.`); }
   };
   const A1 = '1÷(자연수)의 몫을 분수로 나타내기', A2 = '몫이 1보다 큰 (자연수)÷(자연수)의 몫을 분수로 나타내기', B1 = '분수의 분자가 자연수의 배수인 (진분수)÷(자연수), (가분수)÷(자연수)', B2 = '분수의 분자가 자연수의 배수가 아닌 (진분수)÷(자연수), (가분수)÷(자연수)',
