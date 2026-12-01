@@ -1029,6 +1029,49 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 #homeModal[data-gt="6"] .gp { width: 4px; height: 4px; top: auto; background: #fff; border-radius: 50%; box-shadow: 0 0 6px 2px rgba(255,255,255,.7); animation: startw 4s ease-in-out infinite; opacity: .5; } #homeModal[data-gt="6"] .gp:nth-child(odd) { top: 22%; } #homeModal[data-gt="6"] .gp:nth-child(even) { top: 9%; }
 #homeModal[data-gt="6"] .daysky .rip { display: none; } #homeModal[data-gt="6"] .daysky .star { opacity: .45; }
 @keyframes gpfall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: .5; } 90% { opacity: .45; } 100% { transform: translate(-60px, 105vh) rotate(260deg); opacity: 0; } }
+/* ---------- 대표 캐릭터 (PlayerCharacter): 파츠 레이어 + 숨 쉬는 대기 모션 ---------- */
+.pc { position: relative; display: inline-block; height: var(--pch, 64px); line-height: 0; pointer-events: none; vertical-align: bottom; }
+.pc-sh { position: absolute; left: 16%; right: 16%; bottom: -3%; height: 11%; border-radius: 50%; background: rgba(31, 58, 42, .26); }
+.pc-fl { display: block; height: 100%; }
+.pc.flip .pc-fl { transform: scaleX(-1); }
+.pc-rig { position: relative; display: block; height: 100%; transform-origin: 50% 100%; animation: pcBreath 2.6s ease-in-out infinite; filter: drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff) drop-shadow(0 3px 4px rgba(0, 0, 0, .16)); }
+.pc-rig img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; user-select: none; }
+.pc-rig.fb img { position: static; height: 100%; width: auto; }
+.pcs-rig { transform-box: fill-box; transform-origin: 50% 100%; animation: pcBreath 2.6s ease-in-out infinite; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+.pcs-rig image { transform-box: fill-box; }
+.rig-eyes { animation: heroBlink 4s infinite; } .rig-cape { transform-origin: 65.2% 54.2%; animation: heroCape 1.8s ease-in-out infinite; }
+.hero .rig-arm { transform-origin: 37.5% 52.7%; animation: heroArm 2.4s ease-in-out infinite; } .hero .rig-eyes { transform-origin: 50% 40.4%; }
+.explorer .rig-eyes { transform-origin: 50% 38.4%; animation-delay: .6s; } .explorer .rig-arm { transform-origin: 78.7% 54.1%; animation: skinCompass 2.4s ease-in-out infinite; } .explorer .rig-tail { transform-origin: 24.2% 28.3%; animation: skinPigtail 1.8s ease-in-out infinite; }
+.wizard .rig-eyes { transform-origin: 50% 41.2%; animation-delay: 1.2s; } .wizard .rig-arm { transform-origin: 28.5% 49.4%; animation: skinWand 2.2s ease-in-out infinite; } .wizard .rig-fx { transform-origin: 15.7% 19.1%; animation: skinTwinkle 1.6s ease-in-out infinite; }
+.dino .rig-eyes { transform-origin: 50% 36.7%; animation-delay: 1.8s; } .dino .rig-arm { transform-origin: 21.3% 39.9%; animation: skinStar 2s ease-in-out infinite; } .dino .rig-tail { transform-origin: 77.8% 70.3%; animation: skinTail 1.2s ease-in-out infinite; }
+@keyframes pcBreath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .975); } }
+@keyframes heroCape { 0%, 100% { transform: rotate(0) skewY(0) scaleX(1); } 50% { transform: rotate(-2deg) skewY(3deg) scaleX(1.03); } }
+@keyframes heroArm { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-9deg); } 60% { transform: rotate(3deg); } }
+@keyframes heroBlink { 0%, 90%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.08); } 96% { transform: scaleY(1); } }
+@keyframes skinCompass { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-6deg); } 65% { transform: rotate(3deg); } }
+@keyframes skinPigtail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(7deg); } }
+@keyframes skinWand { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(4deg); } }
+@keyframes skinTwinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.9); opacity: .45; } }
+@keyframes skinStar { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-8deg); } 65% { transform: rotate(4deg); } }
+@keyframes skinTail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-7deg); } }
+.mood-walk .pc-rig, .mood-walk .pcs-rig { animation: pcHop .26s ease-in-out infinite; } @keyframes pcHop { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-9%) rotate(2deg); } }
+.mood-happy .pc-rig, .mood-happy .pcs-rig { animation: pcJump .48s ease-out 2; } .mood-celebrate .pc-rig, .mood-celebrate .pcs-rig { animation: pcJump .7s ease-in-out infinite; }
+@keyframes pcJump { 0%, 100% { transform: translateY(0) scale(1, 1); } 20% { transform: translateY(0) scale(1.06, .92); } 55% { transform: translateY(-22%) scale(.97, 1.04); } 85% { transform: translateY(0) scale(1.03, .96); } }
+.mood-encourage .pc-rig, .mood-encourage .pcs-rig { animation: pcSway 1s ease-in-out infinite; } @keyframes pcSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.pcs-spark { animation: pcSpark .15s ease-out both; transform-box: fill-box; transform-origin: 50% 50%; } @keyframes pcSpark { from { transform: scale(.3); opacity: 0; } to { transform: scale(1.15); opacity: 1; } }
+.pf-av img.pf-avimg { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.pcart { display: block; width: 100%; height: 100%; }
+/* 퀴즈 응원 메이트 */
+.qmate { position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: 8px; z-index: 6; --pch: 92px; pointer-events: none; display: flex; align-items: flex-end; gap: 4px; }
+.qmate .qm-bub { position: absolute; left: 6px; bottom: calc(var(--pch) + 8px); background: #fff; border: 2.5px solid var(--deep, #2b3a55); border-radius: 14px; padding: 6px 11px; font-family: var(--display, 'Jua', sans-serif); font-size: .95rem; line-height: 1.2; color: var(--deep, #2b3a55); white-space: nowrap; box-shadow: 0 3px 0 rgba(0, 0, 0, .12); animation: qmBub 1.4s ease forwards; }
+@keyframes qmBub { 0% { opacity: 0; transform: translateY(8px) scale(.8); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+.qmate .qm-fx { position: absolute; left: calc(var(--pch) * .55); bottom: calc(var(--pch) * .78); width: 34px; height: 34px; animation: qmFx .9s ease-out forwards; } .qmate .qm-fx.flame { left: 0; width: 38px; height: 38px; animation-duration: 1.4s; }
+@keyframes qmFx { 0% { opacity: 0; transform: scale(.3) rotate(-20deg); } 25% { opacity: 1; transform: scale(1.2) rotate(8deg); } 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1) translateY(-8px); } }
+@media (max-height: 500px) { #qModal .qwrap { padding-left: 66px; box-sizing: border-box; } .qmate { --pch: 62px; bottom: 58px; left: 2px; } .qmate .qm-bub { font-size: .8rem; padding: 4px 8px; } }
+.done-pc { display: flex; justify-content: center; --pch: 112px; margin: 2px 0 4px; } .ui-star { width: 1.25em; height: 1.25em; vertical-align: -0.2em; } .ui-star.off { filter: grayscale(1); opacity: .35; } .ui-coin { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
+.cheer-char .pc { --pch: 104px; }
+@media (max-height: 500px) { .done-pc { --pch: 72px; } }
+@media (prefers-reduced-motion: reduce) { .pc-rig, .pc-rig img, .pcs-rig, .pcs-rig image, .qm-bub, .qm-fx { animation: none !important; } }
 .isle .wire-flow { animation: wireflow var(--wd, 1.6s) linear infinite; } @keyframes wireflow { to { stroke-dashoffset: -48; } }
 .isle .lm-water { stroke-dasharray: 14 10; animation: wireflow .8s linear infinite; }
 .isle .vg-halo { animation: vghalo 2.4s ease-in-out infinite alternate; } @keyframes vghalo { from { opacity: .18; } to { opacity: .7; } }
@@ -1715,6 +1758,7 @@ body.touch .tutbar { top: 22%; }
 </div>
 <div class="modal" id="qModal" role="dialog" aria-modal="true" aria-labelledby="qText" hidden>
   <div class="wrong-stamp" id="wrongStamp" aria-hidden="true" hidden></div>
+  <div class="qmate" id="qMate" aria-hidden="true"></div>
   <div class="qwrap"><div class="card">
     <div class="tagrow"><span class="tag" id="qNum"></span><span class="tag" id="qUnit"></span><span class="tag twin" id="qTwin" hidden>비슷한 문제</span><span class="tag ta" id="qTA" hidden></span><button type="button" class="ctlbtn mini" data-act="quit">그만하기</button></div>
     <h2 id="qText"></h2>
@@ -2175,6 +2219,7 @@ body.touch .tutbar { top: 22%; }
   function hideModals() { showModal(null); }
 
   function openQuestion(gate) {
+    try { qMateSet('idle'); } catch (_) {}
     state = 'question';
     keys.left = keys.right = keys.jump = false;
     current = { gate, twin: false, attempts: 0 };
@@ -2227,6 +2272,10 @@ body.touch .tutbar { top: 22%; }
     }, 250);
   }
 
+  // 응원 메이트: 풀이 중 idle, 정답 happy + 반짝임 + 칭찬, 3연속 정답 불꽃, 오답 encourage + 응원
+  let qStreak = 0;
+  function qMateSet(mood, say, combo) { const el = $('qMate'); if (!el) return;
+    el.innerHTML = pcHTML(mood) + (mood === 'happy' ? `<img class="qm-fx" src="${UI_BASE}sparkle.webp" alt="">` : '') + (combo ? `<img class="qm-fx flame" src="${UI_BASE}flame.webp" alt="">` : '') + (say ? `<span class="qm-bub">${say}</span>` : ''); }
   function answer(idx) {
     const set = QUESTIONS[current.gate.i];
     const item = current.twin ? set.twin : set.main;
@@ -2235,6 +2284,7 @@ body.touch .tutbar { top: 22%; }
     btns.forEach(b => { b.disabled = true; });
     btns[item.a].classList.add('right');
     if (idx === item.a) {
+      qStreak = current.attempts === 0 ? qStreak + 1 : 0; qMateSet('happy', qStreak >= 3 ? `${qStreak}연속 정답! 대단해!` : GENCORE.pick(['정답이야!', '멋져요!', '잘했어!', '바로 그거야!']), qStreak >= 3);
       if (current.attempts === 0) stats.first++;
       { const lv0 = levelInfo(M.log.solved).L; M.log.solved++; if (current.attempts === 0) M.log.first++; { const nb = checkBadges(); if (nb.length) setTimeout(() => showToast(`🏅 새 배지! ${nb.map(b => b.name).join(', ')}`), 1500); } const lv = levelInfo(M.log.solved); if (lv.L > lv0) setTimeout(() => { showToast(`레벨 업! Lv.${lv.L} ${lv.title}`); try { tone([523, 659, 784, 1047, 1319], 0.08, 'triangle', 0.08); } catch (_) {} }, 700); }
       stats.coins += 3;
@@ -2242,8 +2292,9 @@ body.touch .tutbar { top: 22%; }
       onGateSolved(current.gate.i);
       checkpointX = current.gate.x + 80;
       if (pick.i === NSTG - 1 && gates.every(g => g.solved)) { state = 'finishing'; setTimeout(() => { hideModals(); finish(); }, 500); }
-      else setTimeout(() => { hideModals(); state = 'play'; showToast(current.attempts === 0 ? '정답! 문이 열려요' : '해냈어요! 문이 열려요'); }, 650);
+      else setTimeout(() => { hideModals(); state = 'play'; showToast(current.attempts === 0 ? '정답! 문이 열려요' : '해냈어요! 문이 열려요'); }, 950);
     } else {
+      qStreak = 0; qMateSet('encourage', GENCORE.pick(['괜찮아, 다시 해 보자!', '천천히 다시 볼까?', '할 수 있어!', '거의 다 왔어!']));
       if (idx >= 0) btns[idx].classList.add('wrong'); else showToast('시간이 다 됐어요!');
       wrongFx(idx >= 0 ? '앗, 틀렸어요!' : '시간 초과!');
       if (current.attempts === 0 && !current.twin) recordWrong(set.src);
@@ -2463,10 +2514,11 @@ body.touch .tutbar { top: 22%; }
     const R = M.last, G = GUARD[pick.i];
     $('doneTag').textContent = `${gsLabel(pick.gs)} · ${unitName(pick.gs, pick.u)} · ${pick.i + 1}단계 ${G.step}`;
     $('doneTitle').textContent = M.justCompass ? `시계탑 ${floorOf(pick.gs)}층 복원 완료!` : R.stars === 3 ? '별 3개! 완벽해요' : `${G.place} 통과!`;
-    $('doneScore').innerHTML = [0, 1, 2].map(i => i < R.stars ? '<i>★</i>' : '☆').join('');
+    $('doneScore').innerHTML = [0, 1, 2].map(i => `<img class="ui-star${i < R.stars ? '' : ' off'}" src="${UI_BASE}star.webp" alt="${i < R.stars ? '★' : '☆'}">`).join('');
+    { let dp = $('donePc'); if (!dp) { dp = document.createElement('div'); dp.id = 'donePc'; dp.className = 'done-pc'; $('doneScore').parentNode.insertBefore(dp, $('doneScore')); } dp.innerHTML = pcHTML('celebrate'); }
     $('statFirst').textContent = stats.first;
     $('statRetry').textContent = stats.retries;
-    $('statCoin').textContent = stats.coins;
+    $('statCoin').innerHTML = `<img class="ui-coin" src="images/coin.webp" alt=""> ${stats.coins}`;
     $('statTime').textContent = fmtTime(stats.time);
     $('reviewBox').hidden = true;
     $('taBox').hidden = false;
@@ -2977,12 +3029,12 @@ body.touch .tutbar { top: 22%; }
   function drawHero(x, y, f, bob, s, armUp, medal) {
     const h = curHero();
     
-    const im = heroImage(h), cx = x + 20;
+    const cx = x + 20;
     // 그림 자체에 발이 있어 발바닥을 땅(y+48)에 맞춰요. 걸을 때 살짝 기우뚱
     ctx.save(); ctx.translate(cx, y + 24 - bob);
     if (armUp) ctx.rotate(f * -0.12); else if (s) ctx.rotate(s * 0.02);
     ctx.scale(f < 0 ? -1 : 1, 1);
-    if (im.complete && im.naturalWidth) ctx.drawImage(im, -32 + GAME_VB[0] * 0.64, -36 + GAME_VB[1] * 0.64, GAME_VB[2] * 0.64, GAME_VB[3] * 0.64);
+    const pim = pcImage(); if (pim.complete && pim.naturalWidth) { const hh = 68, ww = hh * pim.naturalWidth / pim.naturalHeight; ctx.drawImage(pim, -ww / 2, 27 - hh, ww, hh); }
     else { ctx.fillStyle = h.bg; ctx.beginPath(); ctx.arc(0, -4, 24, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
     if (medal) { ctx.fillStyle = '#ffc53d'; ctx.beginPath(); ctx.arc(cx, y + 34 - bob, 7, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ab6400'; ctx.lineWidth = 1.5; ctx.stroke(); }
@@ -3290,7 +3342,29 @@ body.touch .tutbar { top: 22%; }
       line: '비밀기지 레이더에 네가 헷갈렸던 문제가 포착됐어! 숫자만 바꾼 쌍둥이 문제로 완벽하게 고치고, 도전 문제까지 풀면 마지막 조각을 줄게!' }
   ];
   // 수호자 캐릭터 (첨부 캐릭터를 참고해 단순하게 그린 시제품용 그림. 정식 그림 파일로 바꿀 수 있어요)
-  function charSVG(g) {
+  // ---------- 대표 캐릭터 (PlayerCharacter) ----------
+  // 선택한 캐릭터(selectedCharacter)는 M.profile.art 에 저장돼 모든 화면이 함께 바뀌어요. 3 탐험가(기본) · 1 공룡 후드 · 5 연필 용사 · 4 수학 마법사
+  const PC_BASE = 'images/character/', UI_BASE = 'images/ui/';
+  const PC_ART = { 3: 'explorer', 1: 'dino', 5: 'hero', 4: 'wizard' }, PC_NPC = { 1: 'dino', 2: 'hero', 4: 'wizard', 5: 'hero', 6: 'explorer', 7: 'wizard' };
+  const PC_INFO = { explorer: { name: '지도 탐험가', w: 890, h: 925, parts: ['tail', 'body', 'eyes', 'arm'] }, dino: { name: '공룡 후드', w: 752, h: 939, parts: ['tail', 'body', 'eyes', 'arm'] },
+    hero: { name: '연필 용사', w: 920, h: 977, parts: ['cape', 'body', 'eyes', 'arm'] }, wizard: { name: '수학 마법사', w: 894, h: 942, parts: ['body', 'fx', 'eyes', 'arm'] } };
+  const pcId = () => { try { return PC_ART[M.profile.art] || 'explorer'; } catch (_) { return 'explorer'; } };
+  // 파츠 이미지가 깨지면 전신 이미지 한 장 + 통통 모션으로 바꿔요
+  window.pcFallback = el => { const rig = el.parentNode; if (!rig || rig.dataset.fb) return; rig.dataset.fb = '1'; const id = rig.dataset.id || 'explorer';
+    if (el.tagName.toLowerCase() === 'image') { const g = k => el.getAttribute(k); rig.innerHTML = `<image href="${PC_BASE}${id}.webp" x="${g('x')}" y="${g('y')}" width="${g('width')}" height="${g('height')}"/>`; }
+    else rig.innerHTML = `<img src="${PC_BASE}${id}.webp" alt="">`; rig.classList.add('fb'); };
+  // HTML 화면용. mood: idle | walk | happy | encourage | celebrate. 크기는 CSS 변수 --pch (size 를 주면 그 값)
+  function pcHTML(mood = 'idle', size, id = pcId()) { const I = PC_INFO[id];
+    return `<span class="pc mood-${mood}"${size ? ` style="--pch:${size}px"` : ''} aria-hidden="true"><span class="pc-sh"></span><span class="pc-fl"><span class="pc-rig ${id}" data-id="${id}" style="aspect-ratio:${I.w}/${I.h}">${I.parts.map(q => `<img class="rig-${q}" src="${PC_BASE}${id}_anim/${q}.webp" alt="" draggable="false" onerror="pcFallback(this)">`).join('')}</span></span></span>`; }
+  // SVG 지도용. (x, y)는 발밑 가운데
+  function pcSVG(x, y, h = 60, mood = 'idle', extra = '', id = pcId()) { const I = PC_INFO[id], w = +(h * I.w / I.h).toFixed(1);
+    return `<g class="pcs mood-${mood}" ${extra} transform="translate(${x},${y})" pointer-events="none"><ellipse cx="0" cy="0" rx="${(w * 0.3).toFixed(1)}" ry="${(h * 0.07).toFixed(1)}" fill="#1f3a2a" opacity=".28"/><g class="pcs-fl"><g class="pcs-rig ${id}" data-id="${id}">${I.parts.map(q => `<image class="rig-${q}" href="${PC_BASE}${id}_anim/${q}.webp" x="${-w / 2}" y="${(-h * 0.97).toFixed(1)}" width="${w}" height="${h}" onerror="pcFallback(this)"/>`).join('')}</g></g></g>`; }
+  // 고르기 화면·상점용: 캐릭터 번호(art)의 전신 그림
+  const pcArt = a => { const id = PC_ART[a] || 'explorer'; return `<svg class="pcart" viewBox="0 0 100 100" aria-hidden="true"><image href="${PC_BASE}${id}.webp" x="2" y="1" width="96" height="98" preserveAspectRatio="xMidYMid meet"/></svg>`; };
+  const PCIMG = {}; function pcImage(id = pcId()) { if (!PCIMG[id]) { const im = new Image(); im.src = PC_BASE + id + '.webp'; PCIMG[id] = im; } return PCIMG[id]; }
+  // 기존 동물 그림 대신 4종 캐릭터를 써요. 3번(예전 부기)은 내가 고른 캐릭터, 나머지 안내 친구는 정해진 캐릭터
+  function charSVG(g) { const id = g === 3 || !PC_NPC[g] ? pcId() : PC_NPC[g]; return `<svg viewBox="0 0 100 100" aria-hidden="true"><image href="${PC_BASE}${id}.webp" x="2" y="1" width="96" height="98" preserveAspectRatio="xMidYMid meet"/></svg>`; }
+  function charSVGAnimal(g) {
     // 키즈플랫 캐릭터 화풍: 외곽선 없는 면, 조약돌 같은 몸통, 밝은 배, 한 손 인사, 흰자 + 남색 눈동자
     const NV = '#232846';
     const eye = (x, y, r = 5, dx = 0.18) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.94}" fill="#fff"/><circle cx="${x + r * dx}" cy="${y + r * 0.08}" r="${r * 0.6}" fill="${NV}"/><circle cx="${x + r * dx - r * 0.22}" cy="${y - r * 0.2}" r="${r * 0.2}" fill="#fff"/>`;
@@ -13682,12 +13756,7 @@ body.touch .tutbar { top: 22%; }
     return got;
   }
   // ---------- 캐릭터: 부기는 기본, 단계 친구들은 코인으로, 나머지는 미션을 채우면 열리는 히든 캐릭터 ----------
-  const CHARS = [
-    { art: 3, free: true },
-    { art: 1, price: 2000 }, { art: 5, price: 3000 }, { art: 4, price: 4000 }, { art: 7, price: 5000 },
-    { art: 2, hidden: true, need: () => M.badges.length >= 5, mission: '배지 5개 모으기', prog: () => `${Math.min(5, M.badges.length)}/5` },
-    { art: 6, hidden: true, need: () => M.badges.length >= 10, mission: '배지 10개 모으기', prog: () => `${Math.min(10, M.badges.length)}/10` }
-  ];
+  const CHARS = [{ art: 3, free: true }, { art: 1, free: true }, { art: 5, free: true }, { art: 4, free: true }];
   M.chars = Array.isArray(M.chars) ? M.chars : [3];
   const ownsChar = art => { const c = CHARS.find(x => x.art === art); return !!c && (c.free || M.chars.includes(art) || (c.hidden && c.need())); };
   // ---------- 옷장: 배지·마일스톤으로 해금하는 의상 (코인으로는 살 수 없어요) ----------
@@ -13747,11 +13816,7 @@ body.touch .tutbar { top: 22%; }
   };
   // 옷을 입힌 캐릭터. 모자가 위로 솟을 수 있어 그림 영역을 조금 넓혀요
   const DRESS_VB = [-10, -16, 120, 116];
-  function dressSVG(art, wear = M.wear, attrs = '') {
-    const inner = charSVG(art).replace(/^\s*<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-    const head = WEAR_BY(wear && wear.head), back = WEAR_BY(wear && wear.back);
-    return `<svg viewBox="${DRESS_VB.join(' ')}" ${attrs} aria-hidden="true">${wearPart(back, art)}${inner}${wearPart(head, art)}</svg>`;
-  }
+  function dressSVG(art, wear = M.wear, attrs = '') { return pcArt(art).replace('<svg class="pcart"', `<svg class="pcart" ${attrs}`); }
   const wearIcon = w => `<svg viewBox="${w.slot === 'head' ? '-26 -38 52 46' : '-40 -26 80 72'}" aria-hidden="true">${w.svg}</svg>`;
   claimMilestones();
   const qCount = () => Math.max(3, Math.min(24, +M.set.qn || 5));
@@ -13770,7 +13835,7 @@ body.touch .tutbar { top: 22%; }
   const speedK = () => (GSPEED[M.set.speed] || GSPEED.normal).k;
   const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   function markAttend() { const k = dayKey(new Date()); if (!M.log.days.includes(k)) { M.log.days.push(k); M.log.days.sort(); try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (_) {} } try { checkBadges(); } catch (_) {} }
-  function saveM() { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (_) {} }
+  function saveM() { try { localStorage.setItem(KEY, JSON.stringify(M)); localStorage.setItem('selectedCharacter', pcId()); } catch (_) {} }
   function prog(key) { return M.prog[key] || (M.prog[key] = { st: [0, 0, 0, 0, 0], pct: [0, 0, 0, 0, 0], cl: [false, false, false, false, false], wrong: [] }); }
   // 잠금: 앞 단계를 마치면 다음 단계가 열려요
   function unlocked(key, i) { return i === 0 || prog(key).cl[i - 1]; }
@@ -14167,7 +14232,7 @@ body.touch .tutbar { top: 22%; }
     const pt = (a, r) => `${(CX + r * Math.cos(a)).toFixed(1)} ${(CY + r * Math.sin(a)).toFixed(1)}`;
     const pieces = GUARD.map((G, i) => { const a0 = -Math.PI / 2 + i * 2 * Math.PI / NSTG + 0.04, a1 = a0 + 2 * Math.PI / NSTG - 0.08, am = (a0 + a1) / 2, r0 = 15;
       const d = `M${pt(a0, r0)} L${pt(a0, RF)} A${RF} ${RF} 0 0 1 ${pt(a1, RF)} L${pt(a1, r0)} A${r0} ${r0} 0 0 0 ${pt(a0, r0)} Z`, [tx, ty] = pt(am, RF * 0.63).split(' ').map(Number);
-      if (hasPiece(key, i)) return `<g class="${popI === i ? 'piece-got' : ''}"><path d="${d}" fill="${G.bg}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#d9a93a" stroke-width="1.2" stroke-linejoin="round"/><g transform="translate(${tx - 16},${ty - 16}) scale(.32)">${charSVG(G.art).replace(/<\/?svg[^>]*>/g, '')}</g></g>`;
+      if (hasPiece(key, i)) return `<g class="${popI === i ? 'piece-got' : ''}"><path d="${d}" fill="${G.bg}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#d9a93a" stroke-width="1.2" stroke-linejoin="round"/><image href="${UI_BASE}star.webp" x="${tx - 14}" y="${ty - 14}" width="28" height="28"/></g>`;
       return `<g><path d="${d}" fill="#c9ced6" stroke="#9aa2ae" stroke-width="2" stroke-linejoin="round"/><path d="M${pt(a0 + 0.05, RF - 3)} A${RF - 3} ${RF - 3} 0 0 1 ${pt(a1 - 0.05, RF - 3)}" fill="none" stroke="#8d95a2" stroke-width="3" opacity=".6"/><path d="M${pt(a0 + 0.12, r0 + 4)} L${pt(a0 + 0.04, RF - 5)}" stroke="#eef0f4" stroke-width="2" opacity=".8"/><text x="${tx}" y="${ty + 6}" text-anchor="middle" font-family="Jua" font-size="17" fill="#8d95a2">${i + 1}</text></g>`; }).join('');
     let marks = ''; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6 - Math.PI / 2, [x, y] = pt(a, 74).split(' ').map(Number); marks += k % 3 ? `<circle cx="${x}" cy="${y}" r="2.2" fill="#8a6a1f"/>` : `<path d="M${x} ${y - 5.5} l4 5.5 l-4 5.5 l-4 -5.5 z" fill="#7a5a12" transform="rotate(${k * 30} ${x} ${y})"/>`; }
     const hand = (len, w, c) => `<path d="M${CX} ${CY + 8} L${CX - w} ${CY} L${CX - w * 0.5} ${CY - len * 0.55} L${CX - w * 1.5} ${CY - len * 0.7} L${CX} ${CY - len} L${CX + w * 1.5} ${CY - len * 0.7} L${CX + w * 0.5} ${CY - len * 0.55} L${CX + w} ${CY} Z" fill="${c}" stroke="#fff" stroke-width="1" stroke-linejoin="round"/>`;
@@ -14193,8 +14258,8 @@ body.touch .tutbar { top: 22%; }
     let ticksH = ''; for (let k = 0; k < 60; k++) { const a = k * Math.PI / 30, big = k % 5 === 0, r1 = big ? RF - 14 : RF - 8; ticksH += `M${(CX + Math.sin(a) * r1).toFixed(1)} ${(CY - Math.cos(a) * r1).toFixed(1)} L${(CX + Math.sin(a) * (RF - 3)).toFixed(1)} ${(CY - Math.cos(a) * (RF - 3)).toFixed(1)} `; }
     const pieces = GUARD.map((G, i) => {
       const got = hasPiece(key, i), P2 = pieceP(i, 0, RF), [tx, ty] = P2.pt(P2.am, RF * 0.55).split(' ').map(Number);
-      if (got) return `<g class="${popI === i ? 'piece-got' : ''}"><path d="${P2.d}" fill="${n === NSTG ? '#fff2b8' : '#fff8e6'}" stroke="${GDc}" stroke-width="3" stroke-linejoin="round"/>
-        <g transform="translate(${tx - 13},${ty - 13}) scale(.26)" opacity=".9">${charSVG(G.art).replace(/<\/?svg[^>]*>/g, '')}</g></g>`;
+      if (got) return `<g class="${popI === i ? 'piece-got' : ''}"><path d="${P2.d}" fill="${G.bg}" stroke="${GDc}" stroke-width="3" stroke-linejoin="round"/>
+        <image href="${UI_BASE}star.webp" x="${tx - 14}" y="${ty - 14}" width="28" height="28"/></g>`;
       return `<g><path d="${P2.d}" fill="#3a4766" stroke="#8a96b0" stroke-width="2.5" stroke-dasharray="5 4" stroke-linejoin="round"/>
         <path d="M${P2.pt(P2.am - 0.25, RF * 0.3)} l6 8 l-5 6 l7 7" stroke="#26314a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="${tx}" cy="${ty}" r="12" fill="#2b3a55" stroke="#8a96b0" stroke-width="2"/><text x="${tx}" y="${ty + 5}" text-anchor="middle" font-family="Jua" font-size="14" fill="#c9d3df">${i + 1}</text></g>`;
@@ -14227,7 +14292,7 @@ body.touch .tutbar { top: 22%; }
         <g>
         <ellipse cx="${x}" cy="${y + 54}" rx="70" ry="14" fill="#c9a46a" opacity=".45"/>
         <circle class="ring" cx="${x}" cy="${y}" r="62" fill="${G.bg}" stroke="${open ? '#ffffff' : '#cfd6de'}" stroke-width="7"/>
-        <g transform="translate(${x - 47},${y - 50}) scale(0.94)" ${open ? '' : 'filter="url(#jgs)" opacity=".75"'}>${art}</g>
+        <image href="${UI_BASE}${['bulb', 'study', 'sparkle', 'medal', 'trophy'][i]}.webp" x="${x - 40}" y="${y - 42}" width="80" height="80" ${open ? '' : 'filter="url(#jgs)" opacity=".7"'}/>
         <rect x="${x - 94}" y="${y + 72}" width="188" height="72" rx="16" fill="#fff" stroke="${open ? '#2b3a55' : '#cfd6de'}" stroke-width="2"/>
         <text x="${x}" y="${y + 97}" text-anchor="middle" font-family="Jua" font-size="20" fill="${open ? '#1f2a40' : '#7a6f66'}">${title}</text>${sea.ic ? `<g aria-hidden="true" opacity="${open ? 1 : .5}"><circle cx="${x + 84}" cy="${y + 74}" r="13" fill="#fff" stroke="#2b3a55" stroke-width="2"/><text x="${x + 84}" y="${y + 79.5}" text-anchor="middle" font-size="14">${sea.ic}</text></g>` : ''}
         <text x="${x}" y="${y + 130}" text-anchor="middle" font-family="Jua" font-size="${open ? 18 : 15}" fill="${open ? '#b07800' : '#9a8f84'}">${open ? '★'.repeat(st) + '☆'.repeat(3 - st) : ['기초 개념 익히기', '대표 유형 연습', '생각 힘 키우기', '단원 핵심 총정리', '도전! 비밀 보스 퀴즈'][i]}</text>
@@ -14237,6 +14302,7 @@ body.touch .tutbar { top: 22%; }
         ${got ? `<g class="${popI === i ? 'piece-got' : ''}"><circle cx="${x - 46}" cy="${y - 44}" r="17" fill="#ffd34d" stroke="#b07800" stroke-width="2.5"/><path d="M${x - 46} ${y - 56} L${x - 40} ${y - 44} L${x - 46} ${y - 32} L${x - 52} ${y - 44} Z" fill="#e5484d"/></g>` : ''}</g>`;
     }).join('');
     const pin = cur === null ? '' : (() => { const [px, py] = P[cur]; return `<g pointer-events="none" class="pinbounce"><g transform="translate(${px} ${py - 66}) scale(.78)"><path d="M0 0 c-14 -17 -17 -26 -17 -33 a17 17 0 0 1 34 0 c0 7 -3 16 -17 33z" fill="#e5484d" stroke="#fff" stroke-width="3"/><circle cx="0" cy="-33" r="6" fill="#fff"/></g></g>`; })();
+    const jAt = cur === null ? NSTG - 1 : cur, jOff = [-88, 46]; islandSVG.J = { key, road, P, at: jAt, off: jOff };
     const CX = 560, CY = 138, NVc = '#2b3a55';
     const heart = clockHeart(key, popI, CX, CY) + `<g><rect id="hudBtn" role="button" tabindex="0" aria-label="시계 퍼즐 ${n}/${NSTG}조각. 눌러서 수집 현황 보기" style="cursor:pointer" x="${CX - 134}" y="${CY + 108}" width="268" height="30" rx="15" fill="${n === NSTG ? '#b07800' : NVc}" stroke="#fff" stroke-width="2"/><text pointer-events="none" x="${CX}" y="${CY + 129}" text-anchor="middle" font-family="Jua" font-size="16" fill="#fff">${n === NSTG ? '시계 수리 완료! 다시 움직여요' : `시계 퍼즐 ${n} / ${NSTG}`}</text></g>`;
     return `<svg viewBox="0 0 1000 640" role="group" aria-label="시계탑 ${floorOf(M.sel.gs)}층 ${unitName(M.sel.gs, M.sel.u)}의 방 지도, 시계 퍼즐 ${n}/${NSTG}조각">
@@ -14247,7 +14313,7 @@ body.touch .tutbar { top: 22%; }
       <rect x="0" y="600" width="1000" height="40" fill="#e3c592"/>
       <path d="${road}" fill="none" stroke="#c9a46a" stroke-width="40" stroke-linecap="round"/>
       <path d="${road}" fill="none" stroke="#f6e3bd" stroke-width="32" stroke-linecap="round" stroke-dasharray="38 7"/>
-      ${heart}${nodes}${pin}</svg>`;
+      ${heart}${nodes}${pin}${ready ? pcSVG(P[jAt][0] + jOff[0], P[jAt][1] + jOff[1], 96, 'idle', 'id="jPc"') : ''}</svg>`;
   }
   function stageCard(key, i) {
     const G = GUARD[i], ready = hasContent(key), P = prog(key), open = ready && unlocked(key, i), pct = P.pct[i], done = P.cl[i];
@@ -14511,7 +14577,7 @@ body.touch .tutbar { top: 22%; }
     $('cs1').innerHTML = `<div class="zoom"><svg viewBox="0 0 220 220" role="img" aria-label="시계 퍼즐 완성">${clockHeart(key, lastI, 110, 110)}</svg></div><p class="cine-cap">시계 퍼즐 ${NSTG}/${NSTG}</p>`;
     $('cs2').innerHTML = `<div class="towerbig">${bigTowerSVG()}</div><p class="cine-cap">시계탑 ${fl}층의 톱니가 다시 돌아가요!</p>`;
     $('cs3').innerHTML = `<div class="cloud l"></div><div class="cloud r"></div><p class="say" id="cineMsg">축하해! ${fl}층 복원 완료!</p>
-      <div class="crew2">${[1, 2, 4, 3, 5, 6, 7].map(a => `<span>${charSVG(a)}</span>`).join('')}</div>`;
+      <div class="crew2">${[1, 2, 4, 3, 5, 6, 7].map(a => `<span>${pcArt(a)}</span>`).join('')}</div>`;
     $('cs4').innerHTML = `<div class="award"><div class="halo"></div>${emblemSVG()}
       <h2>${gs[0]}학년 ${esc(unit)} 완벽 마스터</h2>
       <p class="lead">시계 퍼즐이 모두 맞춰져, 시계탑 ${fl}층의 시간이 다시 움직이기 시작했어요!</p>
@@ -14572,7 +14638,7 @@ body.touch .tutbar { top: 22%; }
     if (e.target.closest('#hudBtn')) { openCompass(); return; }
     if (e.target.closest('#quizBtn')) { openQuiz(); return; }
     if (e.target.closest('#openShop')) { openShop('mapModal'); return; }
-    const st = e.target.closest('[data-stage]'); if (st) startStage(Number(st.dataset.stage));
+    const st = e.target.closest('[data-stage]'); if (st) goStage(Number(st.dataset.stage));
   });
   $('mapModal').addEventListener('change', e => {
     if (e.target.id === 'gsSel') { M.sel.gs = e.target.value; M.sel.u = 0; M.news = { good: false, text: `시계탑 ${floorOf(M.sel.gs)}층(${gsLabel(M.sel.gs)})으로 올라왔어요. 탐험할 단원의 방을 골라 보세요.` }; render(); $('gsSel').focus(); }
@@ -14580,7 +14646,7 @@ body.touch .tutbar { top: 22%; }
   });
   $('mapModal').addEventListener('keydown', e => {
     const jn = e.target.closest && e.target.closest('.jnode');
-    if (jn && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startStage(Number(jn.dataset.stage)); }
+    if (jn && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goStage(Number(jn.dataset.stage)); }
   });
   $('nextBtn').addEventListener('click', () => { const nx = nextStage(); if (nx === null) return; startStage(nx); });
 
@@ -14605,8 +14671,8 @@ body.touch .tutbar { top: 22%; }
   const ROOFS = ['#e5484d', '#4f8de0', '#30a46c', '#b67cf2', '#f59e2b'];
   // 메인 화면 꾸미기: 떠다니는 구름 하늘, 내 프로필, 코인 아이콘
   const COIN_SVG = '<svg class="coin-ic" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#e89b00"/><circle cx="16" cy="15" r="13" fill="#ffc53d"/><circle cx="16" cy="15" r="9.500" fill="#ffd96b"/><circle cx="12.500" cy="13" r="1.600" fill="#8a5a00"/><circle cx="19.500" cy="13" r="1.600" fill="#8a5a00"/><path d="M11.500 17 q4.500 4.500 9 0" stroke="#8a5a00" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M7.500 8.500 q2.500 -3 6 -3.500" stroke="#fff" stroke-width="1.800" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
-  const CHAR_NAMES = { 1: '송이', 2: '루미', 3: '부기', 4: '로키', 5: '달이', 6: '토리', 7: '샌디' };
-  const CHAR_BG = { 1: '#ffd9b8', 2: '#ead9ff', 3: '#fdf0dc', 4: '#c9c8ff', 5: '#f3e1cf', 6: '#ffe0c7', 7: '#f3e2c4' };
+  const CHAR_NAMES = { 1: '공룡 후드', 2: '루미', 3: '지도 탐험가', 4: '수학 마법사', 5: '연필 용사', 6: '토리', 7: '샌디' };
+  const CHAR_BG = { 1: '#d6ecff', 2: '#ead9ff', 3: '#fdf0dc', 4: '#ead9ff', 5: '#ffe1dc', 6: '#ffe0c7', 7: '#f3e2c4' };
   const PROFILE = { get art() { return ownsChar(M.profile.art) ? M.profile.art : 3; }, get name() { return CHAR_NAMES[this.art]; }, get level() { return levelInfo(M.log.solved).L; } };
   // 집(단원)을 정복했을 때 뜨는 축하 팝업
   function homeCheer(gs, i, n) {
@@ -14617,7 +14683,7 @@ body.touch .tutbar { top: 22%; }
     el.id = 'cheer'; el.className = 'cheer'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'cheerT');
     const conf = Array.from({ length: 22 }, (_, k) => `<i style="left:${(k * 37) % 100}%;background:${['#ffc53d', '#ff8fab', '#7fd0f5', '#8fd27a', '#b995f5'][k % 5]};animation-delay:${-(k % 7) * 0.35}s;animation-duration:${2.2 + (k % 4) * 0.4}s"></i>`).join('');
     el.innerHTML = `<div class="cheer-box"><div class="cheer-conf" aria-hidden="true">${conf}</div>
-      <div class="cheer-char" style="background:${G.bg}">${charSVG(G.art)}</div>
+      <div class="cheer-char" style="background:${G.bg};display:flex;align-items:flex-end;justify-content:center;overflow:visible">${pcHTML('celebrate')}</div>
       <p class="cheer-k">${i + 1}단원 정복!</p><h2 id="cheerT">${esc(unitName(gs, i))}</h2>
       <p class="cheer-m">${G.name}의 집 문이 활짝 열렸어요!<br>${n >= tot ? '시계탑이 모두 고쳐져서 다시 움직여요!' : `시계탑이 한 단계 더 고쳐졌어요. (${n}/${tot})`}</p>
       <button type="button" class="btn cheer-ok">신난다!</button></div>`;
@@ -14636,7 +14702,7 @@ body.touch .tutbar { top: 22%; }
       sky.innerHTML = '<span class="hsun"></span>' + C.map(([t, w, d, s, o]) => `<span class="hcloud" style="--t:${t}%;--w:${w}vmin;--d:${d}s;--s:${s}s;--o:${o};--x:${Math.round(-s * 0.8)}vw">${cloud}</span>`).join('') + '<span class="hhill a"></span><span class="hhill b"></span>';
     }
     const pf = $('homeProfile');
-    if (pf) pf.innerHTML = `<span class="pf-avw"><span class="pf-av" style="background:${CHAR_BG[PROFILE.art]}">${dressSVG(PROFILE.art)}</span>${repBadgeMini()}</span><span class="pf-tx"><span class="pf-lv">Lv.${levelInfo(M.log.solved).L}</span><span class="pf-nm">${PROFILE.name}</span></span>`;
+    if (pf) pf.innerHTML = `<span class="pf-avw"><span class="pf-av" style="background:${CHAR_BG[PROFILE.art]}"><img class="pf-avimg" src="${PC_BASE}avatar/${pcId()}.webp" alt=""></span>${repBadgeMini()}</span><span class="pf-tx"><span class="pf-lv">Lv.${levelInfo(M.log.solved).L}</span><span class="pf-nm">${PROFILE.name}</span></span>`;
   }
   // story = { n }: 이야기 화면용. 진행 상황과 상관없이 집 n채가 켜진 섬을 그려요 (자물쇠·선택 표시·안내 띠 없음)
   // 지도 톤다운: 다 그려진 지도에서 배경색을 은은한 파스텔로 바꾸고, 자잘한 장식과 배경의 검은 외곽선을 덜어내요
@@ -14884,6 +14950,8 @@ body.touch .tutbar { top: 22%; }
       <circle class="vg-halo" cx="${w1[0]}" cy="${w1[1]}" r="${(9 + 9 * frac).toFixed(0)}" fill="#b9a5ff"/><circle cx="${w1[0]}" cy="${w1[1]}" r="3.500" fill="#fff"/>` : ''}<circle cx="${w0[0].toFixed(1)}" cy="${w0[1].toFixed(1)}" r="3" fill="#8d95a1" stroke="#2b2350" stroke-width="1.5"/></g>`;
     const lmDone = n >= 5, lmFresh = lmDone && !(M.lmWon || {})[gs];
     if (lmFresh) setTimeout(() => { (M.lmWon || (M.lmWon = {}))[gs] = 1; saveM(); }, 2500);
+    const pcU = M.pcAt && M.pcAt.gs === gs && M.pcAt.u < H.length ? M.pcAt.u : Math.max(0, lit.indexOf(false));
+    ISLE.rt = { RD, H, sc, gs, at: pcU };
     const BNAME = ['모닥불 화로', '물레방아', '풍차', '태엽 톱니바퀴', '태양광 집열탑', '메인 코어 발전소'];
     const houses = H.map(([x, y], i) => {
       const nxt = lit.indexOf(false), G = hostOf(i), on = lit[i], cur = i === nxt, met = true, actv = on || stars[i] > 0, [body, hw0, top0, lights] = B5[i](true), sd = side[i], hl = [[0, -18, 46], [6, -44, 48], [0, -72, 42], [0, -49, 46], [0, -142, 42], [-30, -56, 42]][i], k = sc[i], hw = hw0 * k, top = top0 * k;
@@ -14949,6 +15017,7 @@ body.touch .tutbar { top: 22%; }
       ${wire}
       <g transform="translate(${T[0] - 450},${T[1] - 268})"><g class="${lmFresh ? 'lm-pop' : ''}">${isleLM(gs, n, tower, glow, nR, tot)}</g></g>
       ${houses}
+      ${pcSVG(H[pcU][0] + 60 * sc[pcU], H[pcU][1] + 12, 62, 'idle', 'id="islePc"')}
       <path class="is-night" d="${ISLE.path}" fill="#16245e" stroke="#16245e" stroke-width="26" stroke-linejoin="round"/>
     </svg>`;
   }
@@ -15633,7 +15702,7 @@ body.touch .tutbar { top: 22%; }
       const rank = c => ownsChar(c.art) ? 0 : c.price ? 1 : 2;
       body = `<div class="me-chars">${[...CHARS].sort((a, b) => rank(a) - rank(b) || (a.price || 0) - (b.price || 0)).map(c => { const a = c.art, own = ownsChar(a), on = a === PROFILE.art, sel = HUB.sel && HUB.sel.t === 'char' && HUB.sel.id === a;
         const foot = own ? (on ? '사용 중' : '선택') : c.price ? `🪙 ${c.price}` : `🔒 ${c.mission} (${c.prog()})`;
-        return `<button type="button" class="me-char${on ? ' on' : ''}${own ? '' : c.hidden ? ' lock hid' : ' lock sil'}${sel ? ' pv' : ''}" data-hs="char:${a}" aria-pressed="${on}" style="background:${own ? CHAR_BG[a] : '#e9edf3'}">${charSVG(a)}<span>${own || !c.hidden ? CHAR_NAMES[a] : '???'}</span><small>${foot}</small></button>`; }).join('')}</div>`;
+        return `<button type="button" class="me-char${on ? ' on' : ''}${own ? '' : c.hidden ? ' lock hid' : ' lock sil'}${sel ? ' pv' : ''}" data-hs="char:${a}" aria-pressed="${on}" style="background:${own ? CHAR_BG[a] : '#e9edf3'}">${pcArt(a)}<span>${own || !c.hidden ? CHAR_NAMES[a] : '???'}</span><small>${foot}</small></button>`; }).join('')}</div>`;
     } else if (tab === 'closet') {
       const f = HUB.wf, pass = w => f === 'own' ? ownsWear(w) : f === 'head' || f === 'back' ? w.slot === f : true;
       const chip = (k, lb) => `<button type="button" class="hub-chip" data-hs="wf:${k}" aria-pressed="${f === k}">${lb}</button>`;
@@ -15729,7 +15798,7 @@ body.touch .tutbar { top: 22%; }
   function hubDecoProfile() {
     const pf = $('homeProfile'); if (!pf || pf.querySelector('.pf2')) return;
     const lv = levelInfo(M.log.solved), nb = notifications.hasNewBadge;
-    pf.innerHTML = `<span class="pf-avw"><span class="pf-av" style="background:${CHAR_BG[PROFILE.art]}">${dressSVG(PROFILE.art)}</span>${repBadgeMini()}</span><span class="pf-tx pf2"><span class="pf2-r1"><span class="pf-lv">Lv.${lv.L}</span><span class="pf-nm">${PROFILE.name}</span></span><span class="pf2-r2"><span class="pf2-bar"><i style="width:${Math.round(lv.into / lv.need * 100)}%"></i></span></span></span><i class="pf2-go" aria-hidden="true">›</i>${nb ? hubDot : ''}`;
+    pf.innerHTML = `<span class="pf-avw"><span class="pf-av" style="background:${CHAR_BG[PROFILE.art]}"><img class="pf-avimg" src="${PC_BASE}avatar/${pcId()}.webp" alt=""></span>${repBadgeMini()}</span><span class="pf-tx pf2"><span class="pf2-r1"><span class="pf-lv">Lv.${lv.L}</span><span class="pf-nm">${PROFILE.name}</span></span><span class="pf2-r2"><span class="pf2-bar"><i style="width:${Math.round(lv.into / lv.need * 100)}%"></i></span></span></span><i class="pf2-go" aria-hidden="true">›</i>${nb ? hubDot : ''}`;
     pf.setAttribute('aria-label', `내 정보 보기. 레벨 ${lv.L} ${PROFILE.name}, 배지 ${M.badges.length}개${nb ? ', 새 배지 있음' : ''}`);
   }
   function hubDecoBar2() {
@@ -15748,9 +15817,9 @@ body.touch .tutbar { top: 22%; }
     let body;
     if (meTab === 'char') {
       const chars = CHARS.map(c => { const a = c.art, own = ownsChar(a), on = a === PROFILE.art;
-        if (own) return `<button type="button" class="me-char${on ? ' on' : ''}" data-art="${a}" aria-pressed="${on}" style="background:${CHAR_BG[a]}">${charSVG(a)}<span>${CHAR_NAMES[a]}</span><small>${on ? '사용 중' : c.hidden ? '히든 ✨' : '선택'}</small></button>`;
-        if (c.hidden) return `<div class="me-char lock hid" style="background:#e9edf3" aria-label="히든 캐릭터. ${c.mission}">${charSVG(a)}<span>???</span><small>🔒 ${c.mission} (${c.prog()})</small></div>`;
-        return `<div class="me-char lock sil" style="background:#e9edf3" aria-label="${CHAR_NAMES[a]}, 코인 ${c.price}으로 열 수 있어요">${charSVG(a)}<span>${CHAR_NAMES[a]}</span><button type="button" class="buy me-buy" data-buychar="${a}" ${M.coins < c.price ? 'disabled' : ''}>코인 ${c.price}</button></div>`; }).join('');
+        if (own) return `<button type="button" class="me-char${on ? ' on' : ''}" data-art="${a}" aria-pressed="${on}" style="background:${CHAR_BG[a]}">${pcArt(a)}<span>${CHAR_NAMES[a]}</span><small>${on ? '사용 중' : c.hidden ? '히든 ✨' : '선택'}</small></button>`;
+        if (c.hidden) return `<div class="me-char lock hid" style="background:#e9edf3" aria-label="히든 캐릭터. ${c.mission}">${pcArt(a)}<span>???</span><small>🔒 ${c.mission} (${c.prog()})</small></div>`;
+        return `<div class="me-char lock sil" style="background:#e9edf3" aria-label="${CHAR_NAMES[a]}, 코인 ${c.price}으로 열 수 있어요">${pcArt(a)}<span>${CHAR_NAMES[a]}</span><button type="button" class="buy me-buy" data-buychar="${a}" ${M.coins < c.price ? 'disabled' : ''}>코인 ${c.price}</button></div>`; }).join('');
       body = `<div class="me2-head"><h3>내 캐릭터 고르기</h3><span class="chip">${COIN_SVG}코인 ${M.coins}</span></div><div class="me-chars">${chars}</div><p class="note" id="meMsg" role="status"></p>`;
     } else {
       const houses = us.map((nm, u) => { const pc = piecesOf(ukey(gs, u)), on = pc >= NSTG;
@@ -15783,9 +15852,9 @@ body.touch .tutbar { top: 22%; }
       return `<div class="me-grade"><h4>${g}학년</h4>${sems}</div>`; }).join('');
     const itemsHTML = ITEMS.map(it => `<span class="me-item" title="${it.name}">${itemIcon(it)}<b>${M.items[it.id] || 0}</b><small>${it.name}</small></span>`).join('');
     const chars = CHARS.map(c => { const a = c.art, own = ownsChar(a), on = a === PROFILE.art;
-      if (own) return `<button type="button" class="me-char${on ? ' on' : ''}" data-art="${a}" aria-pressed="${on}" style="background:${CHAR_BG[a]}">${charSVG(a)}<span>${CHAR_NAMES[a]}</span><small>${on ? '사용 중' : c.hidden ? '히든 ✨' : '선택'}</small></button>`;
-      if (c.hidden) return `<div class="me-char lock hid" style="background:#e9edf3" aria-label="히든 캐릭터. ${c.mission}">${charSVG(a)}<span>???</span><small>🔒 ${c.mission} (${c.prog()})</small></div>`;
-      return `<div class="me-char lock sil" style="background:#e9edf3" aria-label="${CHAR_NAMES[a]}, 코인 ${c.price}으로 열 수 있어요">${charSVG(a)}<span>${CHAR_NAMES[a]}</span><button type="button" class="buy me-buy" data-buychar="${a}" ${M.coins < c.price ? 'disabled' : ''}>코인 ${c.price}</button></div>`; }).join('');
+      if (own) return `<button type="button" class="me-char${on ? ' on' : ''}" data-art="${a}" aria-pressed="${on}" style="background:${CHAR_BG[a]}">${pcArt(a)}<span>${CHAR_NAMES[a]}</span><small>${on ? '사용 중' : c.hidden ? '히든 ✨' : '선택'}</small></button>`;
+      if (c.hidden) return `<div class="me-char lock hid" style="background:#e9edf3" aria-label="히든 캐릭터. ${c.mission}">${pcArt(a)}<span>???</span><small>🔒 ${c.mission} (${c.prog()})</small></div>`;
+      return `<div class="me-char lock sil" style="background:#e9edf3" aria-label="${CHAR_NAMES[a]}, 코인 ${c.price}으로 열 수 있어요">${pcArt(a)}<span>${CHAR_NAMES[a]}</span><button type="button" class="buy me-buy" data-buychar="${a}" ${M.coins < c.price ? 'disabled' : ''}>코인 ${c.price}</button></div>`; }).join('');
     $('meBody').innerHTML = `<div class="me-top"><span class="me-av" style="background:${CHAR_BG[PROFILE.art]}">${dressSVG(PROFILE.art)}</span>
         <div class="me-id"><span class="pf-lv">Lv.${lv.L}</span><b>${PROFILE.name}</b><small>${lv.title}</small>${repBadgeLine()}
           <span class="lv-bar"><i style="width:${Math.round(lv.into / lv.need * 100)}%"></i></span><small>다음 레벨까지 ${lv.need - lv.into}문제${nx ? ` · Lv.${nx[0]} ‘${nx[1]}’` : ''}</small></div></div>
@@ -15958,9 +16027,61 @@ body.touch .tutbar { top: 22%; }
     if (e.target.id === 'unitSel') { M.sel.u = Number(e.target.value); M.news = { good: false, text: `시계탑 ${floorOf(M.sel.gs)}층 [${unitName(M.sel.gs, M.sel.u)}]의 방에 도착했어요! 1단계부터 시작해요.` }; renderHome(); $('unitSel').focus(); }
   });
   $('homeStart').addEventListener('click', () => { if (!$('homeStart').disabled) openMap(); });
+  // 주인공이 흙길을 따라 다른 거점으로 걸어가요
+  const isleSpot = i => { const R = ISLE.rt; return [R.H[i][0] + 60 * R.sc[i], R.H[i][1] + 12]; };
+  function isleRoute(a, b) {
+    const R = ISLE.rt;
+    if (!R.nodes) { const pe = document.createElementNS('http://www.w3.org/2000/svg', 'path'), N = [];
+      R.RD.forEach(d => { pe.setAttribute('d', d); const L = pe.getTotalLength(); let prev = -1; for (let t = 0; t <= L; t += 10) { const q = pe.getPointAtLength(t); N.push({ x: q.x, y: q.y, e: [] }); const k = N.length - 1; if (prev >= 0) { N[k].e.push(prev); N[prev].e.push(k); } prev = k; } });
+      for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) if (!N[i].e.includes(j) && Math.hypot(N[i].x - N[j].x, N[i].y - N[j].y) < 13) { N[i].e.push(j); N[j].e.push(i); }
+      R.nodes = N; }
+    const N = R.nodes, near = q => { let bi = 0, bd = 1e9; N.forEach((n, i) => { const d = Math.hypot(n.x - q[0], n.y - q[1]); if (d < bd) { bd = d; bi = i; } }); return bi; };
+    const s0 = near(a), t0 = near(b), dist = N.map(() => 1e9), prev = N.map(() => -1), done = N.map(() => false); dist[s0] = 0;
+    for (let it = 0; it < N.length; it++) { let u = -1; for (let i = 0; i < N.length; i++) if (!done[i] && (u < 0 || dist[i] < dist[u])) u = i; if (u < 0 || dist[u] >= 1e9 || u === t0) break; done[u] = true;
+      for (const v of N[u].e) { const d = dist[u] + Math.hypot(N[u].x - N[v].x, N[u].y - N[v].y); if (d < dist[v]) { dist[v] = d; prev[v] = u; } } }
+    const mid = []; if (dist[t0] < 1e9) for (let v = t0; v >= 0; v = prev[v]) mid.unshift([N[v].x, N[v].y]);
+    return [a, ...mid, b];
+  }
+  // 점들을 따라 el 을 옮겨요. hop: 통통 뛰는 높이, 끝나면 반짝임 0.15초 뒤 done()
+  function pcWalk(el, pts, dur, hop, done) {
+    const fl = el.querySelector('.pcs-fl'), seg = [0]; for (let i = 1; i < pts.length; i++) seg.push(seg[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const L = seg[seg.length - 1] || 1, t0 = performance.now(), steps = Math.max(3, Math.round(L / 46));
+    el.classList.remove('mood-idle'); el.classList.add('mood-walk');
+    const end = () => { const [x, y] = pts[pts.length - 1]; el.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`); el.classList.remove('mood-walk'); el.classList.add('mood-idle');
+      el.insertAdjacentHTML('beforeend', `<image class="pcs-spark" href="${UI_BASE}sparkle.webp" x="-17" y="-86" width="34" height="34"/>`); setTimeout(done, 150); };
+    if (RMOT) { end(); return; }
+    const tick = now => { const t = Math.min(1, (now - t0) / dur), d = t * L; let i = 1; while (i < seg.length - 1 && seg[i] < d) i++;
+      const k = (d - seg[i - 1]) / ((seg[i] - seg[i - 1]) || 1), x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, y = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k, dx = pts[i][0] - pts[i - 1][0];
+      if (Math.abs(dx) > 0.5 && fl) fl.setAttribute('transform', dx < 0 ? 'scale(-1,1)' : 'scale(1,1)');
+      el.setAttribute('transform', `translate(${x.toFixed(1)},${(y - Math.abs(Math.sin(t * Math.PI * steps)) * hop).toFixed(1)})`);
+      if (t < 1) requestAnimationFrame(tick); else end(); };
+    requestAnimationFrame(tick);
+  }
+  let pcBusy = false;
+  function goHouse(u) {
+    if (pcBusy) return;
+    const el = $('homeMap').querySelector('#islePc'), R = ISLE.rt;
+    if (!el || !R || R.gs !== M.sel.gs || isleLocked(u) || R.at === u || !R.H[u]) { if (R && R.H[u] && !isleLocked(u)) { M.pcAt = { gs: M.sel.gs, u }; } pickHouse(u); return; }
+    let pts; try { pts = isleRoute(isleSpot(R.at), isleSpot(u)); } catch (_) { pts = [isleSpot(R.at), isleSpot(u)]; }
+    let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    pcBusy = true;
+    pcWalk(el, pts, 500 + Math.min(250, L * 0.45), 7, () => { pcBusy = false; R.at = u; M.pcAt = { gs: M.sel.gs, u }; saveM(); pickHouse(u); });
+  }
+  // 탐험 지도: 곡선 길을 따라 다른 단계로
+  function goStage(i) {
+    if (pcBusy) return;
+    const el = $('mapModal').querySelector('#jPc'), J = islandSVG.J;
+    let ok = false; try { ok = !!el && !!J && i !== J.at && hasContent(J.key) && unlocked(J.key, i); } catch (_) {}
+    if (!ok) { startStage(i); return; }
+    const pe = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pe.setAttribute('d', J.road); const L = pe.getTotalLength(), at = [];
+    J.P.forEach(([x, y]) => { let bt = 0, bd = 1e9; for (let t = 0; t <= L; t += 6) { const q = pe.getPointAtLength(t), d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; bt = t; } } at.push(bt); });
+    const a = at[J.at], b = at[i], pts = [], n = Math.max(6, Math.round(Math.abs(b - a) / 14)); for (let k = 0; k <= n; k++) { const q = pe.getPointAtLength(a + (b - a) * k / n); pts.push([q.x + J.off[0], q.y + J.off[1]]); }
+    pcBusy = true;
+    pcWalk(el, pts, 400 + Math.min(200, Math.abs(b - a) * 0.3), 10, () => { pcBusy = false; J.at = i; startStage(i); });
+  }
   const pickHouse = u => { if (isleLocked(u)) { isleNope(u); return; } const was = true; M.sel.u = u; M.news = { good: false, text: unitGoal(unitName(M.sel.gs, u)) }; renderHome(); if (was && hasContent(ukey(M.sel.gs, u))) { openMap(); return; } const h = $('homeMap').querySelector(`[data-house="${u}"]`); if (h) h.focus({ preventScroll: true }); };
-  $('homeMap').addEventListener('click', e => { if (e.target.closest('[data-cmp]')) { cmpBack = 'home'; openCompass(); return; } const h = e.target.closest('[data-house]'); if (h) pickHouse(+h.dataset.house); });
-  $('homeMap').addEventListener('keydown', e => { if (e.target.closest('[data-cmp]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); cmpBack = 'home'; openCompass(); return; } const h = e.target.closest('[data-house]'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickHouse(+h.dataset.house); } });
+  $('homeMap').addEventListener('click', e => { if (e.target.closest('[data-cmp]')) { cmpBack = 'home'; openCompass(); return; } const h = e.target.closest('[data-house]'); if (h) goHouse(+h.dataset.house); });
+  $('homeMap').addEventListener('keydown', e => { if (e.target.closest('[data-cmp]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); cmpBack = 'home'; openCompass(); return; } const h = e.target.closest('[data-house]'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goHouse(+h.dataset.house); } });
   $('homeShop').addEventListener('click', () => openShop('homeModal'));
   // ---------- 설정 ----------
   // 게임 중 소리 버튼 · 교과서 선택
