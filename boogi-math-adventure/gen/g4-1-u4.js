@@ -12,7 +12,9 @@ const GEN_4_1_4 = (C => {
   const fLR = g => g.map(r => r.slice().reverse()), fUD = g => g.slice().reverse();
   const key = g => g.map(r => r.join('')).join('/');
   const imgs = g => [0, 1, 2, 3].flatMap(k => [rotN(g, k), fLR(rotN(g, k))]);   // 돌리고 뒤집어 생기는 8가지 모양
-  const asym = g => new Set(imgs(g).map(key)).size === 8;
+  // 위치만 다른 도형은 같은 도형으로 봐요 (왼쪽 위로 바짝 붙인 모양으로 비교)
+  const nkey = g => { const cs = []; g.forEach((r, y) => r.forEach((v, x) => { if (v) cs.push([y, x, v]); })); const my = Math.min(...cs.map(c => c[0])), mx = Math.min(...cs.map(c => c[1])); return cs.map(c => `${c[0] - my},${c[1] - mx},${c[2]}`).sort().join('|'); };
+  const asym = g => new Set(imgs(g).map(nkey)).size === 8;
   const PAL1 = ['⬜', '🟦'], PAL2 = () => ['⬜', ...sample(['🟥', '🟨', '🟦', '🟩', '🟪', '🟧'], 2)];
   const draw = (g, pal) => g.map(r => r.map(v => pal[v]).join(''));
   const pairRow = (a, b, la, lb, pal) => { const A = draw(a, pal), B = draw(b, pal); return A.map((s, r) => `${r ? SP : la}${SP}${s}${SP}${SP}${r ? SP : lb}${SP}${B[r]}`).join('\n'); };
@@ -25,7 +27,7 @@ const GEN_4_1_4 = (C => {
       if (asym(g)) return g; }
     return two ? [[1, 2, 0], [1, 0, 0], [1, 1, 0]] : [[1, 1, 0], [1, 0, 0], [1, 0, 0]]; };
   // 정답 모양 ans와 겹치지 않는 오답 모양 3개. prefer: 먼저 넣을 헷갈리는 모양
-  const wrongs = (g, ans, prefer) => { const seen = new Set([key(ans)]), out = []; [...prefer, ...shuffle(imgs(g))].forEach(x => { const k = key(x); if (!seen.has(k) && out.length < 3) { seen.add(k); out.push(x); } }); return out; };
+  const wrongs = (g, ans, prefer) => { const seen = new Set([nkey(ans)]), out = []; [...prefer, ...shuffle(imgs(g))].forEach(x => { const k = nkey(x); if (!seen.has(k) && out.length < 3) { seen.add(k); out.push(x); } }); return out; };
   // 모눈 보기 문제: 가·나·다·라 가운데 정답 하나
   const gridQ = (head, tail, ans, ws, pal, ex) => { const arr = shuffle([ans, ...ws]), i = arr.findIndex(x => key(x) === key(ans));
     return mk(`${head}\n${quad(arr, pal)}\n${tail}`, LAB[i], LAB.split('').filter((_, k) => k !== i), ex(LAB[i])); };
