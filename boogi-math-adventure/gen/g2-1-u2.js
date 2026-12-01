@@ -1,0 +1,134 @@
+// 스쿨 go 문제 생성기 — 초2 1학기 2단원 「여러 가지 도형」 (22개정)
+// 출처: 스쿨플랫 학습지 「초2 [2-1] 02. 여러 가지 도형」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
+// 원본은 그림 문제가 많아서, 도형은 △ □ ○ 같은 글자로, 쌓기나무는 🟦(쌓기나무)·⬜(빈 곳)으로 앞에서 본 모양을 그리거나 「1층 3개, 2층 1개」처럼 말로 풀어 썼어요.
+const GEN_2_1_2 = (C => {
+  const { R, pick, shuffle, sample, J, Y, NAMES, THINGS, rep, mk, near } = C;
+  const uniq = arr => [...new Set(arr)];
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const gae = arr => arr.map(v => `${v}개`);
+  const sum = arr => arr.reduce((s, v) => s + v, 0);
+
+  // ---------- 평면도형 ----------
+  const TRI = ['△', '▽', '▷', '◁'], QUAD = ['□', '◇', '▭', '▱'], CIR = ['○', '◯'];
+  const glyphs = (set, n) => Array.from({ length: n }, () => pick(set));
+  const PART = { 변: ['곧은 선을 가리켜요', '도형을 둘러싼 곧은 선 하나를 가리켜요'], 꼭짓점: ['두 곧은 선이 만나는 점을 가리켜요', '뾰족한 끝의 점을 가리켜요'] };
+  const ALL8 = ['변', '꼭짓점'].flatMap(a => ['변', '꼭짓점'].flatMap(b => ['변', '꼭짓점'].map(c => [a, b, c].join(', '))));
+  const parts = shape => () => { const ok = pick(ALL8.filter(s => !/^(변, 변, 변|꼭짓점, 꼭짓점, 꼭짓점)$/.test(s))), ws = ok.split(', ');
+    return mk(`${shape} 그림에 화살표 ㉠, ㉡, ㉢을 그렸어요.\n${ws.map((w, i) => `${'㉠㉡㉢'[i]}: ${pick(PART[w])}`).join('\n')}\n㉠, ㉡, ㉢에 알맞은 말을 차례로 쓴 것은 어느 것일까요?`, ok, shuffle(ALL8.filter(s => s !== ok)), `${shape}을 둘러싼 곧은 선을 변, 변과 변이 만나는 점을 꼭짓점이라고 해요. 그래서 차례로 ${Y(ok)}.`); };
+  // 여러 도형이 섞인 그림에서 한 가지 도형의 수 세기
+  const countIn = (kind) => () => { const n = { 삼각형: R(2, 6), 사각형: R(2, 6), 원: R(1, 4) }; if (kind === '원') { n.원 = R(3, 8); n.삼각형 = R(1, 4); n.사각형 = R(1, 3); }
+    const row = shuffle([...glyphs(TRI, n.삼각형), ...glyphs(QUAD, n.사각형), ...glyphs(CIR, n.원)]).join(' '), a = n[kind], thing = pick(['로켓', '성', '기차', '로봇', '고양이', '배', '집']);
+    const others = ['삼각형', '사각형', '원'].filter(k => k !== kind), how = { 삼각형: '변이 3개인 도형을', 사각형: '변이 4개인 도형을', 원: '크기가 달라도 동그란 모양은 모두 원이에요. 동그란 모양을' }[kind];
+    return mk(`${row}\n위의 도형들로 ${thing} 모양을 꾸몄어요. ${J(kind, '은', '는')} 몇 개 사용했을까요?`, `${a}개`, gae([n[others[0]], n[others[1]], ...near(a, 1, 12), a + n[others[0]]]), `${how} 모두 찾으면 ${a}개예요. (${others.map(k => `${k} ${n[k]}개`).join(', ')})`); };
+
+  // ---------- 칠교판 ----------
+  const TG = { 가: '큰 삼각형', 나: '큰 삼각형', 다: '작은 삼각형', 라: '비스듬한 사각형', 마: '네모반듯한 사각형', 바: '작은 삼각형', 사: '중간 크기 삼각형' }, TK = Object.keys(TG);
+  const TLEG = `칠교판의 일곱 조각\n가: 큰 삼각형, 나: 큰 삼각형, 다: 작은 삼각형, 라: 비스듬한 사각형\n마: 네모반듯한 사각형, 바: 작은 삼각형, 사: 중간 크기 삼각형`;
+
+  // ---------- 쌓기나무 ----------
+  const LEG = '(🟦: 쌓기나무, ⬜: 빈 곳. 한 줄로 쌓은 모양을 앞에서 본 그림이에요.)';
+  // h: 왼쪽부터 쌓은 높이. mark: 줄마다 맨 위 쌓기나무를 바꿔 그릴 그림
+  const pic = (h, mark) => range(1, Math.max(...h)).reverse().map(r => h.map((v, c) => v >= r ? (mark && mark[c] && v === r ? mark[c] : '🟦') : '⬜').join('')).join('\n');
+  const layers = h => range(1, Math.max(...h)).map(r => h.filter(v => v >= r).length);   // 층별 개수
+  const fmtL = L => L.filter(v => v > 0).map((v, i) => `${i + 1}층 ${v}개`).join(', ');
+  const addL = L => { const a = L.filter(v => v > 0); return a.length > 1 ? `${a.join(' + ')} = ${sum(a)}(개)` : `${a[0]}개`; };
+  const fmtC = h => gae(h).join(', ');
+  const canon = h => { const s = h.join(','), r = h.slice().reverse().join(','); return s < r ? s : r; };
+  const norm = h => { const a = h.slice(); while (a.length && a[0] === 0) a.shift(); while (a.length && a[a.length - 1] === 0) a.pop(); return canon(a); };
+  // 쌓기나무 n개를 w줄(wmin~wmax)로 쌓는 모든 방법 (뒤집으면 같은 모양은 하나만)
+  const shapes = (n, wmin = 2, wmax = 4, maxH = 3) => { const out = [], go = (cur, left) => { if (cur.length >= wmin && left === 0) out.push(cur); if (cur.length >= wmax || left <= 0) return; for (let v = 1; v <= Math.min(maxH, left); v++) go([...cur, v], left - v); };
+    go([], n); const seen = new Set(); return out.filter(h => { const k = canon(h); if (seen.has(k)) return false; seen.add(k); return true; }); };
+  const flip = h => Math.random() < 0.5 ? h.slice().reverse() : h;
+  // 층별 개수로 나타낸 모양: 1층 a개 ≥ 2층 b개 ≥ 3층 c개
+  const partsOf = (n, minFirst = 2) => { const out = []; for (let a = minFirst; a <= Math.min(n, 5); a++) for (let b = 0; b <= a; b++) { const c = n - a - b; if (c >= 0 && c <= b) out.push([a, b, c]); } return out; };
+  const COL = [['빨간색', '🟥'], ['노란색', '🟨'], ['초록색', '🟩'], ['보라색', '🟪']];
+  const moved = (h, i, j) => { const a = h.slice(); a[i]--; if (j < 0) a.unshift(1); else if (j >= a.length) a.push(1); else a[j]++; return a; };
+  const POS = { 3: ['맨 왼쪽', '가운데', '맨 오른쪽'], 4: ['맨 왼쪽', '왼쪽에서 둘째', '오른쪽에서 둘째', '맨 오른쪽'] };
+
+  const T = {
+    1: () => { const s = pick(['삼각형', '삼각형(△)']), k = R(0, 3);
+      if (k === 0) return mk(`${s}에서 변과 변이 만나는 점을 무엇이라고 할까요?`, '꼭짓점', sample(['변', '대각선', '면', '모서리', '원'], 4), '삼각형에서 변과 변이 만나는 점을 꼭짓점이라고 해요.');
+      if (k === 1) return mk(`${s}을 둘러싸고 있는 곧은 선을 무엇이라고 할까요?`, '변', sample(['꼭짓점', '대각선', '면', '원', '굽은 선'], 4), '삼각형을 둘러싸고 있는 곧은 선을 변이라고 해요.');
+      const w = k === 2 ? '변' : '꼭짓점';
+      return mk(`${s}의 ${J(w, '은', '는')} 모두 몇 개일까요?`, '3개', gae([1, 2, 4, 5, 6]), `삼각형은 변이 3개, 꼭짓점이 3개인 도형이에요. 그래서 ${J(w, '은', '는')} 3개예요.`); },
+    2: parts('삼각형'),
+    3: () => { const ok = pick(['삼각자', '세모 모양 표지판', '삼각김밥', '삼각 깃발']), w = sample(['단추', '동화책', '동전', '공책', '둥근 접시', '색종이', '벽시계', '스케치북'], 3);
+      return mk('다음 중 본을 떠서 삼각형을 그릴 수 있는 물건은 어느 것일까요?', ok, w, `${J(ok, '을', '를')} 대고 본을 떠 그리면 세모 모양인 삼각형이 돼요.`); },
+    4: countIn('삼각형'),
+    5: () => { const n = R(5, 9), row = glyphs(TRI, n).join(' ');
+      return mk(`🌞 해 모양을 꾸몄어요. 가운데에 원(○) 1개를 놓고, 그 둘레에 아래의 도형들을 놓았어요.\n${row}\n이 해 모양에서 삼각형은 모두 몇 개일까요?`, `${n}개`, gae(near(n, 3, 12)), `방향이 달라도 변이 3개이면 모두 삼각형이에요. 하나씩 표시하면서 세면 ${n}개예요.`); },
+    6: () => { const ok = pick(['변이 4개인 도형', '꼭짓점이 4개인 도형', '곧은 선 4개로 둘러싸인 도형', '변이 4개이고 꼭짓점이 4개인 도형']);
+      const w = sample(['변이 3개인 도형', '변이 5개인 도형', '변이 6개인 도형', '변과 꼭짓점이 없는 동그란 도형', '꼭짓점이 3개인 도형', '꼭짓점이 5개인 도형', '곧은 선 3개로 둘러싸인 도형'], 3);
+      return mk('다음 중 사각형은 어느 것일까요?', ok, w, '사각형은 변이 4개, 꼭짓점이 4개인 도형이에요. 4개의 변으로 이루어진 도형을 찾아요.'); },
+    7: parts('사각형'),
+    8: countIn('사각형'),
+    9: () => { const ok = pick(['어느 쪽에서 보아도 똑같이 동그란 모양', '컵을 종이에 대고 본뜬 것처럼 동그란 모양', '뾰족한 부분도 곧은 선도 없이 동그란 모양']);
+      const w = sample(['달걀처럼 길쭉하게 둥근 모양', '동그라미를 반으로 자른 모양', '곧은 선 4개로 둘러싸인 모양', '곧은 선 3개로 둘러싸인 모양', '둥근 선 1개와 곧은 선 2개로 된 부채 모양'], 3);
+      return mk('다음 중에서 원은 어느 것일까요?', ok, w, '원은 변과 꼭짓점이 없고, 어느 쪽에서 보아도 똑같이 동그란 모양이에요.'); },
+    10: () => { const ok = pick(['○', '◯', '🔵', '🟡', '⚪']), w = sample(['△', '□', '◇', '▭', '▽', '🔺', '🟥', '🔶', '⬛', '🔷'], 3);
+      return mk('다음 중 원은 어느 것일까요?', ok, w, `원은 변과 꼭짓점이 없고, 어느 쪽에서 보아도 모양이 항상 같아요. 그래서 원은 ${ok}예요.`); },
+    11: () => { const F = [['꼭짓점이 1개 있어요.', '원에는 꼭짓점이 없어요.'], ['곧은 선으로 둘러싸여 있어요.', '원은 굽은 선으로 둘러싸여 있어요.'], ['변이 1개 있어요.', '원에는 변이 없어요.'], ['뾰족한 부분이 있어요.', '원에는 뾰족한 부분이 없어요.'], ['보는 쪽에 따라 모양이 달라져요.', '원은 어느 쪽에서 보아도 모양이 같아요.']];
+      const [bad, why] = pick(F), good = sample(['변이 없어요.', '꼭짓점이 없어요.', '동그란 모양이에요.', '굽은 선으로 둘러싸여 있어요.', '어느 쪽에서 보아도 똑같이 동그란 모양이에요.', '크기는 달라도 모양은 모두 같아요.'], 3);
+      return mk('원에 대한 설명으로 틀린 것은 어느 것일까요?', bad, good, why); },
+    12: () => { const x = pick(['동전', '컵', '병뚜껑', '둥근 접시', '풀 뚜껑', '탬버린', '음료수 캔 바닥']);
+      return mk(`${J(x, '을', '를')} 종이에 대고 본떠 그렸어요. 그린 모양은 어느 것일까요?`, '원', sample(['삼각형', '사각형', '달걀처럼 길쭉하게 둥근 모양', '반달 모양', '변이 5개인 도형'], 3), `${J(x, '을', '를')} 대고 본떠 그리면 동그란 모양인 원이 돼요.`); },
+    13: () => { const ok = pick(['CD', '동전', '컵', '둥근 접시', '병뚜껑', '탬버린']), w = sample(['공책', '책받침', '색종이', '수학 익힘책', '삼각자', '필통', '스케치북'], 3), tri = w.filter(x => x === '삼각자'), sq = w.filter(x => x !== '삼각자');
+      return mk('다음 물건 중에서 본을 뜨면 원이 되는 것은 어느 것일까요?', ok, w, `${J(ok, '은', '는')} 동그란 모양이라서 본을 뜨면 원이 돼요. ${J(sq.join(', '), '은', '는')} 본을 뜨면 사각형${tri.length ? ', 삼각자는 삼각형' : ''}이 돼요.`); },
+    14: countIn('원'),
+    15: () => { const a = R(1, 3), b = R(1, 3), o = R(2, 4), t = R(1, 2), q = R(1, 3), thing = pick(['로켓', '나비', '꽃', '곰 얼굴', '잠자리']);
+      return mk(`여러 가지 모양으로 ${thing} 그림을 꾸몄어요.\n큰 동그란 모양: ${a}개\n작은 동그란 모양: ${b}개\n달걀처럼 길쭉하게 둥근 모양: ${o}개\n삼각형: ${t}개\n사각형: ${q}개\n이 그림에서 원은 모두 몇 개일까요?`, `${a + b}개`, gae([a + b + o, o, a, b, a + b + 1, a + b - 1, a + b + o + 1].filter(v => v > 0)), `크기가 달라도 동그란 모양은 모두 원이에요. 길쭉하게 둥근 모양은 원이 아니에요. ${a} + ${b} = ${a + b}(개)`); },
+    16: () => { const [use, desc, shape] = pick([[['다', '마', '바'], '작은 삼각형 2개와 네모반듯한 사각형 1개', '사각형'], [['다', '라', '바'], '작은 삼각형 2개와 비스듬한 사각형 1개', '사각형'], [['다', '바', '사'], '작은 삼각형 2개와 중간 크기 삼각형 1개', '삼각형']]);
+      const ans = pick(TK.filter(k => !use.includes(k)));
+      return mk(`${TLEG}\n이 중 ${desc}, 이렇게 3조각으로 ${J(shape, '을', '를')} 만들려고 해요. 필요한 조각이 아닌 것은 어느 것일까요?`, ans, use, `필요한 조각은 ${use.join(', ')}예요. ${J(ans, '은', '는')} ${TG[ans]} 조각이라서 필요하지 않아요.`); },
+    17: () => { const use = sample(TK, 3).sort(), kind = pick(['삼각형', '사각형']), all = kind === '삼각형' ? 5 : 2, k = use.filter(x => TG[x].endsWith(kind)).length, ans = all - k;
+      return mk(`${TLEG}\n이 중 ${use.join(', ')} 3조각을 사용하여 모양을 만들었어요. 사용하지 않아 남은 조각 중에서 ${kind} 조각은 몇 개일까요?`, `${ans}개`, gae(uniq([k, all, 4 - ans, ...near(ans, 0, 5)].filter(v => v >= 0 && v <= 5))), k ? `칠교판에서 ${kind} 조각은 모두 ${all}개예요. 그중 ${k}개를 사용했으므로 남은 ${kind} 조각은 ${all} − ${k} = ${ans}(개)예요.` : `칠교판에서 ${kind} 조각은 모두 ${all}개예요. ${kind} 조각은 하나도 사용하지 않았으므로 ${all}개가 그대로 남아요.`); },
+    18: () => { const ok = pick(['주사위', '각설탕', '큐브 장난감', '네모난 얼음 조각']), w = sample(['농구공', '연필', '컵', '신발', '풀', '축구공', '고깔모자', '음료수 캔', '탬버린'], 3);
+      return mk('다음 중에서 쌓기나무와 닮은 모양은 어느 것일까요?', ok, w, `${J(ok, '이', '가')} 쌓기나무와 닮은 모양이에요. 쌓기나무는 반듯한 상자 모양이에요.`); },
+    19: () => { const [em, nm] = pick([['🎲', '주사위'], ['🎁', '네모난 선물 상자'], ['🧊', '네모난 얼음']]), ok = `${em} ${nm}`, w = sample(['⚽ 축구공', '🏀 농구공', '☕ 컵', '🥫 통조림 캔', '✏️ 연필', '🍦 아이스크림 콘', '🥚 달걀', '🎈 풍선'], 3);
+      return mk('쌓기나무와 닮은 모양은 어느 것일까요?', ok, w, `쌓기나무와 닮은 모양은 ${Y(nm)}. 반듯한 상자 모양을 찾아요.`); },
+    20: () => { const n = R(4, 6), [ok, ...w] = sample(shapes(n), 4).map(flip);
+      return mk(`${pic(ok)}\n${LEG}\n위 모양과 똑같이 쌓으려면 왼쪽부터 쌓기나무를 몇 개씩 쌓아야 할까요?`, fmtC(ok), w.map(fmtC), `왼쪽 줄부터 차례로 세어 보면 ${fmtC(ok)}를 쌓았어요. 층마다 쌓기나무의 위치가 같아야 똑같이 쌓은 모양이에요.`); },
+    21: () => { const n = R(4, 7), h = flip(pick(shapes(n).filter(s => Math.max(...s) >= 2))), [a, b, c = 0] = layers(h);
+      const w = [[a - 1, b + 1, c], [a + 1, b, c], [a, b + 1, c], [a - 1, b, c], [a + 1, b - 1, c], [a, b - 1, c], [a, b, c + 1], [a + 1, b + 1, c], [a + 1, b + 1, c + 1], [a, b, c - 1], [a + 2, b, c], [a + 2, b + 1, c]].filter(L => L[0] >= 2 && L[1] >= 1 && L[1] <= L[0] && L[2] <= L[1] && L[2] >= 0);
+      return mk(`${pic(h)}\n${LEG}\n위 모양과 똑같이 쌓으려면 층마다 쌓기나무를 몇 개씩 놓아야 할까요?`, fmtL([a, b, c]), shuffle(w).map(fmtL), `층별로 세어 보면 ${fmtL([a, b, c])}예요. 똑같이 쌓으려면 층마다 쌓기나무의 수와 위치가 같아야 해요.`); },
+    22: () => { const n = R(5, 8), h = flip(pick(shapes(n, 3, 4).filter(s => Math.max(...s) >= 2))), L = layers(h);
+      return mk(`${pic(h)}\n${LEG}\n이 모양은 쌓기나무 몇 개로 쌓은 것일까요?`, `${n}개`, gae([L[0], ...near(n, 3, 11)]), `위에 쌓은 쌓기나무 아래에 놓인 것까지 빠짐없이 세어야 해요. ${fmtL(L)} → ${addL(L)}`); },
+    23: () => { const n = R(5, 8), ps = sample(partsOf(n).filter(L => L[1] > 0), 3);
+      return mk(`쌓기나무로 쌓은 세 모양이에요.\n${ps.map((L, i) => `${'가나다'[i]}: ${fmtL(L)}`).join('\n')}\n세 모양은 각각 쌓기나무 몇 개로 만든 것일까요?`, `${n}개`, gae(near(n, 3, 11)), `${ps.map((L, i) => `${'가나다'[i]}: ${addL(L)}`).join(', ')}. 세 모양 모두 쌓기나무 ${n}개로 만들었어요.`); },
+    24: () => { const n = R(4, 6), ok = pick(partsOf(n)), w = shuffle([n - 1, n + 1, n + 2, n - 2 >= 3 ? n - 2 : n + 3]).map(m => pick(partsOf(m)));
+      return mk(`쌓기나무 ${n}개로 만든 모양은 어느 것일까요?`, fmtL(ok), w.map(fmtL), `${fmtL(ok)}인 모양은 ${addL(ok)}로 만들었어요. 나머지는 쌓기나무의 수가 ${n}개가 아니에요.`); },
+    25: () => { const n = R(4, 7), ok = flip(pick(shapes(n))), w = shuffle([n - 1, n + 1, n + 2, n - 2 >= 3 ? n - 2 : n + 3]).map(m => flip(pick(shapes(m))));
+      return mk(`쌓기나무를 한 줄로 쌓았어요. 왼쪽부터 쌓은 쌓기나무의 수가 다음과 같을 때, 쌓기나무 ${n}개를 모두 사용하여 쌓은 것은 어느 것일까요?`, fmtC(ok), w.map(fmtC), `${ok.join(' + ')} = ${n}(개)이므로 쌓기나무 ${n}개를 모두 사용했어요.`); },
+    26: () => { const w = pick([3, 4]), p = R(0, w - 1), h = Array(w).fill(1); h[p] = 2; const P = POS[w], o = P.filter((_, i) => i !== p);
+      return mk(`${pic(h)}\n← 왼쪽 · 오른쪽 →\n${LEG}\n「쌓기나무 (가)개가 옆으로 나란히 있고, (나) 쌓기나무의 위에 쌓기나무 1개가 있습니다.」\n(가), (나)에 알맞은 말을 차례로 쓴 것은 어느 것일까요?`, `${w}, ${P[p]}`, [`${w}, ${o[0]}`, `${w + 1}, ${P[p]}`, `${w}, ${o[1]}`, `${w + 1}, ${o[0]}`], `1층에 쌓기나무 ${w}개가 옆으로 나란히 있고, ${P[p]} 쌓기나무의 위에 1개가 있어요.`); },
+    27: () => { const n = pick([3, 3, 4]), [d1, d2] = [pick(['앞', '뒤', '위']), pick(['앞', '뒤', '위'])], [p1, p2] = sample(n === 3 ? ['맨 왼쪽', '가운데', '맨 오른쪽'] : ['맨 왼쪽', '맨 오른쪽'], 2);
+      const up = [d1, d2].filter(d => d === '위').length, f1 = n + 2 - up, ask = pick(['1층', '1층', '2층']), ans = ask === '1층' ? f1 : up;
+      return mk(`쌓기나무 ${n}개가 옆으로 나란히 있고, ${p1} 쌓기나무의 ${J(d1, '과', '와')} ${p2} 쌓기나무의 ${d2}에 쌓기나무가 각각 1개씩 있어요.\n이 모양에서 ${ask}에 놓인 쌓기나무는 모두 몇 개일까요?`, `${ans}개`, gae(uniq([ask === '1층' ? up : f1, n, n + 2, n + 1, ...near(ans, 0, 8)])), `앞이나 뒤에 놓은 쌓기나무는 1층에, 위에 놓은 쌓기나무는 2층에 있어요. 1층에는 ${n}${up < 2 ? ` + ${2 - up} = ${f1}` : ''}개, 2층에는 ${up}개가 있어요.`); },
+    28: () => { let h = [2, 1, 1, 3], i = 3, j = 1;
+      for (let t = 0; t < 300; t++) { const g = [R(1, 3), R(1, 3), R(1, 3), R(1, 3)], gi = R(0, 3), gj = R(0, 3); if (sum(g) < 6 || sum(g) > 9 || gi === gj || g[gi] < 2 || g[gj] > 2) continue;
+        const tn = norm(moved(g, gi, gj)); if (tn === norm(g)) continue;
+        if ([0, 1, 2, 3].filter(x => x !== gi).some(x => range(-1, 4).filter(y => y !== x).some(y => norm(moved(g, x, y)) === tn))) continue;
+        h = g; i = gi; j = gj; break; }
+      const col = shuffle(COL), t = moved(h, i, j);
+      return mk(`처음 모양\n${pic(h, col.map(c => c[1]))}\n바꾼 모양\n${pic(t)}\n(⬜는 빈 곳이에요. 한 줄로 쌓은 모양을 앞에서 본 그림이에요.)\n처음 모양에서 쌓기나무 한 개를 옮겨 바꾼 모양과 똑같이 만들려고 해요. 옮겨야 할 쌓기나무는 어느 것일까요?`, `${col[i][0]} ${col[i][1]}`, col.filter((_, k) => k !== i).map(c => `${c[0]} ${c[1]}`), `${col[i][0]} 쌓기나무를 ${col[j][0]} 쌓기나무 위로 옮기면 바꾼 모양과 똑같아져요.`); },
+    29: () => { let h = [1, 2, 3, 1], i = 2;
+      for (let t = 0; t < 300; t++) { const g = [R(1, 3), R(1, 3), R(1, 3), R(1, 3)], gi = R(0, 3); if (sum(g) < 6 || sum(g) > 9 || (g[gi] === 1 && gi !== 0 && gi !== 3)) continue;
+        const rm = x => { const a = g.slice(); a[x]--; return a; }, tn = norm(rm(gi));
+        if ([0, 1, 2, 3].filter(x => x !== gi).some(x => norm(rm(x)) === tn)) continue;
+        h = g; i = gi; break; }
+      const col = shuffle(COL), t = h.slice(); t[i]--; const tt = t.filter(v => v > 0);
+      return mk(`처음 모양\n${pic(h, col.map(c => c[1]))}\n바꾼 모양\n${pic(tt)}\n(⬜는 빈 곳이에요. 한 줄로 쌓은 모양을 앞에서 본 그림이에요.)\n처음 모양에서 쌓기나무 한 개만 빼서 바꾼 모양과 똑같이 만들려고 해요. 빼야 할 쌓기나무는 어느 것일까요?`, `${col[i][0]} ${col[i][1]}`, col.filter((_, k) => k !== i).map(c => `${c[0]} ${c[1]}`), `${col[i][0]} 쌓기나무를 빼면 왼쪽부터 ${fmtC(tt)}가 되어 바꾼 모양과 똑같아져요.`); },
+    30: () => { let h, k, a, b, d;
+      for (;;) { h = flip(pick(shapes(R(5, 8), 3, 4))); k = R(1, h.length - 1); a = sum(h.slice(0, k)); b = sum(h.slice(k)); const n = a + b;
+        d = sample(range(2, 6).filter(v => v !== a && v !== b), 2); if (d.length === 2 && d[0] + d[1] !== n) break; }
+      const n = a + b, pcs = shuffle([[layers(h.slice(0, k)), 1], [layers(h.slice(k)), 1], [pick(partsOf(d[0], 1)), 0], [pick(partsOf(d[1], 1)), 0]]), nm = '가나다라';
+      const pairs = []; for (let x = 0; x < 4; x++) for (let y = x + 1; y < 4; y++) pairs.push([x, y]);
+      const okP = pairs.find(([x, y]) => pcs[x][1] && pcs[y][1]), f = ([x, y]) => `${nm[x]}, ${nm[y]}`;
+      return mk(`${pic(h)}\n${LEG}\n위 모양을 두 부분으로 나누었더니 아래 네 모양 중 두 모양이 되었어요.\n${pcs.map((p, x) => `${nm[x]}: ${fmtL(p[0])}`).join('\n')}\n쌓기나무의 수를 세어, 위 모양을 만드는 데 필요한 두 모양을 고르면 어느 것일까요?`, f(okP), shuffle(pairs.filter(p => p !== okP)).map(f), `위 모양은 쌓기나무 ${n}개로 쌓았어요. ${nm[okP[0]]}(${sum(pcs[okP[0]][0])}개)와 ${nm[okP[1]]}(${sum(pcs[okP[1]][0])}개)를 붙이면 ${sum(pcs[okP[0]][0])} + ${sum(pcs[okP[1]][0])} = ${n}(개)가 돼요.`); }
+  };
+  const META = { 1: ['삼각형 알아보기', 92], 2: ['삼각형 알아보기', 78], 3: ['삼각형 그리기', 93], 4: ['만들거나 자른 모양에서 삼각형 찾기', 90], 5: ['만들거나 자른 모양에서 삼각형 찾기', 91], 6: ['사각형 알아보기', 88], 7: ['사각형 알아보기', 86], 8: ['만들거나 자른 모양에서 사각형 찾기', 90], 9: ['원 알아보기', 93], 10: ['원 알아보기', 93],
+    11: ['원 알아보기', 81], 12: ['원 그리기', 93], 13: ['원 그리기', 89], 14: ['원 찾기', 75], 15: ['원 찾기', 87], 16: ['칠교 조각으로 삼각형, 사각형 만들기', 74], 17: ['칠교 조각으로 삼각형, 사각형 만들기', 79], 18: ['쌓기나무로 높이 쌓기', 82], 19: ['쌓기나무로 높이 쌓기', 93], 20: ['똑같이 쌓은 모양 알아보기', 91],
+    21: ['똑같이 쌓은 모양 알아보기', 92], 22: ['똑같은 모양으로 쌓을 때 필요한 쌓기나무의 수 구하기', 84], 23: ['똑같은 모양으로 쌓을 때 필요한 쌓기나무의 수 구하기', 86], 24: ['쌓기나무 ★개로 여러 가지 모양 만들기', 86], 25: ['쌓기나무 ★개로 여러 가지 모양 만들기', 85], 26: ['쌓은 모양 설명하기', 73], 27: ['쌓은 모양 설명하기', 69], 28: ['쌓기나무를 옮기거나 빼서 똑같이 쌓기', 82], 29: ['쌓기나무를 옮기거나 빼서 똑같이 쌓기', 80], 30: ['여러 가지 도형의 활용', 71] };
+  return C.unit({ unit: '여러 가지 도형', key: '2-1-1', max: 20, T, META });
+})(typeof GENCORE !== 'undefined' ? GENCORE : require('./core.js'));
+if (typeof module !== 'undefined' && module.exports) module.exports = GEN_2_1_2;
