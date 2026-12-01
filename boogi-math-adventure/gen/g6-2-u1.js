@@ -22,6 +22,7 @@ const GEN_6_2_1 = (C => {
   // 조건이 맞을 때까지 다시 뽑아요. 끝없이 돌지 않게 횟수를 정해 두고, 넘으면 오류를 내서 core가 다시 만들게 해요
   const until = (f, ok) => { for (let i = 0; i < 3000; i++) { const o = f(); if (ok(o)) return o; } throw new Error('조건에 맞는 수를 찾지 못했어요'); };
   const distinct = (n, f) => until(() => Array.from({ length: n }, f), a => new Set(a.map(o => o.ex)).size === n);
+  const ro = n => `${n}${[1, 7, 8].includes(n % 10) || !C.hasBat(n) ? '로' : '으로'}`;   // 2로 / 3으로
   const dx = (a, b, c, d) => `${F(a, b)} ÷ ${F(c, d)}`;
   // 값을 고르는 문제: 정답 N/D(기약), 오답은 [분자, 분모] 쌍 (값이 정답과 같으면 빼요)
   const val = (q, N, D, extra, e, suf = '') => mk(q, S(N, D) + suf,
@@ -33,7 +34,7 @@ const GEN_6_2_1 = (C => {
   const strip = unitDiv => () => { const [d, a, k] = unitDiv ? (() => { const d = R(4, 9); return [d, 1, R(2, d - 1)]; })() : until(() => [R(5, 12), R(2, 4), R(2, 5)], ([d, a, k]) => a * k < d), m = a * k, f = (x, y, z) => `${x}, ${y}, ${z}`, ex = dx(m, d, a, d), e = unitDiv ? '🟩' : '🟨';
     return mk(`0부터 1까지를 똑같이 ${d}칸으로 나눈 띠에서 ${m}칸(${e})을 색칠하고, ${a}칸씩 묶어 보았어요.\n0 ${rp(e, m)}${rp('⬜', d - m)} 1\n㉠, ㉡, ㉢에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${ex} = ㉠ ÷ ㉡ = ㉢`, f(m, a, k),
       shuffle([f(m, d, S(m, d)), f(d, a, S(d, a)), f(a, m, S(a, m)), f(m, a, S(a, m)), f(d, m, S(d, m))]),
-      `${jo(F(m, d), '은', '는')} ${jo(F(1, d), '이', '가')} ${m}개이고 ${jo(F(a, d), '은', '는')} ${jo(F(1, d), '이', '가')} ${a}개이므로 ${ex}의 몫은 ${m} ÷ ${a}로 계산할 수 있어요. ${m} ÷ ${a} = ${Y(k)}.`); };
+      `${jo(F(m, d), '은', '는')} ${jo(F(1, d), '이', '가')} ${m}개이${unitDiv ? '므로' : `고 ${jo(F(a, d), '은', '는')} ${jo(F(1, d), '이', '가')} ${a}개이므로`} ${ex}의 몫은 ${m} ÷ ${ro(a)} 계산할 수 있어요. ${m} ÷ ${a} = ${Y(k)}.`); };
   // 수직선: [1/k]만큼이 n이면 1만큼은 n × k
   const unitLine = times => () => { const n = R(2, 9), k = R(2, 9), p = n * k, u = F(1, k), f = (x, y, z) => `${x}, ${y}, ${z}`;
     return mk(`${times ? `수직선에서 ${u}만큼에 해당하는 수가 ${n}이면, 1만큼에 해당하는 수는 ${n}의 ${k}배인 ㉠이에요.` : `수직선에서 ${u}만큼에 해당하는 수가 ${n}일 때, 1만큼에 해당하는 수는 ㉠이에요.`}\n㉠, ㉡, ㉢에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${n} ÷ ${u} = ${n} × ㉡ = ㉢`, f(p, k, p),
@@ -71,8 +72,8 @@ const GEN_6_2_1 = (C => {
     3: strip(false),
     4: strip(true),
     5: sameDen(5, 10, 1, '□ 안에 알맞은 수는 어느 것일까요?', (a, b, d) => [[b, a], [a, 2 * d], [a - b, b]]),
-    6: sameDen(7, 12, 2, '다음 분수의 나눗셈을 바르게 계산한 것은 어느 것일까요? (□ 안에 알맞은 수)', (a, b) => [[b, a], [a + 2 * b, b]]),
-    7: sameDen(9, 15, 1, '분수의 나눗셈을 계산한 값은 어느 것일까요?', (a, b, d) => [[b, a], [d + b, d], [a * b, d]]),
+    6: sameDen(7, 12, 2, '□ 안에 알맞은 수를 바르게 구한 것은 어느 것일까요?', (a, b) => [[b, a], [a + 2 * b, b]]),
+    7: sameDen(9, 15, 1, '분수의 나눗셈을 계산한 값은 어느 것일까요?', (a, b, d) => [[b, a], [d + b, d]]),
     8: () => { const [p, q] = until(() => sample(range(2, 7), 2), ([x, y]) => gcd(x, y) === 1), hi = Math.max(p, q), lo = Math.min(p, q), it = (a, b, c, d) => ({ a, b, c, d, ex: dx(a, b, c, d) });
       const k = R(2, 3), d = R(hi * k + 1, hi * k + 4), d1 = R(hi + 1, hi + 3), m = R(2, 3), dd = R(hi * 2 + 1, hi * 2 + 3), d2 = R(hi + 1, hi + 3), same = Math.random() < 0.4;
       const ans = same ? it(p * k, d, q * k, d) : it(p, d1, q * m, d1 * m);
@@ -107,7 +108,7 @@ const GEN_6_2_1 = (C => {
         `자연수와 진분수의 나눗셈은 나누는 분수의 분모와 분자를 바꾸어 자연수에 곱해요. ${ex} = ${n} × ${F(d, a)} = ${Y(ans)}.`); },
     18: () => { const { a, d, n, ex } = natDiv(8), ok = `(${n} ÷ ${a}) × ${d}`;
       return mk(`${jo(ex, '과', '와')} 계산 결과가 같은 식은 어느 것일까요?`, ok, shuffle([`(${n} ÷ ${d}) × ${a}`, `(${n} × ${a}) ÷ ${d}`, `${n} ÷ (${a} × ${d})`, `(${n} ÷ ${a}) ÷ ${d}`, `${n} × ${a} × ${d}`]),
-        `(자연수) ÷ (분수)는 자연수를 분수의 분자로 나눈 다음 분모를 곱해요. ${ex} = ${ok}`.replace(/$/, '이에요.')); },
+        `(자연수) ÷ (분수)는 자연수를 분수의 분자로 나눈 다음 분모를 곱해요. ${ex} = (${n} ÷ ${a}) × ${Y(d)}.`); },
     19: () => { const os = distinct(4, () => until(pairFr, pairOK)), bad = os[0], good = o => `${o.ex} = ${o.ok} = ${steps(o.a * o.d, o.b * o.c)}`;
       const wrong = pick([`${bad.A} × ${F(bad.c, bad.d)} = ${steps(bad.a * bad.c, bad.b * bad.d)}`, `${F(bad.b, bad.a)} × ${F(bad.d, bad.c)} = ${steps(bad.b * bad.d, bad.a * bad.c)}`]);
       return mk('다음 중 잘못 계산한 것은 어느 것일까요?', `${bad.ex} = ${wrong}`, os.slice(1).map(good),
@@ -128,7 +129,7 @@ const GEN_6_2_1 = (C => {
       const D = b * m, P = A * m, r = P / c, f = (x, y) => `${x}, ${y}`, ex = dx(A, b, c, D);
       return mk(`${jo(ex, '을', '를')} 분모를 같게 하여 계산하는 과정이에요. ㉠, ㉡에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${ex} = ${D}분의 ㉠ ÷ ${F(c, D)} = ㉠ ÷ ${c} = ㉡`, f(P, r),
         shuffle([f(A * b, S(A * b, c)), f(A, S(A, c)), f(P, r + 1), f(A + m, S(A + m, c)), f(P + c, r + 1), f(P, c)]),
-        `분모를 ${D}${[1, 7, 8].includes(D % 10) || !C.hasBat(D) ? '로' : '으로'} 같게 하면 ${F(A, b)} = ${jo(F(P, D), '이므로', '이므로')} ㉠ = ${Y(P)}. ${dx(P, D, c, D)} = ${P} ÷ ${c} = ${r}이므로 ㉡ = ${Y(r)}.`); },
+        `분모를 ${ro(D)} 같게 하면 ${F(A, b)} = ${jo(F(P, D), '이므로', '이므로')} ㉠ = ${Y(P)}. ${dx(P, D, c, D)} = ${P} ÷ ${c} = ${r}이므로 ㉡ = ${Y(r)}.`); },
     24: timesQ(1, 2),
     25: timesQ(2, 6),
     26: () => { const fr = () => { const d = R(2, 10); return [pr(d, d + 1, 3 * d), d]; }, dv = (x, y) => red(x[0] * y[1], x[1] * y[0]), fine = ([N, D]) => D > 1 && D <= 20 && N <= 60 && N < 6 * D;
@@ -145,7 +146,7 @@ const GEN_6_2_1 = (C => {
         `(자연수) ÷ (단위분수)는 자연수에 단위분수의 분모를 곱해요. ${ud(base)} = ${base[0]} × ${base[1]} = ${P}이고, ${ud(ok)} = ${ok[0]} × ${ok[1]} = ${P}이므로 계산 결과가 같아요.`); },
     28: three(true),
     29: three(false),
-    30: () => { const [a, b, w, c, d] = until(() => { const b = R(3, 9), d = R(2, 7); return [pr(b), b, R(1, 3), pr(d), d]; }, ([a, b, , , d]) => a > 1 && b !== d), im = w * d + c, [N, D] = red(a * d, b * im), ex = `${F(a, b)} ÷ ${M(w, c, d)}`;
+    30: () => { const [a, b, w, c, d] = until(() => { const b = R(3, 9), d = R(2, 7); return [pr(b), b, R(1, 3), pr(d), d]; }, ([a, b, w, c, d]) => a > 1 && b !== d && b * (w * d + c) / gcd(a * d, b * (w * d + c)) <= 60), im = w * d + c, [N, D] = red(a * d, b * im), ex = `${F(a, b)} ÷ ${M(w, c, d)}`;
       return val(`□ 안에 알맞은 수는 어느 것일까요?\n${ex} = □`, N, D, [[a * im, b * d], [a * d, b * c], [b * im, a * d], [a * w * d + a * c, b * d * 2]],
         `대분수를 가분수로 바꾼 다음 나누는 분수의 분모와 분자를 바꾸어 곱해요. ${ex} = ${dx(a, b, im, d)} = ${F(a, b)} × ${F(d, im)} = ${ye(steps(a * d, b * im))}.`); }
   };

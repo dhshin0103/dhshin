@@ -25,7 +25,7 @@ const GEN_6_2_2 = (C => {
     return { K3, K2, K1, up, whole: num % b === 0, ok: !(num % b === 0 && K3 % 10 === 0) && K2 % 10 !== 0 && K2 >= 101 && K2 <= 9989 }; };
   const rndQ = (gen, fb, wr) => () => { const v = find(() => { const g = gen(); return { ...g, r: rnd(g.n, g.pn, g.b, g.pb) }; }, x => x.r.ok, fb), { K3, K2, up, whole } = v.r, A = fx(v.n, v.pn), B = fx(v.b, v.pb), d3 = K3 % 10;
     return mk(`${A} ÷ ${B}의 몫을 반올림하여 소수 둘째 자리까지 나타내면 얼마일까요?`, fx(K2, 2), wr(v.r).filter(x => x > 0 && x <= 9999).map(x => fx(x, 2)).concat(fx(v.r.K1, 1)),
-      `${A} ÷ ${B} = ${fx(K3, 3)}${whole ? '' : '……'}이에요. 소수 셋째 자리 숫자가 ${d3}이므로 ${up ? '올려서' : '버려서'} ${Y(fx(K2, 2))}.`); };
+      `${A} ÷ ${B} = ${whole ? Y(fx(K3, 3)) : `${fx(K3, 3)}……이에요`}. 소수 셋째 자리 숫자가 ${d3}이므로 ${up ? '올려서' : '버려서'} ${Y(fx(K2, 2))}.`); };
   // 몫을 자연수까지 구하고 남는 양 (22~25번): 나누어지는 수 A = d × q + r/10, 틀린 나머지 r2
   const rem = (qlo, qhi) => { const d = R(2, 9), q = R(qlo, qhi), r = nz(1, d * 10 - 1), r2 = r >= 10 ? r - 10 : r + 10; return { d, q, r, r2, A: fx(d * q * 10 + r, 1) }; };
   // 곱셈을 이용한 어림 (28, 29번)
