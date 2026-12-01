@@ -54,7 +54,7 @@ const GEN_4_2_5 = (C => {
   const tblErr = kind => () => { let q, title, name, xs, vals, u, bad;
     if (kind === 'visit') { const tp = pick([['어느 학교의 날짜별 누리집 방문자 수를', '날짜별 누리집 방문자 수', '누리집 방문자 수'], ['어느 도서관의 날짜별 이용자 수를', '날짜별 도서관 이용자 수', '도서관 이용자 수'], ['어느 박물관의 날짜별 입장객 수를', '날짜별 박물관 입장객 수', '박물관 입장객 수']]), d0 = R(1, 20);
       [q, title, name] = tp; xs = range(d0, d0 + 3).map(d => `${d}일`); u = '명'; vals = sample(range(101, 299).filter(v => dg(v)[1] !== dg(v)[2]), 4); bad = v => { const [a, b, c] = dg(v); return a * 100 + c * 10 + b; }; }
-    else if (kind === 'days') { const k = pick(['비가 온', '눈이 온', '안개가 낀', '맑은']); q = `어느 지역의 월별 ${k} 날의 수를`; title = `월별 ${k} 날수`; name = `${k} 날수`; xs = mon(R(1, 9), 4); u = '일'; vals = sample(range(5, 20), 4); bad = v => v > 10 ? v - 10 : v + 10; }
+    else if (kind === 'days') { const k = pick(['비가 온', '흐린', '안개가 낀', '맑은']); q = `어느 지역의 월별 ${k} 날의 수를`; title = `월별 ${k} 날수`; name = `${k} 날수`; xs = mon(R(1, 9), 4); u = '일'; vals = sample(range(5, 20), 4); bad = v => v > 10 ? v - 10 : v + 10; }
     else { const g = R(1, 6), y0 = R(2018, 2021), p = pick(['아파트', '마을', '학교']); q = `어느 ${p}의 연도별 ${g}학년 학생 수를`; title = `연도별 ${g}학년 학생 수`; name = `${g}학년 학생 수`; xs = range(y0, y0 + 3).map(y => `${y}년`); u = '명';
       vals = sample(range(412, 898).filter(v => { const d = dg(v); return new Set(d).size === 3 && !d.includes(0); }), 4); bad = v => { const [a, b, c] = dg(v); return pick([a * 100 + c * 10 + b, b * 100 + a * 10 + c, b * 100 + c * 10 + a, c * 100 + a * 10 + b]); }; }
     const k = R(0, 3), M = ['㉠', '㉡', '㉢', '㉣'], shown = vals.map((v, i) => i === k ? bad(v) : v), opt = i => `${M[i]} ${xs[i]} ${shown[i]}${u}`;
@@ -99,7 +99,7 @@ const GEN_4_2_5 = (C => {
     5: () => { const t = top(['days', 'school', 'temp', 'sale']);
       return mk(`${intro(t)}\n꺾은선이 나타내는 것은 어느 것일까요?`, `${t.x}별 ${t.y}의 변화`, shuffle([`${t.y}의 ${t.x}의 변화`, `${t.x}의 변화`, `${t.x}별 ${t.ay[0]}의 변화`, `${t.y}의 합계`]), `꺾은선은 ${t.x}별 ${t.y}의 변화를 나타내요.`); },
     6: () => { const tp = pick([{ q: '어느 날 시각별 수영장의 수온을', title: '시각별 수온', xl: '시각', xs: TIMES, y: '수온', u: '℃' }, { q: '어느 날 시각별 교실의 온도를', title: '시각별 교실의 온도', xl: '시각', xs: TIMES, y: '온도', u: '℃' },
-        { q: `${ni(pick(STU))}가 기르는 고무나무의 키를 매월 1일에`, title: '월별 고무나무의 키', xl: '월', xs: mon(R(1, 8), 5), y: '키', u: 'cm' }]), u = tp.u, B = pick([15, 20, 25, 30]); let ys; do { ys = range(1, 5).map(() => R(B + 1, B + 4)); } while (new Set(ys).size < 3);
+        { q: `${ni(pick(STU))}가 기르는 고무나무의 키를 매월 1일에`, title: '월별 고무나무의 키', xl: '월', xs: mon(R(1, 8), 5), y: '키', u: 'cm', up: true }]), u = tp.u, B = pick([15, 20, 25, 30]); let ys; do { ys = range(1, 5).map(() => R(B + 1, B + 4)); } while (new Set(ys).size < 3); if (tp.up) ys.sort((a, b) => a - b);
       const f = v => `0${u}와 ${v}${u} 사이`;
       return mk(`${tp.q} 조사하여 나타낸 꺾은선그래프예요.\n[${tp.title}]\n${rows(tp.xl, tp.xs, tp.y, u, ys)}\n「세로 눈금에 적힌 수: ${range(0, B / 5 + 1).map(i => i * 5).join(', ')} · 세로 눈금 한 칸 = 1${u}」\n필요 없는 부분을 물결선으로 줄여서 다시 그리려고 해요. 물결선을 몇 ${u}와 몇 ${u} 사이에 넣는 것이 가장 좋을까요?`, f(B), shuffle(range(1, B / 5 + 1).map(i => i * 5).filter(v => v !== B).map(f)),
         `${J(tp.y, '이', '가')} 모두 ${B}${u}와 ${B + 5}${u} 사이에 있으므로, 필요 없는 부분인 0${u}와 ${B}${u} 사이에 물결선을 넣는 것이 좋아요.`); },
@@ -107,7 +107,7 @@ const GEN_4_2_5 = (C => {
       return mk(`${tp[0]} 월별 ${J(tp[1], '을', '를')} 조사하여 나타낸 꺾은선그래프예요.\n${lg(`월별 ${tp[1]}`, '월', mon(R(1, 7), 6), tp[1], '명', ys, 20, base)}\n꺾은선은 무엇을 나타낼까요?`, f(tp[1]), shuffle(['인구수', '졸업생 수', '신생아 수', '노인 수', '월'].map(f)),
         `물결선으로 필요 없는 부분을 줄여서 변화하는 모습이 잘 보여요. 꺾은선은 ${tp[1]}의 변화를 나타내요.`); },
     8: () => { const w = ni(pick(STU)), ALL = ['체온', '기온', '수온', '몸무게', '키'], tp = pick([{ q: `${w}의 요일별 체온을`, y: '체온', u: '℃', base: 365, hi: 15 }, { q: '어느 수영장의 요일별 수온을', y: '수온', u: '℃', base: pick([240, 250, 260]), hi: 15 },
-        { q: `${w}의 요일별 몸무게를`, y: '몸무게', u: 'kg', base: pick([300, 320, 350, 380]), hi: 12 }, { q: `${w}네 강아지의 요일별 몸무게를`, y: '몸무게', u: 'kg', base: pick([40, 50, 60]), hi: 12 }]);
+        { q: `${w}의 요일별 몸무게를`, y: '몸무게', u: 'kg', base: pick([300, 320, 350, 380]), hi: 8 }, { q: `${w}네 강아지의 요일별 몸무게를`, y: '몸무게', u: 'kg', base: pick([40, 50, 60]), hi: 6 }]);
       const ys = DAYS.map(() => tp.base + R(1, tp.hi)), f = v => `${v}의 변화`;
       return mk(`${tp.q} 조사하여 나타낸 꺾은선그래프예요.\n${lg(`요일별 ${tp.y}`, '요일', DAYS, tp.y, tp.u, ys.map(d1), '0.1', d1(tp.base))}\n꺾은선은 무엇을 나타낼까요?`, f(tp.y), shuffle(ALL.filter(v => v !== tp.y).map(f)),
         `물결선으로 필요 없는 부분을 줄여서 변화하는 모습이 잘 보여요. 꺾은선은 ${tp.y}의 변화를 나타내요.`); },
@@ -123,14 +123,14 @@ const GEN_4_2_5 = (C => {
     13: () => { const w = ni(pick(STU)), n = R(2, 5), tp = pick([[`어느 농촌의 인구를 ${n === 2 ? 5 : n * 2}년마다 조사했어요.`, '연도별 인구수'], [`${w}의 키를 ${n}개월마다 재었어요.`, '월별 키'], [`어느 날 운동장의 기온을 ${n}시간마다 재었어요.`, '시각별 기온'], [`어느 강의 물 높이를 ${n}일마다 재었어요.`, '날짜별 물 높이'],
         [`${w}네 강아지의 몸무게를 ${n}개월마다 재었어요.`, '월별 몸무게'], [`어느 도시의 초등학생 수를 ${n}년마다 조사했어요.`, '연도별 초등학생 수']]);
       return mk(`${tp[0]} ${tp[1]}의 변화를 알아보기 쉬운 그래프는 어느 것일까요?`, '꺾은선그래프', ['그림그래프', '막대그래프', '표'], `시간의 흐름에 따라 ${tp[1]}의 변화를 한눈에 쉽게 알아볼 수 있는 그래프는 꺾은선그래프예요.`); },
-    14: () => { const tp = pick([{ q: '어느 지역의 강수량을', title: '월별 강수량', u: 'mm', lo: 3, hi: 30 }, { q: `${ni(pick(STU))}가 기르는 강낭콩의 키를`, title: '월별 강낭콩의 키', u: 'cm', lo: 3, hi: 30 }, { q: '어느 지역의 월별 최고 기온을', title: '월별 최고 기온', u: '℃', lo: 5, hi: 33 }]), u = tp.u;
-      const v = sample(range(tp.lo, tp.hi), 4), xs = mon(R(1, 9), 4), so = v.slice().sort((a, b) => a - b), f = (a, b) => `${a}${u}부터 ${b}${u}까지`;
+    14: () => { const tp = pick([{ q: '어느 지역의 강수량을', title: '월별 강수량', u: 'mm', lo: 3, hi: 30 }, { q: `${ni(pick(STU))}가 기르는 강낭콩의 키를`, title: '월별 강낭콩의 키', u: 'cm', lo: 3, hi: 30, up: true }, { q: '어느 문구점의 공책 판매량을', title: '월별 공책 판매량', u: '권', lo: 5, hi: 33 }]), u = tp.u;
+      const v = sample(range(tp.lo, tp.hi), 4), xs = mon(tp.up ? R(4, 6) : R(1, 9), 4); if (tp.up) v.sort((a, b) => a - b); const so = v.slice().sort((a, b) => a - b), f = (a, b) => `${a}${u}부터 ${b}${u}까지`;
       return mk(`${tp.q} 조사하여 나타낸 표를 보고 꺾은선그래프로 나타내려고 해요.\n[표] ${tp.title}: ${xs.map((x, i) => `${x} ${v[i]}${u}`).join(' · ')}\n꺾은선그래프에서 꼭 필요한 부분은 몇 ${u}부터 몇 ${u}까지일까요?`, f(so[0], so[3]), [f(Math.min(v[0], v[3]), Math.max(v[0], v[3])), ...shuffle([f(so[0], so[2]), f(so[1], so[3]), f(so[1], so[2]), f(so[2], so[3])])],
         `가장 작은 값부터 가장 큰 값까지 나타낼 수 있어야 하므로 꼭 필요한 부분은 ${f(so[0], so[3])}예요.`); },
-    15: () => { const tp = pick([{ q: `${pick(['초록', '푸른', '하늘', '햇살'])} 마을의 연도별 강수량을`, title: '연도별 강수량', u: 'mm' }, { q: '어느 지역의 연도별 적설량을', title: '연도별 적설량', u: 'mm' }, { q: '어느 학교 은행나무의 연도별 둘레를', title: '연도별 은행나무의 둘레', u: 'cm' }]), u = tp.u;
-      const b0 = pick([20, 25, 30, 40, 50]), v = sample(range(b0, b0 + 11), 5), xs = years(5), mn = Math.min(...v), B = Math.floor(mn / 5) * 5, top5 = Math.ceil(Math.max(...v) / 5) * 5, f = (a, b) => `${a}${u}와 ${b}${u} 사이`;
+    15: () => { const tp = pick([{ q: `${pick(['초록', '푸른', '하늘', '햇살'])} 마을의 연도별 강수량을`, title: '연도별 강수량', u: 'mm' }, { q: '어느 지역의 연도별 적설량을', title: '연도별 적설량', u: 'mm' }, { q: '어느 학교 은행나무의 연도별 둘레를', title: '연도별 은행나무의 둘레', u: 'cm', up: true }]), u = tp.u;
+      const b0 = pick([20, 25, 30, 40, 50]), v = sample(range(b0, b0 + 11), 5), xs = years(5); if (tp.up) v.sort((a, b) => a - b); const mn = Math.min(...v), B = Math.floor(mn / 5) * 5, top5 = Math.ceil(Math.max(...v) / 5) * 5, f = (a, b) => `${a}${u}와 ${b}${u} 사이`;
       return mk(`${tp.q} 조사하여 나타낸 표를 보고 꺾은선그래프로 나타내려고 해요.\n[표] ${tp.title}: ${xs.map((x, i) => `${x} ${v[i]}${u}`).join(' · ')}\n꺾은선그래프의 물결선으로 나타낼 부분으로 알맞은 것은 어느 것일까요?`, f(0, B), [f(0, B + 5), f(0, B + 10), f(B, B + 10), f(0, top5), f(B, B + 5)],
-        `가장 작은 값이 ${mn}${u}${uy(u).replace(/요$/, '')}요. 필요 없는 부분인 ${f(0, B)}에 물결선을 넣는 것이 좋아요.`); },
+        `가장 작은 값이 ${mn}${u}${uy(u)}. 필요 없는 부분인 ${f(0, B)}에 물결선을 넣는 것이 좋아요.`); },
     16: () => { const w = ni(pick(STU)), tp = pick([{ q: `${w}의 몸무게를 매월 1일에 기록한`, title: `${w}의 월별 몸무게`, x: '월', xs: mon(R(1, 9), 4), y: '몸무게', u: 'kg', base: pick([300, 330, 360]) }, { q: `${w}의 키를 매월 1일에 기록한`, title: `${w}의 월별 키`, x: '월', xs: mon(R(1, 9), 4), y: '키', u: 'cm', base: pick([1320, 1360, 1400]) },
         { q: `${w}의 체온을 요일마다 기록한`, title: `${w}의 요일별 체온`, x: '요일', xs: DAYS.slice(0, 4).map(d => `${d}요일`), y: '체온', u: '℃', base: 362 }]), v = sample(range(1, 9), 4).map(c => tp.base + c);
       return mk(`${tp.q} 표를 보고 꺾은선그래프로 나타내려고 해요.\n[표] ${tp.title}: ${tp.xs.map((x, i) => `${x} ${d1(v[i])}${tp.u}`).join(' · ')}\n가로에 ${J(tp.x, '을', '를')} 나타낸다면 세로에 나타내어야 할 것은 어느 것일까요?`, tp.y, shuffle([`${tp.x}의 변화`, tp.x, '날짜', '이름', '합계']), `꺾은선그래프의 가로에 ${J(tp.x, '을', '를')} 나타낸다면 세로에는 ${J(tp.y, '을', '를')} 나타내어야 해요.`); },
@@ -139,8 +139,8 @@ const GEN_4_2_5 = (C => {
         let v; do { v = sample(range(1, 14), 4).map(c => tp.base + c); } while (v.filter(x => x % 10).length < 2);
         return mk(`${tp.q} 조사하여 나타낸 표를 보고 꺾은선그래프로 나타내려고 해요.\n[표] ${tp.title}: ${xs.map((x, i) => `${x} ${d1(v[i])}${u}`).join(' · ')}\n꺾은선그래프의 세로 눈금 한 칸의 크기로 알맞은 것은 어느 것일까요?`, `0.1${u}`, shuffle([1, 2, 5, 10]).map(x => `${x}${u}`),
           `${J(tp.y, '이', '가')} 0.1${u} 단위까지 적혀 있어요. 변화하는 양을 모두 나타낼 수 있어야 하므로 세로 눈금 한 칸의 크기는 0.1${u}${uro(u)} 정해야 해요.`); }
-      const tp = pick([{ q: `${w}가 기르는 해바라기의 키를 월별로`, title: '월별 해바라기의 키', u: 'cm' }, { q: '어느 지역의 강수량을 월별로', title: '월별 강수량', u: 'mm' }, { q: '어느 지역의 최고 기온을 월별로', title: '월별 최고 기온', u: '℃' }]), u = tp.u;
-      let v; do { v = sample(range(11, 35), 4); } while (!v.some(x => x % 2 && x % 5));
+      const tp = pick([{ q: `${w}가 기르는 해바라기의 키를 월별로`, title: '월별 해바라기의 키', u: 'cm', up: true }, { q: '어느 지역의 강수량을 월별로', title: '월별 강수량', u: 'mm' }, { q: '어느 가게의 우산 판매량을 월별로', title: '월별 우산 판매량', u: '개' }]), u = tp.u;
+      let v; do { v = sample(range(11, 35), 4); } while (!v.some(x => x % 2 && x % 5)); if (tp.up) v.sort((a, b) => a - b);
       return mk(`${tp.q} 조사하여 나타낸 표를 보고 꺾은선그래프로 나타내려고 해요.\n[표] ${tp.title}: ${xs.map((x, i) => `${x} ${v[i]}${u}`).join(' · ')}\n꺾은선그래프의 세로 눈금 한 칸의 크기로 알맞은 것은 어느 것일까요?`, `1${u}`, shuffle([2, 5, 10, 20]).map(x => `${x}${u}`),
         `표의 값이 1${u} 단위로 적혀 있어요. 변화하는 양을 모두 나타낼 수 있어야 하므로 세로 눈금 한 칸의 크기는 1${u}로 정해야 해요.`); },
     18: tblErr('visit'), 19: tblErr('days'), 20: tblErr('year'),
@@ -151,11 +151,11 @@ const GEN_4_2_5 = (C => {
     22: () => { const it = pick(['노트북', '태블릿', '냉장고', '텔레비전']), y0 = R(2021, 2024), up = Math.random() < 0.7, base = pick([1000, 2000]), ys = walk(5, base + (up ? R(0, 2) : R(16, 20)) * 100, 1, 4, 100, up);
       return sellQ(`어느 회사의 월별 ${it} 판매량을`, `월별 ${it} 판매량`, '월', [`${y0}년 11월`, '12월', `${y0 + 1}년 1월`, '2월', '3월'], it, '대', ys, 100, base, `${y0 + 1}년 4월`, up); },
     23: () => { const tp = pick([{ it: '아이스크림', m0: 4, up: true, u: '개' }, { it: '붕어빵', m0: 9, up: true, u: '개' }, { it: '우산', m0: 3, up: true, u: '개' }, { it: '선풍기', m0: 8, up: false, u: '대' }, { it: '핫팩', m0: 1, up: false, u: '개' }, { it: '목도리', m0: 1, up: false, u: '개' }]), base = pick([100, 200, 300]);
-      const ys = walk(4, base + (tp.up ? R(0, 3) : R(20, 24)) * 10, 1, 5, 10, tp.up);
+      const ys = walk(4, base + (tp.up ? R(0, 3) : R(16, 20)) * 10, 1, 5, 10, tp.up);
       return sellQ(`어느 가게의 월별 ${tp.it} 판매량을`, `월별 ${tp.it} 판매량`, '월', mon(tp.m0, 4), tp.it, tp.u, ys, 10, base, `${tp.m0 + 4}월`, tp.up); },
     24: two(false), 25: two(true),
     26: () => { const tp = pick([{ b: '수영장 방문객 수', u: '명', pos: true }, { b: '아이스크림 판매량', u: '개', pos: true }, { b: '선풍기 판매량', u: '대', pos: true }, { b: '난로 판매량', u: '대', pos: false }, { b: '핫팩 판매량', u: '개', pos: false }, { b: '목도리 판매량', u: '개', pos: false }]);
-      const xs = mon(R(3, 5), 4), t = walk(4, R(8, 20), 2, 5, 1, true), wb = Math.floor((t[0] - 1) / 5) * 5, v = walk(4, (tp.pos ? R(2, 5) : R(13, 16)) * 20, 1, 4, 20, tp.pos), W = ['늘어나요', '줄어들어요'];
+      const xs = mon(R(3, 5), 4), t = walk(4, R(14, 20), 2, 5, 1, true), wb = Math.floor((t[0] - 1) / 5) * 5, v = walk(4, (tp.pos ? R(2, 5) : R(13, 16)) * 20, 1, 4, 20, tp.pos), W = ['늘어나요', '줄어들어요'];
       return mk(`어느 지역의 월별 최고 기온과 월별 ${J(tp.b, '을', '를')} 조사하여 나타낸 꺾은선그래프예요.\n[월별 최고 기온]\n${rows('월', xs, '기온', '℃', t)}\n${note(1, '℃', wb > 0 ? wb : undefined)}\n[월별 ${tp.b}]\n${rows('월', xs, tp.b, tp.u, v)}\n${note(20, tp.u)}\n□ 안에 알맞은 말은 어느 것일까요?\n「최고 기온이 높아지면 ${J(tp.b, '은', '는')} □.」`, W[tp.pos ? 0 : 1], [W[tp.pos ? 1 : 0], '변하지 않아요', '늘어나다가 줄어들어요', '줄어들다가 늘어나요'],
         `달이 지날수록 최고 기온은 높아지고 ${J(tp.b, '은', '는')} ${tp.pos ? '늘어나고' : '줄어들고'} 있어요. 그래서 최고 기온이 높아지면 ${J(tp.b, '은', '는')} ${W[tp.pos ? 0 : 1]}.`); },
     27: () => { const [g, y, u] = pick([['지역', '출생아 수', '명'], ['마을', '초등학생 수', '명'], ['농장', '사과 생산량', '상자'], ['도시', '서점 수', '곳']]), down = Math.random() < 0.7, bi = R(0, 1), y0 = R(2018, 2021), xs = range(y0, y0 + 3).map(v => `${v}년`);
@@ -166,7 +166,7 @@ const GEN_4_2_5 = (C => {
         [st(Sn, Bn), `두 ${g}의 ${J(y, '은', '는')} 같은 양만큼 ${vb}`, `${y0 + 4}년에 두 ${g}의 ${J(y, '은', '는')} ${down ? '늘어날' : '줄어들'} 것 같아요`, `두 ${g}의 ${J(y, '은', '는')} 변하지 않았어요`],
         `${xs[0]}부터 ${xs[3]}까지 ${Bn} ${J(g, '은', '는')} ${dif(big)}, ${Sn} ${J(g, '은', '는')} ${dif(small)}만큼 ${vb}. 꺾은선이 더 많이 기울어진 ${Bn} ${g}의 ${J(y, '이', '가')} 더 많이 ${vb}.`); },
     28: dual(() => { const n = pick(['줄넘기 횟수', '훌라후프 횟수', '제기차기 횟수']); return { n, title: `요일별 ${n}`, x: '요일', xs: DAYS.slice(0, 5), suf: '요일', when: '무슨 요일', u: '회', s: 4, wave: 60, lo: 1, hi: 13, fmt: c => `${60 + 4 * c}` }; }),
-    29: dual(() => { const n = pick(['윗몸 말아 올리기 횟수', '팔 굽혀 펴기 횟수', '턱걸이 횟수']); return { n, title: `요일별 ${n}`, x: '요일', xs: DAYS.slice(0, 5), suf: '요일', when: '무슨 요일', u: '회', s: 2, lo: 5, hi: 17, fmt: c => `${2 * c}` }; }),
+    29: dual(() => { const n = pick(['윗몸 말아 올리기 횟수', '팔 굽혀 펴기 횟수', '공 튀기기 횟수']); return { n, title: `요일별 ${n}`, x: '요일', xs: DAYS.slice(0, 5), suf: '요일', when: '무슨 요일', u: '회', s: 2, lo: 5, hi: 17, fmt: c => `${2 * c}` }; }),
     30: dual(() => { const kg = coin(), base = kg ? pick([300, 320, 350, 400]) : pick([1300, 1350, 1400]), n = kg ? '몸무게' : '키'; return { n, title: `월별 ${n}`, x: '월', xs: mon(pick([1, 2, 3]), 5, 2), suf: '', when: '몇 월', u: kg ? 'kg' : 'cm', s: '0.1', wave: d1(base), lo: 1, hi: 15, mono: true, fmt: c => d1(base + c) }; })
   };
   const A = '꺾은선그래프 알아보기', W = '물결선을 사용한 꺾은선그래프 알아보기', B = '막대그래프와 꺾은선그래프의 비교', D = '꺾은선그래프 그리기', E = '자료를 꺾은선그래프로 나타내기', H = '꺾은선그래프를 보고 변화 해석하기', M = '여러 개의 꺾은선그래프 비교하기/해석하기', U = '두 자료를 나타낸 꺾은선그래프';
