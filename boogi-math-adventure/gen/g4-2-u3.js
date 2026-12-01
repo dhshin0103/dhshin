@@ -44,7 +44,7 @@ const GEN_4_2_3 = (C => {
         [`0.${a}, 0.${b}, 0.0${c}`, `0.${a}, 0.0${b}, 0.00${c}`, `${a}, ${b}, 0.0${c}`, `${a}, 0.${b}, 0.00${c}`, `${a}, ${b}, ${c}`],
         `${J(a, '은', '는')} 일의 자리 숫자이고 ${J(a, '을', '를')} 나타내요. ${J(b, '은', '는')} 소수 첫째 자리 숫자이고 ${J('0.' + b, '을', '를')}, ${J(c, '은', '는')} 소수 둘째 자리 숫자이고 ${J('0.0' + c, '을', '를')} 나타내요.`); },
     4: () => { const k = R(1, 9), p = pick([1, 2]), other = v => pick(range(0, 9).filter(x => x !== k && x !== v)), nzo = () => pick(range(1, 9).filter(x => x !== k));
-      const make = (at, tens) => { const d = [other(-1), other(-1), nzo()]; if (at < 3) d[at] = k; return `${tens || ''}${tens || at === 0 ? d[0] : pick([d[0], d[0], nzo()])}.${d[1]}${d[2]}`.replace(/^(\d)\./, (m, x) => at === 0 ? `${k}.` : m); };
+      const make = (at, tens) => { const d = [other(-1), other(-1), nzo()]; d[at] = k; return `${tens || ''}${d[0]}.${d[1]}${d[2]}`; };   // k가 at번째(0 일의, 1 소수 첫째, 2 소수 둘째) 자리에만 있는 수
       const q = [0, 1, 2].filter(v => v !== p), name = POS[p + 1];
       return mk(`다음 중 ${name} 자리 숫자가 ${k}인 수는 어느 것일까요?`, make(p, Math.random() < 0.4 ? nzo() : 0), [make(q[0], 0), make(q[1], Math.random() < 0.4 ? nzo() : 0), `${k}${other(-1)}.${other(-1)}${nzo()}`, make(q[1], nzo()), make(q[0], 0)],
         `${name} 자리 숫자는 소수점 오른쪽 ${p === 1 ? '첫째' : '둘째'} 숫자예요. 보기의 수에서 ${name} 자리 숫자가 ${k}인 수를 찾아요.`); },
