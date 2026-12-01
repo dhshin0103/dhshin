@@ -31,9 +31,10 @@ const GENCORE = (() => {
     return { q, c, a: c.indexOf(A), e };
   };
   const near = (n, lo = 0, hi = 9) => shuffle([n - 1, n + 1, n - 2, n + 2, n + 3, n - 3].filter(v => v >= lo && v <= hi));   // 가까운 수부터 오답 후보
+  const REG = {};
   const strip = ({ q, c, a, e }) => ({ q, c, a, e });
   // 단원 만들기. T: 유형 번호 → 만드는 함수, META: 유형 번호 → [유형 이름, 원본 정답률], bands: 게임용 6묶음(앞일수록 쉬움)
-  const unit = ({ unit: name, key, max, T, META, bands }) => {
+  const unit = ({ unit: name, key, max, T, META, bands, allowDecimal }) => {
     const ids = Object.keys(T).map(Number);
     const make = id => { const [type, rate] = META[id]; return { id, type, diff: rate >= 80 ? '하' : '중', ...T[id]() }; };
     const all = () => ids.map(make);
@@ -46,8 +47,10 @@ const GENCORE = (() => {
       const got = [null, null]; [0, 1].forEach(k => { if (held(k)) got[k] = old[k]; });
       [0, 1].forEach(k => { if (got[k] === null) { const free = b.filter(v => !got.includes(v)); got[k] = pick(free.length ? free : b); } });
       return got.map(id => { const m = make(id); let t = make(id); for (let i = 0; i < 8 && t.q === m.q && t.c.join() === m.c.join(); i++) t = make(id); return { main: strip(m), twin: strip(t), gen: id }; }); });
-    return { unit: name, key, max, ids, make, all, stages, META, bands: B };
+    const U = { unit: name, key, max, allowDecimal: !!allowDecimal, ids, make, all, stages, META, bands: B };
+    REG[key] = U;   // 단원 파일을 불러오기만 하면 여기에 등록돼요 (게임이 이 목록을 읽어요)
+    return U;
   };
-  return { R, pick, shuffle, sample, SINO, NATIVE, COUNT, ORD, TENS, native2, hasBat, J, Y, NAMES, THINGS, ANIMALS, BEADS, rep, clamp, mk, near, unit };
+  return { R, pick, shuffle, sample, SINO, NATIVE, COUNT, ORD, TENS, native2, hasBat, J, Y, NAMES, THINGS, ANIMALS, BEADS, rep, clamp, mk, near, unit, REG };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GENCORE;
