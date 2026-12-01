@@ -13648,7 +13648,7 @@ body.touch .tutbar { top: 22%; }
   // 설정과 모험 기록
   M.set = Object.assign({ qn: 5, sound: true, diff: 'easy', speed: 'normal', vol: 80, learn: 'std' }, M.set || {});
   if (M.set.dv !== 2) { M.set.diff = 'easy'; M.set.dv = 2; }   // 게임 난이도 기본값을 쉬움으로 바꿨어요 (한 번만 적용)
-  M.set.learn = 'std'; if (M.set.speed !== 'fast') M.set.speed = 'normal';
+  M.set.learn = 'std'; if (M.set.speed !== 'fast') M.set.speed = 'normal'; if (M.set.diff !== 'hard') M.set.diff = 'easy';
   if (M.set.vol > 0 && M.set.vol <= 1) M.set.vol = Math.round(M.set.vol * 100);
   M.profile = Object.assign({ art: 3 }, M.profile || {});
   M.log = Object.assign({ solved: 0, first: 0, sec: 0, days: [] }, M.log || {});
@@ -13755,7 +13755,6 @@ body.touch .tutbar { top: 22%; }
   function levelInfo(n) { let L = 1, acc = 0, need = 10; while (n >= acc + need) { acc += need; L++; need = 10 + 5 * (L - 1); } const t = TITLES.filter(([l]) => l <= L).pop()[1]; return { L, into: n - acc, need, title: t }; }
   // 난이도·게임 속도
   const DIFF = { easy: { label: '쉬움', hearts: 5, foe: 0.7, erase: true, desc: '틀린 보기 1개를 미리 지워 줘요 · 하트 5개 · 헷갈이가 느리게 움직여요' },
-    normal: { label: '보통', hearts: 3, foe: 1, erase: false, desc: '하트 3개 · 기본 속도의 헷갈이' },
     hard: { label: '어려움', hearts: 2, foe: 1.4, erase: false, desc: '하트 2개 · 헷갈이가 빠르게 움직여요 · 힌트 없이 도전해 보세요' } };
   const GSPEED = { normal: { label: '보통', k: 1 }, fast: { label: '빠르게', k: 1.2 } };
   const diffCfg = () => DIFF[M.set.diff] || DIFF.easy;
