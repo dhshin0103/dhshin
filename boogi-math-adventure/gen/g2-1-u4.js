@@ -61,7 +61,7 @@ const GEN_2_1_4 = (C => {
     12: () => { const [longU, shortU] = pick([['연필', '크레파스'], ['색연필', '클립'], ['숟가락', '지우개'], ['볼펜', '딱풀'], ['젓가락', '바둑돌']]), flip = Math.random() < 0.5, u1 = flip ? shortU : longU, u2 = flip ? longU : shortU, o = pick(['식탁의 짧은 쪽', '책상의 긴 쪽', '창문의 가로', '사물함의 높이', '탁자의 긴 쪽']);
       const nl = R(3, 8), ns = nl + R(2, 7), n1 = flip ? ns : nl, n2 = flip ? nl : ns, wantLong = Math.random() < 0.6, ans = wantLong ? longU : shortU;
       return mk(`${J(len(o), '은', '는')} ${u1}의 길이로 ${n1}번, ${u2}의 길이로 ${n2}번이었어요. ${J(u1, '과', '와')} ${u2} 중에서 길이가 더 ${wantLong ? '긴' : '짧은'} 것은 어느 것일까요?`, ans, [ans === u1 ? u2 : u1, '두 물건의 길이가 같아요', '알 수 없어요'],
-        `같은 길이를 잴 때 단위의 길이가 길수록 잰 횟수가 적어요. ${nl}번으로 더 적게 잰 ${J(longU, '이', '가')} ${shortU}보다 더 길어요.`); },
+        `같은 길이를 잴 때 단위의 길이가 길수록 잰 횟수가 적어요. ${nl}번으로 더 적게 잰 ${J(longU, '이', '가')} ${shortU}보다 더 길어요.${wantLong ? '' : ` 그래서 더 짧은 것은 ${Y(shortU)}.`}`); },
     13: () => { const n = R(1, 9), w = ['Cm', 'CM', 'cM', 'm', 'mc', 'c'];
       return Math.random() < 0.7
         ? mk(`「${n} 센티미터」를 바르게 쓴 것은 어느 것일까요?`, `${n} cm`, shuffle([...w.map(x => `${n} ${x}`), `cm ${n}`]), `${n} 센티미터는 숫자 ${J(n, '을', '를')} 먼저 쓰고, 그 뒤에 cm를 작은 글자로 써서 ${n} cm라고 써요.`)

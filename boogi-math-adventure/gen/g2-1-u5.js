@@ -57,7 +57,7 @@ const GEN_2_1_5 = (C => {
       return mk(`여러 가지 ${J(x, '을', '를')} 기준을 세워 분류하려고 해요. 분류 기준으로 알맞지 않은 것은 어느 것일까요?`, bad, CR5[x].o, `${why} 그래서 「${bad}」${J(bad, '은', '는').slice(-1)} 분류 기준으로 알맞지 않아요.`); },
     6: () => { const a = shuffle(['독수리', ...sample(BIRD, 3)]), b = shuffle(['사자', '염소', ...sample(BEAST, 2)]), flip = Math.random() < 0.5, g = flip ? [b, a] : [a, b];
       const leg = Math.random() < 0.5, ok = leg ? '다리가 2개인 동물과 4개인 동물' : '날개가 있는 동물과 날개가 없는 동물';
-      return mk(`동물을 기준에 따라 다음과 같이 분류했어요.\n가: ${g[0].join(', ')}\n나: ${g[1].join(', ')}\n분류 기준으로 알맞은 것은 어느 것일까요?`, ok, shuffle(['사나운 동물과 사납지 않은 동물', '고기를 먹는 동물과 고기를 먹지 않는 동물', '뿔이 있는 동물과 뿔이 없는 동물', '물에 사는 동물과 땅에 사는 동물']), `${a.join(', ')}${J(a[3], '은', '는').slice(-1)} ${leg ? '다리가 2개' : '날개가 있는 동물'}이고, ${b.join(', ')}${J(b[3], '은', '는').slice(-1)} ${leg ? '다리가 4개' : '날개가 없는 동물'}예요. 그래서 분류 기준은 「${ok}」이에요.`); },
+      return mk(`동물을 기준에 따라 다음과 같이 분류했어요.\n가: ${g[0].join(', ')}\n나: ${g[1].join(', ')}\n분류 기준으로 알맞은 것은 어느 것일까요?`, ok, shuffle(['사나운 동물과 사납지 않은 동물', '고기를 먹는 동물과 고기를 먹지 않는 동물', '뿔이 있는 동물과 뿔이 없는 동물', '물에 사는 동물과 땅에 사는 동물']), `${a.join(', ')}${J(a[3], '은', '는').slice(-1)} ${leg ? '다리가 2개' : '날개가 있는 동물이'}고, ${b.join(', ')}${J(b[3], '은', '는').slice(-1)} ${leg ? '다리가 4개예요' : '날개가 없는 동물이에요'}. 그래서 분류 기준은 「${ok}」이에요.`); },
     7: () => { const crit = pick(['모양', '색깔', '구멍의 수']), V = { '모양': ['동그라미', '네모'], '색깔': ['빨간색', '노란색', '파란색'], '구멍의 수': [2, 4] }, A = Object.keys(V), v1 = pick(V[crit]), rest = V[crit].filter(v => v !== v1);
       const mkB = own => { const b = {}; A.forEach(k => { b[k] = k === crit ? (own ? v1 : pick(rest)) : pick(V[k]); }); return b; };
       let g1, g2; do { g1 = Array.from({ length: R(3, 4) }, () => mkB(true)); g2 = Array.from({ length: R(3, 4) }, () => mkB(false)); }
@@ -76,11 +76,11 @@ const GEN_2_1_5 = (C => {
     11: () => { const k = pick(RK), x = pick(RCY[k]), list = shuffle([x, ...sample(Object.values(RCY).flat().filter(v => v !== x), 5)]), same = RCY[k].filter(v => v !== x).slice(0, 2);
       return mk(`재활용품: ${list.join(', ')}\n재활용품을 분류하려고 해요. ${J(x, '은', '는')} 어느 곳으로 분류해야 할까요?`, k, RK.filter(v => v !== k), `${J(x, '은', '는')} ${same.join(', ')}처럼 ${k}로 분류해요.`); },
     12: () => { const [k1, k2, k3, k4] = shuffle(CK), tri = k => sample(CH[k], 3).join(', '), mixed = shuffle([...sample(CH[k1], 2), pick(CH[k2])]), odd = mixed.find(c => CH[k2].includes(c));
-      return mk(`글자 카드를 한글, 한자, 영어, 숫자로 분류하려고 해요. 같은 종류끼리 모으지 못한 것은 어느 것일까요?`, mixed.join(', '), [tri(k1 === '숫자' ? k1 : k3), tri(k2), tri(k4), tri(k1)], `「${odd}」${J(k2 === '숫자' ? odd : '자', '은', '는').slice(-1)} ${k2}이고 나머지 두 개는 ${Y(k1)}. 종류가 다른 카드가 섞여 있어요.`); },
+      return mk(`글자 카드를 한글, 한자, 영어, 숫자로 분류하려고 해요. 같은 종류끼리 모으지 못한 것은 어느 것일까요?`, mixed.join(', '), [tri(k3), tri(k2), tri(k4), tri(k1)], `「${odd}」 카드는 ${k2}이고 나머지 두 장은 ${Y(k1)}. 종류가 다른 카드가 섞여 있어요.`); },
     13: () => { const g = R(3, 8), o = R(3, 8), n = g + o, row = shuffle([...Array(g).fill('🤓'), ...Array(o).fill('😀')]), who = pick(C.NAMES);
       return mk(`${grid(row, Math.ceil(n / 2))}\n${who}네 모둠 학생들 중에서 안경을 쓴 학생(🤓)을 조사한 것이에요. ${who}네 모둠 학생은 모두 몇 명일까요?`, `${n}명`, [g, o, n - 1, n + 1, n + 2, n - 2].filter(v => v > 0).map(v => `${v}명`), `안경을 쓴 학생 ${g}명과 안경을 쓰지 않은 학생 ${o}명을 모두 세면 ${n}명이에요.`); },
     14: () => { const P = sample([{ n: '놀이공원', e: '🎡' }, { n: '산', e: '🗻' }, { n: '바다', e: '🌊' }, { n: '목장', e: '🐄' }, { n: '동물원', e: '🦁' }, { n: '과학관', e: '🔭' }], 4), cn = P.map(() => R(2, 7)), cells = shuffle(P.flatMap((p, i) => Array(cn[i]).fill(p.e))), who = pick(C.NAMES);
-      return mk(`${who}네 반 학생들이 가 보고 싶은 체험 학습 장소를 조사했어요.\n${grid(cells, 6)}\n(${P.map(p => `${p.e} ${p.n}`).join(', ')})\n${J(P[0].n, '을', '를')} 고른 학생은 몇 명일까요?`, `${cn[0]}명`, [...near(cn[0], 1, 9), cn[1], cn[2]].map(v => `${v}명`), `${P[0].e}${J(P[0].n, '을', '를').slice(-1)} 하나씩 표시하며 세어 보면 모두 ${cn[0]}명이에요.`); },
+      return mk(`${who}네 반 학생들이 가 보고 싶은 체험 학습 장소를 조사했어요.\n${grid(cells, 6)}\n(${P.map(p => `${p.e} ${p.n}`).join(', ')})\n${J(P[0].n, '을', '를')} 고른 학생은 몇 명일까요?`, `${cn[0]}명`, [...near(cn[0], 1, 9), cn[1], cn[2]].map(v => `${v}명`), `${P[0].n}(${P[0].e})${J(P[0].n, '을', '를').slice(-1)} 하나씩 표시하며 세어 보면 모두 ${cn[0]}명이에요.`); },
     15: () => { const nm = sample(['은미', '혜원', '영서', '선경', '진순', '은채', '수빈', '보람', '승희', '유진', '미옥', '아름'], 8), k = R(4, 6);
       let v; do { v = nm.map(() => R(1, 12)); } while (!v.includes(k) || cnt(v, x => x > k) < 2 || cnt(v, x => x > k) > 6);
       const c = cnt(v, x => x > k), ge = cnt(v, x => x >= k), who = nm.filter((_, i) => v[i] > k);
@@ -93,7 +93,7 @@ const GEN_2_1_5 = (C => {
     18: () => { const SS = { '●': '동그라미', '▲': '세모', '■': '네모' }, S = Object.keys(SS), s = pick(S), h = pick([2, 4]), n = R(9, 12);
       let b; do { b = Array.from({ length: n }, () => [pick(S), pick([2, 4])]); } while (cnt(b, x => x[0] === s && x[1] === h) < 1 || cnt(b, x => x[0] === s && x[1] === h) > 5 || cnt(b, x => x[0] === s && x[1] !== h) < 1 || cnt(b, x => x[0] !== s && x[1] === h) < 1);
       const c = cnt(b, x => x[0] === s && x[1] === h), cs = cnt(b, x => x[0] === s), ch = cnt(b, x => x[1] === h);
-      return mk(`단추의 모양과 구멍의 수예요. 괄호 안의 수는 단추 구멍의 수예요.\n${grid(b.map(x => `${x[0]}(${x[1]})`), 6)}\n${SS[s]} 모양이면서 구멍이 ${h}개인 단추는 몇 개일까요?`, `${c}개`, [cs, ch, c + 1, c - 1, c + 2].filter(v => v > 0).map(v => `${v}개`), `${SS[s]} 모양 단추 ${cs}개를 먼저 고른 뒤, 그중 구멍이 ${h}개인 단추를 세면 ${c}개예요.`); },
+      return mk(`단추의 모양과 구멍의 수예요. 괄호 안의 수는 단추 구멍의 수예요.\n${grid(b.map(x => `${x[0]}(${x[1]})`), 6)}\n${SS[s]} 모양이면서 구멍이 ${h}개인 단추는 몇 개일까요?`, `${c}개`, [cs, ch, c + 1, c - 1, c + 2, n - c, c + 3].filter(v => v > 0).map(v => `${v}개`), `${SS[s]} 모양 단추 ${cs}개를 먼저 고른 뒤, 그중 구멍이 ${h}개인 단추를 세면 ${c}개예요.`); },
     19: () => { let n; do { n = [R(1, 4), R(1, 4), R(1, 4), R(1, 4)]; } while (n[0] + n[1] + n[2] + n[3] > 12 || n[0] + n[1] + n[2] + n[3] < 8);
       const [gg, gn, bg, bn] = n, cells = shuffle([...Array(gg).fill('👧👓'), ...Array(gn).fill('👧'), ...Array(bg).fill('👦👓'), ...Array(bn).fill('👦')]), f = (a, b) => `${a}명, ${b}명`;
       return mk(`마을 버스에 타고 있는 어린이들이에요. 👓가 붙어 있으면 안경을 쓴 어린이예요.\n${grid(cells, 4, '   ')}\n안경을 쓴 여자 어린이(👧👓)와 안경을 쓰지 않은 남자 어린이(👦)는 각각 몇 명인지 차례로 쓴 것은 어느 것일까요?`, f(gg, bn), [f(bn, gg), f(bg, gn), f(gg + gn, bg + bn), f(gg + bg, gn + bn), f(gg, bg), f(gn, bn), f(gg + 1, bn), f(gg, bn + 1)], `안경을 쓴 어린이 중 여자 어린이는 ${gg}명이고, 안경을 쓰지 않은 어린이 중 남자 어린이는 ${bn}명이에요.`); },
