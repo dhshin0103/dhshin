@@ -1723,7 +1723,7 @@ body.touch .tutbar { top: 22%; }
   <div class="card">
     <div class="tagrow"><span class="tag" id="startStage">초등 3-1</span><span class="tag" id="startMode">5문제</span><span class="tag">스쿨플랫 시제품</span></div>
     <div class="schar" id="startChar"></div>
-    <h2 id="startTitle">탐험가와 함께 문제 문을 열어 볼까요?</h2>
+    <h2 id="startTitle">함께 문제 문을 열어 볼까요?</h2>
     <ul class="how">
       <li>길을 막은 <b>문제 문</b>에 닿으면 문제가 나와요. 맞히면 문이 열려요.</li>
       <li>틀려도 괜찮아요. 풀이를 보고 <b>비슷한 문제</b>로 다시 도전해요.</li>
@@ -3316,10 +3316,10 @@ body.touch .tutbar { top: 22%; }
   const PC_IDS = ['explorer', 'dino', 'hero', 'wizard'];
   const PC_INFO = { explorer: { name: '탐험가', w: 890, h: 925, parts: ['tail', 'body', 'eyes', 'arm'] }, dino: { name: '공룡 친구', w: 752, h: 939, parts: ['tail', 'body', 'eyes', 'arm'] },
     hero: { name: '히어로', w: 920, h: 977, parts: ['cape', 'body', 'eyes', 'arm'] }, wizard: { name: '마법사', w: 894, h: 942, parts: ['body', 'fx', 'eyes', 'arm'] } };
-  const pcId = () => { try { return PC_IDS.includes(M.profile.art) ? M.profile.art : 'explorer'; } catch (_) { return 'explorer'; } };
+  const pcId = () => { try { return PC_IDS.includes(M.profile.art) ? M.profile.art : 'hero'; } catch (_) { return 'hero'; } };
   const pcName = () => PC_INFO[pcId()].name;
   // 파츠 이미지가 깨지면 전신 이미지 한 장 + 통통 모션으로 바꿔요
-  window.pcFallback = el => { const rig = el.parentNode; if (!rig || rig.dataset.fb) return; rig.dataset.fb = '1'; const id = rig.dataset.id || 'explorer';
+  window.pcFallback = el => { const rig = el.parentNode; if (!rig || rig.dataset.fb) return; rig.dataset.fb = '1'; const id = rig.dataset.id || 'hero';
     if (el.tagName.toLowerCase() === 'image') { const g = k => el.getAttribute(k); rig.innerHTML = `<image href="${PC_BASE}${id}.webp" x="${g('x')}" y="${g('y')}" width="${g('width')}" height="${g('height')}"/>`; }
     else rig.innerHTML = `<img src="${PC_BASE}${id}.webp" alt="">`; rig.classList.add('fb'); };
   // HTML 화면용. mood: idle | walk | happy | encourage | celebrate. 크기는 CSS 변수 --pch (size 를 주면 그 값)
@@ -3329,7 +3329,7 @@ body.touch .tutbar { top: 22%; }
   function pcSVG(x, y, h = 60, mood = 'idle', extra = '', id = pcId()) { const I = PC_INFO[id], w = +(h * I.w / I.h).toFixed(1);
     return `<g class="pcs mood-${mood}" ${extra} transform="translate(${x},${y})" pointer-events="none"><ellipse cx="0" cy="0" rx="${(w * 0.3).toFixed(1)}" ry="${(h * 0.07).toFixed(1)}" fill="#1f3a2a" opacity=".28"/><g class="pcs-fl"><g class="pcs-rig ${id}" data-id="${id}">${I.parts.map(q => `<image class="rig-${q}" href="${PC_BASE}${id}_anim/${q}.webp" x="${-w / 2}" y="${(-h * 0.97).toFixed(1)}" width="${w}" height="${h}" onerror="pcFallback(this)"/>`).join('')}</g></g></g>`; }
   // 고르기 화면·상점용: 캐릭터 번호(art)의 전신 그림
-  const pcArt = a => { const id = PC_IDS.includes(a) ? a : 'explorer'; return `<svg class="pcart" viewBox="0 0 100 100" aria-hidden="true"><image href="${PC_BASE}${id}.webp" x="2" y="1" width="96" height="98" preserveAspectRatio="xMidYMid meet"/></svg>`; };
+  const pcArt = a => { const id = PC_IDS.includes(a) ? a : 'hero'; return `<svg class="pcart" viewBox="0 0 100 100" aria-hidden="true"><image href="${PC_BASE}${id}.webp" x="2" y="1" width="96" height="98" preserveAspectRatio="xMidYMid meet"/></svg>`; };
   const PCIMG = {}; function pcImage(id = pcId()) { if (!PCIMG[id]) { const im = new Image(); im.src = PC_BASE + id + '.webp'; PCIMG[id] = im; } return PCIMG[id]; }
   // 안내·대사·응원 화면은 모두 지금 장착한 캐릭터 그림을 써요
   function charSVG() { const id = pcId(); return `<svg viewBox="0 0 100 100" aria-hidden="true"><image href="${PC_BASE}${id}.webp" x="2" y="1" width="96" height="98" preserveAspectRatio="xMidYMid meet"/></svg>`; }
@@ -13508,7 +13508,7 @@ body.touch .tutbar { top: 22%; }
   const KEY = 'mathland-v2';
   const NSTG = GUARD.length;
   function defaultsM() {
-    return { prog: {}, coins: 150, items: { hint: 2, freeze: 1, heart: 0, shield: 0, calc: 1 }, badges: [], wear: { head: null, back: null }, wearOwn: [], ms: [], rep: null, set: { qn: 5, sound: true, diff: 'normal', speed: 'normal', vol: 80, learn: 'std', dv: 3 }, profile: { art: 'explorer', name: '탐험가' }, chars: ['explorer'], badgeQ: [], log: { solved: 0, first: 0, sec: 0, days: [] }, sel: { gs: '3-1', u: 5 }, last: null, justBadge: '',
+    return { prog: {}, coins: 150, items: { hint: 2, freeze: 1, heart: 0, shield: 0, calc: 1 }, badges: [], wear: { head: null, back: null }, wearOwn: [], ms: [], rep: null, set: { qn: 5, sound: true, diff: 'normal', speed: 'normal', vol: 80, learn: 'std', dv: 3 }, profile: { art: 'hero', name: '탐험가' }, chars: ['hero'], badgeQ: [], log: { solved: 0, first: 0, sec: 0, days: [] }, sel: { gs: '3-1', u: 5 }, last: null, justBadge: '',
       news: { good: false, text: '시계탑 3층 [분수와 소수]의 방에 도착했어요! 1단계부터 시계 퍼즐 조각을 모아 볼까요?' }, seenStory: false, popPiece: null, justCompass: false, quizBest: 0 };
   }
   let M;
@@ -13519,7 +13519,7 @@ body.touch .tutbar { top: 22%; }
   if (M.set.dv !== 3) { M.set.diff = 'normal'; M.set.dv = 3; }   // 게임 난이도 기본값은 보통이에요 (한 번만 적용)
   M.set.learn = 'std'; if (M.set.speed !== 'fast') M.set.speed = 'normal'; if (M.set.diff !== 'easy') M.set.diff = 'normal';
   if (M.set.vol > 0 && M.set.vol <= 1) M.set.vol = Math.round(M.set.vol * 100);
-  M.profile = Object.assign({ art: 'explorer', name: '탐험가' }, M.profile || {});
+  M.profile = Object.assign({ art: 'hero', name: '탐험가' }, M.profile || {});
   M.log = Object.assign({ solved: 0, first: 0, sec: 0, days: [] }, M.log || {});
   // ---------- 배지: 문제를 많이 풀거나 출석을 많이 하면 받아요 (단원 완료와는 따로) ----------
   const BADGE_CAT = { solve: { lab: '문제 풀이', unit: '문제', how: n => `문제 ${n}개 풀기` }, att: { lab: '출석', unit: '일', how: n => `출석 ${n}일 채우기` }, streak: { lab: '연속 출석', unit: '일', how: n => `${n}일 연속 출석` } };
@@ -13545,12 +13545,13 @@ body.touch .tutbar { top: 22%; }
     if (got.length) { claimMilestones(); saveM(); }
     return got;
   }
-  // ---------- 캐릭터: 탐험가는 기본 보유, 나머지 3종은 코인으로 구매 ----------
-  const CHARS = [{ art: 'explorer', free: true }, { art: 'dino', price: 2000 }, { art: 'hero', price: 3000 }, { art: 'wizard', price: 4000 }];
+  // ---------- 캐릭터: 히어로는 기본 보유, 탐험가 2000 · 공룡 친구 5000 · 마법사 8000 코인 ----------
+  const CHARS = [{ art: 'hero', free: true }, { art: 'explorer', price: 2000 }, { art: 'dino', price: 5000 }, { art: 'wizard', price: 8000 }];
   // 저장값 마이그레이션: 목록에 없는 캐릭터 값(예전 동물 번호 등)은 탐험가로 되돌려요
-  { const OLD = { 3: 'explorer', 1: 'dino', 5: 'hero', 4: 'wizard' }, was = M.profile.art, cur = PC_IDS.includes(was) ? was : (M.pcv === 143 && OLD[was]) || 'explorer';
-    M.chars = [...new Set(['explorer', cur, ...(Array.isArray(M.chars) ? M.chars : []).filter(v => PC_IDS.includes(v))])];
-    M.profile.art = cur; if (!M.profile.name || M.profile.name === '하나') M.profile.name = '탐험가'; M.pcv = 144;
+  { const was = M.profile.art, fresh144 = M.pcv === 144 && was === 'explorer' && Array.isArray(M.chars) && M.chars.length === 1;   // 144판 기본값(탐험가만 보유)은 새 기본 캐릭터인 히어로로
+    const cur = PC_IDS.includes(was) && !fresh144 ? was : 'hero';
+    M.chars = [...new Set(['hero', cur, ...(Array.isArray(M.chars) && !fresh144 ? M.chars : []).filter(v => PC_IDS.includes(v))])];
+    M.profile.art = cur; if (!M.profile.name || M.profile.name === '부기') M.profile.name = '탐험가'; M.pcv = 145;
     try { if (!PC_IDS.includes(localStorage.getItem('selectedCharacter'))) localStorage.setItem('selectedCharacter', cur); } catch (_) {} }
   const ownsChar = art => { const c = CHARS.find(x => x.art === art); return !!c && (c.free || M.chars.includes(art) || (c.hidden && c.need())); };
   // ---------- 옷장: 배지·마일스톤으로 해금하는 의상 (코인으로는 살 수 없어요) ----------
@@ -14439,7 +14440,7 @@ body.touch .tutbar { top: 22%; }
   const COIN_SVG = '<svg class="coin-ic" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#e89b00"/><circle cx="16" cy="15" r="13" fill="#ffc53d"/><circle cx="16" cy="15" r="9.500" fill="#ffd96b"/><circle cx="12.500" cy="13" r="1.600" fill="#8a5a00"/><circle cx="19.500" cy="13" r="1.600" fill="#8a5a00"/><path d="M11.500 17 q4.500 4.500 9 0" stroke="#8a5a00" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M7.500 8.500 q2.500 -3 6 -3.500" stroke="#fff" stroke-width="1.800" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
   const CHAR_NAMES = { explorer: '탐험가', dino: '공룡 친구', hero: '히어로', wizard: '마법사' };
   const CHAR_BG = { explorer: '#fdf0dc', dino: '#d6ecff', hero: '#ffe1dc', wizard: '#ead9ff' };
-  const PROFILE = { get art() { return ownsChar(M.profile.art) ? M.profile.art : 'explorer'; }, get name() { return CHAR_NAMES[this.art]; }, get level() { return levelInfo(M.log.solved).L; } };
+  const PROFILE = { get art() { return ownsChar(M.profile.art) ? M.profile.art : 'hero'; }, get name() { return CHAR_NAMES[this.art]; }, get level() { return levelInfo(M.log.solved).L; } };
   // 집(단원)을 정복했을 때 뜨는 축하 팝업
   function homeCheer(gs, i, n) {
     const host = $('homeModal'), G = hostOf(i), tot = unitTot(gs);
@@ -15602,7 +15603,7 @@ body.touch .tutbar { top: 22%; }
           <span class="lv-bar"><i style="width:${Math.round(lv.into / lv.need * 100)}%"></i></span><small>다음 레벨까지 ${lv.need - lv.into}문제${nx ? ` · Lv.${nx[0]} ‘${nx[1]}’` : ''}</small></div></div>
       <div class="me-chips"><span>📖 <b>${L.solved}</b>문제</span><span>🎯 정답률 <b>${acc}%</b></span><span>⏱️ <b>${mins}</b>분</span><span>📅 출석 <b>${L.days.length}</b>일</span><span>🔥 연속 <b>${st.cur}</b>일</span><span>⭐ 최장 <b>${st.best}</b>일</span><span>🪙 코인 <b>${M.coins}</b></span></div>
       <h3 class="set-sec">탐험 현황 <small class="me-note">집 번호 = 단원 · 노란 집 = 정복(조각 5개)</small></h3>${grades}
-      <h3 class="set-sec">내 캐릭터 고르기 <small class="me-note">탐험가는 기본 · 다른 캐릭터는 코인으로 열어요</small></h3><div class="me-chars">${chars}</div><p class="note" id="meMsg" role="status"></p>`;
+      <h3 class="set-sec">내 캐릭터 고르기 <small class="me-note">히어로는 기본 · 다른 캐릭터는 코인으로 열어요</small></h3><div class="me-chars">${chars}</div><p class="note" id="meMsg" role="status"></p>`;
     $('meModal').hidden = false; $('meClose').focus({ preventScroll: true });
   }
   $('homeProfile').addEventListener('click', openMe);
