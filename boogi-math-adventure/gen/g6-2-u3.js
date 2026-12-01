@@ -58,7 +58,7 @@ const GEN_6_2_3 = (C => {
   const norm = cs => { const mr = Math.min(...cs.map(c => c[0])), mc = Math.min(...cs.map(c => c[1])); return cs.map(([r, c]) => [r - mr, c - mc]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
   const pk = cs => cs.map(c => c.join('.')).join(' ');
   const oris = cs => { const out = {}; let cur = cs; for (let f = 0; f < 2; f++) { for (let i = 0; i < 4; i++) { cur = norm(cur.map(([r, c]) => [c, -r])); out[pk(cur)] = cur; } cur = norm(cur.map(([r, c]) => [r, -c])); } return Object.values(out); };
-  const canon = cs => oris(cs).map(pk).sort()[0];
+  const CMEMO = {}, canon = cs => { const k = pk(norm(cs)); return CMEMO[k] || (CMEMO[k] = oris(cs).map(pk).sort()[0]); };
   const polyC = (cs, b = B, cs2, b2) => { const all = cs.concat(cs2 || []), H = Math.max(...all.map(c => c[0])) + 1, W = Math.max(...all.map(c => c[1])) + 1, g = range(1, H).map(() => Array(W).fill(E));
     cs.forEach(([r, c]) => { g[r][c] = b; }); (cs2 || []).forEach(([r, c]) => { g[r][c] = b2; }); return g; };
   const TRI = { I: [[0, 0], [0, 1], [0, 2]], L: [[0, 0], [1, 0], [1, 1]] };
@@ -79,10 +79,11 @@ const GEN_6_2_3 = (C => {
       l => `${l}에서는 쌓기나무 1개를 어디에서 빼도 처음 모양이 되지 않아요. 나머지는 처음 모양에 쌓기나무 1개를 붙여서 만들 수 있어요.`); });
   // 두 모양 붙이기 (29, 30번)
   const PIECE = [TET.L, TET.T, TET.S, TET.O];
-  const place = (A, Bp) => tryQ(() => { const a = rnd(A), dr = R(-3, 3), dc = R(-3, 3), b = rnd(Bp).map(([r, c]) => [r + dr, c + dc]), ka = new Set(a.map(c => c.join()));
+  const place = (A, Bp, tight) => tryQ(() => { const a = rnd(A), dr = R(-3, 3), dc = R(-3, 3), b = rnd(Bp).map(([r, c]) => [r + dr, c + dc]), ka = new Set(a.map(c => c.join()));
     if (b.some(c => ka.has(c.join()))) return null; const u = a.concat(b); if (!conn(u)) return null;
     const mr = Math.min(...u.map(c => c[0])), mc = Math.min(...u.map(c => c[1])), sh = cs => cs.map(([r, c]) => [r - mr, c - mc]), a2 = sh(a), b2 = sh(b);
-    if (a2.concat(b2).some(([r, c]) => r > 3 || c > 3)) return null;
+    const mxr = Math.max(...a2.concat(b2).map(c => c[0])), mxc = Math.max(...a2.concat(b2).map(c => c[1]));
+    if (mxr > 3 || mxc > 3 || (tight && (mxr + 1) * (mxc + 1) > 12)) return null;
     return { a: a2, b: b2 }; });
   const parts = u => { const out = []; for (let m = 0; m < 256; m++) { if (!(m & 1)) continue; const s = u.filter((_, i) => m >> i & 1), t = u.filter((_, i) => !(m >> i & 1)); if (s.length === 4 && conn(s) && conn(t)) out.push([s, t]); } return out; };
   const pairKey = (x, y) => [canon(x), canon(y)].sort().join('|');
@@ -106,7 +107,7 @@ const GEN_6_2_3 = (C => {
     const top = [[E, E, E], [E, E, E]]; cs.forEach(([r, c], i) => { top[r][c] = SYM[i]; });
     const fmt = t => `${t.join(', ')}, ${t.reduce((x, y) => x + y, 0)}`, sw = [];
     for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) if (v[i] !== v[j]) { const t = v.slice(); t[i] = v[j]; t[j] = v[i]; sw.push(fmt(t)); }
-    const views = emo ? `${beside([viewC(f), viewC(s)], ['앞', '옆'])}\n(왼쪽 그림이 앞에서 본 모양, 오른쪽 그림이 옆에서 본 모양이에요.)` : `앞에서 본 모양: ${hts(f)}\n옆에서 본 모양: ${hts(s)}`;
+    const views = emo ? `앞에서 본 모양\n${txt(viewC(f))}\n옆에서 본 모양\n${txt(viewC(s))}` : `앞에서 본 모양: ${hts(f)}\n옆에서 본 모양: ${hts(s)}`;
     return mk(`쌓기나무로 쌓은 모양을 위, 앞, 옆에서 본 모양이에요.\n위에서 본 모양 (아래쪽이 앞, 오른쪽이 옆이에요.)\n${txt(top)}\n${views}\n㉠, ㉡, ㉢, ㉣ 자리에 쌓인 쌓기나무의 수와 똑같은 모양으로 쌓는 데 필요한 쌓기나무의 수를 차례로 쓴 것은 어느 것일까요?`,
       fmt(v), shuffle(sw.concat(tweaks(v).map(fmt))).concat([`${v.join(', ')}, ${sum(h) + 1}`]),
       `앞에서 본 모양은 세로줄마다, 옆에서 본 모양은 가로줄마다 가장 높은 층을 나타내요. 두 모양에 모두 맞게 쌓으면 ${SYM.map((x, i) => `${x} ${v[i]}개`).join(', ')}예요. 필요한 쌓기나무는 ${v.join(' + ')} = ${sum(h)}(개)예요.`); });
@@ -139,7 +140,7 @@ const GEN_6_2_3 = (C => {
     5: () => layer2(G(2, 3, 2, { lo: 4 })),
     6: () => layer2(G(3, 3, 2, { lo: 5, hi: 8 })),
     7: () => tryQ(() => { const { m, S, pic } = hidden(), big = Math.random() < 0.5; if (m < 2) return null; const ans = big ? S + m : S + 1;
-      return mk(`${HID}\n${pic}\n❓ 자리에도 쌓기나무가 있는데 수가 지워졌어요. 이 모양을 앞에서 본 모양은 ${hts(front1(pic, m))}이에요.\n쌓기나무가 가장 ${big ? '많을' : '적을'} 때 쌓기나무는 모두 몇 개일까요?`.replace('@', ''), `${ans}개`,
+      return mk(`${HID}\n${pic}\n❓ 자리에도 쌓기나무가 있는데 수가 지워졌어요. 이 모양을 앞에서 본 모양은 ${hts(front1(pic, m))}이에요.\n쌓기나무가 가장 ${big ? '많을' : '적을'} 때 쌓기나무는 모두 몇 개일까요?`, `${ans}개`,
         gae([big ? S + 1 : S + m].concat(shuffle([S, S + m + 1, ans - 1, ans + 1, S + 2, S + m - 1]))),
         `❓와 같은 세로줄은 앞에서 보면 ${m}층이므로 ❓ 자리에는 1개부터 ${m}개까지 쌓을 수 있어요. 수가 쓰인 자리의 쌓기나무는 ${S}개이므로 가장 ${big ? `많을 때는 ${S} + ${m}` : `적을 때는 ${S} + 1`} = ${ans}(개)예요.`); }),
     8: () => tryQ(() => { const { m, pic } = hidden(), amb = m >= 2 && (m === 3 || Math.random() < 0.55), v = amb ? m : pick(range(m + 1, 3)), list = n => gae(range(1, n)).join(', ');
@@ -190,8 +191,10 @@ const GEN_6_2_3 = (C => {
     26: sameQ(Object.values(TET), 4),
     27: addQ(Object.values(TRI), Object.values(TET), 3),
     28: addQ([TET.L, TET.T, TET.S], PENT, 4),
-    29: () => tryQ(() => { const [A, Bp] = sample(PIECE, 2), { a, b } = place(A, Bp), key = pairKey(A, Bp), bad = shuffle(parts(a.concat(b)).filter(([s, t]) => pairKey(s, t) !== key));
-      const col = ([s, t]) => { const sw = canon(t) === canon(A) || (canon(s) !== canon(A) && Math.random() < 0.5); return sw ? polyC(t, '🟥', s, B) : polyC(s, '🟥', t, B); };
+    29: () => tryQ(() => { const [A, Bp] = sample(PIECE, 2), { a, b } = place(A, Bp, true), key = pairKey(A, Bp), u = a.concat(b), half = [];
+      for (let m = 0; m < 256; m++) { const s = u.filter((_, i) => m >> i & 1), t = u.filter((_, i) => !(m >> i & 1)); if (s.length === 4 && conn(s) && !(conn(t) && (pairKey(s, t) === key || !(m & 1)))) half.push([s, t, conn(t) ? 0 : 1]); }
+      const bad = shuffle(half).sort((x, y) => x[2] - y[2]);   // 두 부분이 모두 이어진 것을 먼저 써요
+      const col = ([s, t]) => { const sw = canon(s) === canon(Bp) || (canon(s) !== canon(A) && Math.random() < 0.5); return sw ? polyC(t, '🟥', s, B) : polyC(s, '🟥', t, B); };
       return ask(`${TWO(A, Bp)}\n이 두 모양을 붙여서 새로운 모양을 만들고, 어떻게 만들었는지 두 가지 색으로 나누어 칠했어요. (모양을 돌리거나 뒤집어도 돼요.)`, '두 모양으로 바르게 나누어 칠한 것은 어느 것일까요?', polyC(a, '🟥', b, B), bad.map(col),
         l => `${J(l, '은', '는')} 🟥 4개와 🟦 4개가 각각 주어진 두 모양을 돌리거나 뒤집은 모양이에요. 나머지는 색칠한 부분의 모양이 주어진 모양과 달라요.`); }),
     30: () => tryQ(() => { const [A, Bp] = sample(PIECE, 2), { a, b } = place(A, Bp), key = pairKey(A, Bp), seen = new Set(), bad = [];
