@@ -30,9 +30,9 @@ const GEN_6_1_4 = (C => {
   const coprime = (lo, hi) => { let a, b; do { [a, b] = sample(range(lo, hi), 2).sort((x, y) => x - y); } while (gcd(a, b) !== 1 || b === 2 * a); return [a, b]; };
   // 13·14 전체에 대한 색칠한 부분의 비율을 기약분수로
   const partQ = (q, k, n) => { const g = gcd(k, n), p = k / g, d = n / g;
-    return mkv(q, fr(p, d), shuffle([k < n - k ? red(k, n - k) : fr(p, d + 2), fr(k, n - 1), fr(p, d + 1), d - 1 > p ? fr(p, d - 1) : fr(p + 1, d + 2), fr(p + 1, d + 1)]),
+    return mkv(q, fr(p, d), shuffle([k < n - k ? red(k, n - k) : red(p, d + 2), fr(k, n - 1), red(p, d + 1), d - 1 > p ? red(p, d - 1) : red(p + 1, d + 2), red(p + 1, d + 1), red(p, d + 3)]),
       `전체는 ${n}칸, 색칠한 부분은 ${k}칸이에요. 비율은 [${k}/${n}]이고, 기약분수로 나타내면 ${fr(p, d)}${fy(p)}.`); };
-  const SHOP = [['티셔츠', '옷 가게'], ['모자', '옷 가게'], ['필통', '문구점'], ['인형', '장난감 가게'], ['가방', '가방 가게'], ['운동화', '신발 가게'], ['케이크', '빵집'], ['동화책', '서점']];
+  const SHOP = [['티셔츠', '옷 가게'], ['모자', '옷 가게'], ['필통', '문구점'], ['인형', '장난감 가게'], ['물통', '생활용품 가게'], ['우산', '생활용품 가게'], ['케이크', '빵집'], ['동화책', '서점']];
 
   const T = {
     1: () => { const [A, B] = sample(ANIMALS, 2), b = R(2, 4), k = R(2, b === 2 ? 5 : b === 3 ? 4 : 3), a = b * k, f = (x, y) => `${x}, ${y}`;
@@ -63,7 +63,7 @@ const GEN_6_1_4 = (C => {
       const [X, x, Yn, y] = rev ? [L2, b, L1, a] : [L1, a, L2, b], i = R(0, 3), ans = F[[0, 1, 3, 4][i]](x, y);
       return mk(`${J(L1, '이', '가')} ${a} cm이고 ${J(L2, '이', '가')} ${b} cm인 ${sh}이 있어요. ${J(X, '과', '와')} ${Yn}의 비를 바르게 나타낸 것은 어느 것일까요?`, ans,
         shuffle([F[0](y, x), F[1](y, x), F[3](y, x), F[4](y, x), fr(y, x)]),
-        `(${J(X, '과', '와')} ${Yn}의 비) = (${X}) : (${Yn}) = ${x} : ${Y(y)}.${i ? ` ${x} : ${J(y, '은', '는')} 「${ans}」라고도 해요.` : ''}`); },
+        `(${J(X, '과', '와')} ${Yn}의 비) = (${X}) : (${Yn}) = ${x} : ${Y(y)}.${i ? ` ${x} : ${J(y, '은', '는')} 「${ans}」${C.hasBat(ans) ? '이라고도' : '라고도'} 해요.` : ''}`); },
     7: () => { const w = ni(pick(STU)), g = pick(['모둠', '동아리', '독서 모임']), t = R(7, 15), b = pick(range(2, t - 2).filter(v => v * 2 !== t)), girl = coin(), x = girl ? t - b : b, o = t - x, who = girl ? '여학생' : '남학생', f = (p, q) => `${p} : ${q}`;
       return mk(`${w}네 ${g}에는 모두 ${t}명이 있어요. 그중에서 남학생이 ${b}명이에요. ${w}네 ${g} 전체에 대한 ${who} 수의 비는 어느 것일까요?`, f(x, t), [f(t, x), ...shuffle([f(x, o), f(o, t), f(o, x), f(t, o)])],
         `${girl ? `여학생은 ${t} − ${b} = ${x}(명)이에요. ` : ''}기준이 되는 양이 ${t}명이고, 비교하는 양이 ${x}명이므로 전체에 대한 ${who} 수의 비는 ${x} : ${Y(t)}.`); },
@@ -126,7 +126,7 @@ const GEN_6_1_4 = (C => {
     23: () => { const p = R(20, 89), c = R(1, 9), big = Math.random() < 0.7, x = pick(range(p * 10 - 90, p * 10 + 90).filter(v => v % 10 && v !== p * 10 + c && v > 100 && v < 1000));
       const it = shuffle([{ s: `0.${x}`, v: x }, { s: `${p}%`, v: p * 10 }, { s: `${p}.${c}%`, v: p * 10 + c }]), order = [0, 1, 2].sort((i, j) => big ? it[j].v - it[i].v : it[i].v - it[j].v);
       return orderQ(`다음 비율을 ${big ? '큰' : '작은'} 것부터 차례로 쓴 것은 어느 것일까요?\n「${it.map(t => t.s).join(',   ')}」`, order, i => it[i].s,
-        `모두 소수로 나타내면 ${p}% → ${D(p, 2)}, ${p}.${c}% → ${D(p * 10 + c, 3)}이에요. 그래서 ${order.map(i => it[i].s).join(big ? ' > ' : ' < ')}${endY(it[order[2]].s)}.`); },
+        `모두 소수로 나타내면 ${p}% → ${D(p, 2)}, ${p}.${c}% → ${Y(D(p * 10 + c, 3))}. 그래서 ${order.map(i => it[i].s).join(big ? ' > ' : ' < ')}${endY(it[order[2]].s)}.`); },
     24: () => { const less = coin(), lo = sample(range(51, 99), 3), hi = sample(range(101, 150), 3), fm = v => coin() ? `${v}%` : D(v, 2);
       const ans = fm(less ? lo[0] : hi[0]), ws = (less ? hi : lo).map(fm);
       const pc = [ans, ...ws].filter(s => s.endsWith('%')).map(s => `${s} → ${D(+s.slice(0, -1), 2)}`);
@@ -151,7 +151,7 @@ const GEN_6_1_4 = (C => {
       return mk(`${S.who} ${n1}${S.t} ${h1}${S.hit}. 이 선수가 같은 ${S.rate}로 ${n2}${S.again}`, A, W,
         `(${S.rate}) = (${S.ok}) ÷ (${S.all}) = [${h1}/${n1}] = ${fr(p, q)}${fy(p)}. ${n2}${S.end} ${n2} × ${fr(p, q)} = ${ans}(개)${base ? '를 넣게' : ' 치게'} 돼요.`); },
     29: () => { const w = ni(pick(STU)), bank = pick(['대한', '한빛', '우리 동네', '새싹', '미래']), P = pick([10000, 15000, 20000, 25000, 30000, 40000]), r10 = pick([15, 18, 20, 24, 25, 30, 32, 35, 40]), I = P * r10 / 1000;
-      const [it, lo] = pick([['케이크', 12], ['책', 8], ['인형', 9], ['필통', 5], ['운동화', 20], ['모자', 7]]), X = R(Math.min(lo, P / 1000 - 4), P / 1000 - 2) * 1000, ans = P + I - X;
+      const Xk = R(5, P / 1000 - 2), X = Xk * 1000, ans = P + I - X, it = pick([['필통', 5, 9], ['책', 8, 15], ['모자', 7, 15], ['인형', 9, 20], ['케이크', 12, 30], ['운동화', 20, 38]].filter(v => Xk >= v[1] && Xk <= v[2]))[0];
       const [A, W] = won(ans, [P - X, ...shuffle([ans + 50, ans - 50, ans + 100, ans - 100, ans + I])]);
       return mk(`${w}는 연 이자율이 ${D(r10, 1)}%인 ${bank} 은행에 ${P}원을 예금했어요. 1년 후에 ${w}가 예금한 돈을 이자와 함께 모두 찾아서 ${X}원짜리 ${J(it, '을', '를')} 산다면 얼마가 남을까요?`, A, W,
         `이자율이 ${D(r10, 1)}% → ${D(r10, 3)}이므로 1년 후에 찾는 돈은 ${P} + ${P} × ${D(r10, 3)} = ${P} + ${I} = ${P + I}(원)이에요. 남는 돈은 ${P + I} − ${X} = ${ans}(원)이에요.`); },
