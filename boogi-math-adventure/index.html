@@ -13639,16 +13639,16 @@ body.touch .tutbar { top: 22%; }
   const KEY = 'mathland-v2';
   const NSTG = GUARD.length;
   function defaultsM() {
-    return { prog: {}, coins: 150, items: { hint: 2, freeze: 1, heart: 0, shield: 0, calc: 1 }, badges: [], wear: { head: null, back: null }, wearOwn: [], ms: [], rep: null, set: { qn: 5, sound: true, diff: 'easy', speed: 'normal', vol: 80, learn: 'std', dv: 2 }, profile: { art: 3 }, chars: [3], badgeQ: [], log: { solved: 0, first: 0, sec: 0, days: [] }, sel: { gs: '3-1', u: 5 }, last: null, justBadge: '',
+    return { prog: {}, coins: 150, items: { hint: 2, freeze: 1, heart: 0, shield: 0, calc: 1 }, badges: [], wear: { head: null, back: null }, wearOwn: [], ms: [], rep: null, set: { qn: 5, sound: true, diff: 'normal', speed: 'normal', vol: 80, learn: 'std', dv: 3 }, profile: { art: 3 }, chars: [3], badgeQ: [], log: { solved: 0, first: 0, sec: 0, days: [] }, sel: { gs: '3-1', u: 5 }, last: null, justBadge: '',
       news: { good: false, text: '시계탑 3층 [분수와 소수]의 방에 도착했어요! 1단계부터 시계 퍼즐 조각을 모아 볼까요?' }, seenStory: false, popPiece: null, justCompass: false, quizBest: 0 };
   }
   let M;
   try { const raw = localStorage.getItem(KEY); M = raw ? Object.assign(defaultsM(), JSON.parse(raw)) : defaultsM(); } catch (_) { M = defaultsM(); }
   if (M.items && M.items.calc == null) M.items.calc = 1;
   // 설정과 모험 기록
-  M.set = Object.assign({ qn: 5, sound: true, diff: 'easy', speed: 'normal', vol: 80, learn: 'std' }, M.set || {});
-  if (M.set.dv !== 2) { M.set.diff = 'easy'; M.set.dv = 2; }   // 게임 난이도 기본값을 쉬움으로 바꿨어요 (한 번만 적용)
-  M.set.learn = 'std'; if (M.set.speed !== 'fast') M.set.speed = 'normal'; if (M.set.diff !== 'hard') M.set.diff = 'easy';
+  M.set = Object.assign({ qn: 5, sound: true, diff: 'normal', speed: 'normal', vol: 80, learn: 'std' }, M.set || {});
+  if (M.set.dv !== 3) { M.set.diff = 'normal'; M.set.dv = 3; }   // 게임 난이도 기본값은 보통이에요 (한 번만 적용)
+  M.set.learn = 'std'; if (M.set.speed !== 'fast') M.set.speed = 'normal'; if (M.set.diff !== 'easy') M.set.diff = 'normal';
   if (M.set.vol > 0 && M.set.vol <= 1) M.set.vol = Math.round(M.set.vol * 100);
   M.profile = Object.assign({ art: 3 }, M.profile || {});
   M.log = Object.assign({ solved: 0, first: 0, sec: 0, days: [] }, M.log || {});
@@ -13755,9 +13755,9 @@ body.touch .tutbar { top: 22%; }
   function levelInfo(n) { let L = 1, acc = 0, need = 10; while (n >= acc + need) { acc += need; L++; need = 10 + 5 * (L - 1); } const t = TITLES.filter(([l]) => l <= L).pop()[1]; return { L, into: n - acc, need, title: t }; }
   // 난이도·게임 속도
   const DIFF = { easy: { label: '쉬움', hearts: 5, foe: 0.7, erase: true, desc: '틀린 보기 1개를 미리 지워 줘요 · 하트 5개 · 헷갈이가 느리게 움직여요' },
-    hard: { label: '어려움', hearts: 2, foe: 1.4, erase: false, desc: '하트 2개 · 헷갈이가 빠르게 움직여요 · 힌트 없이 도전해 보세요' } };
+    normal: { label: '보통', hearts: 3, foe: 1, erase: false, desc: '하트 3개 · 기본 속도의 헷갈이' } };
   const GSPEED = { normal: { label: '보통', k: 1 }, fast: { label: '빠르게', k: 1.2 } };
-  const diffCfg = () => DIFF[M.set.diff] || DIFF.easy;
+  const diffCfg = () => DIFF[M.set.diff] || DIFF.normal;
   // 학습 난이도: 스쿨플랫 문제와 연동하면 이 수준의 문항을 받아와요. 시제품에서는 단원 안 문제 고르는 순서에 반영해요
   const LEARN = { basic: { label: '기초', desc: '개념·용어·기본 계산 문제를 먼저 풀어요. 스쿨플랫 연동 시 기초 수준 문항이 나와요.' },
     std: { label: '기본', desc: '교과서 수준의 문제를 골고루 풀어요. 스쿨플랫 연동 시 기본 수준 문항이 나와요.' },
@@ -14720,8 +14720,8 @@ body.touch .tutbar { top: 22%; }
   }
   function isleTheme(s, gs) {
     const g = +gs[0], th = GRADE_THEMES[g] || GRADE_THEMES[3], host = $('homeModal'), nx = isleNext(gs), u = nx < 0 ? 0 : nx, [hx, hy] = ISLE.H[u] || ISLE.H[0];
-    const nm = `▶ ${u + 1}. ${unitName(gs, u)}`, w = 30 + nm.length * 14.500, tx = Math.min(Math.max(hx, w / 2 + 8), 992 - w / 2);
-    s = s.replace('<path class="is-night"', `<g pointer-events="none" class="start-tag"${nx < 0 ? ' display="none"' : ''}><rect x="${tx - w / 2}" y="${hy + 38}" width="${w}" height="30" rx="15" fill="#ffd34d" stroke="#2b3a55" stroke-width="2.5"/><text x="${tx}" y="${hy + 59}" text-anchor="middle" font-family="Jua" font-size="16" fill="#2b3a55">${esc(nm)}</text></g><path class="is-night"`);
+    const nm = `▶ ${u + 1}. ${unitName(gs, u)}`, w = 30 + nm.length * 14.500, tx = Math.min(Math.max(hx + (u === 0 ? 44 : 0), w / 2 + 8), 992 - w / 2);
+    s = s.replace('<path class="is-night"', `<g pointer-events="none" class="start-tag"${nx < 0 ? ' display="none"' : ''}><rect x="${tx - w / 2}" y="${hy + 33}" width="${w}" height="30" rx="15" fill="#ffd34d" stroke="#2b3a55" stroke-width="2.5"/><text x="${tx}" y="${hy + 54}" text-anchor="middle" font-family="Jua" font-size="16" fill="#2b3a55">${esc(nm)}</text></g><path class="is-night"`);
     host.dataset.gt = g; let sky = host.querySelector(':scope > .daysky'); if (sky && !sky.querySelector('.gp')) sky.insertAdjacentHTML('beforeend', Array.from({ length: 8 }, (_, k) => `<i class="gp" style="left:${(k * 13 + 6) % 100}%;animation-delay:${-k * 1.7}s"></i>`).join(''));
     setTimeout(skyTick, 0);
     if (!th.sea) return s;
@@ -14774,7 +14774,7 @@ body.touch .tutbar { top: 22%; }
     new MutationObserver(() => { const c = $('cheer'), g = +M.sel.gs[0]; if (!c || c.querySelector('.cheer-next') || g >= 6) return; if (unitsOf(M.sel.gs).every((_, i) => piecesOf(ukey(M.sel.gs, i)) >= NSTG)) c.querySelector('.cheer-ok').insertAdjacentHTML('afterend', '<button type="button" class="btn cheer-next">🚀 다음 학년 섬으로 올라가기</button>'); }).observe(host, { childList: true });
   } catch (e) { console.error(e); } }, 0);
   // ---------- 새 섬 지도: 모닥불 → 텐트 → 집 → 좋은 집 → 더 좋은 집 → 시계탑으로 이어지는 지그재그 길, 섬 안 상점, 밤 불빛 ----------
-  const ISLE = { path: 'M60 330 C40 200 150 95 330 85 C480 60 640 70 780 95 C900 110 975 220 962 340 C955 470 860 560 700 568 C540 590 380 580 240 560 C120 545 70 440 60 330 Z', H: [[215, 455], [300, 240], [470, 470], [600, 255], [770, 515]], T: [888, 318], sc: [.92, .94, .9, .82, .72], S: [150, 238], side: [1, 1, 1, 1, 1], H6: [[168, 455], [296, 240], [372, 492], [528, 248], [612, 494], [806, 520]], sc6: [.92, .94, .9, .82, .72, .92], B6: [0, 1, 2, 3, 5, 4], side6: [1, 1, 1, 1, -1, 1], BR: [705, 346] };
+  const ISLE = { path: 'M60 330 C40 200 150 95 330 85 C480 60 640 70 780 95 C900 110 975 220 962 340 C955 470 860 560 700 568 C540 590 380 580 240 560 C120 545 70 440 60 330 Z', H: [[168, 455], [296, 240], [372, 492], [528, 240], [612, 494]], T: [888, 318], sc: [.92, .94, .9, .82, .72], S: [70, 532], side: [1, 1, 1, 1, 1], H6: [[168, 455], [296, 240], [372, 492], [528, 240], [612, 494], [806, 520]], sc6: [.92, .94, .9, .82, .72, .92], B6: [0, 1, 2, 3, 5, 4], side6: [1, 1, 1, 1, -1, 1], BR: [705, 346] };
   function isleSVG(gs) {
     const OL = '#2b3a55', names = unitsOf(gs), pcs = names.map((_, u) => piecesOf(ukey(gs, u))), lit = pcs.map(v => v >= NSTG), nR = lit.filter(Boolean).length, tot = unitTot(gs), n = n5of(nR, tot);
     const won0 = M.won || {}, fresh = lit.map((v, u) => v && !won0[ukey(gs, u)]);
@@ -14859,36 +14859,46 @@ body.touch .tutbar { top: 22%; }
     ];
     const lock = p => `<g><circle r="13" fill="#fff" stroke="${OL}" stroke-width="2.2"/><path d="M-4.5 -2 v-4 a4.5 4.5 0 0 1 9 0 v4" stroke="#7c8794" stroke-width="2.6" fill="none"/><rect x="-7" y="-3" width="14" height="11" rx="2.5" fill="#f2c94c" stroke="${OL}" stroke-width="1.6"/><circle cy="2" r="1.6" fill="${OL}"/><rect x="15" y="-8" width="46" height="16" rx="8" fill="${OL}" stroke="#fff" stroke-width="1.5"/><text x="38" y="4" text-anchor="middle" font-family="Jua" font-size="11" fill="#fff"><tspan fill="#ffd34d">★</tspan>${p}/${NSTG * 3}</text></g>`;
     const six = names.length > 5, { T, S } = ISLE, H = six ? ISLE.H6 : ISLE.H, side = six ? ISLE.side6 : ISLE.side, sc = six ? ISLE.sc6 : ISLE.sc, pts = [...H.map(([x, y]) => [x, y + 16]), [T[0], T[1] + 36]];
-    const rp = [[180, 384], [300, 338], [420, 292], [580, 322], ISLE.BR, [790, 356], [T[0] - 20, T[1] + 38]];
-    const spur = `M${S[0] + 16} ${S[1] + 40} C${S[0] + 20} ${S[1] + 100} 150 372 196 380 M${H[0][0]} ${H[0][1] - 6} Q${H[0][0] - 6} 410 212 374 M${H[1][0]} ${H[1][1] + 14} Q${H[1][0] + 2} 300 312 334 M436 300 C420 360 400 420 ${H[2][0] - 24} ${H[2][1] + 12} M${H[3][0]} ${H[3][1] + 12} Q${H[3][0] + 2} 300 ${six ? `${H[3][0] + 8} 314` : '606 326'} ${six ? `M590 324 Q600 370 ${H[4][0]} ${H[4][1] - 70} M786 356 Q790 400 ${H[5][0]} ${H[5][1] - 90} M452 296 C430 200 470 148 560 150 C660 152 690 230 668 330` : `M786 356 Q780 390 ${H[4][0]} ${H[4][1] - 90}`}`;
-    let road = `M${rp[0][0]} ${rp[0][1]}`; for (let i = 0; i < rp.length - 1; i++) { const p0 = rp[i - 1] || rp[i], p1 = rp[i], p2 = rp[i + 1], p3 = rp[i + 2] || p2, t = 0.24; road += ` C${(p1[0] + (p2[0] - p0[0]) * t).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) * t).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) * t).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) * t).toFixed(1)} ${p2[0]} ${p2[1]}`; }
+    // 흙길: 화로에서 갈림길로, 톱니바퀴를 한 바퀴 도는 길과 아래쪽 고리(8자), 다리를 건너 랜드마크까지
+    const RD = [`M232 424 C270 372 350 316 432 270`, `M${H[1][0] + 4} ${H[1][1] + 10} Q306 288 324 310`,
+      `M432 270 C414 204 440 132 524 122 C612 112 686 150 686 222 C686 272 630 282 600 302 C568 324 540 300 528 332 C516 370 526 400 504 432 C484 462 438 464 440 426 C444 378 448 322 432 270`,
+      `M600 302 C636 312 668 326 ${ISLE.BR[0]} ${ISLE.BR[1]} C752 354 800 350 ${T[0] - 20} ${T[1] + 38}`,
+      `M442 440 Q412 452 ${H[2][0] + 12} ${H[2][1] - 6}`, `M508 428 Q560 438 ${H[4][0] - 6} ${H[4][1] - 4}`, six ? `M772 354 Q778 392 ${H[5][0] - 10} ${H[5][1] - 92}` : ''].filter(Boolean);
+    let rstones = '';
+    try { const pe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      RD.forEach((d, ri) => { pe.setAttribute('d', d); const L = pe.getTotalLength();
+        for (let t = 16, k = 0; t < L - 12; t += 30, k++) { const a = pe.getPointAtLength(t), b2 = pe.getPointAtLength(t + 2), dx = b2.x - a.x, dy = b2.y - a.y, m = Math.hypot(dx, dy) || 1, sg = (k + ri) % 2 ? 1 : -1, r = (k * 7 + ri * 3) % 5;
+          if (r === 4) continue; rstones += stone(+(a.x - dy / m * 15 * sg).toFixed(1), +(a.y + dx / m * 15 * sg).toFixed(1), +(0.7 + r * 0.1).toFixed(2)); } }); } catch (_) {}
+    const BNAME = ['모닥불 화로', '물레방아', '풍차', '태엽 톱니바퀴', '태양광 집열탑', '메인 코어 발전소'];
     const houses = H.map(([x, y], i) => {
       const nxt = lit.indexOf(false), G = hostOf(i), on = lit[i], cur = i === nxt, met = true, [body, hw0, top0, lights] = B5[i](on), sd = side[i], k = sc[i], hw = hw0 * k, top = top0 * k;
       return `<g class="vg-house" data-house="${i}" role="button" tabindex="0" aria-label="${i + 1}단원 ${esc(names[i])}, 퍼즐 ${pcs[i]}/${NSTG}${on ? ', 완료' : ''}" style="cursor:pointer">
         ${cur ? `<ellipse class="vg-cur" cx="${x}" cy="${y + 4}" rx="${hw + 22}" ry="22" fill="#ffd34d" fill-opacity=".28" stroke="#ffd34d" stroke-width="5"/>` : ''}
         <ellipse cx="${x}" cy="${y + 3}" rx="${hw + 8}" ry="9" fill="#2f7d3c" opacity=".22"/>
         <g transform="translate(${x},${y}) scale(${k})">${body}${lights.map(l => glow(...l)).join('')}</g>
-        <g transform="translate(${x},${y + 22})"><rect x="-40" y="-11" width="80" height="22" rx="11" fill="#fff7e6" stroke="#a8743c" stroke-width="2"/><circle cx="-29" cy="0" r="8" fill="#d39a2c"/><text x="-29" y="4" text-anchor="middle" font-family="Jua" font-size="11" fill="#fff">${i + 1}</text><text x="8" y="4.500" text-anchor="middle" font-family="Jua" font-size="12" fill="#6b4a1f"><tspan fill="#e0a000">★</tspan> ${stars[i]}/${NSTG * 3}</text>${on ? `<g transform="translate(42 -9)"><circle r="7.500" fill="#30a46c" stroke="#fff" stroke-width="1.5"/><path d="M-3.500 0 l2.500 3 l4.500 -5.500" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ''}</g>
+        ${(() => { const nm = BNAME[i], w = 52 + nm.length * 12.500; return `<g transform="translate(${x},${y + 20})"><rect x="${-w / 2}" y="-11" width="${w}" height="22" rx="11" fill="#fff7e6" stroke="#c9a04a" stroke-width="2"/><circle cx="${-w / 2 + 12}" cy="0" r="8" fill="#d39a2c"/><text x="${-w / 2 + 12}" y="4" text-anchor="middle" font-family="Jua" font-size="11" fill="#fff">${i + 1}</text><text x="${-w / 2 + 25}" y="4.500" font-family="Jua" font-size="12.500" fill="#6b4a1f"><tspan fill="#e0a000">★</tspan> ${nm}</text>${on ? `<g transform="translate(${w / 2 + 2} -9)"><circle r="7.500" fill="#30a46c" stroke="#fff" stroke-width="1.5"/><path d="M-3.500 0 l2.500 3 l4.500 -5.500" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ''}<g transform="translate(0,23)"><rect x="-33" y="-9.500" width="66" height="19" rx="9.500" fill="#2b3a55" stroke="#fff" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-family="Jua" font-size="11.500" fill="#fff">${i + 1} <tspan fill="#ffd34d">★</tspan> ${stars[i]}/${NSTG * 3}</text></g></g>`; })()}
         ${on ? `<g class="vg-spark" fill="${fresh[i] ? '#ffd34d' : '#fff'}"><path d="M${x + hw - 4} ${y - top + 4} l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g>` : ''}
       </g>`;
     }).join('');
     const [sx, sy] = S, dot = notifications.hasShopNotice;
-    const shop = `<g class="vg-shop" data-shopbtn="1" role="button" tabindex="0" aria-label="마차 상점(꾸미기 상점) 열기${dot ? ', 새 소식 있음' : ''}" style="cursor:pointer"><g transform="translate(${sx},${sy + 6}) scale(.66)">
-      <defs><clipPath id="isWagon"><path d="M-52 -46 C-52 -100 52 -100 52 -46 Z"/></clipPath></defs>
-      <ellipse cx="0" cy="6" rx="64" ry="9" fill="#2f7d3c" opacity=".22"/>
-      <path d="M52 -22 h30 M82 -22 v20" stroke="#8a5a33" stroke-width="4" stroke-linecap="round" fill="none"/>
-      <g clip-path="url(#isWagon)"><rect x="-56" y="-104" width="112" height="62" fill="#fff3dc"/><rect x="-56" y="-104" width="19" height="62" fill="#3f9a72"/><rect x="-19" y="-104" width="19" height="62" fill="#c8573a"/><rect x="19" y="-104" width="19" height="62" fill="#3f9a72"/><path d="M-52 -46 C-52 -84 52 -84 52 -46 Z" fill="#000" opacity=".1"/></g>
-      <path d="M-52 -46 C-52 -100 52 -100 52 -46 Z" fill="none" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M-52 -46 q6.500 8 13 0 q6.500 8 13 0 q6.500 8 13 0 q6.500 8 13 0 q6.500 8 13 0 q6.500 8 13 0 q6.500 8 13 0 q6.500 8 13 0" fill="#fff3dc" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
-      <rect x="-44" y="-44" width="88" height="20" fill="#5a3a22" stroke="${OL}" stroke-width="2.4"/><rect class="nl" x="-42" y="-42" width="84" height="16" fill="#ffcf6b" opacity=".85"/>
-      <g stroke="${OL}" stroke-width="1.4"><rect x="-36" y="-40" width="10" height="13" rx="2" fill="#ff8fab"/><circle cx="-14" cy="-33" r="6" fill="#ffd34d"/><path d="M0 -40 h12 l-2 12 h-8 z" fill="#7cc7ff"/><rect x="20" y="-39" width="14" height="11" rx="5" fill="#b995f5"/></g>
-      <path d="M-46 -44 v22 M46 -44 v22" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/>
-      <rect x="-52" y="-26" width="104" height="22" rx="4" fill="#b5703a" stroke="${OL}" stroke-width="2.8"/><path d="M-52 -15 h104 M-26 -26 v22 M0 -26 v22 M26 -26 v22" stroke="#8a4f25" stroke-width="1.6"/>
-      <g><path d="M-58 -52 v10" stroke="${OL}" stroke-width="1.6"/><rect x="-63" y="-42" width="10" height="13" rx="3" fill="#ffd34d" stroke="${OL}" stroke-width="1.8"/><path d="M58 -52 v10" stroke="${OL}" stroke-width="1.6"/><rect x="53" y="-42" width="10" height="13" rx="3" fill="#ffd34d" stroke="${OL}" stroke-width="1.8"/></g>
-      ${[-28, 30].map(x => `<g transform="translate(${x} 0)"><circle r="17" fill="#8a5a33" stroke="${OL}" stroke-width="2.8"/><circle r="11.500" fill="#e9d2a6" stroke="${OL}" stroke-width="1.8"/><path d="M0 -11 v22 M-11 0 h22 M-8 -8 l16 16 M8 -8 l-16 16" stroke="#8a5a33" stroke-width="2.2"/><circle r="3.500" fill="#5a3a22" stroke="${OL}" stroke-width="1.4"/></g>`).join('')}
-      <g><rect x="-50" y="20" width="100" height="30" rx="9" fill="#ffd34d" stroke="${OL}" stroke-width="3"/><rect x="-46" y="24" width="92" height="22" rx="6" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/><text x="0" y="43" text-anchor="middle" font-family="Jua" font-size="21" fill="${OL}">마차 상점</text></g>
-      ${glow(0, -34, 40)}
-      ${dot ? `<g class="vg-shopdot"><circle cx="52" cy="-90" r="13" fill="#e5484d" stroke="#fff" stroke-width="2.5"/><text x="52" y="-85" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-weight="700" font-size="14" fill="#fff">N</text></g>` : ''}
+    const shop = `<g class="vg-shop" data-shopbtn="1" role="button" tabindex="0" aria-label="보물선 상점(꾸미기 상점) 열기${dot ? ', 새 소식 있음' : ''}" style="cursor:pointer"><g transform="translate(${sx},${sy + 6}) scale(.8)">
+      <defs><clipPath id="isSailA"><path d="M-46 -104 Q-18 -112 10 -104 Q17 -72 9 -42 Q-18 -34 -46 -42 Q-53 -72 -46 -104 Z"/></clipPath><clipPath id="isSailB"><path d="M18 -92 Q38 -98 58 -92 Q63 -68 57 -46 Q38 -40 18 -46 Q13 -68 18 -92 Z"/></clipPath></defs>
+      <g stroke="${BR}" stroke-width="2.200" stroke-linejoin="round"><path d="M84 -8 l44 -16 l24 12 l-44 18 Z" fill="#c9965a"/><path d="M96 -4 l44 -17 M108 2 l44 -17" stroke-width="1.3" opacity=".6"/><path d="M92 4 v18 M128 14 v18 M146 -6 v16" stroke-width="5" stroke="#8a5a33" stroke-linecap="round"/></g>
+      <path d="M-20 -24 V-124 M36 -24 V-106" stroke="${BR}" stroke-width="6.500" stroke-linecap="round"/><path d="M-20 -24 V-124 M36 -24 V-106" stroke="#8a5a33" stroke-width="3.500" stroke-linecap="round"/>
+      <path d="M-20 -122 L-76 -62 M-20 -122 L36 -104 L84 -52" stroke="${BR}" stroke-width="1.5" fill="none"/>
+      <g stroke="${BR}" stroke-width="1.2" stroke-linejoin="round">${[[-34, -107, '#ff8fab'], [-48, -92, '#ffd34d'], [-62, -77, '#7cc7ff'], [-4, -117, '#7fd68a'], [14, -111, '#ff8fab'], [52, -87, '#ffd34d'], [68, -69, '#7cc7ff']].map(([x, y, c]) => `<path d="M${x - 4} ${y - 2} h9 l-4.500 9 z" fill="${c}"/>`).join('')}</g>
+      <g clip-path="url(#isSailA)"><rect x="-56" y="-114" width="76" height="82" fill="#fff3dc"/>${[0, 1, 2, 3].map(k => `<rect x="${-50 + k * 16}" y="-114" width="8" height="82" fill="${k % 2 ? '#3f8f6c' : '#c9413a'}"/>`).join('')}</g><path d="M-46 -104 Q-18 -112 10 -104 Q17 -72 9 -42 Q-18 -34 -46 -42 Q-53 -72 -46 -104 Z" fill="none" stroke="${BR}" stroke-width="2.600" stroke-linejoin="round"/>
+      <g clip-path="url(#isSailB)"><rect x="10" y="-100" width="56" height="64" fill="#fff3dc"/>${[0, 1, 2].map(k => `<rect x="${17 + k * 15}" y="-100" width="7.500" height="64" fill="${k % 2 ? '#c9413a' : '#3f8f6c'}"/>`).join('')}</g><path d="M18 -92 Q38 -98 58 -92 Q63 -68 57 -46 Q38 -40 18 -46 Q13 -68 18 -92 Z" fill="none" stroke="${BR}" stroke-width="2.600" stroke-linejoin="round"/>
+      <path d="M-20 -124 v-12 h17 l-5 5.500 l5 5.500 h-17" fill="#e5484d" stroke="${BR}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M78 -30 L104 -44" stroke="${BR}" stroke-width="5" stroke-linecap="round"/><path d="M78 -30 L104 -44" stroke="#8a5a33" stroke-width="2.500" stroke-linecap="round"/>
+      <rect x="-68" y="-42" width="26" height="20" rx="2" fill="#a8743c" stroke="${BR}" stroke-width="2.600"/><rect x="-62" y="-37" width="6" height="7" rx="1.500" fill="#ffd86b" stroke="${BR}" stroke-width="1.2"/><rect x="-52" y="-37" width="6" height="7" rx="1.500" fill="#ffd86b" stroke="${BR}" stroke-width="1.2"/>
+      <path d="M-70 -24 C-66 2 -46 14 -24 14 H38 C58 14 72 -4 80 -30 L58 -22 H-46 Z" fill="#8a5a33" stroke="${BR}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M-64 -13 C-44 -5 44 -5 70 -17" fill="none" stroke="#c9413a" stroke-width="5.500"/><path d="M-60 -6 C-42 1 42 1 64 -9" fill="none" stroke="#f2c94c" stroke-width="2"/>
+      <g fill="#ffd86b" stroke="${BR}" stroke-width="1.6"><circle cx="-22" cy="5" r="3.600"/><circle cx="0" cy="6" r="3.600"/><circle cx="22" cy="5" r="3.600"/></g>
+      <path d="M-84 16 q9 -7 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+            <g><rect x="-62" y="24" width="124" height="30" rx="15" fill="#ffd34d" stroke="${OL}" stroke-width="3"/><text x="0" y="46" text-anchor="middle" font-family="Jua" font-size="21" fill="${OL}">보물선 상점</text></g>
+      ${glow(-58, -32, 22)}
+      ${dot ? `<g class="vg-shopdot"><circle cx="66" cy="20" r="13" fill="#e5484d" stroke="#fff" stroke-width="2.5"/><text x="66" y="25" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-weight="700" font-size="14" fill="#fff">N</text></g>` : ''}
     </g></g>`;
     const decor = [[92, 372, .85], [286, 150, .8], [520, 132, .85], [770, 180, .8], [930, 430, .7], [398, 330, .75], [585, 520, .75]].map((a, k) => tree(a[0], a[1], a[2], k % 2 ? ['#4a9a4a', '#69bd5c', '#9bdc82'] : undefined)).join('')
       + [[110, 300, .7], [452, 150, .7], [830, 520, .7], [305, 520, .7], [690, 150, .65], [545, 380, .6]].map(a => pine(...a)).join('')
@@ -14902,13 +14912,15 @@ body.touch .tutbar { top: 22%; }
         <filter id="isStick" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.6" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         <filter id="isFog" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix in="SourceGraphic" type="saturate" values=".4" result="s"/><feMorphology in="SourceAlpha" operator="dilate" radius="2.6" result="d"/><feFlood flood-color="#fff" flood-opacity=".65"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="s"/></feMerge></filter>
         <clipPath id="isClip"><path d="${ISLE.path}"/></clipPath></defs>
-      <g class="vg-sail"><path d="M70 548 V494" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/><path d="M74 500 L100 540 H74 Z" fill="#fff7e6" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M66 508 L48 540 H66 Z" fill="#ffd9e2" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M70 494 l12 4 l-12 4 z" fill="#ff8fab" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round"/><path d="M44 546 h56 l-9 15 h-38 z" fill="#f7b7a3" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M48 551 h48" stroke="#fff" stroke-width="2" opacity=".7"/></g><path d="M36 566 q8 -6 16 0 t16 0 t16 0 t16 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+      <g transform="translate(-34,-336)"><g class="vg-sail"><path d="M70 548 V494" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/><path d="M74 500 L100 540 H74 Z" fill="#fff7e6" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M66 508 L48 540 H66 Z" fill="#ffd9e2" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M70 494 l12 4 l-12 4 z" fill="#ff8fab" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round"/><path d="M44 546 h56 l-9 15 h-38 z" fill="#f7b7a3" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M48 551 h48" stroke="#fff" stroke-width="2" opacity=".7"/></g><path d="M36 566 q8 -6 16 0 t16 0 t16 0 t16 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"/></g>
       <g class="is-foam"><path class="wv wv1" d="${ISLE.path}" fill="none" stroke="#fff" stroke-width="16" stroke-linejoin="round"/><path class="wv wv2" d="${ISLE.path}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/></g>
       <path d="${ISLE.path}" fill="#F4E6C8" stroke="#F4E6C8" stroke-width="26" stroke-linejoin="round"/><path d="${ISLE.path}" fill="none" stroke="#fff" stroke-width="3" opacity=".7" transform="translate(500 325) scale(1.026) translate(-500 -325)"/>
       <path d="${ISLE.path}" fill="#D8EFC2"/>
-      <g clip-path="url(#isClip)"><ellipse cx="330" cy="300" rx="150" ry="70" fill="#cbe8b0" opacity=".7"/><ellipse cx="690" cy="420" rx="170" ry="80" fill="#cbe8b0" opacity=".7"/><ellipse cx="150" cy="250" rx="86" ry="46" fill="#F7EEDB"/>
+      <g clip-path="url(#isClip)"><ellipse cx="330" cy="300" rx="150" ry="70" fill="#cbe8b0" opacity=".7"/><ellipse cx="690" cy="420" rx="170" ry="80" fill="#cbe8b0" opacity=".7"/>
         <path d="${river}" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" opacity=".7"/><path d="${river}" fill="none" stroke="#B8E1FA" stroke-width="26" stroke-linecap="round"/><path class="vg-flow" d="${river}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 46" opacity=".8"/></g>
-      <path d="${spur}" fill="none" stroke="#D5C6A1" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="${road}" fill="none" stroke="#D5C6A1" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="${spur}" fill="none" stroke="#FAF6E8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="${road}" fill="none" stroke="#FAF6E8" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+      ${RD.map(d => `<path d="${d}" fill="none" stroke="#a98a5e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}${RD.map(d => `<path d="${d}" fill="none" stroke="#cfae84" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}${RD.map(d => `<path d="${d}" fill="none" stroke="#dcc09a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>`).join('')}${rstones}
+      <g transform="translate(250,338) rotate(-16)" stroke="${BR}" stroke-width="1.8" stroke-linejoin="round">${[0, 1, 2, 3, 4, 5].map(k => `<path d="M${k * 11 - 30} 8 v-18 l4 -5 l4 5 v18 z" fill="#c08a4e"/>`).join('')}<path d="M-33 -2 h70 M-33 4 h70" stroke-width="3" stroke="#8a5a33"/></g>
+      ${[[140, 236, .85], [96, 232, .7]].map(a => tree(...a)).join('')}${[[176, 214, .85], [118, 208, .8], [200, 250, .7]].map(a => pine(...a)).join('')}${fbush(150, 266, .9)}
       <g transform="translate(705 346) rotate(10)"><rect x="-30" y="-17" width="60" height="34" rx="5" fill="#D6B48F" stroke="${OL}" stroke-width="2.5"/><path d="M-20 -17 v34 M-10 -17 v34 M0 -17 v34 M10 -17 v34 M20 -17 v34" stroke="#a8743c" stroke-width="1.6"/><path d="M-32 -17 h64 M-32 17 h64" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/></g>
       ${[[92, 372, .85], [520, 128, .8], [792, 165, .85], [930, 440, .7], [590, 532, .75]].map(a => tree(...a)).join('')}${[[110, 300, .7], [410, 140, .7], [232, 546, .7], [360, 540, .7]].map(a => pine(...a)).join('')}
       ${[[118, 150, .9], [186, 132, .95], [214, 160, .85], [82, 276, .8], [70, 318, .7], [378, 112, .75], [404, 128, .7], [540, 548, .7]].map(a => pine(...a)).join('')}
