@@ -10,11 +10,11 @@ const GEN_2_2_6 = (C => {
   // ---------- 1~4: 반복되는 규칙 (한 가지) ----------
   const SHAPE = ['○', '◇', '☆', '△', '♡', '◎'], EMO = ['🔺', '🟩', '🔶', '🔵', '⭐', '💜'], DARK = ['♥', '◆', '★', '●', '▲', '♣'];
   const one = (pool, pats, lens) => () => { const pat = pick(pats), items = sample(pool, 4), len = pick(lens), row = seq(pat, len, items), pos = len === 8 && pat.length === 4 ? R(4, 7) : len - 1, ans = row[pos];
-    return mk(`${row.map((x, i) => i === pos ? '□' : x).join(' ')}\n규칙을 찾아 □ 안에 알맞은 모양을 고르세요. 어느 것일까요?`, ans, items.filter(x => x !== ans), `${[...pat].map(i => items[i]).join(' ')} 모양이 차례로 반복돼요. 그래서 □ 안에는 ${ans} 모양이 와요.`); };
+    return mk(`${row.map((x, i) => i === pos ? '□' : x).join(' ')}\n규칙을 찾아 □ 안에 알맞은 모양을 고르면 어느 것일까요?`, ans, items.filter(x => x !== ans), `${[...pat].map(i => items[i]).join(' ')} 모양이 차례로 반복돼요. 그래서 □ 안에는 ${ans} 모양이 와요.`); };
 
   // ---------- 5~7: 반복되는 규칙 (두 가지: 모양과 색) ----------
   const SE = { '□': ['🟥', '🟦', '🟩', '🟨', '🟪', '🟧'], '♡': ['❤️', '💙', '💚', '💛', '💜', '🧡'], '○': ['🔴', '🔵', '🟢', '🟡', '🟣', '🟠'] }, CN = ['빨간색', '파란색', '초록색', '노란색', '보라색', '주황색'];
-  const two = kind => () => { const sh = sample(Object.keys(SE), 2), spat = pick([[0, 1, 0], [0, 1, 1], [0, 0, 1]]), col = sample(range(0, 5), 2);
+  const two = kind => () => { const sh = sample(Object.keys(SE), 2), spat = pick([[0, 1, 0], [0, 1, 1], [0, 0, 1]]), col = pick([[0, 1], [0, 2], [0, 3], [0, 4], [1, 3], [1, 5], [2, 3], [2, 4], [2, 5], [3, 4], [4, 5], [1, 0], [2, 0], [3, 1], [5, 1], [4, 3]]);
     const cell = i => SE[sh[spat[i % 3]]][col[i % 2]], rows = [0, 1].map(r => range(0, 8).map(c => cell(r * 9 + c)).join('')).join('\n');
     const sname = spat.map(i => `${sh[i]} 모양`).join(', '), c0 = CN[col[0]], c1 = CN[col[1]];
     const good = [`${sname}이 반복됩니다.`, `${c0}, ${c1}이 반복됩니다.`, '↗ 방향으로 같은 색이 반복됩니다.', '↘ 방향으로 같은 색이 반복됩니다.'];
@@ -39,7 +39,7 @@ const GEN_2_2_6 = (C => {
   // ---------- 15~19: 쌓기나무 ----------
   const STACK = ['1층 🟫', '1층 🟫🟫', '1층 🟫🟫🟫', '1층 🟫, 2층 🟫', '1층 🟫🟫, 2층 🟫', '1층 🟫🟫🟫, 2층 🟫', '1층 🟫🟫, 2층 🟫🟫'], CIRC = ['①', '②', '③', '④', '⑤', '⑥', '⑦'];
   const blocks = ns => ns.map(n => '🟫'.repeat(n)).join(' | ');
-  const grow = (as, ds, show) => () => { const a = pick(as), d = pick(ds), s = range(0, show - 1).map(i => a + i * d), ans = a + show * d;
+  const grow = (as, ds, shows) => () => { const a = pick(as), d = pick(ds), show = pick(shows), s = range(0, show - 1).map(i => a + i * d), ans = a + show * d;
     return mk(`${blocks(s)} | □\n위와 같은 규칙으로 쌓기나무를 늘어놓았어요. □에 들어갈 모양의 쌓기나무는 몇 개일까요?`, `${ans}개`, shuffle([ans - 1, ans + 1, ans - 2, ans + 2, ans - d, ans + d].filter(v => v >= 1)).map(v => `${v}개`), `쌓기나무의 개수가 ${s.slice(0, 3).map(v => `${v}개`).join(', ')}……로 ${d}개씩 늘어나는 규칙이에요. 따라서 □에 들어갈 모양의 쌓기나무는 ${s[show - 1]} + ${d} = ${ans}(개)예요.`); };
 
   // ---------- 20~29: 덧셈표·곱셈표 ----------
@@ -81,7 +81,7 @@ const GEN_2_2_6 = (C => {
       return mk(`${art}\n규칙에 따라 쌓기나무를 쌓았어요. (🟫는 쌓기나무, ⬜는 빈 곳이에요.)\n규칙을 바르게 설명한 것은 어느 것일까요?`, f(h), [`쌓기나무가 왼쪽에서 오른쪽으로 ${top}개부터 1개씩 줄어드는 규칙입니다.`, ...shuffle(perms).map(f)], `왼쪽부터 쌓기나무의 수를 세어 보면 ${col.map(v => `${v}개`).join(', ')}예요. ${h.map(v => `${v}개`).join(', ')}씩 반복되는 규칙이에요.`); },
     17: () => { const h = sample([1, 2, 3, 4], 3), n = pick([4, 5, 6]), s = seq([0, 1, 2], n + 1, h), ans = s[n];
       return mk(`${blocks(s.slice(0, n))} | □\n위와 같은 규칙으로 쌓기나무를 늘어놓았어요. □에 들어갈 모양의 쌓기나무는 몇 개일까요?`, `${ans}개`, shuffle([1, 2, 3, 4, 5].filter(v => v !== ans)).map(v => `${v}개`), `쌓기나무의 개수가 ${h.map(v => `${v}개`).join(', ')}가 반복되는 규칙이에요. 따라서 □에 들어갈 모양의 쌓기나무는 ${ans}개예요.`); },
-    18: grow([1, 2], [2, 3], 3), 19: grow([1, 2, 3], [1], 4),
+    18: grow([1, 2], [2, 3], [3]), 19: grow([1, 2, 3, 4], [1], [3, 4]),
     20: () => { const d = pick([1, 2]), s = d === 2 ? R(1, 2) : R(1, 4), h = hd(s, d);
       return mk(addQ(h, LINE1), diag(2 * s, 2 * d), [diag(2 * s, d), right(2 * d), right(3 * d), down(2 * d)], `빨간색 선 위의 수들은 ${h.map(v => v * 2).join(', ')}이므로 ${2 * s}부터 ${2 * d}씩 커져요. 같은 줄에서 오른쪽이나 아래쪽으로 갈수록 ${d}씩 커져요.`); },
     21: () => { const d = pick([1, 2]), s = R(0, d === 2 ? 2 : 3), h = hd(s, d), rt = Math.random() < 0.5;
