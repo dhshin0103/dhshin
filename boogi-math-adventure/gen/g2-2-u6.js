@@ -33,7 +33,7 @@ const GEN_2_2_6 = (C => {
 
   // ---------- 11~13: 회전하는 무늬 ----------
   const turn = (arrows, fixedPos) => () => { const cw = Math.random() < 0.5, s = R(0, 3), row = range(0, 6).map(i => arrows[(((s + (cw ? i : -i)) % 4) + 4) % 4]), pos = fixedPos || R(4, 6), ans = row[pos];
-    return mk(`${row.map((x, i) => i === pos ? '□' : x).join(' ')}\n화살표가 규칙에 따라 돌아가고 있어요. □ 안에 알맞은 모양은 어느 것일까요?`, ans, arrows.filter(x => x !== ans), `화살표가 시계 ${cw ? '' : '반대 '}방향으로 한 칸씩(네 번 돌면 제자리) 돌아가는 규칙이에요. ${row[pos - 1]} 다음에는 ${ans} 모양이 와요.`); };
+    return mk(`${row.map((x, i) => i === pos ? '□' : x).join(' ')}\n화살표가 규칙에 따라 돌아가고 있어요. □ 안에 알맞은 모양은 어느 것일까요?`, ans, arrows.filter(x => x !== ans), `화살표가 시계 ${cw ? '' : '반대 '}방향으로 조금씩(반의 반 바퀴씩) 돌아가는 규칙이에요. ${row[pos - 1]} 다음에는 ${ans} 모양이 와요.`); };
   const clockE = h => String.fromCodePoint(0x1F550 + h - 1), hr = v => ((v % 12) + 12) % 12 || 12;
 
   // ---------- 15~19: 쌓기나무 ----------
@@ -49,14 +49,15 @@ const GEN_2_2_6 = (C => {
   const LINE1 = '맨 왼쪽 위 칸에서 맨 오른쪽 아래 칸까지(↘ 방향) 빨간색 선을 그었어요.', LINE2 = '맨 왼쪽 아래 칸에서 맨 오른쪽 위 칸까지(↗ 방향) 빨간색 선을 그었어요.';
   const addQ = (h, line) => `${tbl('+', h, h, add)}\n덧셈표에 ${line}\n덧셈표를 보고 바르게 설명한 것은 어느 것일까요?`;
   const mulRow = () => { const n = R(2, 8), rows = [n - 1, n, n + 1], say = k => `${k}씩 커집니다.`;
-    return mk(`${tbl('×', range(1, 7), rows, (r, c) => r * c, c => c, r => r === n ? `▶${r}` : r)}\n곱셈표에서 ▶ 표시한 줄의 수들에 색칠했어요. 색칠한 수들은 어떤 규칙이 있을까요?`, say(n), shuffle([n - 1, n + 1, n + 2, n - 2, n + 3].filter(v => v >= 1 && v <= 9)).map(say), `색칠한 수는 ${range(1, 7).map(c => n * c).join(', ')}${J('', '', '')}로 ${n}단 곱셈구구예요. ${n}씩 커지는 규칙이 있어요.`); };
+    return mk(`${tbl('×', range(1, 7), rows, (r, c) => r * c, c => c, r => r === n ? `▶${r}` : r)}\n곱셈표에서 ▶ 표시한 줄의 수들에 색칠했어요. 색칠한 수들은 어떤 규칙이 있을까요?`, say(n), shuffle([n - 1, n + 1, n + 2, n - 2, n + 3].filter(v => v >= 1 && v <= 9)).map(say), `색칠한 수 ${range(1, 6).map(c => n * c).join(', ')}, ${J(n * 7, '은', '는')} ${n}단 곱셈구구예요. ${n}씩 커지는 규칙이 있어요.`); };
   const LAB = ['㉠', '㉡', '㉢', '㉣'];
   const mulFill = (heads, notForm) => () => { const h = pick(heads), ri = sample(range(0, h.length - 1), 4).sort((a, b) => a - b), ci = sample(range(0, h.length - 1), 4), cells = ri.map((r, k) => ({ r: h[r], c: h[ci[k]], lab: LAB[k] }));
     const at = (r, c) => { const f = cells.find(x => x.r === r && x.c === c); return f ? f.lab : r * c; };
     const wrongV = x => { const v = x.r * x.c; return pick([v + x.r, v - x.r, v + x.c, v - x.c, v + 1, v - 1, v + 2].filter(w => w > 0 && w <= 81 && w !== v)); };
+    const rest = o => cells.filter(x => x !== o).map((x, i) => `${x.lab} ${i === 2 ? Y(x.r * x.c) : x.r * x.c}`).join(', ');
     const odd = R(0, 3), ch = cells.map((x, k) => `${x.lab} ${(k === odd) === !!notForm ? wrongV(x) : x.r * x.c}`), o = cells[odd], v = o.r * o.c;
     return mk(`${tbl('×', h, h, at)}\n곱셈표의 ㉠~㉣에 알맞은 수${notForm ? '가 아닌 것은' : '를 바르게 쓴 것은'} 어느 것일까요?`, ch[odd], ch.filter((_, k) => k !== odd),
-      notForm ? `${o.lab} 칸은 ${o.r} × ${o.c} = ${ea(v)} 해요. 나머지 칸은 ${cells.filter(x => x !== o).map(x => `${x.lab} ${x.r * x.c}`).join(', ')}${Y(cells.filter(x => x !== o).slice(-1)[0].r * cells.filter(x => x !== o).slice(-1)[0].c).replace(/^\d+/, '')}.` : `${o.lab} 칸은 ${o.r} × ${o.c} = ${Y(v)}. 다른 칸에 알맞은 수는 ${cells.filter(x => x !== o).map(x => `${x.lab} ${x.r * x.c}`).join(', ')}${Y(cells.filter(x => x !== o).slice(-1)[0].r * cells.filter(x => x !== o).slice(-1)[0].c).replace(/^\d+/, '')}.`); };
+      notForm ? `${o.lab} 칸은 ${o.r} × ${o.c} = ${ea(v)} 해요. 나머지 칸은 ${rest(o)}.` : `${o.lab} 칸은 ${o.r} × ${o.c} = ${Y(v)}. 다른 칸에 알맞은 수는 ${rest(o)}.`); };
 
   const T = {
     1: () => { const items = sample(SHAPE, 3), row = seq([0, 1, 2], 9, items), [p1, p2] = pick([[6, 8], [6, 7], [7, 8], [5, 7], [4, 8]]), ans = `${row[p1]}, ${row[p2]}`;
@@ -79,12 +80,12 @@ const GEN_2_2_6 = (C => {
       const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(p => p.map(i => h[i])).filter(a => a.join() !== h.join());
       return mk(`${art}\n규칙에 따라 쌓기나무를 쌓았어요. (🟫는 쌓기나무, ⬜는 빈 곳이에요.)\n규칙을 바르게 설명한 것은 어느 것일까요?`, f(h), [`쌓기나무가 왼쪽에서 오른쪽으로 ${top}개부터 1개씩 줄어드는 규칙입니다.`, ...shuffle(perms).map(f)], `왼쪽부터 쌓기나무의 수를 세어 보면 ${col.map(v => `${v}개`).join(', ')}예요. ${h.map(v => `${v}개`).join(', ')}씩 반복되는 규칙이에요.`); },
     17: () => { const h = sample([1, 2, 3, 4], 3), n = pick([4, 5, 6]), s = seq([0, 1, 2], n + 1, h), ans = s[n];
-      return mk(`${blocks(s.slice(0, n))} | □\n위와 같은 규칙으로 쌓기나무를 늘어놓았어요. □에 들어갈 모양의 쌓기나무는 몇 개일까요?`, `${ans}개`, shuffle([1, 2, 3, 4, 5].filter(v => v !== ans)).map(v => `${v}개`), `쌓기나무의 개수가 ${h.map(v => `${v}개`).join(', ')}로 반복되는 규칙이에요. 따라서 □에 들어갈 모양의 쌓기나무는 ${ans}개예요.`.replace(/(\d)개로 반복/, (m, d) => `${d}개가 반복`)); },
+      return mk(`${blocks(s.slice(0, n))} | □\n위와 같은 규칙으로 쌓기나무를 늘어놓았어요. □에 들어갈 모양의 쌓기나무는 몇 개일까요?`, `${ans}개`, shuffle([1, 2, 3, 4, 5].filter(v => v !== ans)).map(v => `${v}개`), `쌓기나무의 개수가 ${h.map(v => `${v}개`).join(', ')}가 반복되는 규칙이에요. 따라서 □에 들어갈 모양의 쌓기나무는 ${ans}개예요.`); },
     18: grow([1, 2], [2, 3], 3), 19: grow([1, 2, 3], [1], 4),
     20: () => { const d = pick([1, 2]), s = d === 2 ? R(1, 2) : R(1, 4), h = hd(s, d);
-      return mk(addQ(h, LINE1), diag(2 * s, 2 * d), [diag(2 * s, d), right(2 * d), right(3 * d), down(2 * d)], `빨간색 선 위의 수들은 ${h.map(v => v * 2).join(', ')}${J(h[4] * 2, '이므로', '이므로')} ${2 * s}부터 ${2 * d}씩 커져요. 같은 줄에서 오른쪽이나 아래쪽으로 갈수록 ${d}씩 커져요.`); },
+      return mk(addQ(h, LINE1), diag(2 * s, 2 * d), [diag(2 * s, d), right(2 * d), right(3 * d), down(2 * d)], `빨간색 선 위의 수들은 ${h.map(v => v * 2).join(', ')}이므로 ${2 * s}부터 ${2 * d}씩 커져요. 같은 줄에서 오른쪽이나 아래쪽으로 갈수록 ${d}씩 커져요.`); },
     21: () => { const d = pick([1, 2]), s = R(0, d === 2 ? 2 : 3), h = hd(s, d), rt = Math.random() < 0.5;
-      return mk(addQ(h, LINE1), (rt ? right : down)(d), [diag(2 * s, 4 * d), diag(h[0] + h[1], 4 * d), right(4 * d), down(4 * d)], `같은 줄에서 오른쪽으로 갈수록 ${d}씩, 아래쪽으로 갈수록 ${d}씩 커져요. 빨간색 선 위의 수들은 ${h.map(v => v * 2).join(', ')}${J(h[4] * 2, '이므로', '이므로')} ${2 * s}부터 ${2 * d}씩 커져요.`); },
+      return mk(addQ(h, LINE1), (rt ? right : down)(d), [diag(2 * s, 4 * d), diag(h[0] + h[1], 4 * d), right(4 * d), down(4 * d)], `같은 줄에서 오른쪽으로 갈수록 ${d}씩, 아래쪽으로 갈수록 ${d}씩 커져요. 빨간색 선 위의 수들은 ${h.map(v => v * 2).join(', ')}이므로 ${2 * s}부터 ${2 * d}씩 커져요.`); },
     22: () => { const d = pick([1, 2]), s = d === 2 ? R(1, 2) : R(1, 4), h = hd(s, d), K = h[0] + h[4];
       return mk(addQ(h, LINE2), `빨간색 선 위에 있는 수들은 모두 ${K}입니다.`, [`빨간색 선 위에 있는 수들은 ${K}부터 ${4 * d}씩 작아집니다.`, diag(K, 4 * d), right(4 * d), down(4 * d)], `빨간색 선 위의 수들은 ${h.map((v, i) => `${h[4 - i]} + ${v}`).slice(0, 2).join(', ')}……처럼 모두 ${Y(K)}. 같은 줄에서 오른쪽이나 아래쪽으로 갈수록 ${d}씩 커져요.`); },
     23: mulRow, 24: mulRow,
