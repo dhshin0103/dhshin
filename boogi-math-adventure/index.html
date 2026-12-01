@@ -14674,8 +14674,8 @@ body.touch .tutbar { top: 22%; }
   const IGEAR = (ol, cx, cy, r, n, f, on, dur = 14, rev = false) => `<g transform="translate(${cx},${cy})">${ISPIN(`${Array.from({ length: n }, (_, k) => `<rect x="${(-r * 0.17).toFixed(1)}" y="${(-r * 1.24).toFixed(1)}" width="${(r * 0.34).toFixed(1)}" height="${(r * 0.42).toFixed(1)}" rx="${(r * 0.07).toFixed(1)}" fill="${f}" stroke="${ol}" stroke-width="2" transform="rotate(${k * 360 / n})"/>`).join('')}<circle r="${r}" fill="${f}" stroke="${ol}" stroke-width="2.2"/><circle r="${(r * 0.64).toFixed(1)}" fill="none" stroke="${ol}" stroke-width="1.2" opacity=".45"/><circle r="${(r * 0.3).toFixed(1)}" fill="#f6e3b0" stroke="${ol}" stroke-width="1.8"/>`, dur, on, rev)}</g>`;
   // 학년별 최종 랜드마크: 1 황금 등대 · 2 무지개 분수대 · 3 대시계탑 · 4 천문대 망원경 · 5 하늘 비행선 · 6 별빛 우주선. 단원을 마칠 때마다 한 부분씩 살아나요(5단계)
   function isleLM(gs, n, tower, glow, nR = n, tot = 5) {
-    const g = +gs[0], th = GRADE_THEMES[g] || GRADE_THEMES[3], OL = '#2b3a55', BR = '#4a2e1c', done = n >= 5;
-    const P = (k, s) => n >= k ? s : `<g filter="url(#isDim)" opacity=".42">${s}</g>`, S = `stroke="${BR}" stroke-width="2.6" stroke-linejoin="round"`, gear = (...a) => IGEAR(BR, ...a);
+    const g = +gs[0], th = GRADE_THEMES[g] || GRADE_THEMES[3], OL = '#2b3a55', BR = '#4A3728', done = n >= 5;
+    const P = (k, s) => n >= k ? s : `<g filter="url(#isDim)" opacity=".86">${s}</g>`, S = `stroke="${BR}" stroke-width="2.6" stroke-linejoin="round"`, gear = (...a) => IGEAR(BR, ...a);
     const hwL = y => 15 + (y - 148) * 15 / 144;
     const art = {
       1: () => `${done ? `<g class="lm-beam"><path d="M438 130 L340 100 V160 Z M462 130 L560 100 V160 Z" fill="#fff2a8" opacity=".75"/></g>` : ''}
@@ -14780,7 +14780,7 @@ body.touch .tutbar { top: 22%; }
     new MutationObserver(() => { const c = $('cheer'), g = +M.sel.gs[0]; if (!c || c.querySelector('.cheer-next') || g >= 6) return; if (unitsOf(M.sel.gs).every((_, i) => piecesOf(ukey(M.sel.gs, i)) >= NSTG)) c.querySelector('.cheer-ok').insertAdjacentHTML('afterend', '<button type="button" class="btn cheer-next">🚀 다음 학년 섬으로 올라가기</button>'); }).observe(host, { childList: true });
   } catch (e) { console.error(e); } }, 0);
   // ---------- 새 섬 지도: 모닥불 → 텐트 → 집 → 좋은 집 → 더 좋은 집 → 시계탑으로 이어지는 지그재그 길, 섬 안 상점, 밤 불빛 ----------
-  const ISLE = { path: 'M60 330 C40 200 150 95 330 85 C480 60 640 70 780 95 C900 110 975 220 962 340 C955 470 860 560 700 568 C540 590 380 580 240 560 C120 545 70 440 60 330 Z', H: [[168, 455], [296, 240], [372, 492], [528, 240], [612, 494]], T: [888, 318], sc: [1.08, 1.1, 1.06, .96, .84], S: [62, 540], side: [1, 1, 1, 1, 1], H6: [[168, 455], [296, 240], [372, 492], [528, 240], [612, 494], [806, 520]], sc6: [1.08, 1.1, 1.06, .96, .84, 1.08], B6: [0, 1, 2, 3, 5, 4], side6: [1, 1, 1, 1, -1, 1], BR: [705, 346] };
+  const ISLE = { path: 'M60 330 C40 200 150 95 330 85 C480 60 640 70 780 95 C900 110 975 220 962 340 C955 470 860 560 700 568 C540 590 380 580 240 560 C120 545 70 440 60 330 Z', H: [[190, 448], [296, 244], [384, 496], [530, 248], [620, 498]], T: [888, 318], sc: [1.3, 1.32, 1.28, 1.14, 1], S: [62, 540], side: [1, 1, 1, 1, 1], H6: [[190, 448], [296, 244], [384, 496], [530, 248], [620, 498], [806, 524]], sc6: [1.3, 1.32, 1.28, 1.14, 1, 1.3], B6: [0, 1, 2, 3, 5, 4], side6: [1, 1, 1, 1, -1, 1], BR: [705, 346] };
   function isleSVG(gs) {
     const OL = '#2b3a55', names = unitsOf(gs), pcs = names.map((_, u) => piecesOf(ukey(gs, u))), lit = pcs.map(v => v >= NSTG), nR = lit.filter(Boolean).length, tot = unitTot(gs), n = n5of(nR, tot);
     const won0 = M.won || {}, fresh = lit.map((v, u) => v && !won0[ukey(gs, u)]);
@@ -14801,7 +14801,7 @@ body.touch .tutbar { top: 22%; }
     const bush = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle cx="-8" cy="0" r="8" fill="#5cb565"/><circle cx="6" cy="1" r="7" fill="#4aa457"/><circle cx="-1" cy="-5" r="8" fill="#6cc474"/></g>`;
     // 거점 6단계 〈시계탑 수리 공방 & 에너지원〉: 1 모닥불 화로 → 2 물레방아 → 3 풍차 → 4 태엽 톱니바퀴 → 5 태양광 집열탑 → 6 메인 코어 발전소
     // 땅(0,0) 기준으로 그려요. on: 단원을 마치면 바퀴·날개가 돌아가요. [그림, 반폭, 높이, 불빛]
-    const BR = '#4a2e1c', SB = `stroke="${BR}" stroke-width="2.4" stroke-linejoin="round"`, gear = (...a) => IGEAR(BR, ...a), ln = (d, c, w) => `<path d="${d}" fill="none" stroke="${BR}" stroke-width="${w + 3}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const BR = '#4A3728', SB = `stroke="${BR}" stroke-width="2.4" stroke-linejoin="round"`, gear = (...a) => IGEAR(BR, ...a), ln = (d, c, w) => `<path d="${d}" fill="none" stroke="${BR}" stroke-width="${w + 3}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const B5 = [
       on => [`<ellipse cx="0" cy="3" rx="62" ry="10" fill="#d9c9a3" opacity=".8"/>
         <g><rect x="-70" y="-22" width="34" height="18" rx="9" fill="#a8743c" ${SB}/><ellipse cx="-36" cy="-13" rx="5" ry="9" fill="#e6bd84" ${SB}/><ellipse cx="-36" cy="-13" rx="2" ry="4" fill="none" stroke="#a8743c" stroke-width="1.3"/><path d="M-62 -16 h14 M-64 -10 h10" stroke="#7a4d2b" stroke-width="1.5" stroke-linecap="round"/></g>
@@ -14886,7 +14886,7 @@ body.touch .tutbar { top: 22%; }
     if (lmFresh) setTimeout(() => { (M.lmWon || (M.lmWon = {}))[gs] = 1; saveM(); }, 2500);
     const BNAME = ['모닥불 화로', '물레방아', '풍차', '태엽 톱니바퀴', '태양광 집열탑', '메인 코어 발전소'];
     const houses = H.map(([x, y], i) => {
-      const nxt = lit.indexOf(false), G = hostOf(i), on = lit[i], cur = i === nxt, met = true, actv = on || stars[i] > 0, [body, hw0, top0, lights] = B5[i](actv), sd = side[i], hl = [[0, -18, 46], [6, -44, 48], [0, -72, 42], [0, -49, 46], [0, -142, 42], [-30, -56, 42]][i], k = sc[i], hw = hw0 * k, top = top0 * k;
+      const nxt = lit.indexOf(false), G = hostOf(i), on = lit[i], cur = i === nxt, met = true, actv = on || stars[i] > 0, [body, hw0, top0, lights] = B5[i](true), sd = side[i], hl = [[0, -18, 46], [6, -44, 48], [0, -72, 42], [0, -49, 46], [0, -142, 42], [-30, -56, 42]][i], k = sc[i], hw = hw0 * k, top = top0 * k;
       return `<g class="vg-house" data-house="${i}" role="button" tabindex="0" aria-label="${i + 1}단원 ${esc(names[i])}, 퍼즐 ${pcs[i]}/${NSTG}${on ? ', 완료' : ''}" style="cursor:pointer">
         ${cur ? `<ellipse class="vg-cur" cx="${x}" cy="${y + 4}" rx="${hw + 22}" ry="22" fill="#ffd34d" fill-opacity=".28" stroke="#ffd34d" stroke-width="5"/>` : ''}
         <ellipse cx="${x}" cy="${y + 3}" rx="${hw + 8}" ry="9" fill="#2f7d3c" opacity=".22"/>
@@ -14923,7 +14923,7 @@ body.touch .tutbar { top: 22%; }
     return `<svg viewBox="0 0 1000 600" role="img" aria-label="수학 섬 지도. ${gsLabel(gs)} 단원 건물 ${names.length}곳 중 ${nR}곳을 정복했어요">
       <defs>${defs}
         <radialGradient id="isGlow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc94d" stop-opacity=".5"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
-        <filter id="isDim"><feColorMatrix type="saturate" values=".32"/><feComponentTransfer><feFuncR type="linear" slope=".78" intercept=".2"/><feFuncG type="linear" slope=".78" intercept=".2"/><feFuncB type="linear" slope=".78" intercept=".22"/></feComponentTransfer></filter>
+        <filter id="isDim"><feColorMatrix type="saturate" values=".18"/><feComponentTransfer><feFuncR type="linear" slope=".86" intercept=".1"/><feFuncG type="linear" slope=".86" intercept=".1"/><feFuncB type="linear" slope=".86" intercept=".13"/></feComponentTransfer></filter>
         <filter id="isStick" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.6" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         <filter id="isFog" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix in="SourceGraphic" type="saturate" values=".4" result="s"/><feMorphology in="SourceAlpha" operator="dilate" radius="2.6" result="d"/><feFlood flood-color="#fff" flood-opacity=".65"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="s"/></feMerge></filter>
         <clipPath id="isClip"><path d="${ISLE.path}"/></clipPath></defs>
@@ -14944,7 +14944,7 @@ body.touch .tutbar { top: 22%; }
       ${[[342, 104, .8], [690, 104, .7]].map(a => mound(...a)).join('')}
       ${leaves(800, 262, .8)}${leaves(776, 236, .6)}
       ${[[330, 300], [356, 294], [140, 300], [128, 318], [146, 334], [226, 284], [250, 276], [674, 172], [684, 190], [690, 208], [556, 96], [574, 92], [592, 98], [312, 552], [326, 560]].map(([x, y], k) => stone(x, y, k % 2 ? .7 : .9)).join('')}
-      ${[[270, 300], [432, 250], [470, 170], [612, 150], [660, 262], [570, 400], [448, 392], [700, 430], [716, 400], [852, 400], [866, 420], [912, 380], [640, 112], [262, 196], [300, 430], [88, 400], [760, 470], [420, 108], [828, 152]].map(([x, y], k) => grass(x, y, k % 3 ? .9 : 1.1)).join('')}
+      ${[[270, 300], [470, 170], [660, 262], [448, 392], [716, 400], [866, 420], [640, 112], [300, 430], [760, 470]].map(([x, y], k) => grass(x, y, k % 3 ? .9 : 1.1)).join('')}
       ${shop}
       ${wire}
       <g transform="translate(${T[0] - 450},${T[1] - 268})"><g class="${lmFresh ? 'lm-pop' : ''}">${isleLM(gs, n, tower, glow, nR, tot)}</g></g>
