@@ -14071,7 +14071,9 @@ body.touch .tutbar { top: 22%; }
         ${got ? `<g class="${popI === i ? 'piece-got' : ''}"><circle cx="${x - 46}" cy="${y - 44}" r="17" fill="#ffd34d" stroke="#b07800" stroke-width="2.5"/><path d="M${x - 46} ${y - 56} L${x - 40} ${y - 44} L${x - 46} ${y - 32} L${x - 52} ${y - 44} Z" fill="#e5484d"/></g>` : ''}</g>`;
     }).join('');
     const pin = cur === null ? '' : (() => { const [px, py] = P[cur]; return `<g pointer-events="none" class="pinbounce"><g transform="translate(${px} ${py - 66}) scale(.78)"><path d="M0 0 c-14 -17 -17 -26 -17 -33 a17 17 0 0 1 34 0 c0 7 -3 16 -17 33z" fill="#e5484d" stroke="#fff" stroke-width="3"/><circle cx="0" cy="-33" r="6" fill="#fff"/></g></g>`; })();
-    const jAt = cur === null ? NSTG - 1 : cur, jOff = [-88, 46]; islandSVG.J = { key, road, P, at: jAt, off: jOff };
+    let jAt = NSTG - 1; for (let i = 0; i < NSTG; i++) if (!pr.cl[i]) { jAt = i; break; }
+    while (jAt > 0 && !(ready && unlocked(key, jAt))) jAt--;
+    const jOff = [-88, 46]; islandSVG.J = { key, road, P, at: jAt, off: jOff };
     const CX = 560, CY = 138, NVc = '#2b3a55';
     const heart = clockHeart(key, popI, CX, CY) + `<g><rect id="hudBtn" role="button" tabindex="0" aria-label="시계 퍼즐 ${n}/${NSTG}조각. 눌러서 수집 현황 보기" style="cursor:pointer" x="${CX - 134}" y="${CY + 108}" width="268" height="30" rx="15" fill="${n === NSTG ? '#b07800' : NVc}" stroke="#fff" stroke-width="2"/><text pointer-events="none" x="${CX}" y="${CY + 129}" text-anchor="middle" font-family="Jua" font-size="16" fill="#fff">${n === NSTG ? '시계 수리 완료! 다시 움직여요' : `시계 퍼즐 ${n} / ${NSTG}`}</text></g>`;
     return `<svg viewBox="0 0 1000 640" role="group" aria-label="시계탑 ${floorOf(M.sel.gs)}층 ${unitName(M.sel.gs, M.sel.u)}의 방 지도, 시계 퍼즐 ${n}/${NSTG}조각">
@@ -14872,12 +14874,12 @@ body.touch .tutbar { top: 22%; }
     let bg = mm.querySelector(':scope > .mth'); if (!bg) { mm.insertAdjacentHTML('afterbegin', '<div class="mth" aria-hidden="true"></div>'); bg = mm.querySelector(':scope > .mth'); }
     if (mm.dataset.th !== String(t)) { mm.dataset.th = t; bg.innerHTML = mapThemeSVG(t); }
     const h = $('mapTitle'), back = h.querySelector('#toHome'), zone = body.querySelector('.zone');
-    if (back && !h.dataset.fs) { h.dataset.fs = '1'; [...h.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); }); back.textContent = '← 섬으로'; if (zone) h.appendChild(zone); }
+    if (back && !h.dataset.deco) { h.dataset.deco = '1'; [...h.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); }); back.textContent = '← 섬으로'; if (zone) h.appendChild(zone); }
     const desc = $('mapDesc'), chip = desc.querySelector('span.chip');
     if (chip) { const ic = $('homeWallet').querySelector('.coin-ic'); desc.innerHTML = `<button type="button" class="chip chip-btn map-coin" id="mapCoin" aria-label="코인 ${M.coins}개. 꾸미기 상점 열기">${ic ? ic.outerHTML : ''}${(+M.coins).toLocaleString('en-US')}</button>`; }
     const tools = mm.querySelector('.tools'); if (tools && !tools.querySelector('.tools-tg')) tools.insertAdjacentHTML('afterbegin', '<button type="button" class="tools-tg" aria-expanded="false">🛠 테스트</button>');
   }
-  setTimeout(() => { try { new MutationObserver(() => { const h = $('mapTitle'); if (h && !h.querySelector('.zone')) delete h.dataset.fs; mapDeco(); }).observe($('homeBody'), { childList: true });
+  setTimeout(() => { try { new MutationObserver(() => { const h = $('mapTitle'); if (h && !h.querySelector('.zone')) delete h.dataset.deco; mapDeco(); }).observe($('homeBody'), { childList: true });
     $('mapModal').addEventListener('click', e => { if (e.target.closest('#mapCoin')) openModal('shop', { tab: 'character' }); const tg = e.target.closest('.tools-tg'); if (tg) { const o = tg.parentNode.classList.toggle('open'); tg.setAttribute('aria-expanded', o); } }); mapDeco(); } catch (e) { console.error(e); } }, 0);
   // 테스트용 코인 20,000개 (한 번만 채워요) + 코인 표시 천 단위 쉼표
   function testCoins() { if (M.t20k) return false; M.coins = 20000; M.t20k = 1; try { saveM(); } catch (_) {} return true; }
@@ -15728,7 +15730,7 @@ body.touch .tutbar { top: 22%; }
   $('tutReset').addEventListener('click', () => { M.set.tutDone = false; saveM(); $('tutReset').textContent = '✓ 다음 판에 나와요'; });
   // ---------- 전체 화면 ----------
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
-  function fsDraw() { document.querySelectorAll('[data-fs]').forEach(b => { b.textContent = fsEl() ? '⛶ 전체 화면 끝내기' : '⛶ 전체 화면'; }); }
+  function fsDraw() { document.querySelectorAll('button[data-fs]').forEach(b => { b.textContent = fsEl() ? '⛶ 전체 화면 끝내기' : '⛶ 전체 화면'; }); }
   async function fsToggle() {
     const el = document.documentElement;
     try {
@@ -15737,7 +15739,7 @@ body.touch .tutbar { top: 22%; }
     } catch (_) { showToast('이 화면에서는 전체 화면을 켤 수 없어요'); const t = $('fsHelp'); if (t) t.hidden = false; }
     fsDraw();
   }
-  document.addEventListener('click', e => { if (e.target.closest('[data-fs]')) fsToggle(); });
+  document.addEventListener('click', e => { if (e.target.closest('button[data-fs]')) fsToggle(); });
   document.addEventListener('fullscreenchange', fsDraw); document.addEventListener('webkitfullscreenchange', fsDraw);
   $('storyOpen').addEventListener('click', () => { $('setModal').hidden = true; storyBack = 'home'; openStory(); });
   $('setClose').addEventListener('click', () => { $('setModal').hidden = true; const b = $('setOpen'); if (b) b.focus({ preventScroll: true }); });
