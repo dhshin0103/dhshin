@@ -49,7 +49,7 @@ const GEN_4_1_5 = (C => {
     { q: '어느 빵집에서 하루 동안 팔린 빵의 수를', title: '하루 동안 팔린 빵 수', cats: ['식빵', '크림빵', '단팥빵', '소금빵', '피자빵', '꽈배기'], u: '개' },
     { q: '어느 과일 가게에서 하루 동안 팔린 과일의 수를', title: '하루 동안 팔린 과일 수', cats: ['사과', '배', '귤', '참외', '복숭아', '감'], u: '상자' }];
   const read5 = right => () => { const s = pick([2, 4]), cells = sample(range(3, 9), 4), ti = R(0, 3), v = cells.map(x => x * s); let q, title, cats, u, st;
-    if (right) { const S = sv(['fruit', 'sport', 'subject', 'color']); cats = sample(S.cats, 4); u = '명'; title = S.t; q = `독서 동아리 학생들이 ${J(S.t, '을', '를')} 조사하여 나타낸 막대그래프예요.`; st = (i, x) => `${S.like(cats[i])}은 ${x}명이에요`; }
+    if (right) { const S = sv(['fruit', 'sport', 'subject', 'color']); cats = sample(S.cats, 4); u = '명'; title = `${S.t}별 학생 수`; q = `독서 동아리 학생들이 ${J(S.t, '을', '를')} 조사하여 나타낸 막대그래프예요.`; st = (i, x) => `${S.like(cats[i])}은 ${x}명이에요`; }
     else { const S = pick(SHOP); cats = sample(S.cats, 4); u = S.u; title = S.title; q = `${S.q} 조사하여 나타낸 막대그래프예요.`; st = (i, x) => `하루 동안 팔린 ${J(cats[i], '은', '는')} 모두 ${x}${Y(u)}`; }
     const bad = i => pick([cells[i], cells[i] * 5, v[i] + s, v[i] - s].filter(x => x !== v[i] && x > 0)), one = `세로 눈금 5칸이 ${5 * s}${J(u, '을', '를')} 나타내므로 세로 눈금 한 칸은 ${5 * s} ÷ 5 = ${s}(${u})${J(u, '을', '를').slice(u.length)} 나타내요.`;
     const calc = `${cats[ti]}의 막대는 ${cells[ti]}칸이므로 ${cells[ti]} × ${s} = ${v[ti]}(${u})${Y(u).slice(u.length)}.`;
@@ -103,7 +103,7 @@ const GEN_4_1_5 = (C => {
       let cells; do { cells = D.map(() => R(tp.lo, tp.hi)); } while (!uniqMax(cells)); const mi = cells.indexOf(Math.max(...cells)), f = d => `${d}요일`;
       return mk(`${tp.q} 나타낸 막대그래프예요.\n${graph(tp.title, D, cells, tp.s, tp.u)}\n${tp.ask}`, f(D[mi]), shuffle(D.filter((_, i) => i !== mi)).map(f), `막대의 길이가 가장 긴 요일은 ${D[mi]}요일(${cells[mi] * tp.s}${tp.u})이에요.`); },
     18: () => { const p = pick(['어린이대공원', '과학관', '박물관', '어린이 도서관', '놀이공원', '수목원']), cats = range(1, 6).map(g => `${g}학년`), cells = sample(range(5, 15), 6), mi = cells.indexOf(Math.max(...cells));
-      return mk(`${p}에 온 초등학생 수를 조사하여 나타낸 막대그래프예요.\n${graph(`학년별 ${p}에 온 초등학생 수`, cats, cells, 20, '명')}\n${p}에 가장 많이 온 초등학생은 몇 학년일까요?`, cats[mi], shuffle(cats.filter((_, i) => i !== mi)), `막대의 길이가 가장 긴 ${cats[mi]}(${cells[mi] * 20}명)이 ${p}에 가장 많이 온 초등학생이에요.`); },
+      return mk(`${p}에 온 초등학생 수를 조사하여 나타낸 막대그래프예요.\n${graph(`학년별 ${p}에 온 초등학생 수`, cats, cells, 20, '명')}\n${p}에 가장 많이 온 초등학생은 몇 학년일까요?`, cats[mi], shuffle(cats.filter((_, i) => i !== mi)), `막대의 길이가 가장 긴 학년은 ${cats[mi]}이에요. ${cats[mi]} 학생이 ${cells[mi] * 20}명으로 가장 많이 왔어요.`); },
     19: () => { const S = sv(['subject', 'fruit', 'sport', 'color', 'season']), cats = sample(S.cats, 4), cells = sample(range(3, 9), 4), s = pick([1, 2]), v = cells.map(x => x * s);
       const so = cells.slice().sort((a, b) => b - a), mi = cells.indexOf(so[0]), si = cells.indexOf(so[1]), f = (i, x) => `${cats[i]}, ${x}명`;
       return mk(`${svQ(S)}\n${graph(`${S.t}별 학생 수`, cats, cells, s, '명', 5)}\n가장 많은 학생들이 좋아하는 ${J(S.k, '은', '는')} 무엇이고, 그 ${J(S.k, '을', '를')} 고른 학생 수는 몇 명일까요?`, f(mi, v[mi]),
