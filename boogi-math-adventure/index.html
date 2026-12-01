@@ -503,7 +503,7 @@ body.story-on { overflow: hidden; }
 .skipq { border-color: #8b95a3; background: #f1f3f6; color: #4a5563; margin-right: auto; }
 .qz-pop { display: flex; align-items: center; gap: 12px; }
 .qz-roki { flex: none; width: 84px; height: 84px; border-radius: 20px; background: #c9c8ff; display: grid; place-items: center; animation: hopS .5s ease-in-out infinite alternate; }
-.qz-roki svg { width: 74px; height: 74px; }
+.qz-roki svg, .qz-roki img { width: 74px; height: 74px; object-fit: contain; }
 .sum-lv { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: linear-gradient(90deg, #fff3c4, #fffaf0); border: 2px solid #f3d27a; }
 .lv-badge { flex: none; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe27a, #f2b705); border: 3px solid #b07800; display: grid; place-items: center; font-family: var(--display); font-size: 1.7rem; color: #5a3500; line-height: 1; box-shadow: 0 3px 0 #b07800; }
 .lv-badge small { font-size: .7rem; display: block; margin-bottom: -18px; }
@@ -1068,6 +1068,13 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 .qmate .qm-fx { position: absolute; left: calc(var(--pch) * .55); bottom: calc(var(--pch) * .78); width: 34px; height: 34px; animation: qmFx .9s ease-out forwards; } .qmate .qm-fx.flame { left: 0; width: 38px; height: 38px; animation-duration: 1.4s; }
 @keyframes qmFx { 0% { opacity: 0; transform: scale(.3) rotate(-20deg); } 25% { opacity: 1; transform: scale(1.2) rotate(8deg); } 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1) translateY(-8px); } }
 @media (max-height: 500px) { #qModal .qwrap { padding-left: 66px; box-sizing: border-box; } .qmate { --pch: 62px; bottom: 58px; left: 2px; } .qmate .qm-bub { font-size: .8rem; padding: 4px 8px; } }
+.sh-chars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+.sh-char { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px 12px; border-radius: 18px; border: 3px solid transparent; text-align: center; }
+.sh-char.on { border-color: var(--deep, #2b3a55); box-shadow: 0 4px 0 rgba(0, 0, 0, .12); } .sh-char.lock .sh-cimg { filter: saturate(.55) brightness(1.02); opacity: .88; }
+.sh-cimg { width: 100%; max-width: 132px; aspect-ratio: 1; object-fit: contain; } .sh-char b { font-family: var(--display, 'Jua', sans-serif); font-size: 1.05rem; color: var(--deep, #2b3a55); } .sh-char small { color: #6b7686; font-size: .78rem; }
+.sh-btn { width: 100%; justify-content: center; margin-top: 4px; white-space: nowrap; font-size: .8rem; padding-left: 4px; padding-right: 4px; gap: 3px; } .sh-char { min-width: 0; } .sh-state.on { display: block; width: 100%; margin-top: 4px; padding: 8px 0; border-radius: 12px; background: var(--deep, #2b3a55); color: #fff; font-family: var(--display, 'Jua', sans-serif); font-size: .95rem; }
+.ui-bolt { width: 1.3em; height: 1.3em; vertical-align: -0.28em; margin-right: 4px; }
+@media (max-width: 620px) { .sh-chars { grid-template-columns: repeat(2, 1fr); } }
 .done-pc { display: flex; justify-content: center; --pch: 112px; margin: 2px 0 4px; } .ui-star { width: 1.25em; height: 1.25em; vertical-align: -0.2em; } .ui-star.off { filter: grayscale(1); opacity: .35; } .ui-coin { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
 .cheer-char .pc { --pch: 104px; }
 @media (max-height: 500px) { .done-pc { --pch: 72px; } }
@@ -1536,7 +1543,7 @@ body.touch .tutbar { top: 22%; }
     <div class="ctl" id="ctl" hidden><button type="button" class="ctlbtn result" id="reopenResult" hidden>결과 보기</button><div class="itembar" id="itemBar" role="group" aria-label="내 아이템 바로 쓰기"></div><button type="button" class="ctlbtn" id="soundBtn">🔊 소리 켬</button><button type="button" class="ctlbtn fsbtn" data-fs="1">⛶ 전체 화면</button><button type="button" class="ctlbtn" data-act="restart">↺ 처음부터</button><button type="button" class="ctlbtn quit" data-act="quit">✕ 그만하기</button></div>
   </div>
   <div class="stage" id="stage">
-    <canvas id="game" width="960" height="540" aria-label="부기가 달리는 수학 모험 게임 화면"></canvas>
+    <canvas id="game" width="960" height="540" aria-label="수학 모험 게임 화면"></canvas>
     <div class="toast" id="toast" hidden></div>
     <button type="button" class="skip" id="skipBtn" hidden>건너뛰기</button>
     <div class="tutbar" id="tutBar" hidden></div>
@@ -1694,7 +1701,7 @@ body.touch .tutbar { top: 22%; }
 
 <div class="modal" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="qzTitle" hidden>
   <div class="card">
-    <div class="tagrow"><h2 id="qzTitle">⚡ 로키의 돌발 퀴즈</h2><button type="button" class="xbtn" id="qzClose">닫기 ✕</button></div>
+    <div class="tagrow"><h2 id="qzTitle">⚡ 돌발 보너스 퀴즈</h2><button type="button" class="xbtn" id="qzClose">닫기 ✕</button></div>
     <div id="qzBody"></div>
   </div>
 </div>
@@ -1714,7 +1721,7 @@ body.touch .tutbar { top: 22%; }
   <div class="card">
     <div class="tagrow"><span class="tag" id="startStage">초등 3-1</span><span class="tag" id="startMode">5문제</span><span class="tag">스쿨플랫 시제품</span></div>
     <div class="schar" id="startChar"></div>
-    <h2 id="startTitle">부기와 함께 문제 문을 열어 볼까요?</h2>
+    <h2 id="startTitle">탐험가와 함께 문제 문을 열어 볼까요?</h2>
     <ul class="how">
       <li>길을 막은 <b>문제 문</b>에 닿으면 문제가 나와요. 맞히면 문이 열려요.</li>
       <li>틀려도 괜찮아요. 풀이를 보고 <b>비슷한 문제</b>로 다시 도전해요.</li>
@@ -1768,7 +1775,7 @@ body.touch .tutbar { top: 22%; }
     <p class="keytip" id="keyTip"><span aria-hidden="true">⌨️</span> 키보드 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 를 누르면 바로 답해요</p>
     <div class="hintroll" id="hintRoll" hidden aria-live="polite"></div>
     <div class="calc" id="calcPad" hidden>
-      <div class="calc-top"><span class="calc-name">부기의 계산기</span><button type="button" class="calc-x" id="calcClose" aria-label="계산기 닫기">✕</button></div>
+      <div class="calc-top"><span class="calc-name">계산기</span><button type="button" class="calc-x" id="calcClose" aria-label="계산기 닫기">✕</button></div>
       <output class="calc-disp" id="calcDisp" aria-live="polite">0</output>
       <div class="calc-keys" id="calcKeys"></div>
     </div>
@@ -2016,7 +2023,7 @@ body.touch .tutbar { top: 22%; }
 
   let solids = [], springs = [], pops = [];
   let gates, coins, platforms, enemies, player, state, stats, keys, camX, checkpointX, toastTimer, current;
-  let endBanner = '정복 완료!', endSub = '수학 탐험가 부기, 메달 획득!';
+  let endBanner = '정복 완료!', endSub = '수학 탐험가, 메달 획득!';
   let speedMode = false, clueMode = false, qTimerId = null, runCalc = false, timeAtk = false, overReason = 'heart', surprise = null, qzCtx = 'map';
   let runMode = 'normal', taTime = 0, segStart = 0, taSplits = [];
 
@@ -2140,11 +2147,11 @@ body.touch .tutbar { top: 22%; }
     stats = { hearts: (() => { try { return diffCfg().hearts; } catch (_) { return 3; } })(), coins: 0, first: 0, retries: 0, hits: 0, wrongUnits: [], time: 0, freeze: 0, shield: false, star: 0, calc: runCalc };
     keys = { left: false, right: false, jump: false, jumpHeld: false };
     camX = 0;
-    try { const h = curHero(); endSub = `수학 탐험가 ${h.name}, 메달 획득!`; canvas.setAttribute('aria-label', `${h.name}가 달리는 수학 모험 게임 화면`); } catch (_) {}
+    try { const h = curHero(); endSub = `${h.name}, 메달 획득!`; canvas.setAttribute('aria-label', `${h.name} 캐릭터가 달리는 수학 모험 게임 화면`); } catch (_) {}
     checkpointX = 120;
     taTime = 0; segStart = 0; taSplits = [];
     stats.taLeft = timeAtk ? taLimit() : 0;
-    // 로키의 돌발 퀴즈: 판마다 70% 확률로, 출발 12~35초 사이 아무 때나 한 번 나타나요
+    // 돌발 보너스 퀴즈: 판마다 70% 확률로, 출발 12~35초 사이 아무 때나 한 번 나타나요
     surprise = null;
     try { const sp = sqPlan(pick.key); if (pick.i === 0 && sp.shown) { delete M.sq[pick.key]; } const sp2 = sqPlan(pick.key); if (sp2.i === pick.i && !sp2.shown) surprise = { at: 6 + Math.random() * 12, done: false }; } catch (_) {}
     state = 'start';
@@ -2305,7 +2312,7 @@ body.touch .tutbar { top: 22%; }
       $('qExText').innerHTML = fmt(item.e);
       $('exWrong').innerHTML = `<b>✗ 틀렸어요</b> 정답은 <span class="ex-ans">${item.a + 1}번 ${fmt(item.c[item.a])}</span> 이에요.`;
       $('qExplain').hidden = false;
-      // 같은 문제를 3번 이상 틀리면 통과할 수 있어요 (그 문제는 5단계 샌디 기지에 다시 나와요)
+      // 같은 문제를 3번 이상 틀리면 통과할 수 있어요 (그 문제는 5단계 비밀 기지에 다시 나와요)
       if (current.attempts >= 3) {
         $('qPass').hidden = false;
         $('qPass').innerHTML = pick.i === NSTG - 1 ? '3번 틀렸어요 · 통과하고 계속 가기 ▶' : '3번 틀렸어요 · 통과하기 ▶ <small>(5단계에서 다시 풀어요)</small>';
@@ -2368,7 +2375,7 @@ body.touch .tutbar { top: 22%; }
     cv.addEventListener('pointermove', e => { if (!NOTE.down) return; const [x, y] = pos(e); line(NOTE.lx, NOTE.ly, x, y); NOTE.lx = x; NOTE.ly = y; });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cv.addEventListener(t, () => { NOTE.down = false; }));
     window.addEventListener('resize', () => { if (NOTE.open && !$('qModal').hidden) noteFit(true); }); }
-  // 모르는 문제 넘어가기: 문은 열리지만 '한 번에 맞히기' 별은 놓치고, 5단계 샌디 기지에 쌍둥이 문제로 다시 나와요
+  // 모르는 문제 넘어가기: 문은 열리지만 '한 번에 맞히기' 별은 놓치고, 5단계 비밀 기지에 쌍둥이 문제로 다시 나와요
   function passGate(msg, countRetry) {
     if (state !== 'question' || !current || current.erasing > 0) return;
     const set = QUESTIONS[current.gate.i];
@@ -2381,8 +2388,8 @@ body.touch .tutbar { top: 22%; }
     if (pick.i === NSTG - 1 && gates.every(g => g.solved)) { state = 'finishing'; setTimeout(() => { hideModals(); finish(); }, 300); return; }
     hideModals(); state = 'play'; showToast(msg);
   }
-  $('qSkip').addEventListener('click', () => passGate('넘어갔어요! 샌디 기지에서 다시 만나요', true));
-  $('qPass').addEventListener('click', () => passGate(pick.i === NSTG - 1 ? '통과! 다음 문으로 가요' : '통과! 이 문제는 5단계 샌디 기지에서 다시 만나요', false));
+  $('qSkip').addEventListener('click', () => passGate('넘어갔어요! 비밀 기지에서 다시 만나요', true));
+  $('qPass').addEventListener('click', () => passGate(pick.i === NSTG - 1 ? '통과! 다음 문으로 가요' : '통과! 이 문제는 5단계 비밀 기지에서 다시 만나요', false));
   // ---------- 터치 조작: 화면을 누르고 있으면 손가락 쪽으로 걸어가요. 점프는 오른쪽 아래 버튼 ----------
   const IS_TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   if (IS_TOUCH) document.body.classList.add('touch');
@@ -2948,84 +2955,20 @@ body.touch .tutbar { top: 22%; }
     }
   }
 
-  // 부기: 초록 거북이, 주황 안경, 노란 배딱지
-  function drawBoogi(x, y, f, bob, s, armUp, medal) {
-    const w = 40, h = 48;
-    const cx = x + w / 2;
-    const SKIN = '#b5cf5f', SKIN_DK = '#93ad45', SHELL = '#3d5a2e', BELLY = '#f2d977', BELLY_LN = '#c9a94a';
-    ctx.fillStyle = SKIN;
-    rr(cx - 15 + s, y + h - 12, 12, 14, 5); ctx.fill();
-    rr(cx + 3 - s, y + h - 12, 12, 14, 5); ctx.fill();
-    ctx.fillStyle = SHELL;
-    ctx.beginPath(); ctx.ellipse(cx - f * 3, y + 30 - bob, 23, 21, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = SKIN;
-    ctx.save(); ctx.translate(cx + f * 19, y + 26 - bob); ctx.rotate(f * (armUp ? -2.4 : 0.5));
-    rr(-4, -2, 8, 18, 4); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.translate(cx - f * 18, y + 27 - bob); ctx.rotate(-f * (armUp === 2 ? -2.4 : 0.4));
-    rr(-4, -2, 8, 15, 4); ctx.fill(); ctx.restore();
-    ctx.fillStyle = BELLY;
-    ctx.beginPath(); ctx.ellipse(cx + f * 2, y + 31 - bob, 15, 16, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = BELLY_LN; ctx.lineWidth = 2; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx + f * 2 - 12, y + 26 - bob); ctx.lineTo(cx + f * 2 + 12, y + 26 - bob);
-    ctx.moveTo(cx + f * 2 - 12, y + 36 - bob); ctx.lineTo(cx + f * 2 + 12, y + 36 - bob); ctx.stroke();
-    if (medal) {
-      ctx.strokeStyle = '#e5484d'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(cx - 8, y + 14 - bob); ctx.lineTo(cx + f * 2, y + 30 - bob); ctx.lineTo(cx + 12, y + 14 - bob); ctx.stroke();
-      ctx.fillStyle = '#ffc53d'; ctx.beginPath(); ctx.arc(cx + f * 2, y + 33 - bob, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#ab6400'; ctx.lineWidth = 1.5; ctx.stroke();
-    }
-    const hx = cx + f * 5, hy = y + 2 - bob;
-    ctx.fillStyle = SKIN; ctx.beginPath(); ctx.arc(hx, hy, 15, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = SKIN_DK; ctx.beginPath(); ctx.arc(hx - f * 7, hy - 9, 2, 0, Math.PI * 2); ctx.arc(hx - f * 2, hy - 11, 1.6, 0, Math.PI * 2); ctx.fill();
-    const g1 = hx - 6 + f * 2, g2 = hx + 6 + f * 2, gy = hy - 1;
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(g1, gy, 5.2, 0, Math.PI * 2); ctx.arc(g2, gy, 5.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#1c2024'; ctx.beginPath(); ctx.arc(g1 + f * 1.5, gy, 2.4, 0, Math.PI * 2); ctx.arc(g2 + f * 1.5, gy, 2.4, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#e0602b'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.arc(g1, gy, 5.6, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(g2, gy, 5.6, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(g1 + 5.6, gy); ctx.lineTo(g2 - 5.6, gy); ctx.stroke();
-    ctx.strokeStyle = '#1c2024'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(hx + f * 2, hy + 6, armUp ? 5.5 : 4.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-    ctx.lineCap = 'butt';
-  }
 
-  // 학년별 주인공: 1학년 송이, 2학년 루미, 3학년 부기, 4학년 달이, 5학년 로키, 6학년 토리
-  const HEROES = { 1: { name: '송이', art: 1, foot: '#c98b4a', bg: '#ffd9b8' }, 2: { name: '루미', art: 2, foot: '#a77ee0', bg: '#ead9ff' }, 3: { name: '부기', art: 3, foot: '#93ad45', bg: '#fdf0dc' },
-    4: { name: '달이', art: 5, foot: '#6e4630', bg: '#f3e1cf' }, 5: { name: '로키', art: 4, foot: '#7b7b86', bg: '#c9c8ff' }, 6: { name: '토리', art: 6, foot: '#c0561c', bg: '#ffe0c7' } };
+  // 학년별 발판 색 (주인공 그림은 장착한 캐릭터 하나)
+  const HEROES = { 1: { foot: '#c98b4a', bg: '#ffd9b8' }, 2: { foot: '#a77ee0', bg: '#ead9ff' }, 3: { foot: '#93ad45', bg: '#fdf0dc' }, 4: { foot: '#6e4630', bg: '#f3e1cf' }, 5: { foot: '#7b7b86', bg: '#c9c8ff' }, 6: { foot: '#c0561c', bg: '#ffe0c7' } };
+  Object.values(HEROES).forEach(h => Object.defineProperty(h, 'name', { get: () => pcName() }));
   const heroOf = gs => HEROES[+String(gs || '3')[0]] || HEROES[3];
-  // 게임 주인공은 단계마다 바뀌어요: 1단계 송이, 2단계 부기, 3단계 달이, 4단계 로키, 5단계 샌디
+  // 단계마다 배경색·발판 색만 달라져요
   const FOOT = { 1: '#c98b4a', 3: '#93ad45', 4: '#7b7b86', 5: '#6e4630', 7: '#c9a06a' };
   const stageHero = i => { const G = GUARD[i] || GUARD[0]; return { name: G.name, art: G.art, bg: G.bg, foot: FOOT[G.art] || '#8a5a33' }; };
   const curHero = () => stageHero(pick ? pick.i : 0);
   const heroImg = {};
   // 계절 소품: 5단계(겨울)에만 목도리. 캐릭터 그림 좌표(0~100) 기준 [눈 가운데 x, y, 두 눈 사이], [목 x, y, 폭]
   const EYE_AT = { 1: [50, 45, 14], 2: [50, 50, 10], 3: [50, 32, 14], 4: [48, 43, 16], 5: [48, 42, 14], 6: [50, 45, 13], 7: [50, 45, 13] };
-  const NECK_AT = { 1: [48, 63, 40], 2: [50, 63, 32], 3: [50, 49, 24], 4: [48, 60, 32], 5: [47, 60, 30], 6: [51, 60, 30], 7: [50, 62, 36] };
+
   const GAME_VB = [-24, -44, 148, 148];
-  function seasonAcc(art, acc) {
-    const O = 'stroke="#2b3a55" stroke-width="1.6" stroke-linejoin="round"';
-    if (acc === 'sun') { const [x, y, g] = EYE_AT[art] || EYE_AT[2], r = Math.max(5.5, g * 0.52);
-      return ['', `<g><path d="M${x - g / 2 - r} ${y - 1} H${x + g / 2 + r}" stroke="#2b3a55" stroke-width="2.4"/><rect x="${x - g / 2 - r}" y="${y - r * 0.75}" width="${r * 2}" height="${r * 1.6}" rx="${r * 0.7}" fill="#1f2a40" ${O}/><rect x="${x + g / 2 - r}" y="${y - r * 0.75}" width="${r * 2}" height="${r * 1.6}" rx="${r * 0.7}" fill="#1f2a40" ${O}/><path d="M${x - g / 2 - r * 0.5} ${y - r * 0.3} l${r * 0.7} 0 M${x + g / 2 - r * 0.5} ${y - r * 0.3} l${r * 0.7} 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g>`]; }
-    if (acc === 'umb') { const [hx, hy] = HEAD_AT[art] || HEAD_AT[2], cx = hx + 4, cy = hy - 10, R = 40;
-      const pole = `<path d="M${cx} ${cy - 6} L${cx + 22} ${hy + 52} q2 7 -5 7" stroke="#8a5a33" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
-      const can = `<g transform="rotate(-8 ${cx} ${cy})"><path d="M${cx - R} ${cy} A${R} ${R * 0.8} 0 0 1 ${cx + R} ${cy} q-6.7 -7 -13.3 0 q-6.7 -7 -13.3 0 q-6.7 -7 -13.4 0 q-6.7 -7 -13.3 0 q-6.7 -7 -13.3 0 q-6.7 -7 -13.4 0 Z" fill="#ffd34d" ${O}/><path d="M${cx - 13.4} ${cy} Q${cx - 12} ${cy - 26} ${cx} ${cy - R * 0.8} Q${cx + 12} ${cy - 26} ${cx + 13.4} ${cy} q-6.7 -7 -13.4 0 q-6.7 -7 -13.4 0 Z" fill="#ff8a3d"/><path d="M${cx - R} ${cy} A${R} ${R * 0.8} 0 0 1 ${cx + R} ${cy}" fill="none" ${O}/><circle cx="${cx}" cy="${cy - R * 0.8 - 2}" r="2.6" fill="#e5484d" ${O}/></g>`;
-      return [pole, can]; }
-    if (acc === 'scarf') { const [x, y, w] = NECK_AT[art] || NECK_AT[2], h = w / 2;
-      return ['', `<g><path d="M${x - h} ${y - 3} Q${x} ${y + 6} ${x + h} ${y - 3} L${x + h} ${y + 5} Q${x} ${y + 14} ${x - h} ${y + 5} Z" fill="#e5484d" ${O}/><path d="M${x + h * 0.35} ${y + 5} l7 17 l-9 2 l-5 -16 Z" fill="#e5484d" ${O}/><path d="M${x - h * 0.5} ${y + 2.5} l0 7 M${x} ${y + 5} l0 7 M${x + h * 0.55} ${y + 2.5} l0 7 M${x + h * 0.35 + 3} ${y + 15} l-8 2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/></g>`]; }
-    return ['', ''];
-  }
-  function heroImage(h) {
-    const acc = (pick && SEASONS[pick.i] && SEASONS[pick.i].acc) || '';
-    const ck = h.art + '|' + (M.wear.head || '') + '|' + (M.wear.back || '') + '|' + acc;
-    if (!heroImg[ck]) {
-      const [bk, fr] = seasonAcc(h.art, acc);
-      const svg = dressSVG(h.art, M.wear, 'xmlns="http://www.w3.org/2000/svg"').replace(/viewBox="[^"]*"/, `viewBox="${GAME_VB.join(' ')}" width="${GAME_VB[2] * 4}" height="${GAME_VB[3] * 4}"`).replace(/(<svg[^>]*>)/, '$1' + bk).replace(/<\/svg>\s*$/, fr + '</svg>');
-      const im = new Image();
-      im.onload = () => { try { const c = document.createElement('canvas'); c.width = GAME_VB[2] * 4; c.height = GAME_VB[3] * 4; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); c.complete = true; c.naturalWidth = c.width; heroImg[ck] = c; } catch (_) {} };
-      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); heroImg[ck] = im;
-    }
-    return heroImg[ck];
-  }
   function drawHero(x, y, f, bob, s, armUp, medal) {
     const h = curHero();
     
@@ -3117,7 +3060,7 @@ body.touch .tutbar { top: 22%; }
     ctx.fillStyle = curSeason().grass; ctx.fillRect(0, GROUND, W, 14);
     ctx.fillStyle = '#30a46c'; ctx.fillRect(0, GROUND + 12, W, 4);
 
-    // 깃대와 깃발: 부기가 오르면 부기 깃발로 바뀌어요
+    // 깃대와 깃발: 하나가 오르면 하나 깃발로 바뀌어요
     const FX = 700;
     ctx.fillStyle = '#60646c'; ctx.fillRect(FX, GROUND - 250, 8, 250);
     ctx.fillStyle = '#ffc53d'; ctx.beginPath(); ctx.arc(FX + 4, GROUND - 256, 9, 0, Math.PI * 2); ctx.fill();
@@ -3126,9 +3069,9 @@ body.touch .tutbar { top: 22%; }
     ctx.fillStyle = mine ? '#b5cf5f' : '#00abff';
     ctx.beginPath(); ctx.moveTo(FX + 8, GROUND - 244); ctx.lineTo(FX + 110, GROUND - 218 + wave); ctx.lineTo(FX + 8, GROUND - 192); ctx.closePath(); ctx.fill();
     ctx.fillStyle = mine ? '#3d5a2e' : '#003a5c'; ctx.font = '20px Jua, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(mine ? '부기 완주!' : '도착', FX + 48, GROUND - 211 + wave / 2);
+    ctx.fillText(mine ? '완주!' : '도착', FX + 48, GROUND - 211 + wave / 2);
 
-    // 부기 동선: 달리기 → 깃대 오르기 → 뛰어내리기 → 춤
+    // 하나 동선: 달리기 → 깃대 오르기 → 뛰어내리기 → 춤
     let bx, by, f = 1, bob = 0, s = 0, arm = 0;
     if (t < 1.5) {
       const k = t / 1.5; bx = 160 + (FX - 50 - 160) * k; by = GROUND - 48 - Math.abs(Math.sin(t * 9)) * 18; s = Math.sin(t * 14) * 4;
@@ -3330,25 +3273,25 @@ body.touch .tutbar { top: 22%; }
   // 7명의 수호자 + 보물지도 (art: 캐릭터 그림 번호)
   // 초등 수학 수업 흐름(도입 → 전개 → 심화 → 평가 → 피드백)에 맞춘 5단계. 뒤로 갈수록 어려워져요.
   const GUARD = [
-    { name: '송이', art: 1, step: '개념 탐구', level: '하', lv: '#30a46c', place: '송이의 치즈 블록 작업실', short: '그림·수직선·블록으로 원리 이해', bg: '#ffd9b8', floor: '#5f8a4e',
-      line: '안녕, 탐험가! 나는 송이야. 멈춰 버린 톱니 사이에 꼭 맞는 블록을 끼워야 해. 그림과 블록으로 원리부터 차근차근 살펴보자!' },
-    { name: '부기', art: 3, step: '유형 연습', level: '중', lv: '#f59e2b', place: '부기의 부품 수리 공방', short: '익힘책 수준 대표 유형 풀기', bg: '#fdf0dc', floor: '#8aa2d8',
-      line: '어서 와! 여긴 부기의 수리 공방이야. 원리를 알았으면 이제 공식을 딱 맞게 조립할 차례야. 대표 유형을 같이 고쳐 보자!' },
-    { name: '달이', art: 5, step: '생각 쑥쑥', level: '상', lv: '#e5484d', place: '달이의 암호 탐정 사무소', short: '문장제·조건 2개 찾기·서술형', bg: '#ead9ff', floor: '#b67cf2',
-      line: '사건 발생! 문제 속에 숨은 단서 2개를 찾아야 보관함이 열려. 밑줄 친 단서로 식을 세워 범인(정답)을 밝혀내자!' },
-    { name: '로키', art: 4, step: '단원 총괄', level: '평가', lv: '#6e56cf', place: '로키의 시계탑 관문', short: '단원 마무리 테스트 6문항', bg: '#c9c8ff', floor: '#3b3f8f',
-      line: '시계탑 관문에 온 걸 환영해! 이번 단원에서 배운 걸 모두 모아 마무리 테스트를 볼 거야. 시간 제한은 없으니 천천히 생각해!' },
-    { name: '샌디', art: 7, step: '비밀 기지', level: '마스터', lv: '#b07800', place: '샌디의 비밀 분석기지', short: '맞춤 오답 클리닉 + 도전 문제', bg: '#f3e2c4', floor: '#c79a5b',
-      line: '비밀기지 레이더에 네가 헷갈렸던 문제가 포착됐어! 숫자만 바꾼 쌍둥이 문제로 완벽하게 고치고, 도전 문제까지 풀면 마지막 조각을 줄게!' }
+    { get name() { return pcName(); }, art: 0, step: '개념 탐구', level: '하', lv: '#30a46c', place: '치즈 블록 작업실', short: '그림·수직선·블록으로 원리 이해', bg: '#ffd9b8', floor: '#5f8a4e',
+      line: '멈춰 버린 톱니 사이에 꼭 맞는 블록을 끼워야 해. 그림과 블록으로 원리부터 차근차근 살펴보자!' },
+    { get name() { return pcName(); }, art: 0, step: '유형 연습', level: '중', lv: '#f59e2b', place: '부품 수리 공방', short: '익힘책 수준 대표 유형 풀기', bg: '#fdf0dc', floor: '#8aa2d8',
+      line: '여긴 부품 수리 공방이야. 원리를 알았으니 이제 공식을 딱 맞게 조립할 차례야. 대표 유형을 하나씩 고쳐 보자!' },
+    { get name() { return pcName(); }, art: 0, step: '생각 쑥쑥', level: '상', lv: '#e5484d', place: '암호 탐정 사무소', short: '문장제·조건 2개 찾기·서술형', bg: '#ead9ff', floor: '#b67cf2',
+      line: '사건 발생! 문제 속에 숨은 단서 2개를 찾아야 보관함이 열려. 밑줄 친 단서로 식을 세워 정답을 밝혀내자!' },
+    { get name() { return pcName(); }, art: 0, step: '단원 총괄', level: '평가', lv: '#6e56cf', place: '시계탑 관문', short: '단원 마무리 테스트 6문항', bg: '#c9c8ff', floor: '#3b3f8f',
+      line: '시계탑 관문에 도착했어! 이번 단원에서 배운 걸 모두 모아 마무리 테스트를 볼 거야. 시간 제한은 없으니 천천히 생각하자!' },
+    { get name() { return pcName(); }, art: 0, step: '비밀 기지', level: '마스터', lv: '#b07800', place: '비밀 분석기지', short: '맞춤 오답 클리닉 + 도전 문제', bg: '#f3e2c4', floor: '#c79a5b',
+      line: '비밀 기지 레이더에 헷갈렸던 문제가 포착됐어! 숫자만 바꾼 쌍둥이 문제로 완벽하게 고치고, 도전 문제까지 풀면 마지막 조각을 얻을 수 있어!' }
   ];
-  // 수호자 캐릭터 (첨부 캐릭터를 참고해 단순하게 그린 시제품용 그림. 정식 그림 파일로 바꿀 수 있어요)
   // ---------- 대표 캐릭터 (PlayerCharacter) ----------
   // 선택한 캐릭터(selectedCharacter)는 M.profile.art 에 저장돼 모든 화면이 함께 바뀌어요. 3 탐험가(기본) · 1 공룡 후드 · 5 연필 용사 · 4 수학 마법사
   const PC_BASE = 'images/character/', UI_BASE = 'images/ui/';
-  const PC_ART = { 3: 'explorer', 1: 'dino', 5: 'hero', 4: 'wizard' }, PC_NPC = { 1: 'dino', 2: 'hero', 4: 'wizard', 5: 'hero', 6: 'explorer', 7: 'wizard' };
-  const PC_INFO = { explorer: { name: '지도 탐험가', w: 890, h: 925, parts: ['tail', 'body', 'eyes', 'arm'] }, dino: { name: '공룡 후드', w: 752, h: 939, parts: ['tail', 'body', 'eyes', 'arm'] },
-    hero: { name: '연필 용사', w: 920, h: 977, parts: ['cape', 'body', 'eyes', 'arm'] }, wizard: { name: '수학 마법사', w: 894, h: 942, parts: ['body', 'fx', 'eyes', 'arm'] } };
-  const pcId = () => { try { return PC_ART[M.profile.art] || 'explorer'; } catch (_) { return 'explorer'; } };
+  const PC_IDS = ['explorer', 'dino', 'hero', 'wizard'];
+  const PC_INFO = { explorer: { name: '탐험가', w: 890, h: 925, parts: ['tail', 'body', 'eyes', 'arm'] }, dino: { name: '공룡 친구', w: 752, h: 939, parts: ['tail', 'body', 'eyes', 'arm'] },
+    hero: { name: '히어로', w: 920, h: 977, parts: ['cape', 'body', 'eyes', 'arm'] }, wizard: { name: '마법사', w: 894, h: 942, parts: ['body', 'fx', 'eyes', 'arm'] } };
+  const pcId = () => { try { return PC_IDS.includes(M.profile.art) ? M.profile.art : 'explorer'; } catch (_) { return 'explorer'; } };
+  const pcName = () => PC_INFO[pcId()].name;
   // 파츠 이미지가 깨지면 전신 이미지 한 장 + 통통 모션으로 바꿔요
   window.pcFallback = el => { const rig = el.parentNode; if (!rig || rig.dataset.fb) return; rig.dataset.fb = '1'; const id = rig.dataset.id || 'explorer';
     if (el.tagName.toLowerCase() === 'image') { const g = k => el.getAttribute(k); rig.innerHTML = `<image href="${PC_BASE}${id}.webp" x="${g('x')}" y="${g('y')}" width="${g('width')}" height="${g('height')}"/>`; }
@@ -3360,191 +3303,12 @@ body.touch .tutbar { top: 22%; }
   function pcSVG(x, y, h = 60, mood = 'idle', extra = '', id = pcId()) { const I = PC_INFO[id], w = +(h * I.w / I.h).toFixed(1);
     return `<g class="pcs mood-${mood}" ${extra} transform="translate(${x},${y})" pointer-events="none"><ellipse cx="0" cy="0" rx="${(w * 0.3).toFixed(1)}" ry="${(h * 0.07).toFixed(1)}" fill="#1f3a2a" opacity=".28"/><g class="pcs-fl"><g class="pcs-rig ${id}" data-id="${id}">${I.parts.map(q => `<image class="rig-${q}" href="${PC_BASE}${id}_anim/${q}.webp" x="${-w / 2}" y="${(-h * 0.97).toFixed(1)}" width="${w}" height="${h}" onerror="pcFallback(this)"/>`).join('')}</g></g></g>`; }
   // 고르기 화면·상점용: 캐릭터 번호(art)의 전신 그림
-  const pcArt = a => { const id = PC_ART[a] || 'explorer'; return `<svg class="pcart" viewBox="0 0 100 100" aria-hidden="true"><image href="${PC_BASE}${id}.webp" x="2" y="1" width="96" height="98" preserveAspectRatio="xMidYMid meet"/></svg>`; };
+  const pcArt = a => { const id = PC_IDS.includes(a) ? a : 'explorer'; return `<svg class="pcart" viewBox="0 0 100 100" aria-hidden="true"><image href="${PC_BASE}${id}.webp" x="2" y="1" width="96" height="98" preserveAspectRatio="xMidYMid meet"/></svg>`; };
   const PCIMG = {}; function pcImage(id = pcId()) { if (!PCIMG[id]) { const im = new Image(); im.src = PC_BASE + id + '.webp'; PCIMG[id] = im; } return PCIMG[id]; }
-  // 기존 동물 그림 대신 4종 캐릭터를 써요. 3번(예전 부기)은 내가 고른 캐릭터, 나머지 안내 친구는 정해진 캐릭터
-  function charSVG(g) { const id = g === 3 || !PC_NPC[g] ? pcId() : PC_NPC[g]; return `<svg viewBox="0 0 100 100" aria-hidden="true"><image href="${PC_BASE}${id}.webp" x="2" y="1" width="96" height="98" preserveAspectRatio="xMidYMid meet"/></svg>`; }
-  function charSVGAnimal(g) {
-    // 키즈플랫 캐릭터 화풍: 외곽선 없는 면, 조약돌 같은 몸통, 밝은 배, 한 손 인사, 흰자 + 남색 눈동자
-    const NV = '#232846';
-    const eye = (x, y, r = 5, dx = 0.18) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.94}" fill="#fff"/><circle cx="${x + r * dx}" cy="${y + r * 0.08}" r="${r * 0.6}" fill="${NV}"/><circle cx="${x + r * dx - r * 0.22}" cy="${y - r * 0.2}" r="${r * 0.2}" fill="#fff"/>`;
-    const smile = (x, y, w = 5, c = NV, sw = 2.2) => `<path d="M${x - w} ${y}q${w} ${w * 0.95} ${w * 2} 0" stroke="${c}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
-    const limb = (d, c, w = 9) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const legs = (x1, x2, c, y = 82, w = 11, h = 14) => `<rect x="${x1}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="${c}"/><rect x="${x2}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="${c}"/>`;
-    const spikes = (cx, cy, r1, r2, n, a0, a1, col) => { let d = ''; for (let k = 0; k <= n * 2; k++) { const a = (a0 + (a1 - a0) * k / (n * 2)) * Math.PI / 180, r = k % 2 ? r2 : r1; d += (k ? 'L' : 'M') + (cx + Math.cos(a) * r).toFixed(1) + ' ' + (cy + Math.sin(a) * r).toFixed(1) + ' '; } return `<path d="${d}Z" fill="${col}" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/>`; };
-    const art = {
-      0: `<rect x="12" y="20" width="76" height="52" rx="6" fill="#f6e3b0" stroke="#c49a4a" stroke-width="3"/><path d="M22 60 q14 -20 28 -6 t28 -20" stroke="#c0392b" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
-          <path d="M70 26 l10 10 M80 26 l-10 10" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>
-          <rect x="30" y="64" width="40" height="24" rx="4" fill="#b5703a"/><rect x="30" y="64" width="40" height="9" rx="3" fill="#8a4f25"/><rect x="46" y="69" width="8" height="11" rx="2" fill="#ffc53d"/>`,
-      // 송이: 고슴도치, 연두 헤드폰, 한 손 인사
-      1: `${spikes(50, 57, 31, 39, 12, 140, 400, '#7d4b30')}
-          ${legs(37, 52, '#b87a4f')}
-          ${limb('M71 62 Q82 58 83 47', '#c68b5e', 10)}
-          <path d="M50 19 C67 19 76 32 76 50 V70 C76 85 66 92 50 92 C34 92 24 85 24 70 V50 C24 32 33 19 50 19Z" fill="#c68b5e"/>
-          <path d="M31 46 C31 37 39 33 50 33 C61 33 69 37 69 46 C69 55 61 60 50 60 C39 60 31 55 31 46Z" fill="#dcaa7b"/>
-          <ellipse cx="50" cy="74" rx="17" ry="15" fill="#dcaa7b"/>
-          ${limb('M27 66 Q27 76 35 78', '#b87a4f', 8)}
-          <path d="M27 42 A23.5 23.5 0 0 1 73 42" stroke="#a79f37" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <rect x="17" y="36" width="13" height="21" rx="6.5" fill="#cdc54f"/><rect x="70" y="36" width="13" height="21" rx="6.5" fill="#cdc54f"/>
-          <rect x="26" y="38" width="5" height="17" rx="2.5" fill="#8f8a2f"/><rect x="69" y="38" width="5" height="17" rx="2.5" fill="#8f8a2f"/>
-          ${eye(42, 45, 5.2)}${eye(58, 45, 5.2, -0.18)}<ellipse cx="50" cy="51.5" rx="2.6" ry="2" fill="#8a4a2c"/>${smile(50, 54.5, 4)}`,
-      // 루미: 보라 털뭉치, 작은 뿔, 별 더듬이, 한 손 인사
-      2: `${legs(38, 52, '#cda5fa', 83, 11, 13)}
-          ${limb('M74 62 Q84 57 85 46', '#d6b2ff', 10)}
-          <path d="M50 30 V18" stroke="#b497ea" stroke-width="2" stroke-linecap="round"/>
-          <path d="M50 4.500 l2.700 5.400 6 .900 -4.350 4.200 1.050 6 -5.400 -2.850 -5.400 2.850 1.050 -6 -4.350 -4.200 6 -.900z" fill="#ffd84d" stroke="#ffd84d" stroke-width="1.500" stroke-linejoin="round" transform="translate(50 14) rotate(12) scale(.74) translate(-50 -13)"/>
-          <path d="M35 34 Q28 31 29 23 Q35 25 40 30 Z M65 34 Q72 31 71 23 Q65 25 60 30 Z" fill="#8769cc"/>
-          <path d="M50 27 C63 27 72 33 74 43 l6 2 l-5 5 l6 4 l-6 4 l5 5 l-6 4 C74 82 67 91 50 91 C33 91 26 82 26 67 l-6 -4 l5 -5 l-6 -4 l6 -4 l-5 -5 l6 -2 C28 33 37 27 50 27Z" fill="#d6b2ff" stroke="#d6b2ff" stroke-width="2" stroke-linejoin="round"/>
-          ${limb('M27 64 Q20 70 22 79', '#cda5fa', 10)}
-          <path d="M19.500 69 l4.500 3 l-4 3 l4.500 3" stroke="#a983ec" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="50" cy="74" r="11" fill="#e9d6ff"/>
-          <path d="M39 44.500 q4.500 -4 9 0 M52 44.500 q4.500 -4 9 0" stroke="#c39af6" stroke-width="1.800" fill="none" stroke-linecap="round"/>
-          ${eye(44, 50, 5)}${eye(56, 50, 5, -0.18)}${smile(50, 58, 5.500, NV, 2.400)}`,
-      // 부기: 거북, 주황 동그란 안경, 망치
-      3: `${legs(37, 52, '#a9c956', 83, 11, 13)}
-          <ellipse cx="50" cy="68" rx="29" ry="25" fill="#3c6b35"/>
-          ${limb('M24 60 Q17 64 19 72', '#b7d263', 10)}
-          ${limb('M75 62 Q84 57 84 46', '#b7d263', 10)}
-          <g transform="rotate(16 85 34)"><rect x="82.5" y="24" width="5" height="26" rx="2.5" fill="#b57f4b"/><rect x="75" y="15" width="20" height="12" rx="3" fill="#33305f"/></g>
-          <ellipse cx="50" cy="70" rx="20.5" ry="19.5" fill="#f0e58c"/>
-          <path d="M33 61 Q50 57 67 61 M30.5 69 Q50 65 69.5 69 M32 77 Q50 73.500 68 77 M37 84.500 Q50 82 63 84.500" stroke="#c9bb52" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-          <circle cx="50" cy="31" r="20.5" fill="#b7d263"/>
-          <circle cx="41.5" cy="31" r="7.2" fill="#fff" stroke="#e0652d" stroke-width="2.6"/><circle cx="58.5" cy="31" r="7.2" fill="#fff" stroke="#e0652d" stroke-width="2.6"/><path d="M48.700 30 q1.300 -1.200 2.600 0" stroke="#e0652d" stroke-width="2.4" fill="none"/>
-          <circle cx="43" cy="31.500" r="3.300" fill="${NV}"/><circle cx="57" cy="31.500" r="3.300" fill="${NV}"/><circle cx="42" cy="30.300" r="1" fill="#fff"/><circle cx="56" cy="30.300" r="1" fill="#fff"/>
-          ${smile(50, 41, 4.5)}`,
-      // 로키: 너구리, 보라 베레모, 지시봉
-      4: `<path d="M64 84 Q84 88 88 70" stroke="#a9a6ac" stroke-width="12" fill="none" stroke-linecap="round"/>
-          <path d="M72 80 l3 11 M80 76 l8 8 M83 68 l11 3" stroke="#5c5964" stroke-width="4.500" stroke-linecap="butt"/>
-          ${legs(35, 50, '#77747d', 84, 11, 12)}
-          <ellipse cx="48" cy="72" rx="22" ry="21" fill="#a9a6ac"/><ellipse cx="46" cy="75" rx="14" ry="14" fill="#d9d6da"/>
-          <path d="M63 60 L92 22" stroke="#8a5cf0" stroke-width="2.600" stroke-linecap="round"/>
-          ${limb('M66 68 Q70 64 66 59', '#a9a6ac', 9)}
-          ${limb('M28 70 Q30 80 39 80', '#93909a', 8)}
-          <path d="M29 33 l-4 -13 l13 6 z M67 33 l4 -13 l-13 6 z" fill="#77747d"/>
-          <ellipse cx="48" cy="42" rx="25" ry="19" fill="#a9a6ac"/>
-          <path d="M24 44 C24 35 32 33 39 34 C44 35 47 38 48 41 C49 38 52 35 57 34 C64 33 72 35 72 44 C72 51 63 54 56 51 C52 49.500 49 47 48 44 C47 47 44 49.500 40 51 C33 54 24 51 24 44Z" fill="#5c5964"/>
-          <ellipse cx="48" cy="52" rx="9" ry="6.500" fill="#e9e7ea"/>
-          ${eye(39, 43, 5.2)}${eye(57, 43, 5.2, -0.18)}<ellipse cx="48" cy="49.500" rx="2.800" ry="2" fill="${NV}"/>${smile(48, 52.500, 3, NV, 2)}
-          <ellipse cx="49" cy="25" rx="19" ry="8" fill="#9b7cf0" transform="rotate(-7 49 25)"/><ellipse cx="45" cy="23" rx="9" ry="3" fill="#b29af5" transform="rotate(-7 45 23)"/><path d="M53 18 l3 -6" stroke="#7a5ad6" stroke-width="2.600" stroke-linecap="round"/>`,
-      // 달이: 수달 탐정, 검은 뿔테 안경, 중절모, X-File
-      5: `<path d="M60 90 Q78 96 92 90 Q80 84 66 80 Z" fill="#7d4c33"/>
-          ${legs(34, 50, '#84533a', 84, 12, 12)}
-          <circle cx="29" cy="34" r="6" fill="#84533a"/><circle cx="67" cy="34" r="6" fill="#84533a"/>
-          <rect x="27" y="27" width="42" height="66" rx="20" fill="#9d6747"/>
-          <rect x="35" y="59" width="26" height="31" rx="11" fill="#e6c9a2"/>
-          <g transform="translate(5 -9) rotate(10 82 56)"><rect x="70" y="42" width="23" height="29" rx="2.500" fill="#f6b96a"/><path d="M70 47 h23" stroke="#e59f4a" stroke-width="1.500"/><text x="81.500" y="62" text-anchor="middle" font-family="Jua, sans-serif" font-size="7.500" fill="#a8602c">X-File</text></g>
-          ${limb('M66 70 Q76 70 78 61', '#9d6747', 9)}
-          ${limb('M30 68 Q31 78 39 79', '#84533a', 8)}
-          <rect x="34" y="45" width="28" height="13" rx="6.500" fill="#e6c9a2"/>
-          <circle cx="40" cy="42" r="7.300" fill="#fff" stroke="#1f1d24" stroke-width="3.200"/><circle cx="56" cy="42" r="7.300" fill="#fff" stroke="#1f1d24" stroke-width="3.200"/><path d="M47 41.500 h2" stroke="#1f1d24" stroke-width="3"/>
-          <circle cx="41.500" cy="42.500" r="3.300" fill="${NV}"/><circle cx="54.500" cy="42.500" r="3.300" fill="${NV}"/><circle cx="40.500" cy="41.300" r="1" fill="#fff"/><circle cx="53.500" cy="41.300" r="1" fill="#fff"/>
-          <ellipse cx="48" cy="50" rx="2.600" ry="1.800" fill="#5a3322"/><path d="M44 53 q2 2.400 4 0 q2 2.400 4 0" stroke="#5a3322" stroke-width="1.800" fill="none" stroke-linecap="round"/>
-          <path d="M33 30 Q33 16 48 16 Q63 16 63 30 Z" fill="#b8693c"/><rect x="33" y="25" width="30" height="5" fill="#8f2f2a"/><rect x="27" y="29" width="42" height="5.500" rx="2.750" fill="#8a4a2a"/><path d="M61 24 l6 -5 l1 6 z" fill="#ffd34d"/>`,
-      // 토리: 다람쥐, 파란 털모자, 큰 꼬리
-      6: `<path d="M38 88 C14 92 6 70 14 56 C20 46 34 46 38 56 C41 64 34 70 28 67" fill="#cf6a2d"/><circle cx="22" cy="60" r="15" fill="#cf6a2d"/>
-          ${legs(40, 54, '#e07a33', 85, 10, 11)}
-          ${limb('M72 68 Q82 65 84 55', '#f28d42', 9)}
-          <ellipse cx="52" cy="74" rx="20" ry="19" fill="#f28d42"/><ellipse cx="52" cy="77" rx="12" ry="12" fill="#ffb783"/>
-          ${limb('M34 72 Q35 81 43 82', '#e07a33', 7.500)}
-          <path d="M33 38 l-3 -17 l14 9 z M71 38 l3 -17 l-14 9 z" fill="#e07a33"/>
-          <path d="M52 27 C66 27 74 35 74 45 C74 55 64 61 52 61 C40 61 30 55 30 45 C30 35 38 27 52 27Z" fill="#f28d42"/>
-          <path d="M34 50 C34 44 40 43 45 45 C49 46.500 51 49 52 49 C53 49 55 46.500 59 45 C64 43 70 44 70 50 C70 57 62 61 52 61 C42 61 34 57 34 50Z" fill="#fff0de"/>
-          ${eye(43, 45, 4.600)}${eye(61, 45, 4.600, -0.18)}<path d="M49.600 50 h4.800 l-2.400 2.800 z" fill="#b94a2a"/>${smile(52, 54, 3.200, NV, 2)}
-          <path d="M37 33 Q37 18 52 18 Q67 18 67 33 Z" fill="#4f8de0"/><path d="M43 31 v-9 M49 31 v-12 M55 31 v-12 M61 31 v-9" stroke="#3a70c2" stroke-width="1.600"/><rect x="35" y="29" width="34" height="6.500" rx="3.250" fill="#3a70c2"/><circle cx="52" cy="15" r="5" fill="#77adf2"/>`,
-      // 샌디: 햄스터, 분홍 볼, 남색 헤드폰
-      7: `<circle cx="32" cy="27" r="7.500" fill="#e2a96c"/><circle cx="68" cy="27" r="7.500" fill="#e2a96c"/><circle cx="32" cy="27" r="3.600" fill="#f2a39d"/><circle cx="68" cy="27" r="3.600" fill="#f2a39d"/>
-          ${legs(37, 52, '#e6b074', 84, 11, 12)}
-          ${limb('M73 66 Q83 62 84 52', '#efbd80', 10)}
-          <path d="M50 21 C68 21 78 33 78 47 C78 54 76 58 74 61 C77 66 78 71 77 76 C75 87 65 93 50 93 C35 93 25 87 23 76 C22 71 23 66 26 61 C24 58 22 54 22 47 C22 33 32 21 50 21Z" fill="#efbd80"/>
-          <ellipse cx="50" cy="76" rx="17.500" ry="14.500" fill="#fadcab"/>
-          ${limb('M28 68 Q29 78 37 79', '#e6b074', 8)}
-          <circle cx="33.500" cy="52" r="7.500" fill="#f29a94"/><circle cx="66.500" cy="52" r="7.500" fill="#f29a94"/>
-          ${eye(42.500, 45, 4.400)}${eye(57.500, 45, 4.400, -0.18)}<path d="M47.800 49.500 h4.400 l-2.200 2.600 z" fill="#d86e6a"/><path d="M45.500 54 q2.250 2.600 4.500 0 q2.250 2.600 4.500 0" stroke="${NV}" stroke-width="1.900" fill="none" stroke-linecap="round"/>
-          <path d="M23 42 A27 27 0 0 1 77 42" stroke="#2e3a5c" stroke-width="5.500" fill="none" stroke-linecap="round"/>
-          <ellipse cx="21" cy="45" rx="8" ry="11.500" fill="#2e3a5c"/><ellipse cx="79" cy="45" rx="8" ry="11.500" fill="#2e3a5c"/><ellipse cx="18.500" cy="43" rx="2.400" ry="5.500" fill="#4c5a84"/><ellipse cx="81.500" cy="43" rx="2.400" ry="5.500" fill="#4c5a84"/>`
-    };
-    return `<svg viewBox="0 0 100 100" aria-hidden="true">${art[g]}</svg>`;
-  }
-  function charSVGOld(g) {
-    // 키즈플랫 캐릭터 스타일: 통통한 전신, 큰 흰 눈 + 짙은 눈동자, 단순한 면 색
-    const eye = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + r * 0.15}" cy="${y + r * 0.1}" r="${r * 0.62}" fill="#1d2433"/><circle cx="${x + r * 0.4}" cy="${y - r * 0.25}" r="${r * 0.22}" fill="#fff"/>`;
-    const dot = (x, y, r = 2.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1d2433"/><circle cx="${x + r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.35}" fill="#fff"/>`;
-    const smile = (x, y, w = 5, c = '#1d2433') => `<path d="M${x - w} ${y}q${w} ${w * 0.9} ${w * 2} 0" stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-    const spikes = (cx, cy, r1, r2, n, a0, a1, col) => { let d = ''; for (let k = 0; k <= n * 2; k++) { const a = (a0 + (a1 - a0) * k / (n * 2)) * Math.PI / 180, r = k % 2 ? r2 : r1; d += (k ? 'L' : 'M') + (cx + Math.cos(a) * r).toFixed(1) + ' ' + (cy + Math.sin(a) * r).toFixed(1) + ' '; } return `<path d="${d}Z" fill="${col}"/>`; };
-    const fluff = (cx, cy, rx, ry, n, col) => { let d = ''; for (let k = 0; k <= n * 2; k++) { const a = Math.PI * 2 * k / (n * 2), s = k % 2 ? 1.1 : 0.94; d += (k ? 'L' : 'M') + (cx + Math.cos(a) * rx * s).toFixed(1) + ' ' + (cy + Math.sin(a) * ry * s).toFixed(1) + ' '; } return `<path d="${d}Z" fill="${col}" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>`; };
-    const art = {
-      0: `<rect x="12" y="20" width="76" height="52" rx="6" fill="#f6e3b0" stroke="#c49a4a" stroke-width="3"/><path d="M22 60 q14 -20 28 -6 t28 -20" stroke="#c0392b" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
-          <path d="M70 26 l10 10 M80 26 l-10 10" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>
-          <rect x="30" y="64" width="40" height="24" rx="4" fill="#b5703a"/><rect x="30" y="64" width="40" height="9" rx="3" fill="#8a4f25"/><rect x="46" y="69" width="8" height="11" rx="2" fill="#ffc53d"/>`,
-      // 송이: 고슴도치, 연두 헤드폰, 한 손 흔들기
-      1: `${spikes(50, 58, 30, 38, 10, 168, 372, '#8b5a36')}
-          <ellipse cx="41" cy="93" rx="8" ry="4.5" fill="#a86f45"/><ellipse cx="59" cy="93" rx="8" ry="4.5" fill="#a86f45"/>
-          <ellipse cx="50" cy="60" rx="26" ry="31" fill="#c98a5a"/><ellipse cx="50" cy="74" rx="16" ry="15" fill="#d9a072"/>
-          <ellipse cx="78" cy="54" rx="5.5" ry="10" fill="#c98a5a" transform="rotate(30 78 54)"/><ellipse cx="23" cy="70" rx="5" ry="9" fill="#c98a5a" transform="rotate(-15 23 70)"/>
-          <path d="M25 46 A26 26 0 0 1 75 46" stroke="#bdb43c" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-          <rect x="18" y="40" width="11" height="18" rx="5.5" fill="#c9c24a"/><rect x="71" y="40" width="11" height="18" rx="5.5" fill="#c9c24a"/>
-          ${eye(42, 50, 5)}${eye(58, 50, 5)}<ellipse cx="50" cy="57.5" rx="3" ry="2.2" fill="#1d2433"/>${smile(50, 61, 4)}`,
-      // 루미: 보라 털뭉치 + 하얀 요리사 모자
-      2: `${fluff(50, 66, 31, 26, 14, '#c9a6f7')}
-          <path d="M24 50 l-3 -15 l12 9 z M76 50 l3 -15 l-12 9 z" fill="#9c78e6"/>
-          <ellipse cx="82" cy="62" rx="6" ry="10" fill="#c9a6f7" transform="rotate(35 82 62)"/>
-          <path d="M37 40 V12 q13 -6 26 0 V40 z" fill="#fff" stroke="#dcdcdc" stroke-width="1.5"/><path d="M44 12v27 M50 10v29 M56 12v27" stroke="#e4e4e4" stroke-width="1.8"/>
-          <rect x="34" y="37" width="32" height="7" rx="3.5" fill="#f1f1f1" stroke="#dcdcdc" stroke-width="1"/>
-          ${eye(41, 63, 5.5)}${eye(59, 63, 5.5)}${smile(50, 71, 6.5, '#26214a')}`,
-      // 부기: 거북, 주황 동그란 안경, 망치
-      3: `<ellipse cx="40" cy="93" rx="8" ry="4.5" fill="#9cc94f"/><ellipse cx="60" cy="93" rx="8" ry="4.5" fill="#9cc94f"/>
-          <ellipse cx="50" cy="69" rx="29" ry="25" fill="#3f6b2e"/><ellipse cx="50" cy="71" rx="20" ry="19" fill="#efe38c"/>
-          <path d="M33 61h34 M31 69h38 M32 77h36 M36 85h28" stroke="#cbbd55" stroke-width="2"/>
-          <ellipse cx="21" cy="64" rx="6" ry="10" fill="#a6d65a" transform="rotate(-30 21 64)"/>
-          <path d="M74 64 Q84 56 84 44" stroke="#a6d65a" stroke-width="9" fill="none" stroke-linecap="round"/>
-          <rect x="82" y="26" width="5" height="24" rx="2" fill="#b07a45" transform="rotate(18 84 38)"/><rect x="76" y="18" width="20" height="11" rx="3" fill="#2f2f63" transform="rotate(18 86 23)"/>
-          <circle cx="50" cy="33" r="20" fill="#a6d65a"/>
-          <circle cx="42" cy="33" r="6.8" fill="#fff" stroke="#e0602b" stroke-width="2.4"/><circle cx="58" cy="33" r="6.8" fill="#fff" stroke="#e0602b" stroke-width="2.4"/><path d="M48.8 33h2.4" stroke="#e0602b" stroke-width="2.4"/>
-          ${dot(42.6, 33.5, 3)}${dot(58.6, 33.5, 3)}${smile(50, 42, 4)}`,
-      // 로키: 너구리, 보라 베레모, 지시봉
-      4: `<path d="M68 82 q18 4 20 -12" stroke="#a7a4ab" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M78 84 l4 -8 M84 78 l6 -4" stroke="#55525c" stroke-width="4" stroke-linecap="round"/>
-          <ellipse cx="40" cy="93" rx="8" ry="4.5" fill="#7d7a82"/><ellipse cx="58" cy="93" rx="8" ry="4.5" fill="#7d7a82"/>
-          <ellipse cx="49" cy="70" rx="23" ry="24" fill="#a7a4ab"/><ellipse cx="47" cy="74" rx="14" ry="14" fill="#d8d6dc"/>
-          <path d="M66 62 L90 26" stroke="#8a5cf0" stroke-width="2.6" stroke-linecap="round"/><circle cx="68" cy="62" r="5" fill="#a7a4ab"/>
-          <circle cx="30" cy="27" r="7" fill="#7d7a82"/><circle cx="68" cy="27" r="7" fill="#7d7a82"/>
-          <ellipse cx="49" cy="41" rx="23" ry="19" fill="#a7a4ab"/>
-          <path d="M28 41 q6 -9 15 -6 q6 2 6 6 q0 4 6 6 M49 41 q0 -4 6 -6 q9 -3 15 6 q-6 9 -15 6 q-6 -2 -6 -6 q0 4 -6 6 q-9 3 -15 -6 z" fill="#5f5c66"/>
-          ${eye(40, 41, 5)}${eye(58, 41, 5)}<ellipse cx="49" cy="50" rx="3" ry="2.2" fill="#1d2433"/>${smile(49, 53, 3)}
-          <ellipse cx="51" cy="24" rx="18" ry="7" fill="#9b7cf0" transform="rotate(-8 51 24)"/><path d="M56 17 l3 -6" stroke="#7a5ad6" stroke-width="2.5" stroke-linecap="round"/>`,
-      // 달이: 수달 탐정, 검은 뿔테 안경, 모자, X-File
-      5: `<path d="M64 88 Q80 92 90 86" stroke="#8c5a3c" stroke-width="7" fill="none" stroke-linecap="round"/>
-          <ellipse cx="40" cy="94" rx="8" ry="4" fill="#7a4b30"/><ellipse cx="58" cy="94" rx="8" ry="4" fill="#7a4b30"/>
-          <rect x="28" y="30" width="42" height="64" rx="20" fill="#a8714a"/><rect x="35" y="54" width="28" height="36" rx="12" fill="#e9caa0"/>
-          <circle cx="29" cy="33" r="6.5" fill="#8c5a3c"/><circle cx="69" cy="33" r="6.5" fill="#8c5a3c"/>
-          <g transform="rotate(12 80 58)"><rect x="70" y="42" width="24" height="30" rx="2" fill="#f6c06a"/><text x="82" y="61" text-anchor="middle" font-family="Jua, sans-serif" font-size="8" fill="#b5703a">X-File</text></g>
-          <ellipse cx="67" cy="62" rx="5" ry="8" fill="#a8714a" transform="rotate(30 67 62)"/>
-          <ellipse cx="49" cy="50" rx="10" ry="6" fill="#e9caa0"/>
-          <circle cx="40" cy="41" r="7.5" fill="#fff" stroke="#1d2433" stroke-width="3.2"/><circle cx="58" cy="41" r="7.5" fill="#fff" stroke="#1d2433" stroke-width="3.2"/><path d="M47.5 41h3" stroke="#1d2433" stroke-width="3"/>
-          ${dot(40.5, 41.5, 3)}${dot(58.5, 41.5, 3)}<path d="M45 49 q4 3 8 0" stroke="#1d2433" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-          <path d="M33 30 q16 -18 32 0 z" fill="#b5462e"/><rect x="30" y="28" width="38" height="5" rx="2.5" fill="#8f3324"/><path d="M62 20 l2 3 3 1 -3 1 -2 3 -1 -3 -3 -1 3 -1z" fill="#ffd34d"/>`,
-      // 토리: 다람쥐, 파란 털모자, 큰 꼬리
-      6: `<ellipse cx="26" cy="64" rx="17" ry="24" fill="#d8692a" transform="rotate(-18 26 64)"/>
-          <ellipse cx="42" cy="93" rx="7" ry="4" fill="#d8692a"/><ellipse cx="60" cy="93" rx="7" ry="4" fill="#d8692a"/>
-          <ellipse cx="52" cy="72" rx="19" ry="21" fill="#f08a3c"/><ellipse cx="52" cy="76" rx="11" ry="13" fill="#ffe2bf"/>
-          <ellipse cx="74" cy="62" rx="5" ry="9" fill="#f08a3c" transform="rotate(40 74 62)"/>
-          <path d="M34 36 l-2 -16 l13 10 z M70 36 l2 -16 l-13 10 z" fill="#e0742e"/>
-          <ellipse cx="52" cy="44" rx="20" ry="17" fill="#f08a3c"/><ellipse cx="52" cy="51" rx="11" ry="7.5" fill="#fff3e2"/>
-          ${dot(44, 44, 3.4)}${dot(60, 44, 3.4)}<ellipse cx="52" cy="49" rx="2.6" ry="1.9" fill="#1d2433"/>${smile(52, 53, 3)}
-          <path d="M36 34 q16 -24 32 0 z" fill="#4f8de0"/><rect x="35" y="31" width="34" height="6" rx="3" fill="#3a6fc0"/><path d="M42 31v-6 M48 31v-9 M54 31v-9 M60 31v-6" stroke="#3a6fc0" stroke-width="1.5"/><circle cx="52" cy="13" r="4.5" fill="#6fa6ef"/>`,
-      // 샌디: 햄스터, 분홍 볼, 남색 헤드폰
-      7: `<circle cx="31" cy="30" r="8" fill="#e5ac72"/><circle cx="69" cy="30" r="8" fill="#e5ac72"/><circle cx="31" cy="30" r="4" fill="#f0a3a0"/><circle cx="69" cy="30" r="4" fill="#f0a3a0"/>
-          <ellipse cx="40" cy="94" rx="8" ry="4" fill="#e5ac72"/><ellipse cx="60" cy="94" rx="8" ry="4" fill="#e5ac72"/>
-          <ellipse cx="50" cy="62" rx="29" ry="32" fill="#f2c28a"/><ellipse cx="50" cy="76" rx="17" ry="15" fill="#f8dcae"/>
-          <ellipse cx="25" cy="70" rx="5" ry="8" fill="#eab57c" transform="rotate(-20 25 70)"/><ellipse cx="75" cy="70" rx="5" ry="8" fill="#eab57c" transform="rotate(20 75 70)"/>
-          <circle cx="34" cy="56" r="7" fill="#f2a29e"/><circle cx="66" cy="56" r="7" fill="#f2a29e"/>
-          ${dot(42, 49, 3)}${dot(58, 49, 3)}<path d="M48 53.5 h4 l-2 2.5 z" fill="#d9726e"/><path d="M46 57 q2 2 4 0 q2 2 4 0" stroke="#1d2433" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          <path d="M22 50 A28 28 0 0 1 78 50" stroke="#2e3a5c" stroke-width="6" fill="none" stroke-linecap="round"/>
-          <ellipse cx="21" cy="50" rx="7.5" ry="10.5" fill="#2e3a5c"/><ellipse cx="79" cy="50" rx="7.5" ry="10.5" fill="#2e3a5c"/><ellipse cx="19" cy="48" rx="2.5" ry="5" fill="#4a5880"/><ellipse cx="77" cy="48" rx="2.5" ry="5" fill="#4a5880"/>`
-    };
-    return `<svg viewBox="0 0 100 100" aria-hidden="true">${art[g]}</svg>`;
-  }
+  // 안내·대사·응원 화면은 모두 지금 장착한 캐릭터 그림을 써요
+  function charSVG() { const id = pcId(); return `<svg viewBox="0 0 100 100" aria-hidden="true"><image href="${PC_BASE}${id}.webp" x="2" y="1" width="96" height="98" preserveAspectRatio="xMidYMid meet"/></svg>`; }
 
-  // ---------- 단원 콘텐츠: 1~6단계 문제 (기본 + 비슷한 문제). {{ }} 는 달이 단계의 단서 밑줄 ----------
+  // ---------- 단원 콘텐츠: 1~6단계 문제 (기본 + 비슷한 문제). {{ }} 는 지호 단계의 단서 밑줄 ----------
   const QQ = (q, c, a, e, tq, tc, ta, te) => ({ main: { q, c, a, e }, twin: { q: tq, c: tc, a: ta, e: te } });
   const CONTENT = {
     '3-1-5': { badge: '분수 마스터 배지', stages: [
@@ -3568,7 +3332,7 @@ body.touch .tutbar { top: 22%; }
           '구슬 {{20개}} 중 {{[1/4]}}을 친구에게 줬어요. 남은 구슬은 몇 개일까요?', ['5개', '15개', '16개', '4개'], 1, '20개를 4묶음으로 나누면 한 묶음은 5개예요. 20 − 5 = 15개가 남아요.'),
        QQ('리본 {{1 m}}를 {{10도막}}으로 똑같이 잘랐어요. 3도막의 길이는 몇 m일까요?', ['0.3 m', '3 m', '0.03 m', '[1/3] m'], 0, '1 m를 10도막으로 나누면 한 도막은 0.1 m예요. 3도막은 0.3 m예요.',
           '물 {{1 L}}를 컵 {{10개}}에 똑같이 나눴어요. 컵 4개에 든 물은 몇 L일까요?', ['4 L', '0.4 L', '0.04 L', '[1/4] L'], 1, '한 컵은 0.1 L예요. 4컵은 0.4 L예요.')],
-      [QQ('토리의 열기구 연료 게이지는 0.1씩 10칸이에요. 7칸이 남았다면 남은 연료를 소수로 나타내면?', ['0.7', '7', '0.07', '1.7'], 0, '0.1이 7개이므로 0.7이에요.',
+      [QQ('시우의 열기구 연료 게이지는 0.1씩 10칸이에요. 7칸이 남았다면 남은 연료를 소수로 나타내면?', ['0.7', '7', '0.07', '1.7'], 0, '0.1이 7개이므로 0.7이에요.',
           '물통 눈금이 0.1씩 10칸이에요. 4칸만큼 물이 있다면 물의 양을 소수로 나타내면?', ['4', '0.4', '0.04', '1.4'], 1, '0.1이 4개이므로 0.4예요.'),
        QQ('피자 1판을 8조각으로 똑같이 나눠 3조각을 먹었어요. 먹은 양은 피자 전체의 얼마일까요?', ['[3/8]', '[5/8]', '[8/3]', '[3/5]'], 0, '8조각 중 3조각이므로 [3/8]이에요.',
           '빵 1개를 6조각으로 똑같이 나눴는데 5조각이 남았어요. 남은 양은 전체의 얼마일까요?', ['[1/6]', '[6/5]', '[5/6]', '[5/1]'], 2, '6조각 중 5조각이 남았으니 [5/6]이에요.')]
@@ -3594,7 +3358,7 @@ body.touch .tutbar { top: 22%; }
           '가로 {{8 cm}}, 세로 {{5 cm}}인 직사각형에서 한 변이 {{3 cm}}인 정사각형을 잘라 냈어요. 남은 넓이는?', ['31 cm²', '40 cm²', '9 cm²', '37 cm²'], 0, '8 × 5 = 40 cm²에서 3 × 3 = 9 cm²를 빼면 31 cm²예요.'),
        QQ('넓이가 {{48 cm²}}이고 가로가 {{8 cm}}인 직사각형의 세로는?', ['6 cm', '40 cm', '56 cm', '5 cm'], 0, '가로 × 세로 = 48이므로 8 × □ = 48, □ = 6 cm예요.',
           '넓이가 {{30 cm²}}이고 밑변이 {{10 cm}}인 삼각형의 높이는?', ['3 cm', '6 cm', '20 cm', '5 cm'], 1, '10 × □ ÷ 2 = 30이므로 10 × □ = 60, □ = 6 cm예요.')],
-      [QQ('토리의 열기구 착륙장 옆 화단은 가로 5 m, 세로 3 m인 직사각형이에요. 둘레에 울타리를 치려면 철사가 몇 m 필요할까요?', ['15 m', '8 m', '16 m', '30 m'], 2, '(5 + 3) × 2 = 16 m예요.',
+      [QQ('시우의 열기구 착륙장 옆 화단은 가로 5 m, 세로 3 m인 직사각형이에요. 둘레에 울타리를 치려면 철사가 몇 m 필요할까요?', ['15 m', '8 m', '16 m', '30 m'], 2, '(5 + 3) × 2 = 16 m예요.',
           '한 변이 4 m인 정사각형 착륙장 둘레에 깃발 줄을 둘러요. 줄은 몇 m 필요할까요?', ['16 m', '8 m', '4 m', '12 m'], 0, '4 × 4 = 16 m예요.'),
        QQ('가로 4 m, 세로 2 m인 바닥에 1 m² 타일을 깔아요. 타일은 몇 장 필요할까요?', ['6장', '8장', '12장', '16장'], 1, '넓이가 4 × 2 = 8 m²라서 타일 8장이 필요해요.',
           '가로 6 m, 세로 3 m인 텃밭에 1 m²마다 씨앗 한 봉지를 뿌려요. 몇 봉지가 필요할까요?', ['9봉지', '18봉지', '12봉지', '36봉지'], 1, '넓이가 6 × 3 = 18 m²라서 18봉지예요.')]
@@ -3620,10 +3384,10 @@ body.touch .tutbar { top: 22%; }
           '어떤 수에서 {{137}}을 빼야 할 것을 잘못하여 더했더니 {{625}}가 되었어요. 바르게 계산하면 얼마일까요?', ['351', '488', '762', '361'], 0, '어떤 수는 625 − 137 = 488이에요. 바르게 계산하면 488 − 137 = 351이에요.'),
        QQ('수 카드 {{5, 2, 8}}을 한 번씩 써서 만든 가장 큰 세 자리 수와 가장 작은 세 자리 수의 {{합}}은?', ['1110', '594', '1010', '1100'], 0, '가장 큰 수는 852, 가장 작은 수는 258이에요. 852 + 258 = 1110이에요.',
           '수 카드 {{4, 7, 1}}을 한 번씩 써서 만든 가장 큰 세 자리 수와 가장 작은 세 자리 수의 {{차}}는?', ['888', '594', '604', '494'], 1, '가장 큰 수는 741, 가장 작은 수는 147이에요. 741 − 147 = 594예요.')],
-      [QQ('송이는 도토리를 385개 모았고, 로키는 송이보다 147개 더 많이 모았어요. 두 친구가 모은 도토리는 모두 몇 개일까요?', ['532개', '917개', '907개', '817개'], 1, '로키는 385 + 147 = 532개를 모았어요. 모두 385 + 532 = 917개예요.',
-          '부기는 조개껍데기를 426개 모았고, 샌디는 부기보다 158개 적게 모았어요. 두 친구가 모은 조개껍데기는 모두 몇 개일까요?', ['268개', '584개', '694개', '684개'], 2, '샌디는 426 − 158 = 268개를 모았어요. 모두 426 + 268 = 694개예요.'),
-       QQ('달이네 도서관에 책이 615권 있었어요. 오늘 238권을 빌려 가고 156권이 돌아왔어요. 지금 책은 몇 권일까요?', ['221권', '377권', '543권', '533권'], 3, '615 − 238 = 377권이 남고, 156권이 돌아와서 377 + 156 = 533권이에요.',
-          '루미는 스티커 500장 중 274장을 친구들에게 나눠 주고, 다시 135장을 샀어요. 루미의 스티커는 몇 장일까요?', ['361장', '226장', '91장', '351장'], 0, '500 − 274 = 226장이 남고, 135장을 더 사서 226 + 135 = 361장이에요.')]
+      [QQ('서아는 도토리를 385개 모았고, 태오는 서아보다 147개 더 많이 모았어요. 두 친구가 모은 도토리는 모두 몇 개일까요?', ['532개', '917개', '907개', '817개'], 1, '태오는 385 + 147 = 532개를 모았어요. 모두 385 + 532 = 917개예요.',
+          '하나는 조개껍데기를 426개 모았고, 유나는 하나보다 158개 적게 모았어요. 두 친구가 모은 조개껍데기는 모두 몇 개일까요?', ['268개', '584개', '694개', '684개'], 2, '유나는 426 − 158 = 268개를 모았어요. 모두 426 + 268 = 694개예요.'),
+       QQ('지호네 도서관에 책이 615권 있었어요. 오늘 238권을 빌려 가고 156권이 돌아왔어요. 지금 책은 몇 권일까요?', ['221권', '377권', '543권', '533권'], 3, '615 − 238 = 377권이 남고, 156권이 돌아와서 377 + 156 = 533권이에요.',
+          '나래는 스티커 500장 중 274장을 친구들에게 나눠 주고, 다시 135장을 샀어요. 나래의 스티커는 몇 장일까요?', ['361장', '226장', '91장', '351장'], 0, '500 − 274 = 226장이 남고, 135장을 더 사서 226 + 135 = 361장이에요.')]
     ] },
     '3-1-1': { badge: '평면도형 마스터 배지', stages: [
       [QQ('양쪽으로 끝없이 늘인 곧은 선(직선)에는 끝이 몇 개 있을까요?', ['0개', '1개', '2개', '3개'], 0, '직선은 양쪽으로 끝없이 늘어나서 끝이 없어요.',
@@ -3646,10 +3410,10 @@ body.touch .tutbar { top: 22%; }
           '{{가로가 7 cm}}, {{세로가 10 cm}}인 직사각형 모양 종이를 잘라 가장 큰 정사각형을 만들려고 해요. 정사각형의 한 변은 몇 cm일까요?', ['10 cm', '3 cm', '17 cm', '7 cm'], 3, '짧은 변인 7 cm에 맞춰야 가장 큰 정사각형이 돼요.'),
        QQ('{{한 변이 5 cm}}인 정사각형 {{2개}}를 겹치지 않게 나란히 붙여 직사각형을 만들었어요. 직사각형의 네 변의 길이의 합은?', ['40 cm', '30 cm', '20 cm', '25 cm'], 1, '직사각형은 가로 10 cm, 세로 5 cm예요. 10 + 5 + 10 + 5 = 30 cm예요.',
           '{{한 변이 3 cm}}인 정사각형 {{3개}}를 겹치지 않게 한 줄로 붙여 직사각형을 만들었어요. 직사각형의 네 변의 길이의 합은?', ['36 cm', '27 cm', '24 cm', '18 cm'], 2, '직사각형은 가로 9 cm, 세로 3 cm예요. 9 + 3 + 9 + 3 = 24 cm예요.')],
-      [QQ('로키가 가로 8 m, 세로 6 m인 직사각형 모양 텃밭 둘레에 울타리를 치려고 해요. 울타리는 모두 몇 m 필요할까요?', ['28 m', '14 m', '48 m', '24 m'], 0, '8 + 6 + 8 + 6 = 28 m가 필요해요.',
-          '샌디의 놀이터는 한 변이 7 m인 정사각형 모양이에요. 둘레에 줄을 두르려면 몇 m 필요할까요?', ['14 m', '21 m', '49 m', '28 m'], 3, '네 변이 모두 7 m라서 7 + 7 + 7 + 7 = 28 m가 필요해요.'),
-       QQ('부기가 정사각형 모양 창문에 십자 모양으로 막대를 대어 똑같은 작은 정사각형 4개로 나눴어요. 크고 작은 정사각형은 모두 몇 개일까요?', ['4개', '5개', '6개', '8개'], 1, '작은 정사각형 4개와 창문 전체인 큰 정사각형 1개를 더해 5개예요.',
-          '달이가 직사각형 모양 초콜릿을 한 번 잘라 똑같은 직사각형 2개로 나눴어요. 크고 작은 직사각형은 모두 몇 개일까요?', ['2개', '4개', '3개', '1개'], 2, '작은 직사각형 2개와 전체 직사각형 1개를 더해 3개예요.')]
+      [QQ('태오가 가로 8 m, 세로 6 m인 직사각형 모양 텃밭 둘레에 울타리를 치려고 해요. 울타리는 모두 몇 m 필요할까요?', ['28 m', '14 m', '48 m', '24 m'], 0, '8 + 6 + 8 + 6 = 28 m가 필요해요.',
+          '유나의 놀이터는 한 변이 7 m인 정사각형 모양이에요. 둘레에 줄을 두르려면 몇 m 필요할까요?', ['14 m', '21 m', '49 m', '28 m'], 3, '네 변이 모두 7 m라서 7 + 7 + 7 + 7 = 28 m가 필요해요.'),
+       QQ('하나가 정사각형 모양 창문에 십자 모양으로 막대를 대어 똑같은 작은 정사각형 4개로 나눴어요. 크고 작은 정사각형은 모두 몇 개일까요?', ['4개', '5개', '6개', '8개'], 1, '작은 정사각형 4개와 창문 전체인 큰 정사각형 1개를 더해 5개예요.',
+          '지호가 직사각형 모양 초콜릿을 한 번 잘라 똑같은 직사각형 2개로 나눴어요. 크고 작은 직사각형은 모두 몇 개일까요?', ['2개', '4개', '3개', '1개'], 2, '작은 직사각형 2개와 전체 직사각형 1개를 더해 3개예요.')]
     ] },
     '3-1-2': { badge: '나눗셈 마스터 배지', stages: [
       [QQ('사탕 12개를 3명에게 똑같이 나누어 주면 한 명은 몇 개를 받을까요?', ['3개', '4개', '9개', '15개'], 1, '12개를 3묶음으로 똑같이 나누면 한 묶음에 4개씩이에요.',
@@ -3672,10 +3436,10 @@ body.touch .tutbar { top: 22%; }
           '어떤 수를 {{9로 나누면 몫이 4}}예요. 어떤 수를 {{6으로 나누면}} 몫은 얼마일까요?', ['4', '9', '6', '3'], 2, '어떤 수는 9 × 4 = 36이에요. 36 ÷ 6 = 6이에요.'),
        QQ('구슬이 {{한 봉지에 8개씩 3봉지}} 있어요. 이 구슬을 {{6명}}에게 똑같이 나누어 주면 한 명은 몇 개를 받을까요?', ['3개', '4개', '24개', '6개'], 1, '구슬은 모두 8 × 3 = 24개예요. 24 ÷ 6 = 4개씩 받아요.',
           '사과가 {{한 상자에 9개씩 4상자}} 있어요. 이 사과를 {{6명}}에게 똑같이 나누어 주면 한 명은 몇 개를 받을까요?', ['4개', '9개', '36개', '6개'], 3, '사과는 모두 9 × 4 = 36개예요. 36 ÷ 6 = 6개씩 받아요.')],
-      [QQ('토리가 당근 28개를 친구 4명에게 똑같이 나누어 주려고 해요. 한 친구에게 몇 개씩 줄까요?', ['7개', '6개', '24개', '32개'], 0, '28 ÷ 4 = 7이에요. 한 친구에게 7개씩 줘요.',
-          '루미가 꽃 30송이를 꽃병 5개에 똑같이 나누어 꽂으려고 해요. 꽃병 하나에 몇 송이씩 꽂을까요?', ['25송이', '5송이', '35송이', '6송이'], 3, '30 ÷ 5 = 6이에요. 꽃병 하나에 6송이씩 꽂아요.'),
-       QQ('부기네 반 친구 32명이 한 보트에 4명씩 타요. 보트는 몇 대 필요할까요?', ['4대', '9대', '8대', '28대'], 2, '32 ÷ 4 = 8이에요. 보트 8대가 필요해요.',
-          '샌디가 사진 27장을 앨범 한 쪽에 3장씩 붙이려고 해요. 몇 쪽이 필요할까요?', ['9쪽', '8쪽', '24쪽', '30쪽'], 0, '27 ÷ 3 = 9예요. 9쪽이 필요해요.')]
+      [QQ('시우가 당근 28개를 친구 4명에게 똑같이 나누어 주려고 해요. 한 친구에게 몇 개씩 줄까요?', ['7개', '6개', '24개', '32개'], 0, '28 ÷ 4 = 7이에요. 한 친구에게 7개씩 줘요.',
+          '나래가 꽃 30송이를 꽃병 5개에 똑같이 나누어 꽂으려고 해요. 꽃병 하나에 몇 송이씩 꽂을까요?', ['25송이', '5송이', '35송이', '6송이'], 3, '30 ÷ 5 = 6이에요. 꽃병 하나에 6송이씩 꽂아요.'),
+       QQ('하나네 반 친구 32명이 한 보트에 4명씩 타요. 보트는 몇 대 필요할까요?', ['4대', '9대', '8대', '28대'], 2, '32 ÷ 4 = 8이에요. 보트 8대가 필요해요.',
+          '유나가 사진 27장을 앨범 한 쪽에 3장씩 붙이려고 해요. 몇 쪽이 필요할까요?', ['9쪽', '8쪽', '24쪽', '30쪽'], 0, '27 ÷ 3 = 9예요. 9쪽이 필요해요.')]
     ] },
     '3-1-3': { badge: '곱셈 마스터 배지', stages: [
       [QQ('십 모형 2개씩 3묶음이 있어요. 20 × 3은 10이 몇 개인 수일까요?', ['3개', '5개', '6개', '23개'], 2, '10이 2개씩 3묶음이면 10이 6개예요. 20 × 3 = 60이에요.',
@@ -3698,10 +3462,10 @@ body.touch .tutbar { top: 22%; }
           '어떤 수에 {{4를 곱해야}} 할 것을 잘못하여 {{4를 뺐더니 19}}가 되었어요. 바르게 계산하면 얼마일까요?', ['92', '23', '76', '15'], 0, '어떤 수는 19 + 4 = 23이에요. 바르게 계산하면 23 × 4 = 92예요.'),
        QQ('수 카드 {{3, 7, 5}}를 한 번씩 써서 (두 자리 수) × (한 자리 수)를 만들어요. {{곱이 가장 클 때}} 곱은 얼마일까요?', ['365', '371', '225', '245'], 1, '가장 큰 수 7을 곱하는 수로 하고 53을 만들어요. 53 × 7 = 371이 73 × 5 = 365보다 커요.',
           '수 카드 {{2, 6, 4}}를 한 번씩 써서 (두 자리 수) × (한 자리 수)를 만들어요. {{곱이 가장 클 때}} 곱은 얼마일까요?', ['252', '128', '248', '144'], 0, '가장 큰 수 6을 곱하는 수로 하고 42를 만들어요. 42 × 6 = 252가 62 × 4 = 248보다 커요.')],
-      [QQ('달이는 하루에 줄넘기를 35번씩 해요. 7일 동안 하면 모두 몇 번일까요?', ['42번', '215번', '255번', '245번'], 3, '35 × 7 = 245예요. 5 × 7 = 35에서 3을 올림하는 것을 잊지 마세요.',
-          '부기는 매일 책을 28쪽씩 읽어요. 6일 동안 읽은 책은 모두 몇 쪽일까요?', ['168쪽', '128쪽', '34쪽', '148쪽'], 0, '28 × 6 = 168이에요. 8 × 6 = 48에서 4를 올림해요.'),
-       QQ('로키가 한 봉지에 24개씩 든 쿠키를 3봉지 샀어요. 그중 18개를 친구들에게 나누어 주었다면 남은 쿠키는 몇 개일까요?', ['72개', '54개', '90개', '64개'], 1, '쿠키는 24 × 3 = 72개예요. 72 − 18 = 54개가 남아요.',
-          '루미가 한 상자에 16개씩 든 귤을 5상자 샀어요. 그중 27개를 먹었다면 남은 귤은 몇 개일까요?', ['80개', '63개', '53개', '107개'], 2, '귤은 16 × 5 = 80개예요. 80 − 27 = 53개가 남아요.')]
+      [QQ('지호는 하루에 줄넘기를 35번씩 해요. 7일 동안 하면 모두 몇 번일까요?', ['42번', '215번', '255번', '245번'], 3, '35 × 7 = 245예요. 5 × 7 = 35에서 3을 올림하는 것을 잊지 마세요.',
+          '하나는 매일 책을 28쪽씩 읽어요. 6일 동안 읽은 책은 모두 몇 쪽일까요?', ['168쪽', '128쪽', '34쪽', '148쪽'], 0, '28 × 6 = 168이에요. 8 × 6 = 48에서 4를 올림해요.'),
+       QQ('태오가 한 봉지에 24개씩 든 쿠키를 3봉지 샀어요. 그중 18개를 친구들에게 나누어 주었다면 남은 쿠키는 몇 개일까요?', ['72개', '54개', '90개', '64개'], 1, '쿠키는 24 × 3 = 72개예요. 72 − 18 = 54개가 남아요.',
+          '나래가 한 상자에 16개씩 든 귤을 5상자 샀어요. 그중 27개를 먹었다면 남은 귤은 몇 개일까요?', ['80개', '63개', '53개', '107개'], 2, '귤은 16 × 5 = 80개예요. 80 − 27 = 53개가 남아요.')]
     ] },
     '3-2-0': { badge: '세 자리 곱셈 마스터 배지', stages: [
       [QQ('백 모형 2개씩 3묶음이 있어요. 200 × 3은 100이 몇 개인 수일까요?', ['6개', '5개', '23개', '60개'], 0, '100이 2개씩 3묶음이면 100이 6개예요. 200 × 3 = 600이에요.',
@@ -3724,10 +3488,10 @@ body.touch .tutbar { top: 22%; }
           '어떤 수에 {{17을 곱해야}} 할 것을 잘못하여 {{17을 뺐더니 29}}가 되었어요. 바르게 계산하면 얼마일까요?', ['493', '46', '63', '782'], 3, '어떤 수는 29 + 17 = 46이에요. 바르게 계산하면 46 × 17 = 782예요.'),
        QQ('공책 한 권은 {{350원}}이에요. 공책 {{4권}}을 사고 2000원을 냈다면 거스름돈은 얼마일까요?', ['600원', '1400원', '1650원', '700원'], 0, '공책값은 350 × 4 = 1400원이에요. 2000 − 1400 = 600원을 받아요.',
           '연필 한 자루는 {{280원}}이에요. 연필 {{3자루}}를 사고 1000원을 냈다면 거스름돈은 얼마일까요?', ['840원', '720원', '160원', '260원'], 2, '연필값은 280 × 3 = 840원이에요. 1000 − 840 = 160원을 받아요.')],
-      [QQ('토리의 열기구가 1분에 125 m씩 올라가요. 8분 동안 몇 m 올라갈까요?', ['133 m', '900 m', '960 m', '1000 m'], 3, '125 × 8 = 1000이에요. 8분 동안 1000 m 올라가요.',
-          '샌디가 하루에 모래 굴을 136 cm씩 파요. 5일 동안 판 굴의 길이는 몇 cm일까요?', ['650 cm', '680 cm', '141 cm', '530 cm'], 1, '136 × 5 = 680이에요. 5일 동안 680 cm를 팠어요.'),
-       QQ('로키네 반 친구 24명이 한 명에 도토리를 15개씩 모았어요. 모은 도토리는 모두 몇 개일까요?', ['39개', '144개', '360개', '350개'], 2, '24 × 15 = 360이에요. 24 × 10 = 240과 24 × 5 = 120을 더해요.',
-          '송이네 마을 버스 14대에 한 대에 32명씩 탔어요. 버스에 탄 사람은 모두 몇 명일까요?', ['160명', '448명', '46명', '438명'], 1, '32 × 14 = 448이에요. 32 × 10 = 320과 32 × 4 = 128을 더해요.')]
+      [QQ('시우의 열기구가 1분에 125 m씩 올라가요. 8분 동안 몇 m 올라갈까요?', ['133 m', '900 m', '960 m', '1000 m'], 3, '125 × 8 = 1000이에요. 8분 동안 1000 m 올라가요.',
+          '유나가 하루에 모래 굴을 136 cm씩 파요. 5일 동안 판 굴의 길이는 몇 cm일까요?', ['650 cm', '680 cm', '141 cm', '530 cm'], 1, '136 × 5 = 680이에요. 5일 동안 680 cm를 팠어요.'),
+       QQ('태오네 반 친구 24명이 한 명에 도토리를 15개씩 모았어요. 모은 도토리는 모두 몇 개일까요?', ['39개', '144개', '360개', '350개'], 2, '24 × 15 = 360이에요. 24 × 10 = 240과 24 × 5 = 120을 더해요.',
+          '서아네 마을 버스 14대에 한 대에 32명씩 탔어요. 버스에 탄 사람은 모두 몇 명일까요?', ['160명', '448명', '46명', '438명'], 1, '32 × 14 = 448이에요. 32 × 10 = 320과 32 × 4 = 128을 더해요.')]
     ] },
     '3-2-1': { badge: '나눗셈 몫 마스터 배지', stages: [
       [QQ('60 ÷ 3은 십 모형 6개를 3묶음으로 똑같이 나누는 것과 같아요. 몫은 얼마일까요?', ['20', '2', '30', '200'], 0, '한 묶음에 십 모형이 2개씩이라 20이에요. 60 ÷ 3 = 20이에요.',
@@ -3750,10 +3514,10 @@ body.touch .tutbar { top: 22%; }
           '어떤 수를 {{3으로 나누어야}} 할 것을 잘못하여 {{3을 곱했더니 81}}이 되었어요. 바르게 계산한 몫은 얼마일까요?', ['27', '243', '84', '9'], 3, '어떤 수는 81 ÷ 3 = 27이에요. 바르게 계산하면 27 ÷ 3 = 9예요.'),
        QQ('구슬 {{50개}}를 {{한 봉지에 6개씩}} 담으려고 해요. 구슬을 모두 담으려면 봉지는 적어도 몇 개 필요할까요?', ['9개', '8개', '2개', '7개'], 0, '50 ÷ 6 = 8 … 2예요. 남은 2개도 담아야 하니까 봉지는 8 + 1 = 9개 필요해요.',
           '학생 {{45명}}이 {{한 대에 4명씩}} 보트를 타려고 해요. 모두 타려면 보트는 적어도 몇 대 필요할까요?', ['11대', '1대', '12대', '10대'], 2, '45 ÷ 4 = 11 … 1이에요. 남은 1명도 타야 하니까 보트는 11 + 1 = 12대 필요해요.')],
-      [QQ('부기가 사과 87개를 친구 3명에게 똑같이 나누어 주려고 해요. 한 친구가 몇 개씩 받을까요?', ['29개', '27개', '26개', '84개'], 0, '87 ÷ 3 = 29예요. 한 친구가 29개씩 받아요.',
-          '루미가 쿠키 112개를 바구니 4개에 똑같이 나누어 담았어요. 한 바구니에 몇 개씩 담았을까요?', ['32개', '28개', '27개', '108개'], 1, '112 ÷ 4 = 28이에요. 한 바구니에 28개씩 담았어요.'),
-       QQ('달이가 리본 100 cm를 7 cm씩 잘라 꽃을 만들어요. 꽃은 몇 개 만들고 리본은 몇 cm 남을까요?', ['13개, 9 cm', '15개, 5 cm', '14개, 3 cm', '14개, 2 cm'], 3, '100 ÷ 7 = 14 … 2예요. 꽃 14개를 만들고 2 cm가 남아요.',
-          '샌디가 씨앗 130개를 한 화분에 8개씩 심어요. 화분 몇 개에 심고 씨앗은 몇 개 남을까요?', ['15개, 10개', '17개, 6개', '16개, 2개', '16개, 4개'], 2, '130 ÷ 8 = 16 … 2예요. 화분 16개에 심고 씨앗 2개가 남아요.')]
+      [QQ('하나가 사과 87개를 친구 3명에게 똑같이 나누어 주려고 해요. 한 친구가 몇 개씩 받을까요?', ['29개', '27개', '26개', '84개'], 0, '87 ÷ 3 = 29예요. 한 친구가 29개씩 받아요.',
+          '나래가 쿠키 112개를 바구니 4개에 똑같이 나누어 담았어요. 한 바구니에 몇 개씩 담았을까요?', ['32개', '28개', '27개', '108개'], 1, '112 ÷ 4 = 28이에요. 한 바구니에 28개씩 담았어요.'),
+       QQ('지호가 리본 100 cm를 7 cm씩 잘라 꽃을 만들어요. 꽃은 몇 개 만들고 리본은 몇 cm 남을까요?', ['13개, 9 cm', '15개, 5 cm', '14개, 3 cm', '14개, 2 cm'], 3, '100 ÷ 7 = 14 … 2예요. 꽃 14개를 만들고 2 cm가 남아요.',
+          '유나가 씨앗 130개를 한 화분에 8개씩 심어요. 화분 몇 개에 심고 씨앗은 몇 개 남을까요?', ['15개, 10개', '17개, 6개', '16개, 2개', '16개, 4개'], 2, '130 ÷ 8 = 16 … 2예요. 화분 16개에 심고 씨앗 2개가 남아요.')]
     ] },
     '3-2-2': { badge: '원 마스터 배지', stages: [
       [QQ('한 원에서 반지름은 몇 개 그을 수 있을까요?', ['1개', '2개', '4개', '셀 수 없이 많아요'], 3, '원의 중심에서 원 위의 점까지는 어느 쪽으로든 이을 수 있어서 반지름은 셀 수 없이 많아요.',
@@ -3776,10 +3540,10 @@ body.touch .tutbar { top: 22%; }
           '크기가 같은 원 {{4개}}를 서로 맞닿게 한 줄로 놓았어요. 원 하나의 {{반지름이 3 cm}}일 때, 양 끝을 잇는 길이는 몇 cm일까요?', ['12 cm', '18 cm', '24 cm', '30 cm'], 2, '원 하나의 지름은 3 × 2 = 6 cm예요. 지름 4개만큼이니까 6 × 4 = 24 cm예요.'),
        QQ('큰 원 안에 크기가 같은 작은 원 {{2개}}가 꼭 맞게 나란히 들어 있어요. {{작은 원의 반지름이 3 cm}}일 때 큰 원의 반지름은 몇 cm일까요?', ['3 cm', '6 cm', '12 cm', '9 cm'], 1, '작은 원의 지름은 6 cm이고, 큰 원의 지름은 6 × 2 = 12 cm예요. 그래서 큰 원의 반지름은 12 ÷ 2 = 6 cm예요.',
           '큰 원 안에 크기가 같은 작은 원 {{2개}}가 꼭 맞게 나란히 들어 있어요. {{큰 원의 지름이 20 cm}}일 때 작은 원의 반지름은 몇 cm일까요?', ['10 cm', '20 cm', '5 cm', '40 cm'], 2, '작은 원의 지름은 20 ÷ 2 = 10 cm예요. 그래서 작은 원의 반지름은 10 ÷ 2 = 5 cm예요.')],
-      [QQ('송이가 컴퍼스를 5 cm만큼 벌려 원 모양 쿠키 틀을 그렸어요. 쿠키 틀의 지름은 몇 cm일까요?', ['5 cm', '15 cm', '20 cm', '10 cm'], 3, '컴퍼스를 벌린 5 cm가 반지름이에요. 지름은 5 × 2 = 10 cm예요.',
-          '부기가 지름이 16 cm인 원 모양 방석을 그리려고 해요. 컴퍼스를 몇 cm만큼 벌려야 할까요?', ['16 cm', '32 cm', '4 cm', '8 cm'], 3, '컴퍼스는 반지름만큼 벌려요. 16 ÷ 2 = 8 cm예요.'),
-       QQ('로키가 지름이 6 cm인 동그란 메달 5개를 상자 안에 맞닿게 한 줄로 넣었어요. 메달이 꼭 맞으려면 상자 안쪽 길이는 몇 cm여야 할까요?', ['30 cm', '15 cm', '11 cm', '60 cm'], 0, '지름 6 cm인 메달 5개가 한 줄로 놓이니까 6 × 5 = 30 cm예요.',
-          '샌디가 반지름이 5 cm인 접시 3개를 식탁 위에 맞닿게 한 줄로 놓았어요. 양 끝을 잇는 길이는 몇 cm일까요?', ['15 cm', '30 cm', '45 cm', '10 cm'], 1, '접시의 지름은 5 × 2 = 10 cm예요. 3개를 놓으면 10 × 3 = 30 cm예요.')]
+      [QQ('서아가 컴퍼스를 5 cm만큼 벌려 원 모양 쿠키 틀을 그렸어요. 쿠키 틀의 지름은 몇 cm일까요?', ['5 cm', '15 cm', '20 cm', '10 cm'], 3, '컴퍼스를 벌린 5 cm가 반지름이에요. 지름은 5 × 2 = 10 cm예요.',
+          '하나가 지름이 16 cm인 원 모양 방석을 그리려고 해요. 컴퍼스를 몇 cm만큼 벌려야 할까요?', ['16 cm', '32 cm', '4 cm', '8 cm'], 3, '컴퍼스는 반지름만큼 벌려요. 16 ÷ 2 = 8 cm예요.'),
+       QQ('태오가 지름이 6 cm인 동그란 메달 5개를 상자 안에 맞닿게 한 줄로 넣었어요. 메달이 꼭 맞으려면 상자 안쪽 길이는 몇 cm여야 할까요?', ['30 cm', '15 cm', '11 cm', '60 cm'], 0, '지름 6 cm인 메달 5개가 한 줄로 놓이니까 6 × 5 = 30 cm예요.',
+          '유나가 반지름이 5 cm인 접시 3개를 식탁 위에 맞닿게 한 줄로 놓았어요. 양 끝을 잇는 길이는 몇 cm일까요?', ['15 cm', '30 cm', '45 cm', '10 cm'], 1, '접시의 지름은 5 × 2 = 10 cm예요. 3개를 놓으면 10 × 3 = 30 cm예요.')]
     ] },
     '3-2-3': { badge: '분수 탐험 배지', stages: [
       [QQ('사과 12개를 3개씩 묶었어요. 사과 3개는 전체의 얼마일까요?', ['[1/4]', '[1/3]', '[3/4]', '[4/1]'], 0, '12개를 3개씩 묶으면 4묶음이에요. 3개는 4묶음 중 1묶음이라서 [1/4]이에요.',
@@ -3802,10 +3566,10 @@ body.touch .tutbar { top: 22%; }
           '{{분모가 5}}인 {{가분수}} 중에서 분자가 9보다 작은 분수는 모두 몇 개일까요?', ['3개', '4개', '5개', '8개'], 1, '분모가 5인 가분수는 분자가 5 이상이에요. [5/5], [6/5], [7/5], [8/5]로 4개예요.'),
        QQ('끈 {{24 cm}} 중에서 {{[3/8]}}을 사용했어요. 남은 끈은 몇 cm일까요?', ['9 cm', '21 cm', '3 cm', '15 cm'], 3, '24의 [1/8]은 3이니까 [3/8]은 9 cm예요. 남은 끈은 24 − 9 = 15 cm예요.',
           '쿠키 {{30개}} 중에서 {{[2/5]}}를 먹었어요. 남은 쿠키는 몇 개일까요?', ['12개', '6개', '24개', '18개'], 3, '30의 [1/5]은 6이니까 [2/5]는 12개예요. 남은 쿠키는 30 − 12 = 18개예요.')],
-      [QQ('달이는 우유를 [7/4] L, 로키는 1[1/4] L 샀어요. 누가 더 많이 샀을까요?', ['달이', '로키', '두 친구가 같아요'], 0, '1[1/4]을 가분수로 바꾸면 [5/4]예요. [7/4]이 더 크니까 달이가 더 많이 샀어요.',
-          '토리의 리본은 [11/6] m, 루미의 리본은 2[1/6] m예요. 누구의 리본이 더 길까요?', ['토리', '루미', '두 친구가 같아요'], 1, '2[1/6]을 가분수로 바꾸면 [13/6]이에요. [13/6]이 [11/6]보다 크니까 루미의 리본이 더 길어요.'),
-       QQ('샌디가 도토리 32개 중 [3/8]을 송이에게 주었어요. 송이에게 준 도토리는 몇 개일까요?', ['4개', '20개', '12개', '24개'], 2, '32의 [1/8]은 4개예요. [3/8]은 4 × 3 = 12개예요.',
-          '부기가 딸기 28개 중 [5/7]를 친구들과 나눠 먹었어요. 먹은 딸기는 몇 개일까요?', ['4개', '8개', '23개', '20개'], 3, '28의 [1/7]은 4개예요. [5/7]은 4 × 5 = 20개예요.')]
+      [QQ('지호는 우유를 [7/4] L, 태오는 1[1/4] L 샀어요. 누가 더 많이 샀을까요?', ['지호', '태오', '두 친구가 같아요'], 0, '1[1/4]을 가분수로 바꾸면 [5/4]예요. [7/4]이 더 크니까 지호가 더 많이 샀어요.',
+          '시우의 리본은 [11/6] m, 나래의 리본은 2[1/6] m예요. 누구의 리본이 더 길까요?', ['시우', '나래', '두 친구가 같아요'], 1, '2[1/6]을 가분수로 바꾸면 [13/6]이에요. [13/6]이 [11/6]보다 크니까 나래의 리본이 더 길어요.'),
+       QQ('유나가 도토리 32개 중 [3/8]을 서아에게 주었어요. 서아에게 준 도토리는 몇 개일까요?', ['4개', '20개', '12개', '24개'], 2, '32의 [1/8]은 4개예요. [3/8]은 4 × 3 = 12개예요.',
+          '하나가 딸기 28개 중 [5/7]를 친구들과 나눠 먹었어요. 먹은 딸기는 몇 개일까요?', ['4개', '8개', '23개', '20개'], 3, '28의 [1/7]은 4개예요. [5/7]은 4 × 5 = 20개예요.')]
     ] },
     '3-2-4': { badge: '들이와 무게 마스터 배지', stages: [
       [QQ('두 그릇의 들이를 가장 정확하게 비교하는 방법은 무엇일까요?', ['눈으로 보고 비교해요', '모양이 큰 그릇이 들이가 더 많아요', '같은 컵으로 물을 몇 번 부을 수 있는지 세어요', '높이가 높은 그릇이 들이가 더 많아요'], 2, '같은 단위 컵으로 몇 번 들어가는지 세면 들이를 정확하게 비교할 수 있어요.',
@@ -3828,10 +3592,10 @@ body.touch .tutbar { top: 22%; }
           '상자에 사과가 {{2 kg 400 g}} 있었어요. 사과 {{1 kg 700 g}}을 더 넣고, {{900 g}}을 꺼냈어요. 상자 안 사과의 무게는 얼마일까요?', ['4 kg 100 g', '3 kg 200 g', '2 kg 200 g', '5 kg'], 1, '2 kg 400 g + 1 kg 700 g = 4 kg 100 g이에요. 4 kg 100 g − 900 g = 3 kg 200 g이에요.'),
        QQ('감자를 담은 바구니의 무게는 {{3 kg 200 g}}이고 {{빈 바구니는 500 g}}이에요. 고구마는 감자보다 {{1 kg 400 g}} 더 가벼워요. 고구마의 무게는 얼마일까요?', ['2 kg 700 g', '4 kg 100 g', '1 kg 800 g', '1 kg 300 g'], 3, '감자만의 무게는 3 kg 200 g − 500 g = 2 kg 700 g이에요. 고구마는 2 kg 700 g − 1 kg 400 g = 1 kg 300 g이에요.',
           '큰 통의 들이는 {{4 L 200 mL}}이고, 작은 통은 큰 통보다 {{1 L 500 mL}} 적게 들어가요. 두 통의 들이를 합하면 얼마일까요?', ['2 L 700 mL', '5 L 700 mL', '6 L 900 mL', '9 L 900 mL'], 2, '작은 통은 4 L 200 mL − 1 L 500 mL = 2 L 700 mL예요. 합은 4 L 200 mL + 2 L 700 mL = 6 L 900 mL예요.')],
-      [QQ('부기의 무게는 12 kg 500 g이고, 송이의 무게는 1 kg 800 g이에요. 둘이 함께 저울에 올라가면 몇 kg 몇 g일까요?', ['13 kg 300 g', '10 kg 700 g', '14 kg 300 g', '15 kg 300 g'], 2, '500 + 800 = 1300 g은 1 kg 300 g이에요. 12 + 1 + 1 = 14 kg이라서 14 kg 300 g이에요.',
-          '로키가 레모네이드를 2 L 600 mL 만들어 친구들과 1 L 900 mL를 마셨어요. 남은 레모네이드는 얼마일까요?', ['700 mL', '1 L 300 mL', '4 L 500 mL', '1 L 700 mL'], 0, '1 L를 받아내림하면 1600 − 900 = 700 mL, 1 − 1 = 0 L라서 700 mL가 남아요.'),
-       QQ('샌디의 수레에는 1 t까지 실을 수 있어요. 지금 650 kg이 실려 있다면 몇 kg을 더 실을 수 있을까요?', ['450 kg', '350 kg', '1650 kg', '35 kg'], 1, '1 t은 1000 kg이에요. 1000 − 650 = 350 kg을 더 실을 수 있어요.',
-          '토리의 열기구에는 2 t까지 실을 수 있어요. 지금 1200 kg이 실려 있다면 몇 kg을 더 실을 수 있을까요?', ['1800 kg', '200 kg', '3200 kg', '800 kg'], 3, '2 t은 2000 kg이에요. 2000 − 1200 = 800 kg을 더 실을 수 있어요.')]
+      [QQ('하나의 무게는 12 kg 500 g이고, 서아의 무게는 1 kg 800 g이에요. 둘이 함께 저울에 올라가면 몇 kg 몇 g일까요?', ['13 kg 300 g', '10 kg 700 g', '14 kg 300 g', '15 kg 300 g'], 2, '500 + 800 = 1300 g은 1 kg 300 g이에요. 12 + 1 + 1 = 14 kg이라서 14 kg 300 g이에요.',
+          '태오가 레모네이드를 2 L 600 mL 만들어 친구들과 1 L 900 mL를 마셨어요. 남은 레모네이드는 얼마일까요?', ['700 mL', '1 L 300 mL', '4 L 500 mL', '1 L 700 mL'], 0, '1 L를 받아내림하면 1600 − 900 = 700 mL, 1 − 1 = 0 L라서 700 mL가 남아요.'),
+       QQ('유나의 수레에는 1 t까지 실을 수 있어요. 지금 650 kg이 실려 있다면 몇 kg을 더 실을 수 있을까요?', ['450 kg', '350 kg', '1650 kg', '35 kg'], 1, '1 t은 1000 kg이에요. 1000 − 650 = 350 kg을 더 실을 수 있어요.',
+          '시우의 열기구에는 2 t까지 실을 수 있어요. 지금 1200 kg이 실려 있다면 몇 kg을 더 실을 수 있을까요?', ['1800 kg', '200 kg', '3200 kg', '800 kg'], 3, '2 t은 2000 kg이에요. 2000 − 1200 = 800 kg을 더 실을 수 있어요.')]
     ] },
     '5-1-0': { badge: '계산 순서 마스터 배지', stages: [
       [QQ('덧셈과 곱셈이 섞여 있는 식은 무엇부터 계산할까요?', ['앞에서부터 차례로', '곱셈', '덧셈', '뒤에서부터 차례로'], 1, '덧셈과 곱셈이 섞여 있으면 곱셈을 먼저 계산해요.',
@@ -3854,10 +3618,10 @@ body.touch .tutbar { top: 22%; }
           '사과 {{3개}}와 배 {{2개}}를 사고 10000원을 냈어요. 사과는 한 개에 {{1200원}}, 배는 한 개에 {{2000원}}이에요. 거스름돈은 얼마일까요?', ['2400원', '7600원', '6400원', '10400원'], 0, '물건값은 1200 × 3 + 2000 × 2 = 3600 + 4000 = 7600원이에요. 거스름돈은 10000 − 7600 = 2400원이에요.'),
        QQ('{{48}}을 어떤 수로 나눈 몫에 {{5}}를 곱했더니 {{30}}이 되었어요. 어떤 수는 얼마일까요?', ['6', '8', '10', '12'], 1, '몫에 5를 곱해 30이 되었으니 몫은 30 ÷ 5 = 6이에요. 48 ÷ □ = 6이므로 어떤 수는 8이에요.',
           '어떤 수에 {{4}}를 곱한 뒤 {{9}}를 더했더니 {{45}}가 되었어요. 어떤 수는 얼마일까요?', ['36', '9', '12', '54'], 1, '거꾸로 생각해요. 45 − 9 = 36, 36 ÷ 4 = 9예요.')],
-      [QQ('로키네 반 친구 25명이 5명씩 모둠을 만들었어요. 모둠마다 풍선을 4개씩 나눠 주려면 풍선은 모두 몇 개 필요할까요?', ['5개', '100개', '20개', '34개'], 2, '모둠은 25 ÷ 5 = 5개예요. 25 ÷ 5 × 4 = 20개가 필요해요.',
-          '달이가 쿠키 36개를 4개씩 봉지에 담고, 봉지마다 리본을 2개씩 달려고 해요. 리본은 모두 몇 개 필요할까요?', ['72개', '9개', '42개', '18개'], 3, '봉지는 36 ÷ 4 = 9개예요. 36 ÷ 4 × 2 = 18개가 필요해요.'),
-       QQ('송이가 4000원으로 1200원짜리 우유 2개와 800원짜리 빵 1개를 샀어요. 남은 돈은 얼마일까요?', ['800원', '1600원', '2400원', '3200원'], 0, '산 물건값은 1200 × 2 + 800 = 3200원이에요. 4000 − 3200 = 800원이 남아요.',
-          '부기가 연꽃잎 50장을 모았어요. 친구 6명에게 7장씩 나눠 주고, 3장을 더 주웠어요. 부기가 가진 연꽃잎은 몇 장일까요?', ['5장', '8장', '47장', '11장'], 3, '50 − 6 × 7 + 3에서 곱셈을 먼저 해요. 50 − 42 + 3 = 11장이에요.')]
+      [QQ('태오네 반 친구 25명이 5명씩 모둠을 만들었어요. 모둠마다 풍선을 4개씩 나눠 주려면 풍선은 모두 몇 개 필요할까요?', ['5개', '100개', '20개', '34개'], 2, '모둠은 25 ÷ 5 = 5개예요. 25 ÷ 5 × 4 = 20개가 필요해요.',
+          '지호가 쿠키 36개를 4개씩 봉지에 담고, 봉지마다 리본을 2개씩 달려고 해요. 리본은 모두 몇 개 필요할까요?', ['72개', '9개', '42개', '18개'], 3, '봉지는 36 ÷ 4 = 9개예요. 36 ÷ 4 × 2 = 18개가 필요해요.'),
+       QQ('서아가 4000원으로 1200원짜리 우유 2개와 800원짜리 빵 1개를 샀어요. 남은 돈은 얼마일까요?', ['800원', '1600원', '2400원', '3200원'], 0, '산 물건값은 1200 × 2 + 800 = 3200원이에요. 4000 − 3200 = 800원이 남아요.',
+          '하나가 연꽃잎 50장을 모았어요. 친구 6명에게 7장씩 나눠 주고, 3장을 더 주웠어요. 하나가 가진 연꽃잎은 몇 장일까요?', ['5장', '8장', '47장', '11장'], 3, '50 − 6 × 7 + 3에서 곱셈을 먼저 해요. 50 − 42 + 3 = 11장이에요.')]
     ] },
     '5-1-1': { badge: '약수와 배수 마스터 배지', stages: [
       [QQ('다음 중 12의 약수가 아닌 것은 어느 것일까요?', ['3', '4', '5', '6'], 2, '12를 5로 나누면 나누어떨어지지 않아요. 12의 약수는 1, 2, 3, 4, 6, 12예요.',
@@ -3880,10 +3644,10 @@ body.touch .tutbar { top: 22%; }
           '{{24의 약수}}이면서 {{3의 배수}}인 수는 모두 몇 개일까요?', ['3개', '4개', '8개', '5개'], 1, '24의 약수는 1, 2, 3, 4, 6, 8, 12, 24예요. 이 중 3의 배수는 3, 6, 12, 24로 4개예요.'),
        QQ('사탕 {{24개}}와 초콜릿 {{36개}}를 남김없이 최대한 많은 친구에게 똑같이 나눠 주려고 해요. 몇 명에게 나눠 줄 수 있을까요?', ['6명', '4명', '72명', '12명'], 3, '24와 36을 모두 나누어떨어지게 하는 가장 큰 수, 즉 최대공약수 12명이에요.',
           '연필 {{18자루}}와 지우개 {{27개}}를 남김없이 최대한 많은 친구에게 똑같이 나눠 주려고 해요. 몇 명에게 나눠 줄 수 있을까요?', ['3명', '6명', '54명', '9명'], 3, '18과 27의 최대공약수를 구해요. 공약수 1, 3, 9 중 가장 큰 9명이에요.')],
-      [QQ('송이는 4일마다, 로키는 6일마다 도서관에 가요. 오늘 둘이 함께 갔다면 다음에 함께 가는 날은 며칠 후일까요?', ['12일 후', '10일 후', '24일 후', '2일 후'], 0, '4와 6의 최소공배수를 구해요. 4, 8, 12 중 6의 배수인 12라서 12일 후예요.',
-          '부기는 3일마다, 샌디는 5일마다 연못 청소를 해요. 오늘 함께 청소했다면 다음에 함께 하는 날은 며칠 후일까요?', ['8일 후', '15일 후', '30일 후', '2일 후'], 1, '3과 5의 최소공배수는 15라서 15일 후에 다시 함께 해요.'),
-       QQ('토리가 가로 12 cm, 세로 8 cm인 직사각형 종이를 남김없이 잘라 가장 큰 정사각형 여러 개를 만들려고 해요. 정사각형의 한 변은 몇 cm일까요?', ['2 cm', '8 cm', '4 cm', '24 cm'], 2, '12와 8을 모두 나누어떨어지게 하는 가장 큰 수, 최대공약수 4 cm예요.',
-          '달이가 가로 15 cm, 세로 10 cm인 직사각형 색종이를 남김없이 잘라 가장 큰 정사각형 여러 개를 만들려고 해요. 정사각형의 한 변은 몇 cm일까요?', ['10 cm', '30 cm', '2 cm', '5 cm'], 3, '15와 10의 최대공약수는 5라서 한 변이 5 cm인 정사각형을 만들 수 있어요.')]
+      [QQ('서아는 4일마다, 태오는 6일마다 도서관에 가요. 오늘 둘이 함께 갔다면 다음에 함께 가는 날은 며칠 후일까요?', ['12일 후', '10일 후', '24일 후', '2일 후'], 0, '4와 6의 최소공배수를 구해요. 4, 8, 12 중 6의 배수인 12라서 12일 후예요.',
+          '하나는 3일마다, 유나는 5일마다 연못 청소를 해요. 오늘 함께 청소했다면 다음에 함께 하는 날은 며칠 후일까요?', ['8일 후', '15일 후', '30일 후', '2일 후'], 1, '3과 5의 최소공배수는 15라서 15일 후에 다시 함께 해요.'),
+       QQ('시우가 가로 12 cm, 세로 8 cm인 직사각형 종이를 남김없이 잘라 가장 큰 정사각형 여러 개를 만들려고 해요. 정사각형의 한 변은 몇 cm일까요?', ['2 cm', '8 cm', '4 cm', '24 cm'], 2, '12와 8을 모두 나누어떨어지게 하는 가장 큰 수, 최대공약수 4 cm예요.',
+          '지호가 가로 15 cm, 세로 10 cm인 직사각형 색종이를 남김없이 잘라 가장 큰 정사각형 여러 개를 만들려고 해요. 정사각형의 한 변은 몇 cm일까요?', ['10 cm', '30 cm', '2 cm', '5 cm'], 3, '15와 10의 최대공약수는 5라서 한 변이 5 cm인 정사각형을 만들 수 있어요.')]
     ] },
     '5-1-2': { badge: '규칙과 대응 마스터 배지', stages: [
       [QQ('의자 1개에 다리가 4개 있어요. 의자가 1개씩 늘어나면 다리 수는 어떻게 될까요?', ['1개씩 늘어나요', '4개씩 늘어나요', '변하지 않아요', '4개씩 줄어들어요'], 1, '의자 하나마다 다리가 4개씩 있으니까 다리 수는 4개씩 늘어나요.',
@@ -3906,10 +3670,10 @@ body.touch .tutbar { top: 22%; }
           '그림을 한 줄로 겹쳐 붙일 때 그림 1장에 누름 못 2개, 2장에 3개, 3장에 4개가 필요해요. {{그림 수와 누름 못 수의 관계}}를 찾아 보세요. {{누름 못이 15개}}이면 그림은 몇 장 붙일 수 있을까요?', ['16장', '14장', '15장', '30장'], 1, '누름 못 수는 그림 수보다 1 커요. 그림은 15 − 1 = 14장이에요.'),
        QQ('서울이 오후 3시일 때 방콕은 오후 1시, 서울이 오후 5시일 때 방콕은 오후 3시예요. {{두 도시 시각의 관계}}를 찾아 보세요. {{서울이 오후 9시}}일 때 방콕은 몇 시일까요?', ['오후 11시', '오후 6시', '오후 7시', '오후 9시'], 2, '방콕의 시각은 서울보다 2시간 늦어요. 오후 9시보다 2시간 전이니까 오후 7시예요.',
           '서울이 오전 10시일 때 런던은 오전 1시, 서울이 오전 11시일 때 런던은 오전 2시예요. {{두 도시 시각의 관계}}를 찾아 보세요. {{서울이 오후 4시}}일 때 런던은 몇 시일까요?', ['오후 7시', '오전 1시', '오후 1시', '오전 7시'], 3, '런던의 시각은 서울보다 9시간 늦어요. 오후 4시는 16시라서 16 − 9 = 7, 오전 7시예요.')],
-      [QQ('로키가 쿠키를 한 판에 8개씩 구워요. 쿠키 56개를 구우려면 몇 판을 구워야 할까요?', ['7판', '6판', '48판', '64판'], 0, '판 수 × 8 = 쿠키 수예요. 56 ÷ 8 = 7판이에요.',
-          '송이가 상자 하나에 사과를 9개씩 담아요. 사과 72개를 담으려면 상자가 몇 개 필요할까요?', ['7개', '8개', '63개', '81개'], 1, '상자 수 × 9 = 사과 수예요. 72 ÷ 9 = 8개예요.'),
-       QQ('토리의 열기구는 1분에 20 m씩 올라가요. 9분 동안 몇 m 올라갈까요?', ['29 m', '160 m', '180 m', '200 m'], 2, '시간 × 20 = 올라간 높이예요. 9 × 20 = 180 m예요.',
-          '루미는 1시간에 4 km씩 걸어요. 7시간 동안 몇 km를 걸을까요?', ['11 km', '24 km', '32 km', '28 km'], 3, '시간 × 4 = 걸은 거리예요. 7 × 4 = 28 km예요.')]
+      [QQ('태오가 쿠키를 한 판에 8개씩 구워요. 쿠키 56개를 구우려면 몇 판을 구워야 할까요?', ['7판', '6판', '48판', '64판'], 0, '판 수 × 8 = 쿠키 수예요. 56 ÷ 8 = 7판이에요.',
+          '서아가 상자 하나에 사과를 9개씩 담아요. 사과 72개를 담으려면 상자가 몇 개 필요할까요?', ['7개', '8개', '63개', '81개'], 1, '상자 수 × 9 = 사과 수예요. 72 ÷ 9 = 8개예요.'),
+       QQ('시우의 열기구는 1분에 20 m씩 올라가요. 9분 동안 몇 m 올라갈까요?', ['29 m', '160 m', '180 m', '200 m'], 2, '시간 × 20 = 올라간 높이예요. 9 × 20 = 180 m예요.',
+          '나래는 1시간에 4 km씩 걸어요. 7시간 동안 몇 km를 걸을까요?', ['11 km', '24 km', '32 km', '28 km'], 3, '시간 × 4 = 걸은 거리예요. 7 × 4 = 28 km예요.')]
     ] },
     '5-1-3': { badge: '약분 통분 마스터 배지', stages: [
       [QQ('[1/2]과 크기가 같은 분수는?', ['[2/3]', '[2/4]', '[1/4]', '[3/4]'], 1, '분모와 분자에 각각 2를 곱하면 [2/4]가 돼요.',
@@ -3932,10 +3696,10 @@ body.touch .tutbar { top: 22%; }
           '{{[3/5]과 크기가 같은 분수}} 중에서 {{분모와 분자의 합이 32}}인 분수는?', ['[9/15]', '[15/25]', '[6/10]', '[12/20]'], 3, '[3/5] = [12/20]이고 12 + 20 = 32예요.'),
        QQ('{{분모가 12인 진분수}} 중에서 {{기약분수}}는 모두 몇 개일까요?', ['4개', '6개', '11개', '5개'], 0, '[1/12], [5/12], [7/12], [11/12]로 4개예요. 나머지는 약분이 돼요.',
           '{{분모가 9인 진분수}} 중에서 {{기약분수}}는 모두 몇 개일까요?', ['3개', '8개', '6개', '2개'], 2, '분자가 1, 2, 4, 5, 7, 8일 때 기약분수라서 6개예요. 분자가 3, 6이면 약분이 돼요.')],
-      [QQ('로키는 주스를 [7/10] L, 샌디는 0.65 L 마셨어요. 누가 더 많이 마셨을까요?', ['샌디', '로키', '똑같아요'], 1, '[7/10] = 0.7이고 0.7이 0.65보다 커요. 로키가 더 많이 마셨어요.',
-          '달이의 리본은 [3/5] m, 루미의 리본은 0.58 m예요. 누구의 리본이 더 길까요?', ['루미', '똑같아요', '달이'], 2, '[3/5] = [6/10] = 0.6이고 0.6이 0.58보다 커요. 달이의 리본이 더 길어요.'),
-       QQ('토리는 케이크 12조각 중 8조각을 먹었어요. 먹은 양을 기약분수로 나타내면?', ['[8/12]', '[4/6]', '[1/3]', '[2/3]'], 3, '[8/12]을 최대공약수 4로 약분하면 [2/3]이에요.',
-          '부기는 사과 20개 중 15개를 팔았어요. 판 사과는 전체의 얼마인지 기약분수로 나타내면?', ['[3/4]', '[15/20]', '[1/4]', '[3/5]'], 0, '[15/20]를 최대공약수 5로 약분하면 [3/4]이에요.')]
+      [QQ('태오는 주스를 [7/10] L, 유나는 0.65 L 마셨어요. 누가 더 많이 마셨을까요?', ['유나', '태오', '똑같아요'], 1, '[7/10] = 0.7이고 0.7이 0.65보다 커요. 태오가 더 많이 마셨어요.',
+          '지호의 리본은 [3/5] m, 나래의 리본은 0.58 m예요. 누구의 리본이 더 길까요?', ['나래', '똑같아요', '지호'], 2, '[3/5] = [6/10] = 0.6이고 0.6이 0.58보다 커요. 지호의 리본이 더 길어요.'),
+       QQ('시우는 케이크 12조각 중 8조각을 먹었어요. 먹은 양을 기약분수로 나타내면?', ['[8/12]', '[4/6]', '[1/3]', '[2/3]'], 3, '[8/12]을 최대공약수 4로 약분하면 [2/3]이에요.',
+          '하나는 사과 20개 중 15개를 팔았어요. 판 사과는 전체의 얼마인지 기약분수로 나타내면?', ['[3/4]', '[15/20]', '[1/4]', '[3/5]'], 0, '[15/20]를 최대공약수 5로 약분하면 [3/4]이에요.')]
     ] },
     '5-2-0': { badge: '어림 마스터 배지', stages: [
       [QQ('10 이상인 수에 대한 설명으로 옳은 것은?', ['10보다 큰 수만 말해요', '10과 같거나 큰 수예요', '10보다 작은 수예요', '10과 같거나 작은 수예요'], 1, '이상은 그 수를 포함해요. 10 이상은 10과 같거나 큰 수예요.',
@@ -3958,10 +3722,10 @@ body.touch .tutbar { top: 22%; }
           '{{12 초과}}이고 {{18 이하}}인 자연수는 모두 몇 개일까요?', ['5개', '7개', '6개', '4개'], 2, '13, 14, 15, 16, 17, 18로 6개예요. 12는 포함하지 않아요.'),
        QQ('학생 {{243명}}이 {{한 번에 10명씩}} 탈 수 있는 보트를 모두 타려면 보트는 적어도 몇 번 운행해야 할까요?', ['24번', '20번', '26번', '25번'], 3, '24번이면 3명이 남으니 한 번 더 타야 해요. 올림하면 250이라서 25번이에요.',
           '사탕 {{458개}}를 {{한 봉지에 100개씩}} 담아 팔려면 최대 몇 봉지를 팔 수 있을까요?', ['4봉지', '5봉지', '45봉지', '3봉지'], 0, '100개가 안 되는 58개는 팔 수 없어요. 버림하면 400이라서 4봉지예요.')],
-      [QQ('놀이기구에 "키 130 cm 이상"이라고 적혀 있어요. 로키 128 cm, 송이 130 cm, 부기 125 cm, 샌디 129 cm일 때 탈 수 있는 친구는?', ['로키', '송이', '부기', '샌디'], 1, '130 이상은 130과 같거나 큰 수라서 130 cm인 송이가 탈 수 있어요.',
-          '미끄럼틀에 "몸무게 40 kg 미만"이라고 적혀 있어요. 달이 40 kg, 루미 42 kg, 부기 45 kg, 토리 38 kg일 때 탈 수 있는 친구는?', ['달이', '루미', '부기', '토리'], 3, '40 미만은 40보다 작은 수라서 38 kg인 토리만 탈 수 있어요.'),
-       QQ('달이네 반 27명에게 공책을 2권씩 주려고 해요. 공책을 10권 묶음으로만 판다면 적어도 몇 묶음을 사야 할까요?', ['5묶음', '54묶음', '6묶음', '7묶음'], 2, '필요한 공책은 27 × 2 = 54권이에요. 올림하면 60권이라서 6묶음을 사야 해요.',
-          '루미는 귤 68개, 토리는 귤 75개를 모아 한 상자에 10개씩 담아 팔아요. 최대 몇 상자를 팔 수 있을까요?', ['15상자', '14상자', '143상자', '13상자'], 1, '귤은 모두 68 + 75 = 143개예요. 버림하면 140개라서 14상자예요.')]
+      [QQ('놀이기구에 "키 130 cm 이상"이라고 적혀 있어요. 태오 128 cm, 서아 130 cm, 하나 125 cm, 유나 129 cm일 때 탈 수 있는 친구는?', ['태오', '서아', '하나', '유나'], 1, '130 이상은 130과 같거나 큰 수라서 130 cm인 서아가 탈 수 있어요.',
+          '미끄럼틀에 "몸무게 40 kg 미만"이라고 적혀 있어요. 지호 40 kg, 나래 42 kg, 하나 45 kg, 시우 38 kg일 때 탈 수 있는 친구는?', ['지호', '나래', '하나', '시우'], 3, '40 미만은 40보다 작은 수라서 38 kg인 시우만 탈 수 있어요.'),
+       QQ('지호네 반 27명에게 공책을 2권씩 주려고 해요. 공책을 10권 묶음으로만 판다면 적어도 몇 묶음을 사야 할까요?', ['5묶음', '54묶음', '6묶음', '7묶음'], 2, '필요한 공책은 27 × 2 = 54권이에요. 올림하면 60권이라서 6묶음을 사야 해요.',
+          '나래는 귤 68개, 시우는 귤 75개를 모아 한 상자에 10개씩 담아 팔아요. 최대 몇 상자를 팔 수 있을까요?', ['15상자', '14상자', '143상자', '13상자'], 1, '귤은 모두 68 + 75 = 143개예요. 버림하면 140개라서 14상자예요.')]
     ] },
     '5-2-1': { badge: '분수 곱셈 마스터 배지', stages: [
       [QQ('[2/5] × 3과 같은 덧셈식은?', ['[2/5] + 3', '[2/5] + [2/5] + [2/5]', '[2/5] + [3/5]', '[6/5] + [6/5] + [6/5]'], 1, '× 3은 [2/5]를 3번 더한 것과 같아요.',
@@ -3984,10 +3748,10 @@ body.touch .tutbar { top: 22%; }
           '{{48쪽}}짜리 책을 어제는 {{전체의 [1/6]}}, 오늘은 {{전체의 [3/8]}}을 읽었어요. 남은 쪽수는?', ['26쪽', '18쪽', '22쪽', '30쪽'], 2, '어제 48 × [1/6] = 8쪽, 오늘 48 × [3/8] = 18쪽을 읽었어요. 48 − 26 = 22쪽이 남아요.'),
        QQ('{{가로가 1[1/3] m}}, {{세로가 [3/4] m}}인 직사각형의 넓이는?', ['2[1/12] m²', '[3/4] m²', '4[1/6] m²', '1 m²'], 3, '[4/3] × [3/4] = [12/12] = 1이라서 넓이는 1 m²예요.',
           '{{가로가 2[1/2] m}}, {{세로가 [4/5] m}}인 직사각형의 넓이는?', ['2 m²', '3[3/10] m²', '2[2/5] m²', '6[3/5] m²'], 0, '[5/2] × [4/5] = [20/10] = 2라서 넓이는 2 m²예요.')],
-      [QQ('부기는 하루에 [3/4] km씩 걸어요. 7일 동안 걸은 거리는 모두 몇 km일까요?', ['[21/28] km', '7[3/4] km', '5[1/4] km', '4[3/4] km'], 2, '[3/4] × 7 = [21/4] = 5[1/4] km예요.',
-          '달이는 매일 우유를 [2/5] L씩 마셔요. 6일 동안 마신 우유는 몇 L일까요?', ['6[2/5] L', '2[2/5] L', '[12/30] L', '2[1/5] L'], 1, '[2/5] × 6 = [12/5] = 2[2/5] L예요.'),
-       QQ('샌디는 밭의 [2/3]에 채소를 심고, 그중 [3/4]에 당근을 심었어요. 당근을 심은 부분은 밭 전체의 얼마일까요?', ['[5/7]', '[5/12]', '[6/7]', '[1/2]'], 3, '[2/3] × [3/4] = [6/12] = [1/2]이에요.',
-          '로키는 피자의 [4/5]를 가져와서 그중 [1/2]을 토리에게 주었어요. 토리가 받은 피자는 전체의 얼마일까요?', ['[5/7]', '[3/10]', '[1/2]', '[2/5]'], 3, '[4/5] × [1/2] = [4/10] = [2/5]예요.')]
+      [QQ('하나는 하루에 [3/4] km씩 걸어요. 7일 동안 걸은 거리는 모두 몇 km일까요?', ['[21/28] km', '7[3/4] km', '5[1/4] km', '4[3/4] km'], 2, '[3/4] × 7 = [21/4] = 5[1/4] km예요.',
+          '지호는 매일 우유를 [2/5] L씩 마셔요. 6일 동안 마신 우유는 몇 L일까요?', ['6[2/5] L', '2[2/5] L', '[12/30] L', '2[1/5] L'], 1, '[2/5] × 6 = [12/5] = 2[2/5] L예요.'),
+       QQ('유나는 밭의 [2/3]에 채소를 심고, 그중 [3/4]에 당근을 심었어요. 당근을 심은 부분은 밭 전체의 얼마일까요?', ['[5/7]', '[5/12]', '[6/7]', '[1/2]'], 3, '[2/3] × [3/4] = [6/12] = [1/2]이에요.',
+          '태오는 피자의 [4/5]를 가져와서 그중 [1/2]을 시우에게 주었어요. 시우가 받은 피자는 전체의 얼마일까요?', ['[5/7]', '[3/10]', '[1/2]', '[2/5]'], 3, '[4/5] × [1/2] = [4/10] = [2/5]예요.')]
     ] },
     '5-2-2': { badge: '합동 대칭 마스터 배지', stages: [
       [QQ('서로 합동인 두 도형에 대한 설명으로 옳은 것은?', ['모양만 같으면 돼요', '크기만 같으면 돼요', '모양과 크기가 같아 포개면 완전히 겹쳐요', '색깔이 같아야 해요'], 2, '모양과 크기가 같아서 포개었을 때 완전히 겹치는 두 도형을 서로 합동이라고 해요.',
@@ -4010,10 +3774,10 @@ body.touch .tutbar { top: 22%; }
           '{{서로 합동인 두 직사각형}}이 있어요. 한 직사각형의 {{가로가 7 cm, 둘레가 30 cm}}일 때 다른 직사각형의 세로는?', ['23 cm', '8 cm', '15 cm', '16 cm'], 1, '가로와 세로의 합은 30 ÷ 2 = 15 cm라서 세로는 15 − 7 = 8 cm예요.'),
        QQ('{{점대칭도형}}에서 대응점 ㄱ과 ㄹ을 이은 {{선분 ㄱㄹ이 18 cm}}예요. 점 ㄱ에서 대칭의 중심까지의 거리는?', ['18 cm', '36 cm', '6 cm', '9 cm'], 3, '대칭의 중심은 대응점끼리 이은 선분을 똑같이 둘로 나눠요. 18 ÷ 2 = 9 cm예요.',
           '{{선대칭도형}}에서 대응점 ㄴ과 ㅂ을 이은 {{선분 ㄴㅂ이 14 cm}}예요. 점 ㄴ에서 대칭축까지의 거리는?', ['7 cm', '14 cm', '28 cm', '12 cm'], 0, '대칭축은 대응점끼리 이은 선분을 똑같이 둘로 나눠요. 14 ÷ 2 = 7 cm예요.')],
-      [QQ('루미가 종이를 반으로 접어 선대칭도형인 하트를 오렸어요. 하트 전체의 넓이가 40 cm²라면 대칭축 한쪽 부분의 넓이는?', ['80 cm²', '40 cm²', '10 cm²', '20 cm²'], 3, '대칭축으로 나눈 두 부분은 서로 합동이라서 넓이가 같아요. 40 ÷ 2 = 20 cm²예요.',
-          '토리가 종이를 반으로 접어 선대칭도형인 나비를 오렸어요. 대칭축 한쪽 날개의 넓이가 18 cm²라면 나비 전체의 넓이는?', ['9 cm²', '36 cm²', '18 cm²', '54 cm²'], 1, '양쪽 날개는 합동이라서 넓이가 같아요. 18 × 2 = 36 cm²예요.'),
-       QQ('송이와 부기가 서로 합동인 삼각형 깃발을 하나씩 만들어요. 송이 깃발의 세 변은 20 cm, 25 cm, 30 cm예요. 두 깃발의 둘레에 모두 리본을 두르려면 리본은 몇 cm 필요할까요?', ['75 cm', '55 cm', '150 cm', '225 cm'], 2, '깃발 하나의 둘레는 20 + 25 + 30 = 75 cm예요. 합동이라 둘레가 같으니 75 × 2 = 150 cm예요.',
-          '로키와 샌디가 서로 합동인 직사각형 창문을 하나씩 만들어요. 로키 창문은 가로 40 cm, 세로 30 cm예요. 두 창문의 둘레에 모두 테이프를 붙이려면 테이프는 몇 cm 필요할까요?', ['280 cm', '140 cm', '70 cm', '1200 cm'], 0, '창문 하나의 둘레는 (40 + 30) × 2 = 140 cm예요. 두 창문이면 140 × 2 = 280 cm예요.')]
+      [QQ('나래가 종이를 반으로 접어 선대칭도형인 하트를 오렸어요. 하트 전체의 넓이가 40 cm²라면 대칭축 한쪽 부분의 넓이는?', ['80 cm²', '40 cm²', '10 cm²', '20 cm²'], 3, '대칭축으로 나눈 두 부분은 서로 합동이라서 넓이가 같아요. 40 ÷ 2 = 20 cm²예요.',
+          '시우가 종이를 반으로 접어 선대칭도형인 나비를 오렸어요. 대칭축 한쪽 날개의 넓이가 18 cm²라면 나비 전체의 넓이는?', ['9 cm²', '36 cm²', '18 cm²', '54 cm²'], 1, '양쪽 날개는 합동이라서 넓이가 같아요. 18 × 2 = 36 cm²예요.'),
+       QQ('서아와 하나가 서로 합동인 삼각형 깃발을 하나씩 만들어요. 서아 깃발의 세 변은 20 cm, 25 cm, 30 cm예요. 두 깃발의 둘레에 모두 리본을 두르려면 리본은 몇 cm 필요할까요?', ['75 cm', '55 cm', '150 cm', '225 cm'], 2, '깃발 하나의 둘레는 20 + 25 + 30 = 75 cm예요. 합동이라 둘레가 같으니 75 × 2 = 150 cm예요.',
+          '태오와 유나가 서로 합동인 직사각형 창문을 하나씩 만들어요. 태오 창문은 가로 40 cm, 세로 30 cm예요. 두 창문의 둘레에 모두 테이프를 붙이려면 테이프는 몇 cm 필요할까요?', ['280 cm', '140 cm', '70 cm', '1200 cm'], 0, '창문 하나의 둘레는 (40 + 30) × 2 = 140 cm예요. 두 창문이면 140 × 2 = 280 cm예요.')]
     ] },
     '5-2-3': { badge: '소수 곱셈 마스터 배지', stages: [
       [QQ('0.3 × 4와 같은 덧셈식은?', ['0.3 + 4', '0.3 + 0.3 + 0.3 + 0.3', '0.4 + 0.4 + 0.4 + 0.4', '3 + 3 + 3 + 3'], 1, '× 4는 0.3을 4번 더한 것과 같아요. 0.3 × 4 = 1.2예요.',
@@ -4036,10 +3800,10 @@ body.touch .tutbar { top: 22%; }
           '{{가로가 2.5 m}}, {{세로가 1.4 m}}인 직사각형의 넓이는?', ['3.5 m²', '7.8 m²', '35 m²', '3.9 m²'], 0, '직사각형의 넓이는 가로 × 세로예요. 2.5 × 1.4 = 3.5 m²예요.'),
        QQ('{{1 L의 무게가 0.8 kg}}인 기름이 있어요. 이 기름 {{3.5 L}}의 무게는 몇 kg일까요?', ['28 kg', '4.3 kg', '0.28 kg', '2.8 kg'], 3, '0.8 × 3.5 = 2.8이라서 2.8 kg이에요.',
           '{{1 m의 무게가 1.5 kg}}인 철근이 있어요. 이 철근 {{2.4 m}}의 무게는 몇 kg일까요?', ['36 kg', '3.6 kg', '3.9 kg', '0.36 kg'], 1, '1.5 × 2.4 = 3.6이라서 3.6 kg이에요.')],
-      [QQ('부기는 한 시간에 0.6 km를 걸어요. 같은 빠르기로 2.5시간 동안 걸으면 몇 km를 갈까요?', ['15 km', '3.1 km', '1.5 km', '0.15 km'], 2, '0.6 × 2.5 = 1.5라서 1.5 km를 가요.',
-          '토리는 1분에 0.9 L씩 물을 받아요. 4.5분 동안 받은 물은 몇 L일까요?', ['40.5 L', '4.05 L', '5.4 L', '0.405 L'], 1, '0.9 × 4.5 = 4.05라서 4.05 L예요.'),
-       QQ('샌디는 한 개에 0.35 kg인 감자 6개와 한 개에 0.4 kg인 고구마 3개를 샀어요. 모두 몇 kg일까요?', ['2.1 kg', '1.2 kg', '33 kg', '3.3 kg'], 3, '감자는 0.35 × 6 = 2.1 kg, 고구마는 0.4 × 3 = 1.2 kg이에요. 모두 3.3 kg이에요.',
-          '달이는 한 개에 1.2 kg인 수박 2개와 한 개에 0.25 kg인 사과 4개를 샀어요. 모두 몇 kg일까요?', ['3.4 kg', '2.4 kg', '1 kg', '34 kg'], 0, '수박은 1.2 × 2 = 2.4 kg, 사과는 0.25 × 4 = 1 kg이에요. 모두 3.4 kg이에요.')]
+      [QQ('하나는 한 시간에 0.6 km를 걸어요. 같은 빠르기로 2.5시간 동안 걸으면 몇 km를 갈까요?', ['15 km', '3.1 km', '1.5 km', '0.15 km'], 2, '0.6 × 2.5 = 1.5라서 1.5 km를 가요.',
+          '시우는 1분에 0.9 L씩 물을 받아요. 4.5분 동안 받은 물은 몇 L일까요?', ['40.5 L', '4.05 L', '5.4 L', '0.405 L'], 1, '0.9 × 4.5 = 4.05라서 4.05 L예요.'),
+       QQ('유나는 한 개에 0.35 kg인 감자 6개와 한 개에 0.4 kg인 고구마 3개를 샀어요. 모두 몇 kg일까요?', ['2.1 kg', '1.2 kg', '33 kg', '3.3 kg'], 3, '감자는 0.35 × 6 = 2.1 kg, 고구마는 0.4 × 3 = 1.2 kg이에요. 모두 3.3 kg이에요.',
+          '지호는 한 개에 1.2 kg인 수박 2개와 한 개에 0.25 kg인 사과 4개를 샀어요. 모두 몇 kg일까요?', ['3.4 kg', '2.4 kg', '1 kg', '34 kg'], 0, '수박은 1.2 × 2 = 2.4 kg, 사과는 0.25 × 4 = 1 kg이에요. 모두 3.4 kg이에요.')]
     ] },
     '5-2-5': { badge: '평균 가능성 마스터 배지', stages: [
       [QQ('평균에 대한 설명으로 옳은 것은?', ['가장 큰 값이에요', '가장 많이 나온 값이에요', '자료의 값을 고르게 했을 때의 값이에요', '가장 작은 값이에요'], 2, '평균은 자료의 값을 고르게 하여 자료를 대표하는 값이에요.',
@@ -4062,10 +3826,10 @@ body.touch .tutbar { top: 22%; }
           '{{3명의 몸무게 평균이 30 kg}}이에요. 친구 1명이 더 와서 {{4명의 몸무게 평균이 32 kg}}이 되었다면 새로 온 친구의 몸무게는?', ['32 kg', '34 kg', '38 kg', '36 kg'], 2, '3명의 합은 30 × 3 = 90 kg, 4명의 합은 32 × 4 = 128 kg이에요. 128 − 90 = 38 kg이에요.'),
        QQ('{{1회 75점, 2회 85점, 3회 70점}}을 받았어요. {{4회까지의 평균이 80점}}이 되려면 4회에 몇 점을 받아야 할까요?', ['90점', '80점', '85점', '95점'], 0, '4회까지의 합이 80 × 4 = 320점이어야 해요. 지금까지 230점이니 320 − 230 = 90점이에요.',
           '줄넘기를 {{월요일 40번, 화요일 50번, 수요일 45번}} 했어요. {{4일 동안의 평균이 50번}}이 되려면 목요일에 몇 번 해야 할까요?', ['50번', '55번', '60번', '65번'], 3, '4일의 합이 50 × 4 = 200번이어야 해요. 지금까지 135번이니 200 − 135 = 65번이에요.')],
-      [QQ('송이는 3일 동안 도토리를 8개, 10개, 12개 모았고, 부기는 4일 동안 9개, 11개, 7개, 13개 모았어요. 하루 평균 더 많이 모은 친구는?', ['송이', '부기', '두 친구가 같아요'], 2, '송이는 30 ÷ 3 = 10개, 부기는 40 ÷ 4 = 10개라서 평균이 같아요.',
-          '샌디는 4일 동안 조개를 5개, 9개, 6개, 8개 줍고, 루미는 3일 동안 7개, 10개, 7개 주웠어요. 하루 평균 더 많이 주운 친구는?', ['샌디', '루미', '두 친구가 같아요'], 1, '샌디는 28 ÷ 4 = 7개, 루미는 24 ÷ 3 = 8개라서 루미가 더 많아요.'),
-       QQ('토리가 주머니에 빨간 구슬 3개와 파란 구슬 3개를 넣었어요. 구슬 1개를 꺼낼 때 빨간 구슬일 가능성을 수로 나타내면?', ['0', '[1/2]', '1', '3'], 1, '빨간 구슬과 파란 구슬의 수가 같아서 가능성이 반반이에요. 수로는 [1/2]이에요.',
-          '달이의 회전판은 모두 노란색으로 칠해져 있어요. 화살이 초록색에 멈출 가능성을 수로 나타내면?', ['1', '[1/2]', '0', '6'], 2, '초록색 칸이 없어서 불가능해요. 수로는 0이에요.')]
+      [QQ('서아는 3일 동안 도토리를 8개, 10개, 12개 모았고, 하나는 4일 동안 9개, 11개, 7개, 13개 모았어요. 하루 평균 더 많이 모은 친구는?', ['서아', '하나', '두 친구가 같아요'], 2, '서아는 30 ÷ 3 = 10개, 하나는 40 ÷ 4 = 10개라서 평균이 같아요.',
+          '유나는 4일 동안 조개를 5개, 9개, 6개, 8개 줍고, 나래는 3일 동안 7개, 10개, 7개 주웠어요. 하루 평균 더 많이 주운 친구는?', ['유나', '나래', '두 친구가 같아요'], 1, '유나는 28 ÷ 4 = 7개, 나래는 24 ÷ 3 = 8개라서 나래가 더 많아요.'),
+       QQ('시우가 주머니에 빨간 구슬 3개와 파란 구슬 3개를 넣었어요. 구슬 1개를 꺼낼 때 빨간 구슬일 가능성을 수로 나타내면?', ['0', '[1/2]', '1', '3'], 1, '빨간 구슬과 파란 구슬의 수가 같아서 가능성이 반반이에요. 수로는 [1/2]이에요.',
+          '지호의 회전판은 모두 노란색으로 칠해져 있어요. 화살이 초록색에 멈출 가능성을 수로 나타내면?', ['1', '[1/2]', '0', '6'], 2, '초록색 칸이 없어서 불가능해요. 수로는 0이에요.')]
     ] },
   };
   // ==== 문제 생성기 (gen/ 폴더의 core.js, g1-1-u1.js, g1-1-u2.js, g1-1-u3.js, g1-1-u4.js, g1-1-u5.js, g1-2.js, g2-1-u1.js, g2-1-u2.js, g2-1-u3.js, g2-1-u4.js, g2-1-u5.js, g2-1-u6.js, g2-2-u1.js, g2-2-u2.js, g2-2-u3.js, g2-2-u4.js, g2-2-u5.js, g2-2-u6.js, g3-1-u1.js, g3-1-u2.js, g3-1-u3.js, g3-1-u4.js, g3-1-u5.js, g3-1-u6.js, g3-2-u1.js, g3-2-u2.js, g3-2-u3.js, g3-2-u4.js, g3-2-u5.js, g3-2-u6.js, g4-1-u1.js, g4-1-u2.js, g4-1-u3.js, g4-1-u4.js, g4-1-u5.js, g4-1-u6.js, g4-2-u1.js, g4-2-u2.js, g4-2-u3.js, g4-2-u4.js, g4-2-u5.js, g4-2-u6.js, g5-1-u1.js, g5-1-u2.js, g5-1-u3.js, g5-1-u4.js, g5-1-u5.js, g5-1-u6.js, g5-2-u1.js, g5-2-u2.js, g5-2-u3.js, g5-2-u4.js, g5-2-u5.js, g5-2-u6.js, g6-1-u1.js, g6-1-u2.js, g6-1-u3.js, g6-1-u4.js, g6-1-u5.js, g6-1-u6.js, g6-2-u1.js, g6-2-u2.js, g6-2-u3.js, g6-2-u4.js, g6-2-u5.js, g6-2-u6.js 와 같은 내용) ====
@@ -4087,7 +3851,7 @@ body.touch .tutbar { top: 22%; }
     const hasBat = w => { const s = String(w), ch = s[s.length - 1]; if (/\d/.test(ch)) return !!BAT[+ch]; const c = ch.charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 > 0 : false; };
     const J = (w, a, b) => `${w}${hasBat(w) ? a : b}`;   // J('사과', '은', '는') → 사과는
     const Y = w => J(w, '이에요', '예요');   // 4예요 / 3이에요
-    const NAMES = ['민수', '지아', '서준', '하윤', '도윤', '수아', '준호', '유진', '부기', '송이', '달이', '로키', '샌디'];
+    const NAMES = ['민수', '지아', '서준', '하윤', '도윤', '수아', '준호', '유진', '서아', '지호', '태오', '유나', '시우'];
     const THINGS = [{ n: '사과', e: '🍎', u: '개' }, { n: '귤', e: '🍊', u: '개' }, { n: '야구공', e: '⚾', u: '개' }, { n: '자동차', e: '🚗', u: '대' }, { n: '자전거', e: '🚲', u: '대' },
       { n: '당근', e: '🥕', u: '개' }, { n: '도토리', e: '🌰', u: '개' }, { n: '쿠키', e: '🍪', u: '개' }, { n: '풍선', e: '🎈', u: '개' }, { n: '연필', e: '✏️', u: '자루' }, { n: '별', e: '⭐', u: '개' }, { n: '꽃', e: '🌷', u: '송이' }];
     const ANIMALS = [{ n: '고양이', e: '🐱' }, { n: '벌', e: '🐝' }, { n: '참새', e: '🐦' }, { n: '나비', e: '🦋' }, { n: '다람쥐', e: '🐿️' }, { n: '토끼', e: '🐰' }, { n: '거북', e: '🐢' }, { n: '강아지', e: '🐶' }];
@@ -13678,7 +13442,7 @@ body.touch .tutbar { top: 22%; }
   const ukey = (gs, u) => `${gs}-${u}`;
   const unitTot = gs => { const k = unitsOf(gs).filter((_, u) => CONTENT[ukey(gs, u)]).length; return k || unitsOf(gs).length; };
   const n5of = (n, tot) => n >= tot ? 5 : Math.min(4, Math.floor(n * 5 / tot));
-  const HOST6 = { name: '토리', art: 6 }, hostOf = i => GUARD[i] || HOST6;
+  const HOST6 = { get name() { return pcName(); }, art: 0 }, hostOf = i => GUARD[i] || HOST6;
   const hasContent = key => !!CONTENT[key];
   // 단계별 문제: 콘텐츠의 6묶음(개념·어휘·연산·적용·서술·실생활)을 5단계로 다시 묶어요
   // 설정한 문항 수(3~24)에 맞춰 단계 문제를 늘리거나 줄여요. 모자라면 같은 단원의 다른 문제·쌍둥이 문제로 채워요
@@ -13718,7 +13482,7 @@ body.touch .tutbar { top: 22%; }
   const KEY = 'mathland-v2';
   const NSTG = GUARD.length;
   function defaultsM() {
-    return { prog: {}, coins: 150, items: { hint: 2, freeze: 1, heart: 0, shield: 0, calc: 1 }, badges: [], wear: { head: null, back: null }, wearOwn: [], ms: [], rep: null, set: { qn: 5, sound: true, diff: 'normal', speed: 'normal', vol: 80, learn: 'std', dv: 3 }, profile: { art: 3 }, chars: [3], badgeQ: [], log: { solved: 0, first: 0, sec: 0, days: [] }, sel: { gs: '3-1', u: 5 }, last: null, justBadge: '',
+    return { prog: {}, coins: 150, items: { hint: 2, freeze: 1, heart: 0, shield: 0, calc: 1 }, badges: [], wear: { head: null, back: null }, wearOwn: [], ms: [], rep: null, set: { qn: 5, sound: true, diff: 'normal', speed: 'normal', vol: 80, learn: 'std', dv: 3 }, profile: { art: 'explorer', name: '탐험가' }, chars: ['explorer'], badgeQ: [], log: { solved: 0, first: 0, sec: 0, days: [] }, sel: { gs: '3-1', u: 5 }, last: null, justBadge: '',
       news: { good: false, text: '시계탑 3층 [분수와 소수]의 방에 도착했어요! 1단계부터 시계 퍼즐 조각을 모아 볼까요?' }, seenStory: false, popPiece: null, justCompass: false, quizBest: 0 };
   }
   let M;
@@ -13729,7 +13493,7 @@ body.touch .tutbar { top: 22%; }
   if (M.set.dv !== 3) { M.set.diff = 'normal'; M.set.dv = 3; }   // 게임 난이도 기본값은 보통이에요 (한 번만 적용)
   M.set.learn = 'std'; if (M.set.speed !== 'fast') M.set.speed = 'normal'; if (M.set.diff !== 'easy') M.set.diff = 'normal';
   if (M.set.vol > 0 && M.set.vol <= 1) M.set.vol = Math.round(M.set.vol * 100);
-  M.profile = Object.assign({ art: 3 }, M.profile || {});
+  M.profile = Object.assign({ art: 'explorer', name: '탐험가' }, M.profile || {});
   M.log = Object.assign({ solved: 0, first: 0, sec: 0, days: [] }, M.log || {});
   // ---------- 배지: 문제를 많이 풀거나 출석을 많이 하면 받아요 (단원 완료와는 따로) ----------
   const BADGE_CAT = { solve: { lab: '문제 풀이', unit: '문제', how: n => `문제 ${n}개 풀기` }, att: { lab: '출석', unit: '일', how: n => `출석 ${n}일 채우기` }, streak: { lab: '연속 출석', unit: '일', how: n => `${n}일 연속 출석` } };
@@ -13755,46 +13519,21 @@ body.touch .tutbar { top: 22%; }
     if (got.length) { claimMilestones(); saveM(); }
     return got;
   }
-  // ---------- 캐릭터: 부기는 기본, 단계 친구들은 코인으로, 나머지는 미션을 채우면 열리는 히든 캐릭터 ----------
-  const CHARS = [{ art: 3, free: true }, { art: 1, free: true }, { art: 5, free: true }, { art: 4, free: true }];
-  M.chars = Array.isArray(M.chars) ? M.chars : [3];
+  // ---------- 캐릭터: 탐험가는 기본 보유, 나머지 3종은 코인으로 구매 ----------
+  const CHARS = [{ art: 'explorer', free: true }, { art: 'dino', price: 2000 }, { art: 'hero', price: 3000 }, { art: 'wizard', price: 4000 }];
+  // 저장값 마이그레이션: 목록에 없는 캐릭터 값(예전 동물 번호 등)은 탐험가로 되돌려요
+  { const OLD = { 3: 'explorer', 1: 'dino', 5: 'hero', 4: 'wizard' }, was = M.profile.art, cur = PC_IDS.includes(was) ? was : (M.pcv === 143 && OLD[was]) || 'explorer';
+    M.chars = [...new Set(['explorer', cur, ...(Array.isArray(M.chars) ? M.chars : []).filter(v => PC_IDS.includes(v))])];
+    M.profile.art = cur; if (!M.profile.name || M.profile.name === '하나') M.profile.name = '탐험가'; M.pcv = 144;
+    try { if (!PC_IDS.includes(localStorage.getItem('selectedCharacter'))) localStorage.setItem('selectedCharacter', cur); } catch (_) {} }
   const ownsChar = art => { const c = CHARS.find(x => x.art === art); return !!c && (c.free || M.chars.includes(art) || (c.hidden && c.need())); };
   // ---------- 옷장: 배지·마일스톤으로 해금하는 의상 (코인으로는 살 수 없어요) ----------
   // 모자(head)는 머리 꼭대기 (x, y, 폭), 등(back)은 어깨 가운데 (x, y) 기준. 캐릭터 그림 좌표(0~100)
-  const HEAD_AT = { 1: [48, 24, 40], 2: [50, 27, 36], 3: [49, 12, 34], 4: [50, 20, 40], 5: [46, 18, 38], 6: [51, 16, 36], 7: [50, 17, 40] };
-  const BACK_AT = { 1: [48, 56], 2: [50, 56], 3: [50, 52], 4: [50, 60], 5: [46, 58], 6: [50, 58], 7: [50, 58] };
+  const HEAD_AT = {};
+  const BACK_AT = {};
   const OLW = 'stroke="#2b3a55" stroke-width="1.6" stroke-linejoin="round"';
   const cape = (fill, extra = '') => `<path d="M-15 -6 Q-34 18 -30 29 Q0 35 30 29 Q34 18 15 -6 Z" fill="${fill}" ${OLW}/>${extra}`;
-  const WEAR = [
-    { id: 'pm_beanie', slot: 'head', name: '플러스 마이너스 비니', key: '3-1-0', svg: `<path d="M-20 0 A20 19 0 0 1 20 0 Z" fill="#ff6b6b" ${OLW}/><rect x="-21" y="-4" width="42" height="7" rx="3.5" fill="#e04848" ${OLW}/><circle cy="-20" r="4.5" fill="#fff" ${OLW}/><path d="M-11 -11 h7 M-7.5 -14.5 v7 M5 -11 h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>` },
-    { id: 'tri_cone', slot: 'head', name: '세모 고깔모자', key: '3-1-1', svg: `<path d="M-15 0 L0 -30 L15 0 Z" fill="#4fc3f7" ${OLW}/><path d="M-9 -12 L9 -12 M-12 -6 L12 -6" stroke="#fff" stroke-width="2.4"/><circle cy="-31" r="4" fill="#ffd34d" ${OLW}/><rect x="-6" y="-24" width="5" height="5" fill="#ff8fab"/><circle cx="5" cy="-18" r="2.6" fill="#ffd34d"/>` },
-    { id: 'div_crown', slot: 'head', name: '나눗셈 은빛 왕관', key: '3-1-2', svg: `<path d="M-17 0 V-16 L-9 -8 L0 -20 L9 -8 L17 -16 V0 Z" fill="#d6dde8" ${OLW}/><circle cy="-13" r="1.8" fill="#4f6b8f"/><path d="M-5 -8 h10" stroke="#4f6b8f" stroke-width="2.2" stroke-linecap="round"/><circle cy="-3.5" r="1.8" fill="#4f6b8f"/>` },
-    { id: 'x_band', slot: 'head', name: '곱하기 리본 머리띠', key: '3-1-3', svg: `<path d="M-20 2 Q0 -14 20 2" stroke="#2b3a55" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-20 2 Q0 -14 20 2" stroke="#ff8a3d" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M-9 -20 L9 -4 M9 -20 L-9 -4" stroke="#2b3a55" stroke-width="8" stroke-linecap="round"/><path d="M-9 -20 L9 -4 M9 -20 L-9 -4" stroke="#ffc53d" stroke-width="4.6" stroke-linecap="round"/>` },
-    { id: 'half_hat', slot: 'head', name: '이분의 일 중절모', key: '3-1-5', svg: `<ellipse cy="-1" rx="22" ry="4.5" fill="#3a4a6b" ${OLW}/><path d="M-13 -1 V-20 Q0 -24 13 -20 V-1 Z" fill="#4a5d85" ${OLW}/><rect x="-13" y="-8" width="26" height="5" fill="#ffc53d"/><text y="-11" text-anchor="middle" font-family="Jua" font-size="8" fill="#fff">½</text>` },
-    { id: 'rocket_pack', slot: 'back', name: '세 자리 로켓 가방', key: '3-2-0', svg: `<rect x="-30" y="-8" width="11" height="28" rx="5.5" fill="#e5e9f0" ${OLW}/><rect x="19" y="-8" width="11" height="28" rx="5.5" fill="#e5e9f0" ${OLW}/><path d="M-30 -2 h11 M19 -2 h11" stroke="#e5484d" stroke-width="3"/><path d="M-28 20 L-24.5 32 L-21 20 Z M21 20 L24.5 32 L28 20 Z" fill="#ff9d2e"/><path d="M-26 20 L-24.5 26 L-23 20 Z M23 20 L24.5 26 L26 20 Z" fill="#ffe08a"/>` },
-    { id: 'candy_bag', slot: 'back', name: '사탕 나눔 배낭', key: '3-2-1', svg: `<rect x="-36" y="-6" width="24" height="30" rx="7" fill="#ff8fab" ${OLW}/><rect x="-33" y="6" width="18" height="10" rx="3" fill="#ffd1dc" ${OLW}/><circle cx="-29" cy="-9" r="4" fill="#ffd34d" ${OLW}/><circle cx="-20" cy="-10" r="4" fill="#4fc3f7" ${OLW}/>` },
-    { id: 'halo', slot: 'head', name: '동그라미 후광', key: '3-2-2', svg: `<ellipse cy="-10" rx="17" ry="5" fill="none" stroke="#b07800" stroke-width="5.4"/><ellipse cy="-10" rx="17" ry="5" fill="none" stroke="#ffd34d" stroke-width="3"/><circle cx="-17" cy="-10" r="1.6" fill="#fff"/>` },
-    { id: 'cake_hat', slot: 'head', name: '조각 케이크 모자', key: '3-2-3', svg: `<path d="M-16 0 L16 0 L16 -12 L-16 -18 Z" fill="#fff3dc" ${OLW}/><path d="M-16 -7 L16 -3" stroke="#ff8fab" stroke-width="3.4"/><path d="M-16 -18 L16 -12" stroke="#ff8fab" stroke-width="3" stroke-linecap="round"/><circle cx="6" cy="-19" r="4.4" fill="#e5484d" ${OLW}/><path d="M6 -23 q2 -5 6 -6" stroke="#30a46c" stroke-width="1.8" fill="none"/>` },
-    { id: 'drop_hat', slot: 'head', name: '물방울 벙거지', key: '3-2-4', svg: `<path d="M-22 0 Q0 -6 22 0 L16 -6 Q0 -12 -16 -6 Z" fill="#3a8fd6" ${OLW}/><path d="M-14 -6 Q-13 -20 0 -20 Q13 -20 14 -6 Z" fill="#6cc0f5" ${OLW}/><path d="M0 -33 Q-6 -24 -5 -21 A5 5 0 0 0 5 -21 Q6 -24 0 -33 Z" fill="#8fd3ff" ${OLW}/>` },
-    { id: 'paren_band', slot: 'head', name: '괄호 더듬이', key: '5-1-0', svg: `<path d="M-18 2 Q0 -12 18 2" stroke="#2b3a55" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-8 -6 Q-14 -18 -10 -26 M8 -6 Q14 -18 10 -26" stroke="#2b3a55" stroke-width="2" fill="none"/><text x="-10" y="-24" text-anchor="middle" font-family="Jua" font-size="13" fill="#9b6bff" stroke="#2b3a55" stroke-width=".8">(</text><text x="10" y="-24" text-anchor="middle" font-family="Jua" font-size="13" fill="#9b6bff" stroke="#2b3a55" stroke-width=".8">)</text>` },
-    { id: 'bee_wings', slot: 'back', name: '꿀벌 배수 날개', key: '5-1-1', svg: `<ellipse cx="-24" cy="-6" rx="16" ry="11" transform="rotate(-25 -24 -6)" fill="#dff4ff" fill-opacity=".9" ${OLW}/><ellipse cx="24" cy="-6" rx="16" ry="11" transform="rotate(25 24 -6)" fill="#dff4ff" fill-opacity=".9" ${OLW}/><ellipse cx="-20" cy="10" rx="10" ry="7" transform="rotate(20 -20 10)" fill="#dff4ff" ${OLW}/><ellipse cx="20" cy="10" rx="10" ry="7" transform="rotate(-20 20 10)" fill="#dff4ff" ${OLW}/>` },
-    { id: 'pattern_cape', slot: 'back', name: '규칙 무늬 망토', key: '5-1-2', svg: cape('#30a46c', `<path d="M-22 10 l6 -6 6 6 6 -6 6 6 6 -6 6 6 6 -6 M-27 23 l6 -6 6 6 6 -6 6 6 6 -6 6 6 6 -6 6 6" stroke="#ffd34d" stroke-width="2.4" fill="none"/>`) },
-    { id: 'chef_hat', slot: 'head', name: '통분 요리사 모자', key: '5-1-3', svg: `<rect x="-12" y="-9" width="24" height="9" rx="2" fill="#fff" ${OLW}/><path d="M-12 -9 C-24 -12 -20 -28 -8 -24 C-6 -34 6 -34 8 -24 C20 -28 24 -12 12 -9 Z" fill="#fff" ${OLW}/><path d="M-4 -9 v-6 M4 -9 v-6" stroke="#c9d3e0" stroke-width="1.4"/>` },
-    { id: 'grid_cape', slot: 'back', name: '모눈 넓이 망토', key: '5-1-5', svg: cape('#4f8de0', `<path d="M-20 2 V30 M-10 -2 V32 M0 -4 V33 M10 -2 V32 M20 2 V30 M-26 10 H26 M-30 20 H30" stroke="#bfe4ff" stroke-width="1.4"/>`) },
-    { id: 'safari_hat', slot: 'head', name: '어림 탐험 모자', key: '5-2-0', svg: `<ellipse cy="-1" rx="23" ry="5" fill="#c9a86a" ${OLW}/><path d="M-14 -2 Q-14 -20 0 -20 Q14 -20 14 -2 Z" fill="#e0c385" ${OLW}/><rect x="-14" y="-8" width="28" height="4" fill="#8a5a33"/>` },
-    { id: 'wizard_hat', slot: 'head', name: '분수 마법사 모자', key: '5-2-1', svg: `<ellipse cy="-1" rx="21" ry="4.5" fill="#5b3fb5" ${OLW}/><path d="M-13 -2 Q-4 -18 2 -34 Q4 -22 13 -2 Z" fill="#7b5ce0" ${OLW}/><path d="M-3 -16 l1.6 3.4 3.6 .5 -2.6 2.5 .6 3.6 -3.2 -1.7 -3.2 1.7 .6 -3.6 -2.6 -2.5 3.6 -.5 z" fill="#ffd34d"/><circle cx="6" cy="-8" r="1.6" fill="#ffd34d"/>` },
-    { id: 'butterfly_wings', slot: 'back', name: '대칭 나비 날개', key: '5-2-2', svg: `<path d="M0 0 C-14 -26 -44 -20 -36 2 C-44 16 -20 28 0 6 Z" fill="#ff8fab" ${OLW}/><path d="M0 0 C14 -26 44 -20 36 2 C44 16 20 28 0 6 Z" fill="#ff8fab" ${OLW}/><circle cx="-22" cy="-6" r="5" fill="#ffd34d"/><circle cx="22" cy="-6" r="5" fill="#ffd34d"/><circle cx="-20" cy="12" r="3.4" fill="#fff"/><circle cx="20" cy="12" r="3.4" fill="#fff"/>` },
-    { id: 'dot_bow', slot: 'head', name: '소수점 땡땡이 리본', key: '5-2-3', svg: `<path d="M0 -8 L-18 -18 L-18 2 Z M0 -8 L18 -18 L18 2 Z" fill="#e5484d" ${OLW}/><circle cy="-8" r="5" fill="#c0392b" ${OLW}/><circle cx="-12" cy="-10" r="1.8" fill="#fff"/><circle cx="-13" cy="-3" r="1.6" fill="#fff"/><circle cx="12" cy="-10" r="1.8" fill="#fff"/><circle cx="13" cy="-3" r="1.6" fill="#fff"/>` },
-    { id: 'dice_hat', slot: 'head', name: '주사위 모자', key: '5-2-5', svg: `<path d="M-12 -2 L-12 -20 L0 -26 L12 -20 L12 -2 L0 4 Z" fill="#fff" ${OLW}/><path d="M-12 -20 L0 -14 L12 -20 M0 -14 V4" stroke="#2b3a55" stroke-width="1.4" fill="none"/><circle cy="-20" r="1.8" fill="#e5484d"/><circle cx="-8" cy="-12" r="1.5" fill="#2b3a55"/><circle cx="-4" cy="-4" r="1.5" fill="#2b3a55"/><circle cx="4" cy="-10" r="1.5" fill="#2b3a55"/><circle cx="8" cy="-4" r="1.5" fill="#2b3a55"/>` },
-    { id: 'c_cap', slot: 'head', name: '빨간 야구 모자', price: 80, svg: `<path d="M-17 0 A17 16 0 0 1 17 0 Z" fill="#e5484d" ${OLW}/><path d="M6 0 H27 Q25 -7 12 -6 Z" fill="#c0392b" ${OLW}/><circle cy="-16" r="2.4" fill="#fff"/>` },
-    { id: 'c_ribbon', slot: 'head', name: '노란 리본', price: 60, svg: `<path d="M0 -7 L-16 -16 L-16 2 Z M0 -7 L16 -16 L16 2 Z" fill="#ffd34d" ${OLW}/><circle cy="-7" r="4.5" fill="#f2b01e" ${OLW}/>` },
-    { id: 'c_flower', slot: 'head', name: '꽃 화관', price: 100, svg: `<path d="M-19 0 Q0 -12 19 0" stroke="#30a46c" stroke-width="4" fill="none" stroke-linecap="round"/>${[[-15, -4, '#ff8fab'], [-6, -8, '#fff'], [4, -8, '#ffd34d'], [14, -4, '#c79bff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}" ${OLW}/><circle cx="${x}" cy="${y}" r="1.6" fill="#f2b01e"/>`).join('')}` },
-    { id: 'c_party', slot: 'head', name: '파티 고깔', price: 70, svg: `<path d="M-13 0 L0 -28 L13 0 Z" fill="#ff8fab" ${OLW}/><circle cx="-4" cy="-8" r="2.4" fill="#fff"/><circle cx="4" cy="-14" r="2" fill="#ffd34d"/><circle cx="3" cy="-4" r="2" fill="#4fc3f7"/><circle cy="-29" r="3.6" fill="#ffd34d" ${OLW}/>` },
-    { id: 'c_bag', slot: 'back', name: '파란 책가방', price: 120, svg: `<rect x="-36" y="-6" width="24" height="30" rx="7" fill="#4f8de0" ${OLW}/><rect x="-33" y="6" width="18" height="10" rx="3" fill="#bfe4ff" ${OLW}/><path d="M-30 -6 q6 -8 12 0" stroke="#2b3a55" stroke-width="2" fill="none"/>` },
-    { id: 'c_cape', slot: 'back', name: '빨간 영웅 망토', price: 150, svg: cape('#e5484d', `<path d="M0 6 l2.4 5 5.4 .8 -3.9 3.8 .9 5.4 -4.8 -2.6 -4.8 2.6 .9 -5.4 -3.9 -3.8 5.4 -.8 z" fill="#ffd34d"/>`) },
-    { id: 'gold_crown', slot: 'head', name: '황금 왕관', ms: 5, svg: `<path d="M-18 0 V-18 L-9 -9 L0 -24 L9 -9 L18 -18 V0 Z" fill="#ffc53d" ${OLW}/><rect x="-18" y="-5" width="36" height="5" fill="#e8a317" ${OLW}/><circle cy="-13" r="3" fill="#e5484d" ${OLW}/><circle cx="-18" cy="-19" r="2.4" fill="#4fc3f7"/><circle cx="18" cy="-19" r="2.4" fill="#30a46c"/><circle cy="-25" r="2.4" fill="#fff"/>` },
-    { id: 'rainbow_cape', slot: 'back', name: '전설의 무지개 망토', ms: 20, svg: cape('#ff6b6b', `<path d="M-21 5 Q0 0 21 5 L26 13 Q0 8 -26 13 Z" fill="#ffc53d"/><path d="M-26 13 Q0 8 26 13 L29 21 Q0 16 -29 21 Z" fill="#30a46c"/><path d="M-29 21 Q0 16 29 21 L30 29 Q0 34 -30 29 Z" fill="#4f8de0"/>`) }
-  ];
+  const WEAR = [];   // 예전 동물 전용 의상은 없앴어요 (나중에 프로필 테두리·칭호로 넓힐 자리)
   WEAR.filter(w => w.key).forEach((w, k) => { w.bid = BADGES[k].id; delete w.key; });   // 희귀 옷 20종 ↔ 배지 20개
   const WEAR_BY = id => WEAR.find(w => w.id === id);
   const MILESTONES = [{ n: 3, coins: 200, text: '코인 200개' }, { n: 5, item: 'gold_crown', text: '황금 왕관' }, { n: 10, coins: 500, text: '코인 500개' }, { n: 20, item: 'rainbow_cape', text: '전설의 무지개 망토' }];
@@ -13944,20 +13683,21 @@ body.touch .tutbar { top: 22%; }
 
   // ---------- 코인 상점 ----------
   const ITEMS = [
-    { id: 'hint', name: '힌트 뽑기', price: 30, desc: '문제 화면에서 쓰면 보기 지우기·계산기·단서 밑줄 중 하나가 랜덤으로 나와요.',
+    { id: 'hint', name: '힌트 폭탄', price: 30, desc: '문제 화면에서 쓰면 보기 지우기·계산기·단서 밑줄 중 하나가 랜덤으로 나와요.',
       icon: '<circle cx="26" cy="22" r="14" fill="#ffd34d"/><rect x="19" y="34" width="14" height="8" rx="2" fill="#9aa4b1"/><rect x="21" y="43" width="10" height="4" rx="2" fill="#7d8794"/><path d="M26 14v10M21 20l5 4 5-4" stroke="#b07a00" stroke-width="2.5" fill="none" stroke-linecap="round"/>' },
-    { id: 'freeze', name: '시간 멈추기', price: 40, desc: '진행 시간이 20초 동안 멈춰요. 게임 중 위쪽 버튼으로 써요.',
+    { id: 'freeze', name: '시간 물약', price: 40, desc: '진행 시간이 20초 동안 멈춰요. 게임 중 위쪽 버튼으로 써요.',
       icon: '<circle cx="26" cy="27" r="18" fill="#d5efff" stroke="#0090ff" stroke-width="4"/><rect x="19" y="18" width="5" height="18" rx="2" fill="#0077b3"/><rect x="28" y="18" width="5" height="18" rx="2" fill="#0077b3"/><rect x="21" y="3" width="10" height="5" rx="2" fill="#0090ff"/>' },
     { id: 'calc', name: '계산기', price: 40, desc: '출발 전에 챙기면 그 판의 적용·서술·실생활 문제에서 꺼내 쓸 수 있어요. 연산 문제는 직접!',
       icon: '<rect x="10" y="4" width="32" height="44" rx="6" fill="#4f8de0"/><rect x="15" y="9" width="22" height="10" rx="2" fill="#dff3ff"/><g fill="#fff"><rect x="15" y="23" width="6" height="6" rx="1.5"/><rect x="23" y="23" width="6" height="6" rx="1.5"/><rect x="31" y="23" width="6" height="6" rx="1.5" fill="#ffd34d"/><rect x="15" y="31" width="6" height="6" rx="1.5"/><rect x="23" y="31" width="6" height="6" rx="1.5"/><rect x="31" y="31" width="6" height="6" rx="1.5" fill="#ffd34d"/><rect x="15" y="39" width="14" height="5" rx="1.5"/><rect x="31" y="39" width="6" height="5" rx="1.5" fill="#ffd34d"/></g>' },
-    { id: 'giant', name: '거대화하기', price: 80, desc: '게임 중 위쪽 [거대화] 버튼을 누르면 10초 동안 5배 거인! 적도 장애물도 쾅 부숴요.',
+    { id: 'giant', name: '거대화 검', price: 80, desc: '게임 중 위쪽 [거대화] 버튼을 누르면 10초 동안 5배 거인! 적도 장애물도 쾅 부숴요.',
       icon: '<circle cx="26" cy="26" r="22" fill="#ffe08a"/><path d="M26 6 l5 11 12 1.5 -9 8 2.5 12 -10.5 -6 -10.5 6 2.5 -12 -9 -8 12 -1.5z" fill="#ffc53d" stroke="#b07800" stroke-width="2" stroke-linejoin="round"/><path d="M14 40 l-6 6 M38 40 l6 6 M26 44 v6" stroke="#e5484d" stroke-width="3" stroke-linecap="round"/><text x="26" y="31" text-anchor="middle" font-family="Jua" font-size="11" fill="#7a3e00">×5</text>' },
     { id: 'heart', name: '하트 +1', price: 50, desc: '다음 판을 하트 4개로 시작해요. 시작 화면에서 골라요.',
       icon: '<path d="M26 44C12 34 6 26 6 18a10 10 0 0 1 20-3 10 10 0 0 1 20 3c0 8-6 16-20 26z" fill="#e5484d"/><path d="M26 18v14M19 25h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' },
-    { id: 'shield', name: '보호막', price: 60, desc: '헷갈이에 한 번 부딪혀도 다치지 않아요. 시작 화면에서 골라요.',
+    { id: 'shield', name: '방어막', price: 60, desc: '헷갈이에 한 번 부딪혀도 다치지 않아요. 시작 화면에서 골라요.',
       icon: '<path d="M26 4l18 7v13c0 12-8 20-18 24C16 44 8 36 8 24V11z" fill="#8aa2d8"/><path d="M18 25l6 6 11-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' }
   ];
-  const itemIcon = it => `<svg viewBox="0 0 52 52" aria-hidden="true">${it.icon}</svg>`;
+  const ITEM_IMG = { freeze: 'potion', shield: 'shield', hint: 'bomb', giant: 'swords' };
+  const itemIcon = it => ITEM_IMG[it.id] ? `<svg viewBox="0 0 52 52" aria-hidden="true"><image href="images/item/${ITEM_IMG[it.id]}.webp" x="1" y="1" width="50" height="50"/></svg>` : `<svg viewBox="0 0 52 52" aria-hidden="true">${it.icon}</svg>`;
   // ---------- 게임 중 '내 아이템' 바: 산 아이템을 언제든 바로 써요 ----------
   const IB = [
     { id: 'giant', bid: 'giantBtn', key: '1', lab: '거대화', when: '달리는 중', can: () => state === 'play' && !(stats.star > 0) },
@@ -14336,7 +14076,7 @@ body.touch .tutbar { top: 22%; }
     const n = pieceCount(key);
     $('homeBody').innerHTML = `<div class="mapwrap"><div class="mapscroll">${islandSVG(key, popI)}</div>
       <div class="zone"><b>[${floorOf(M.sel.gs)}학년]</b> 시계탑 ${floorOf(M.sel.gs)}층 : ${esc(unitName(M.sel.gs, M.sel.u))}의 방</div>
-      <button type="button" class="quizbtn" id="quizBtn">⚡ 로키의 돌발 퀴즈 <small>30초 보너스</small></button>
+      <button type="button" class="quizbtn" id="quizBtn"><img class="ui-bolt" src="images/ui/bolt.webp" alt="">돌발 보너스 퀴즈 <small>30초 보너스</small></button>
       </div>`;
     saveM();
   }
@@ -14385,7 +14125,7 @@ body.touch .tutbar { top: 22%; }
     const G = GUARD[i];
     vnStage = i; vnI = 0;
     vnLines = [...vnIntro(i), `오늘의 미션: ${questOf(pick.key, i)}`, vnRule(i)];
-    try { const im = heroImage(curHero()); if (im.decode) im.decode().catch(() => {}); } catch (_) {}   // 주인공 그림을 미리 불러 둬요 (출발 순간 끊김 방지)
+    try { pcImage(); } catch (_) {}   // 주인공 그림을 미리 불러 둬요 (출발 순간 끊김 방지)
     $('vn').style.setProperty('--vnbg', G.bg); $('vn').style.setProperty('--vnfloor', G.floor);
     $('vnChar').innerHTML = charSVG(G.art);
     $('vnName').textContent = G.name;
@@ -14419,7 +14159,7 @@ body.touch .tutbar { top: 22%; }
     vnNext();
   });
   window.addEventListener('keydown', e => { if ($('vn').hidden) return; if (e.key === 'Enter' || e.key === ' ') { if (e.target.closest && e.target.closest('button')) return; e.preventDefault(); if (vnI < vnLines.length - 1) vnNext(); } });
-  // ---------- 로키의 돌발 퀴즈 (30초 보너스, 메인 탐험에는 시간 제한 없음) ----------
+  // ---------- 돌발 보너스 퀴즈 (30초 보너스, 메인 탐험에는 시간 제한 없음) ----------
   let qz = null;
   function quizQ() {
     const g = floorOf(M.sel.gs), r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -14458,22 +14198,22 @@ body.touch .tutbar { top: 22%; }
     const f = $('qzBody').querySelector('.btn:last-child'); if (f) f.focus({ preventScroll: true });
     qz = null;
   }
-  // 게임 중 갑자기 나타나는 로키의 돌발 퀴즈 (15초)
+  // 게임 중 갑자기 나타나는 돌발 보너스 퀴즈 (15초)
   // 돌발 퀴즈는 한 단원의 5단계 가운데 한 단계에서만 나와요 (어느 단계인지는 비밀). 1단계를 다시 시작하면 새로 뽑아요
   function sqPlan(key) { M.sq = M.sq || {}; if (!M.sq[key]) { const pool = [0, 2, 3, 4]; M.sq[key] = { i: pool[Math.floor(Math.random() * pool.length)], shown: false }; } return M.sq[key]; }
   function startSurprise() {
     qzCtx = 'game'; state = 'quiz'; keys.left = keys.right = keys.jump = false;
-    $('qzTitle').textContent = '⚡ 앗! 로키의 돌발 퀴즈!';
-    $('qzBody').innerHTML = `<div class="qz-pop"><span class="qz-roki">${charSVG(4)}</span><p class="lead"><b>로키</b>가 길을 막았어요! <b>15초</b> 동안 구구단·덧셈을 최대한 많이 풀어 봐요. 정답마다 코인 2개!</p></div>
+    $('qzTitle').textContent = '⚡ 앗! 돌발 보너스 퀴즈!';
+    $('qzBody').innerHTML = `<div class="qz-pop"><span class="qz-roki"><img src="images/monster/slime.webp" alt=""></span><p class="lead"><b>슬라임</b>이 길을 막았어요! <b>15초</b> 동안 구구단·덧셈을 최대한 많이 풀어 봐요. 정답마다 코인 2개!</p></div>
       <div class="btnrow qz-pick"><button type="button" class="btn" id="qzGo"><span class="keyno">1</span> 도전하기!</button><button type="button" class="btn ghost" id="qzPass"><span class="keyno">2</span> 다음에 하기</button></div>
       <p class="note qz-keytip">키보드 <kbd>1</kbd> 도전 · <kbd>2</kbd> 다음에</p>`;
     try { const sp = sqPlan(pick.key); sp.shown = true; saveM(); } catch (_) {}
     showModal('quizModal'); try { tone([880, 660, 880, 1175], 0.07, 'square', 0.06); } catch (_) {}
     $('qzGo').focus({ preventScroll: true });
   }
-  function backToGame() { if (qz) clearInterval(qz.id); qz = null; qzCtx = 'map'; $('qzTitle').textContent = '⚡ 로키의 돌발 퀴즈'; hideModals(); state = 'play'; showToast('다시 출발!'); }
+  function backToGame() { if (qz) clearInterval(qz.id); qz = null; qzCtx = 'map'; $('qzTitle').textContent = '⚡ 돌발 보너스 퀴즈'; hideModals(); state = 'play'; showToast('다시 출발!'); }
   function openQuiz() {
-    qzCtx = 'map'; $('qzTitle').textContent = '⚡ 로키의 돌발 퀴즈';
+    qzCtx = 'map'; $('qzTitle').textContent = '⚡ 돌발 보너스 퀴즈';
     $('qzBody').innerHTML = `<p class="lead">구구단·덧셈 같은 <b>단순 계산</b>을 30초 동안 최대한 많이 풀어요. 정답마다 코인 2개! (메인 탐험에는 시간 제한이 없어요)</p>
       <div class="btnrow"><button type="button" class="btn" id="qzGo">시작!</button></div>`;
     showModal('quizModal'); $('qzGo').focus({ preventScroll: true });
@@ -14671,9 +14411,9 @@ body.touch .tutbar { top: 22%; }
   const ROOFS = ['#e5484d', '#4f8de0', '#30a46c', '#b67cf2', '#f59e2b'];
   // 메인 화면 꾸미기: 떠다니는 구름 하늘, 내 프로필, 코인 아이콘
   const COIN_SVG = '<svg class="coin-ic" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#e89b00"/><circle cx="16" cy="15" r="13" fill="#ffc53d"/><circle cx="16" cy="15" r="9.500" fill="#ffd96b"/><circle cx="12.500" cy="13" r="1.600" fill="#8a5a00"/><circle cx="19.500" cy="13" r="1.600" fill="#8a5a00"/><path d="M11.500 17 q4.500 4.500 9 0" stroke="#8a5a00" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M7.500 8.500 q2.500 -3 6 -3.500" stroke="#fff" stroke-width="1.800" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
-  const CHAR_NAMES = { 1: '공룡 후드', 2: '루미', 3: '지도 탐험가', 4: '수학 마법사', 5: '연필 용사', 6: '토리', 7: '샌디' };
-  const CHAR_BG = { 1: '#d6ecff', 2: '#ead9ff', 3: '#fdf0dc', 4: '#ead9ff', 5: '#ffe1dc', 6: '#ffe0c7', 7: '#f3e2c4' };
-  const PROFILE = { get art() { return ownsChar(M.profile.art) ? M.profile.art : 3; }, get name() { return CHAR_NAMES[this.art]; }, get level() { return levelInfo(M.log.solved).L; } };
+  const CHAR_NAMES = { explorer: '탐험가', dino: '공룡 친구', hero: '히어로', wizard: '마법사' };
+  const CHAR_BG = { explorer: '#fdf0dc', dino: '#d6ecff', hero: '#ffe1dc', wizard: '#ead9ff' };
+  const PROFILE = { get art() { return ownsChar(M.profile.art) ? M.profile.art : 'explorer'; }, get name() { return CHAR_NAMES[this.art]; }, get level() { return levelInfo(M.log.solved).L; } };
   // 집(단원)을 정복했을 때 뜨는 축하 팝업
   function homeCheer(gs, i, n) {
     const host = $('homeModal'), G = hostOf(i), tot = unitTot(gs);
@@ -14685,7 +14425,7 @@ body.touch .tutbar { top: 22%; }
     el.innerHTML = `<div class="cheer-box"><div class="cheer-conf" aria-hidden="true">${conf}</div>
       <div class="cheer-char" style="background:${G.bg};display:flex;align-items:flex-end;justify-content:center;overflow:visible">${pcHTML('celebrate')}</div>
       <p class="cheer-k">${i + 1}단원 정복!</p><h2 id="cheerT">${esc(unitName(gs, i))}</h2>
-      <p class="cheer-m">${G.name}의 집 문이 활짝 열렸어요!<br>${n >= tot ? '시계탑이 모두 고쳐져서 다시 움직여요!' : `시계탑이 한 단계 더 고쳐졌어요. (${n}/${tot})`}</p>
+      <p class="cheer-m">거점에 불이 환하게 켜졌어요!<br>${n >= tot ? '시계탑이 모두 고쳐져서 다시 움직여요!' : `시계탑이 한 단계 더 고쳐졌어요. (${n}/${tot})`}</p>
       <button type="button" class="btn cheer-ok">신난다!</button></div>`;
     host.appendChild(el);
     const close = () => { el.remove(); const h = $('homeMap').querySelector(`[data-house="${i}"]`); if (h) h.focus({ preventScroll: true }); };
@@ -14965,6 +14705,7 @@ body.touch .tutbar { top: 22%; }
     }).join('');
     const [sx, sy] = S, dot = notifications.hasShopNotice;
     const shop = `<g class="vg-shop" data-shopbtn="1" role="button" tabindex="0" aria-label="보물선 상점(꾸미기 상점) 열기${dot ? ', 새 소식 있음' : ''}" style="cursor:pointer"><g transform="translate(${sx},${sy + 6}) scale(.6)">
+      <rect x="-92" y="-140" width="250" height="200" fill="#fff" fill-opacity="0"/>
       <defs><clipPath id="isSailA"><path d="M-46 -104 Q-18 -112 10 -104 Q17 -72 9 -42 Q-18 -34 -46 -42 Q-53 -72 -46 -104 Z"/></clipPath><clipPath id="isSailB"><path d="M18 -92 Q38 -98 58 -92 Q63 -68 57 -46 Q38 -40 18 -46 Q13 -68 18 -92 Z"/></clipPath></defs>
       <g stroke="${BR}" stroke-width="2.200" stroke-linejoin="round"><path d="M84 -8 l44 -16 l24 12 l-44 18 Z" fill="#c9965a"/><path d="M96 -4 l44 -17 M108 2 l44 -17" stroke-width="1.3" opacity=".6"/><path d="M92 4 v18 M128 14 v18 M146 -6 v16" stroke-width="5" stroke="#8a5a33" stroke-linecap="round"/></g>
       <path d="M-20 -24 V-124 M36 -24 V-106" stroke="${BR}" stroke-width="6.500" stroke-linecap="round"/><path d="M-20 -24 V-124 M36 -24 V-106" stroke="#8a5a33" stroke-width="3.500" stroke-linecap="round"/>
@@ -15107,7 +14848,7 @@ body.touch .tutbar { top: 22%; }
     const tools = mm.querySelector('.tools'); if (tools && !tools.querySelector('.tools-tg')) tools.insertAdjacentHTML('afterbegin', '<button type="button" class="tools-tg" aria-expanded="false">🛠 테스트</button>');
   }
   setTimeout(() => { try { new MutationObserver(() => { const h = $('mapTitle'); if (h && !h.querySelector('.zone')) delete h.dataset.fs; mapDeco(); }).observe($('homeBody'), { childList: true });
-    $('mapModal').addEventListener('click', e => { if (e.target.closest('#mapCoin')) openModal('shop', { tab: 'closet' }); const tg = e.target.closest('.tools-tg'); if (tg) { const o = tg.parentNode.classList.toggle('open'); tg.setAttribute('aria-expanded', o); } }); mapDeco(); } catch (e) { console.error(e); } }, 0);
+    $('mapModal').addEventListener('click', e => { if (e.target.closest('#mapCoin')) openModal('shop', { tab: 'character' }); const tg = e.target.closest('.tools-tg'); if (tg) { const o = tg.parentNode.classList.toggle('open'); tg.setAttribute('aria-expanded', o); } }); mapDeco(); } catch (e) { console.error(e); } }, 0);
   // 테스트용 코인 20,000개 (한 번만 채워요) + 코인 표시 천 단위 쉼표
   function testCoins() { if (M.t20k) return false; M.coins = 20000; M.t20k = 1; try { saveM(); } catch (_) {} return true; }
   function coinFmt() { const c = $('homeWallet').querySelector('#coinOpen, span.chip'); if (!c) return; [...c.childNodes].forEach(n => { if (n.nodeType === 3 && /\d{4,}/.test(n.textContent)) n.textContent = n.textContent.replace(/\d{4,}/, m => (+m).toLocaleString('en-US')); }); }
@@ -15442,19 +15183,19 @@ body.touch .tutbar { top: 22%; }
       side = `<div class="ws-side"><div class="ws-rw"><h3>학습지 보상</h3>
           <div class="ws-rw-row"><span class="ws-coin">${charCoin()}</span><b>+${rw.coins}</b><small>정답 ${sh.correct}개 × 2</small></div>
           ${rw.hint ? '<div class="ws-rw-row"><span class="ws-item">💡</span><b>힌트 +1</b><small>정답률 90% 이상</small></div>' : ''}</div>
-        <div class="ws-wrong"><h3>틀린 문제 ${sh.wrong.length}개 → 샌디의 비밀 기지</h3>
+        <div class="ws-wrong"><h3>틀린 문제 ${sh.wrong.length}개 → 비밀 기지</h3>
           ${sh.wrong.map(w => `<div class="ws-wq"><p>${fmt(plainQ(w.q))}</p><span class="ws-mine">내 답 ${fmt(w.mine)}</span><span class="ws-ans">정답 ${fmt(w.ans)}</span></div>`).join('')}</div></div>`;
     }
     $('wsBody').innerHTML = paper + side;
-    const T = { ready: ['학습지 결과를 불러올까요?', `${sh.date}에 제출한 연산 학습지 ${sh.total}문항을 게임으로 가져와요. 맞힌 만큼 코인을 받고, 틀린 문제는 샌디의 비밀 기지에서 쌍둥이 문제로 다시 풀어요.`],
+    const T = { ready: ['학습지 결과를 불러올까요?', `${sh.date}에 제출한 연산 학습지 ${sh.total}문항을 게임으로 가져와요. 맞힌 만큼 코인을 받고, 틀린 문제는 비밀 기지에서 쌍둥이 문제로 다시 풀어요.`],
       scoring: ['채점 결과를 가져오는 중…', '한 문제씩 확인하고 있어요.'],
-      reward: [`${sh.correct}/${sh.total} 정답! 코인 ${rw.coins}개를 받았어요`, `틀린 ${sh.wrong.length}문제는 샌디에게 보내면 5단계 비밀 기지에서 쌍둥이 문제로 나와요.`],
-      sent: ['샌디의 비밀 기지에 문제가 도착했어요!', `${unitName(key.slice(0, 3), +key.slice(4))} 5단계에서 쌍둥이 문제 ${sh.wrong.length}개로 다시 도전할 수 있어요.`],
+      reward: [`${sh.correct}/${sh.total} 정답! 코인 ${rw.coins}개를 받았어요`, `틀린 ${sh.wrong.length}문제는 비밀 기지로 보내면 5단계 비밀 기지에서 쌍둥이 문제로 나와요.`],
+      sent: ['비밀 기지에 문제가 도착했어요!', `${unitName(key.slice(0, 3), +key.slice(4))} 5단계에서 쌍둥이 문제 ${sh.wrong.length}개로 다시 도전할 수 있어요.`],
       done: ['이미 연동한 학습지예요', '이 학습지의 보상은 이미 받았어요. 다음 학습지를 풀면 다시 불러올 수 있어요.'] }[step];
     $('wsTitle').textContent = T[0]; $('wsMsg').textContent = T[1];
     $('wsBtns').innerHTML = step === 'ready' ? '<button type="button" class="btn ws-go" data-ws="load">결과 불러오기 ▶</button>'
       : step === 'scoring' ? ''
-      : step === 'reward' ? '<button type="button" class="btn ghost" data-ws="home">메인으로</button><button type="button" class="btn ws-go" data-ws="send">샌디에게 보내기 ▶</button>'
+      : step === 'reward' ? '<button type="button" class="btn ghost" data-ws="home">메인으로</button><button type="button" class="btn ws-go" data-ws="send">비밀 기지로 보내기 ▶</button>'
       : '<button type="button" class="btn ghost" data-ws="home">메인으로</button><button type="button" class="btn ws-go" data-ws="play">지도에서 이어하기 ▶</button>';
   }
   function charCoin() { return '<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="16" fill="#e09a00"/><circle cx="20" cy="19" r="16" fill="#ffd23f" stroke="#b87300" stroke-width="2"/><circle cx="15" cy="17" r="2.2" fill="#5a3500"/><circle cx="25" cy="17" r="2.2" fill="#5a3500"/><path d="M15 23 q5 4 10 0" stroke="#5a3500" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="11" cy="22" rx="2.6" ry="1.6" fill="#ff8f8f" opacity=".6"/><ellipse cx="29" cy="22" rx="2.6" ry="1.6" fill="#ff8f8f" opacity=".6"/></svg>'; }
@@ -15577,7 +15318,7 @@ body.touch .tutbar { top: 22%; }
   function hubPop(html) { if (!html) { hubPopEl.hidden = true; hubPopEl.innerHTML = ''; return; } hubPopEl.innerHTML = `<div class="card hub-popcard">${html}</div>`; hubPopEl.hidden = false; const f = hubPopEl.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
   function openModal(kind, opts = {}) {
     $('meModal').hidden = true; hubShop.hidden = true; hubPop(null);
-    modalState.activeModal = kind || null; modalState.activeTab = opts.tab || (kind === 'shop' ? 'closet' : 'info');
+    modalState.activeModal = kind || null; modalState.activeTab = opts.tab || (kind === 'shop' ? 'character' : 'info');
     modalState.previewItemId = opts.previewItemId || null; modalState.highlightBadgeId = opts.highlightBadgeId || null;
     if (kind === 'profile') {
       HUB.grade = +M.sel.gs[0]; HUB.sem = M.sel.gs[2] === '2' ? '2' : '1'; HUB.bf = 'all';
@@ -15668,60 +15409,32 @@ body.touch .tutbar { top: 22%; }
     const t = e.target.closest('[data-pp]'); if (!t) return; const [c, id] = t.dataset.pp.split(':');
     if (c === 'close') hubPop(null);
     else if (c === 'play') closeHub();
-    else if (c === 'try') openModal('shop', { tab: 'closet', previewItemId: id });
+    else if (c === 'try') openModal('shop', { tab: 'character' });
     else if (c === 'rep') { M.rep = M.rep === id ? null : id; saveM(); try { renderBar(); } catch (_) {} hubPop(null); drawProfile(); const f = $('meBody').querySelector(`[data-badge="${id}"]`); if (f) f.focus({ preventScroll: true }); }
   });
   hubPopEl.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); hubPop(null); } });
 
   // ---------- 모달 ②: 꾸미기 상점 ----------
   const hubOwnedSel = () => { const s = HUB.sel; if (!s) return true; if (s.t === 'wear') { const w = WEAR_BY(s.id); return !w || ownsWear(w); } return ownsChar(s.id); };
+  const COIN_IMG = '<img class="ui-coin" src="images/coin.webp" alt="">';
   function drawShop() {
-    const tab = modalState.activeTab, pv = HUB.pv, slotName = { head: '머리', back: '등' };
-    const tabs = `<div class="me-tabs three" role="tablist">${[['character', '캐릭터'], ['closet', '옷장·꾸미기'], ['items', '게임 아이템']].map(([k, lb]) => `<button type="button" role="tab" data-hs="tab:${k}" aria-selected="${tab === k}">${lb}</button>`).join('')}</div>`;
-    let top = '', body = '';
-    if (tab !== 'items') {
-      const trying = pv.art !== PROFILE.art || pv.head !== M.wear.head || pv.back !== M.wear.back;
-      const slot = sl => { const w = WEAR_BY(pv[sl]); if (!w) return `<span class="wd-on muted">${slotName[sl]}: 비어 있어요</span>`;
-        return `<span class="wd-on">${slotName[sl]}: <b>${esc(w.name)}</b> ${M.wear[sl] === w.id ? `<button type="button" class="wd-off" data-hs="off:${sl}">벗기</button>` : '<i class="hs-try">입어보는 중</i>'}</span>`; };
-      let act = '';
-      if (HUB.sel && !hubOwnedSel()) {
-        if (HUB.sel.t === 'wear') { const w = WEAR_BY(HUB.sel.id);
-          act = w.price ? `<button type="button" class="buy hs-buy" data-hs="buywear:${w.id}" ${M.coins < w.price ? 'disabled' : ''}>${COIN_SVG}${w.price}코인으로 사기</button>${M.coins < w.price ? `<small class="hs-need">${w.price - M.coins}코인이 더 필요해요</small>` : ''}`
-            : `<button type="button" class="buy hs-buy lock" data-hs="cond:${w.bid || ''}">🔒 배지 조건 보기</button><small class="hs-need">${w.bid ? esc(BADGE_BY(w.bid).name) : `배지 ${w.ms}개 모으기`}로 받아요</small>`; }
-        else { const c = CHARS.find(x => x.art === HUB.sel.id);
-          act = c.price ? `<button type="button" class="buy hs-buy" data-hs="buychar:${c.art}" ${M.coins < c.price ? 'disabled' : ''}>${COIN_SVG}${c.price}코인으로 사기</button>${M.coins < c.price ? `<small class="hs-need">${c.price - M.coins}코인이 더 필요해요</small>` : ''}`
-            : `<button type="button" class="buy hs-buy lock" data-hs="cond:">🔒 배지 도감 보기</button><small class="hs-need">${c.mission} (${c.prog()})</small>`; }
-      }
-      top = `<div class="hs-fit"><span class="hs-av" style="background:${CHAR_BG[pv.art]}">${dressSVG(pv.art, { head: pv.head, back: pv.back })}</span>
-          <div class="hs-fitinfo"><b class="hs-fitname">${CHAR_NAMES[pv.art]}${trying ? '<i class="hs-try">미리보기</i>' : '의 피팅룸'}</b><div class="wd-cur">${slot('head')}${slot('back')}</div>
-            <div class="hs-acts">${act}<button type="button" class="hs-reset" data-hs="reset" ${trying || HUB.sel ? '' : 'disabled'}>↺ 초기화</button></div></div></div>`;
-      const c = hubCheap();
-      top += c ? `<p class="hs-goal${M.coins >= c.price ? ' ok' : ''}">${M.coins >= c.price ? `🎉 지금 <b>‘${esc(c.name)}’</b>을(를) 살 수 있어요!` : `💡 <b>${c.price - M.coins}코인</b>만 더 모으면 <b>‘${esc(c.name)}’</b>을(를) 살 수 있어요!`}</p>` : `<p class="hs-goal ok">🎉 코인으로 사는 옷을 모두 모았어요!</p>`;
-    }
+    if (modalState.activeTab !== 'items') modalState.activeTab = 'character';
+    const tab = modalState.activeTab;
+    // 탭 목록만 늘리면 프로필 테두리·칭호 탭을 덧붙일 수 있어요
+    const tabs = `<div class="me-tabs" role="tablist">${[['character', '캐릭터'], ['items', '게임 아이템']].map(([k, lb]) => `<button type="button" role="tab" data-hs="tab:${k}" aria-selected="${tab === k}">${lb}</button>`).join('')}</div>`;
+    let body;
     if (tab === 'character') {
-      const rank = c => ownsChar(c.art) ? 0 : c.price ? 1 : 2;
-      body = `<div class="me-chars">${[...CHARS].sort((a, b) => rank(a) - rank(b) || (a.price || 0) - (b.price || 0)).map(c => { const a = c.art, own = ownsChar(a), on = a === PROFILE.art, sel = HUB.sel && HUB.sel.t === 'char' && HUB.sel.id === a;
-        const foot = own ? (on ? '사용 중' : '선택') : c.price ? `🪙 ${c.price}` : `🔒 ${c.mission} (${c.prog()})`;
-        return `<button type="button" class="me-char${on ? ' on' : ''}${own ? '' : c.hidden ? ' lock hid' : ' lock sil'}${sel ? ' pv' : ''}" data-hs="char:${a}" aria-pressed="${on}" style="background:${own ? CHAR_BG[a] : '#e9edf3'}">${pcArt(a)}<span>${own || !c.hidden ? CHAR_NAMES[a] : '???'}</span><small>${foot}</small></button>`; }).join('')}</div>`;
-    } else if (tab === 'closet') {
-      const f = HUB.wf, pass = w => f === 'own' ? ownsWear(w) : f === 'head' || f === 'back' ? w.slot === f : true;
-      const chip = (k, lb) => `<button type="button" class="hub-chip" data-hs="wf:${k}" aria-pressed="${f === k}">${lb}</button>`;
-      const card = w => { const own = ownsWear(w), on = M.wear[w.slot] === w.id, rare = !w.price, pvOn = !on && pv[w.slot] === w.id;
-        const foot = own ? (on ? '입는 중 ✓' : '입기') : rare ? `🔒 ${w.bid ? esc(BADGE_BY(w.bid).name) : `배지 ${w.ms}개 모으기`}` : `🪙 ${w.price}`;
-        return `<button type="button" class="wc hs-wc${rare ? ' rare' : ''}${own ? '' : ' locked'}${on ? ' on' : ''}${pvOn ? ' pv' : ''}" data-hs="wear:${w.id}" aria-pressed="${on}">${rare ? '<i class="wc-tag">희귀</i>' : ''}<span class="wc-ic">${wearIcon(w)}</span><b>${esc(w.name)}</b><small class="hs-foot${own ? ' own' : ''}">${foot}</small></button>`; };
-      const coinAll = WEAR.filter(w => w.price).sort((a, b) => a.price - b.price), rareAll = WEAR.filter(w => !w.price).sort((a, b) => ownsWear(b) - ownsWear(a));
-      const coinW = coinAll.filter(pass), rareW = rareAll.filter(pass);
-      body = `<div class="hub-chips">${chip('all', '전체')}${chip('own', '내 옷장')}${chip('head', '머리')}${chip('back', '등')}</div>
-        ${coinW.length ? `<h3 class="wc-sec">🪙 코인으로 사는 옷 <small>${coinAll.filter(ownsWear).length}/${coinAll.length}</small></h3><div class="wc-grid">${coinW.map(card).join('')}</div>` : ''}
-        ${rareW.length ? `<h3 class="wc-sec rare">🏅 배지로 받는 희귀 옷 <small>${rareAll.filter(ownsWear).length}/${rareAll.length}</small></h3><div class="wc-grid">${rareW.map(card).join('')}</div>` : ''}
-        ${coinW.length + rareW.length ? '' : '<p class="bd-empty">아직 가진 옷이 없어요. 코인으로 사거나 배지를 모아 보세요!</p>'}`;
+      body = `<div class="sh-chars">${CHARS.map(c => { const a = c.art, own = ownsChar(a), on = a === PROFILE.art;
+        const btn = on ? '<span class="sh-state on">장착 중</span>' : own ? `<button type="button" class="buy sh-btn" data-hs="char:${a}">장착하기</button>`
+          : `<button type="button" class="buy sh-btn" data-hs="buychar:${a}" ${M.coins < c.price ? 'disabled' : ''}>${COIN_IMG}${c.price} 구매하기</button>`;
+        return `<div class="sh-char${on ? ' on' : ''}${own ? '' : ' lock'}" style="background:${CHAR_BG[a]}"><img class="sh-cimg" src="${PC_BASE}${a}.webp" alt=""><b>${CHAR_NAMES[a]}</b><small>${own ? (c.free ? '기본 보유' : '보유 중') : `코인 ${c.price}`}</small>${btn}</div>`; }).join('')}</div>`;
     } else {
       body = `<div class="hs-bag"><b>내 가방</b>${ITEMS.map(it => `<span class="hs-bagit" title="${it.name}">${itemIcon(it)}<i>${M.items[it.id] || 0}</i></span>`).join('')}</div>
         <div class="shop-grid">${ITEMS.filter(it => it.id !== 'hint').map(it => `<div class="item">${itemIcon(it)}<div><b>${it.name}</b><p>${it.desc.split('. ')[0].replace(/\.$/, '')}.</p>
-          <div class="row"><small>가진 개수 ${M.items[it.id] || 0}</small><button type="button" class="buy" data-hs="buyitem:${it.id}" ${M.coins < it.price ? 'disabled' : ''}>🪙 ${it.price}</button></div></div></div>`).join('')}</div>`;
+          <div class="row"><small>가진 개수 ${M.items[it.id] || 0}</small><button type="button" class="buy" data-hs="buyitem:${it.id}" ${M.coins < it.price ? 'disabled' : ''}>${COIN_IMG} ${it.price}</button></div></div></div>`).join('')}</div>`;
     }
-    hubShop.innerHTML = `<div class="card me-card hs-card"><div class="tagrow"><h2 id="hsTitle" class="sum-h"><span aria-hidden="true">🏪</span> 꾸미기 상점</h2><span class="chip hs-coin" aria-label="내 코인 ${M.coins}개">${COIN_SVG}${M.coins}</span><button type="button" class="xbtn" data-hs="close">닫기 ✕</button></div>
-      ${tabs}${top}${body}<p class="note hs-msg" role="status">${esc(HUB.msg)}</p></div>`;
+    hubShop.innerHTML = `<div class="card me-card hs-card"><div class="tagrow"><h2 id="hsTitle" class="sum-h"><span aria-hidden="true">⛵</span> 보물선 상점</h2><span class="chip hs-coin" aria-label="내 코인 ${M.coins}개">${COIN_IMG}${M.coins}</span><button type="button" class="xbtn" data-hs="close">닫기 ✕</button></div>
+      ${tabs}${body}<p class="note hs-msg" role="status">${esc(HUB.msg)}</p></div>`;
   }
   function hubShopAct(cmd, id) {
     const pv = HUB.pv; HUB.msg = '';
@@ -15731,10 +15444,9 @@ body.touch .tutbar { top: 22%; }
     else if (cmd === 'reset') { HUB.pv = { art: PROFILE.art, head: M.wear.head, back: M.wear.back }; HUB.sel = null; }
     else if (cmd === 'off') { M.wear[id] = null; pv[id] = null; saveM(); HUB.msg = '옷을 벗었어요.'; }
     else if (cmd === 'cond') { openModal('profile', { tab: 'badges', highlightBadgeId: id || null }); return; }
-    else if (cmd === 'char') { const a = +id, c = CHARS.find(x => x.art === a); if (!c) return;
-      if (ownsChar(a)) { M.profile.art = a; pv.art = a; HUB.sel = null; saveM(); HUB.msg = `${CHAR_NAMES[a]}(으)로 바꿨어요!`; }
-      else if (HUB.sel && HUB.sel.t === 'char' && HUB.sel.id === a) { HUB.sel = null; pv.art = PROFILE.art; }
-      else { HUB.sel = { t: 'char', id: a }; pv.art = c.price ? a : PROFILE.art; } }
+    else if (cmd === 'char') { const a = id, c = CHARS.find(x => x.art === a); if (!c) return;
+      if (ownsChar(a)) { M.profile.art = a; if (pv) pv.art = a; HUB.sel = null; saveM(); HUB.msg = `${CHAR_NAMES[a]} 장착! 모든 화면에 바로 반영돼요.`; try { renderHome(); } catch (_) {} }
+      else HUB.msg = '아직 없는 캐릭터예요. 코인으로 구매해 주세요.'; }
     else if (cmd === 'wear') { const w = WEAR_BY(id); if (!w) return;
       if (ownsWear(w)) { M.wear[w.slot] = M.wear[w.slot] === w.id ? null : w.id; pv[w.slot] = M.wear[w.slot]; if (HUB.sel && HUB.sel.t === 'wear') HUB.sel = null; saveM(); HUB.msg = M.wear[w.slot] ? `${w.name}을(를) 입었어요!` : `${w.name}을(를) 벗었어요.`; }
       else if (pv[w.slot] === w.id) { pv[w.slot] = M.wear[w.slot]; HUB.sel = null; }
@@ -15742,9 +15454,9 @@ body.touch .tutbar { top: 22%; }
     else if (cmd === 'buywear') { const w = WEAR_BY(id); if (!w || !w.price || ownsWear(w)) return;
       if (M.coins < w.price) HUB.msg = '코인이 모자라요. 게임에서 코인을 더 모아 볼까요?';
       else { M.coins -= w.price; M.wearOwn.push(w.id); M.wear[w.slot] = w.id; pv[w.slot] = w.id; HUB.sel = null; saveM(); HUB.msg = `${w.name}을(를) 사서 바로 입었어요!`; try { tone([523, 784, 1047], 0.08, 'triangle'); } catch (_) {} } }
-    else if (cmd === 'buychar') { const a = +id, c = CHARS.find(x => x.art === a); if (!c || !c.price || ownsChar(a)) return;
+    else if (cmd === 'buychar') { const a = id, c = CHARS.find(x => x.art === a); if (!c || !c.price || ownsChar(a)) return;
       if (M.coins < c.price) HUB.msg = '코인이 모자라요. 게임에서 코인을 더 모아 볼까요?';
-      else { M.coins -= c.price; M.chars.push(a); M.profile.art = a; pv.art = a; HUB.sel = null; saveM(); HUB.msg = `${CHAR_NAMES[a]}와(과) 친구가 됐어요!`; try { tone([523, 784, 1047], 0.08, 'triangle'); } catch (_) {} } }
+      else { M.coins -= c.price; M.chars.push(a); M.profile.art = a; if (pv) pv.art = a; HUB.sel = null; saveM(); try { renderHome(); } catch (_) {} HUB.msg = `${CHAR_NAMES[a]} 구매 완료! 바로 장착했어요.`; try { tone([523, 784, 1047], 0.08, 'triangle'); } catch (_) {} } }
     else if (cmd === 'buyitem') { const it = ITEMS.find(x => x.id === id); if (!it) return;
       if (M.coins < it.price) HUB.msg = '코인이 모자라요. 게임에서 코인을 더 모아 볼까요?';
       else { M.coins -= it.price; M.items[it.id] = (M.items[it.id] || 0) + 1; saveM(); HUB.msg = `${it.name}을(를) 샀어요! (가진 개수 ${M.items[it.id]})`; } }
@@ -15775,7 +15487,7 @@ body.touch .tutbar { top: 22%; }
   function hubDecoMap() {
     const hm = $('homeMap'), top = document.querySelector('#homeModal .sf-top');
     if (false) { top.insertAdjacentHTML('beforeend', `<button type="button" class="shop-fab" data-shopbtn="1"><svg viewBox="910 29 56 48" aria-hidden="true"><rect x="918" y="50" width="40" height="24" rx="2" fill="#fff7e6" stroke="#2b3a55" stroke-width="2.5"/><rect x="923" y="57" width="12" height="10" rx="1.5" fill="#bfe6ff" stroke="#2b3a55" stroke-width="1.8"/><rect x="941" y="56" width="11" height="18" rx="1.5" fill="#8a5a33" stroke="#2b3a55" stroke-width="1.8"/><path d="M914 52 L920 34 H956 L962 52 Z" fill="#e5484d" stroke="#2b3a55" stroke-width="2.5" stroke-linejoin="round"/><path d="M929 35.5 L926.5 51 H933.5 L934.5 35.5 Z M941.5 35.5 L942.5 51 H949.5 L947 35.5 Z" fill="#fff"/><path d="M914 52 a6 5 0 0 0 12 0 a6 5 0 0 0 12 0 a6 5 0 0 0 12 0 a6 5 0 0 0 12 0" fill="#e5484d" stroke="#2b3a55" stroke-width="2.2" stroke-linejoin="round"/></svg><b>상점</b></button>`);
-      top.querySelector(':scope > .shop-fab').addEventListener('click', () => openModal('shop', { tab: 'closet' })); }
+      top.querySelector(':scope > .shop-fab').addEventListener('click', () => openModal('shop', { tab: 'character' })); }
     hubFabDot();
     const svg = hm.querySelector(':scope > svg'); if (!svg) return;
     const isle = document.createElement('div'); isle.className = 'isle'; hm.appendChild(isle); isle.appendChild(svg);
@@ -15790,10 +15502,10 @@ body.touch .tutbar { top: 22%; }
   }
   new MutationObserver(hubDecoMap).observe($('homeMap'), { childList: true });
   new MutationObserver(hubDecoBar).observe($('homeWallet'), { childList: true });
-  $('homeMap').addEventListener('click', e => { if (e.target.closest('[data-shopbtn]')) openModal('shop', { tab: 'closet' }); });
-  $('homeMap').addEventListener('keydown', e => { if (e.target.closest('[data-shopbtn]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal('shop', { tab: 'closet' }); } });
-  $('homeWallet').addEventListener('click', e => { if (e.target.closest('#coinOpen')) openModal('shop', { tab: 'closet' }); });
-  $('homeWallet').addEventListener('keydown', e => { if (e.target.closest('#coinOpen') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal('shop', { tab: 'closet' }); } });
+  $('homeMap').addEventListener('click', e => { if (e.target.closest('[data-shopbtn]')) openModal('shop', { tab: 'character' }); });
+  $('homeMap').addEventListener('keydown', e => { if (e.target.closest('[data-shopbtn]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal('shop', { tab: 'character' }); } });
+  $('homeWallet').addEventListener('click', e => { if (e.target.closest('#coinOpen')) openModal('shop', { tab: 'character' }); });
+  $('homeWallet').addEventListener('keydown', e => { if (e.target.closest('#coinOpen') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal('shop', { tab: 'character' }); } });
   // ---------- 홈 상단 바 v2: 프로필 카드(레벨 · 닉네임 / 경험치 바 · 배지 수), 우측은 [코인 숫자] [⚙️]만 ----------
   function hubDecoProfile() {
     const pf = $('homeProfile'); if (!pf || pf.querySelector('.pf2')) return;
@@ -15860,7 +15572,7 @@ body.touch .tutbar { top: 22%; }
           <span class="lv-bar"><i style="width:${Math.round(lv.into / lv.need * 100)}%"></i></span><small>다음 레벨까지 ${lv.need - lv.into}문제${nx ? ` · Lv.${nx[0]} ‘${nx[1]}’` : ''}</small></div></div>
       <div class="me-chips"><span>📖 <b>${L.solved}</b>문제</span><span>🎯 정답률 <b>${acc}%</b></span><span>⏱️ <b>${mins}</b>분</span><span>📅 출석 <b>${L.days.length}</b>일</span><span>🔥 연속 <b>${st.cur}</b>일</span><span>⭐ 최장 <b>${st.best}</b>일</span><span>🪙 코인 <b>${M.coins}</b></span></div>
       <h3 class="set-sec">탐험 현황 <small class="me-note">집 번호 = 단원 · 노란 집 = 정복(조각 5개)</small></h3>${grades}
-      <h3 class="set-sec">내 캐릭터 고르기 <small class="me-note">부기는 기본 · 그림자 친구는 코인이나 미션으로 열어요</small></h3><div class="me-chars">${chars}</div><p class="note" id="meMsg" role="status"></p>`;
+      <h3 class="set-sec">내 캐릭터 고르기 <small class="me-note">탐험가는 기본 · 다른 캐릭터는 코인으로 열어요</small></h3><div class="me-chars">${chars}</div><p class="note" id="meMsg" role="status"></p>`;
     $('meModal').hidden = false; $('meClose').focus({ preventScroll: true });
   }
   $('homeProfile').addEventListener('click', openMe);
@@ -15871,10 +15583,9 @@ body.touch .tutbar { top: 22%; }
     streak: '<path d="M33 28 c2 6 8 7 8 14 a9 9 0 0 1 -18 0 c0 -4 2 -6 4 -8 c0 3 1 4 3 4 c0 -4 1 -7 3 -10 z" fill="#fff" opacity=".92"/>' };
   function medalSVG(b) {
     if (typeof b === 'string') b = BADGE_BY(b);
-    const [f, d, r] = BD_COL[b.cat], t = String(b.n);
-    return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4 h9 l6 18 h-9 z" fill="${r}"/><path d="M44 4 h-9 l-6 18 h9 z" fill="${r}" opacity=".8"/>
-      <circle cx="32" cy="40" r="20" fill="${d}"/><circle cx="32" cy="40" r="16" fill="${f}" stroke="#fff" stroke-width="2" stroke-opacity=".7"/>${BD_ICON[b.cat]}
-      <rect x="${49 - (t.length > 2 ? 12 : 9)}" y="16" width="${t.length > 2 ? 24 : 18}" height="17" rx="8.5" fill="#fff" stroke="${d}" stroke-width="2"/><text x="49" y="29" text-anchor="middle" font-family="Jua" font-size="${t.length > 2 ? 10 : 11}" fill="${d}">${t}</text></svg>`;
+    const exact = b.cat === 'solve' && [50, 100, 300, 500].includes(b.n), t = String(b.n);
+    const f = b.got === false ? 'locked' : b.cat === 'att' ? 'first_adventure' : b.cat === 'streak' ? 'first_correct' : exact ? 'solve_' + b.n : b.n >= 500 ? 'solve_500' : 'solve_100';
+    return `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="images/my-record/badges_v2/badge_${f}.webp" x="2" y="2" width="60" height="60"/>${exact && b.got !== false ? '' : `<rect x="${49 - (t.length > 2 ? 14 : 10)}" y="2" width="${t.length > 2 ? 28 : 20}" height="16" rx="8" fill="#fff" stroke="#2b3a55" stroke-width="1.6"/><text x="49" y="14" text-anchor="middle" font-family="Jua" font-size="${t.length > 3 ? 9 : 10.500}" fill="#2b3a55">${t}</text>`}</svg>`;
   }
   const repBadge = () => (M.rep && BADGE_BY(M.rep) && M.badges.includes(M.rep)) ? M.rep : null;
   function repBadgeMini() { const k = repBadge(); return k ? `<span class="pf-rep" title="대표 배지: ${esc(BADGE_BY(k).name)}">${medalSVG(k)}</span>` : ''; }
@@ -15937,10 +15648,10 @@ body.touch .tutbar { top: 22%; }
   $('meModal').addEventListener('click', e => {
     if (e.target === $('meModal')) { $('meModal').hidden = true; return; }
     const bc = e.target.closest('[data-buychar]');
-    if (bc) { const a = +bc.dataset.buychar, c2 = CHARS.find(x => x.art === a); if (!c2 || !c2.price || ownsChar(a)) return;
+    if (bc) { const a = bc.dataset.buychar, c2 = CHARS.find(x => x.art === a); if (!c2 || !c2.price || ownsChar(a)) return;
       if (M.coins < c2.price) { $('meMsg').textContent = '코인이 모자라요. 게임에서 코인을 더 모아 볼까요?'; return; }
       M.coins -= c2.price; M.chars.push(a); M.profile.art = a; saveM(); renderBar(); openMe(); $('meMsg').textContent = `${CHAR_NAMES[a]}와(과) 친구가 됐어요!`; try { tone([523, 784, 1047], 0.08, 'triangle'); } catch (_) {} return; }
-    const c = e.target.closest('[data-art]'); if (c) { if (!ownsChar(+c.dataset.art)) return; M.profile.art = +c.dataset.art; saveM(); renderBar(); openMe(); const f = $('meModal').querySelector(`[data-art="${c.dataset.art}"]`); if (f) f.focus({ preventScroll: true }); }
+    const c = e.target.closest('[data-art]'); if (c) { if (!ownsChar(c.dataset.art)) return; M.profile.art = c.dataset.art; saveM(); renderBar(); openMe(); const f = $('meModal').querySelector(`[data-art="${c.dataset.art}"]`); if (f) f.focus({ preventScroll: true }); }
   });
   $('meModal').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); $('meModal').hidden = true; } });
   function openSummary() {
