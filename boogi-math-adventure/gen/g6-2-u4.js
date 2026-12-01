@@ -23,7 +23,7 @@ const GEN_6_2_4 = (C => {
   const rt = (a, b) => `${a} : ${b}`;
   const same = (a, b, c, d) => a * d === b * c;
   // 정답 비 p : q, 오답은 비율이 정답과 다른 것만 써요
-  const ratio = (q, [p, r], wrongs, e) => mk(q, rt(p, r), wrongs.filter(([x, y]) => x > 0 && y > 0 && !same(p, r, x, y)).map(([x, y]) => rt(x, y)), e);
+  const ratio = (q, [p, r], wrongs, e) => mk(q, rt(p, r), wrongs.filter(([x, y]) => x > 0 && y > 0 && x !== y && !same(p, r, x, y)).map(([x, y]) => rt(x, y)), e);
   const coprime = (lo, hi) => { let a, b; do { [a, b] = sample(range(lo, hi), 2); } while (gcd(a, b) !== 1); return [a, b]; };
   const fin = (x, y) => { const [p, q] = redp(x, y); return p === x ? `${x} : ${y}${fy(y)}` : `${x} : ${y}이고, 더 간단히 하면 ${p} : ${q}${fy(q)}`; };
 
@@ -103,7 +103,7 @@ const GEN_6_2_4 = (C => {
     9: () => { const a = R(1, 9), b = R(1, 9), x = D(a, 1), y = D(b, 2);
       return mk(`□ 안에 공통으로 들어갈 수 없는 수는 어느 것일까요?\n「${x} : ${y} = (${x} × □) : (${y} × □)」`, '0', shuffle(['10', '100', '[1/10]', '2', '5', '[1/2]', '50']),
         '비의 전항과 후항에 0이 아닌 같은 수를 곱해야 비율이 같아요. 어떤 수에 0을 곱하면 항상 0이므로 0 : 0이 되어 비율이 같지 않아요.'); },
-    10: () => { let n, a, b; do { n = R(2, 9); b = R(3, 15); a = pick(range(2, 19).filter(v => v !== b && gcd(v, b) === 1)); } while (gcd(n, a) !== 1 || n * b > 120);
+    10: () => { let n, a, b; do { n = R(2, 9); b = R(3, 15); a = pick(range(2, b - 1).filter(v => gcd(v, b) === 1)); } while (gcd(n, a) !== 1 || n * b > 120);
       const flip = coin(), o = ([x, y]) => flip ? [y, x] : [x, y], l = flip ? rt(fr(a, b), n) : rt(n, fr(a, b));
       return ratio(`다음 비를 간단한 자연수의 비로 바르게 나타낸 것은 어느 것일까요?\n「${l}」`, o([n * b, a]), [[n, a], ...shuffle([[n, b], [n + b, a], [n + b, b], [a, n * b], [n * b, b]])].map(o),
         `${l}의 전항과 후항에 분모 ${J(b, '을', '를')} 곱하면 ${rt(...o([n * b, a]))}${fy(flip ? n * b : a)}.`); },
@@ -131,7 +131,7 @@ const GEN_6_2_4 = (C => {
       const its = shuffle([{ s: P.s, ok: 1 }, { s: `${D(p * m, 1)} : ${D(q * m, 1)} = ${p} : ${q}`, ok: 1 }, ...sample(EQ, 2).map(g => ({ s: g(), ok: 0 }))]);
       const ix = [0, 1, 2, 3].filter(i => its[i].ok), f = (i, j) => `${L[i]}, ${L[j]}`, all = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
       return mk(`비례식을 모두 찾아 기호를 쓴 것은 어느 것일까요?\n${its.map((t, i) => `${L[i]} ${t.s}`).join('\n')}`, f(...ix), shuffle(all.filter(v => v.join() !== ix.join())).map(v => f(...v)),
-        `비율이 같은 두 비를 기호 =를 사용하여 나타낸 식을 찾으면 ${L[ix[0]]}${C.hasBat(L[ix[0]]) ? '과' : '와'} ${L[ix[1]]}이에요.`); },
+        `비율이 같은 두 비를 기호 =를 사용하여 나타낸 식을 찾으면 ${L[ix[0]]}과 ${L[ix[1]]}이에요.`); },
     17: () => { const t = four(), [A, W] = pairs(t, 0);
       return mk(`다음 비례식에서 외항을 모두 고른 것은 어느 것일까요?\n「${t[0]} : ${t[1]} = ${t[2]} : ${t[3]}」`, A, W,
         `비례식 ${t[0]} : ${t[1]} = ${t[2]} : ${t[3]}에서 바깥쪽에 있는 ${J(t[0], '과', '와')} ${J(t[3], '을', '를')} 외항이라고 해요.`); },
@@ -144,7 +144,7 @@ const GEN_6_2_4 = (C => {
         s = `${a} : ${b} = ${fr(x, n)} : ${fr(y, n)}`; o = [`${a} × ${fr(y, n)}`, red(a * y, n)]; i = [`${b} × ${fr(x, n)}`, red(b * x, n)]; }
       const CH = ['외항의 곱과 내항의 곱이 같으므로 비례식이에요.', '외항의 곱과 내항의 곱이 다르므로 비례식이 아니에요.', '외항의 곱과 내항의 곱이 같지만 비례식이 아니에요.', '외항의 곱과 내항의 곱이 다르지만 비례식이에요.'];
       return mk(`다음 식에 대한 설명으로 옳은 것은 어느 것일까요?\n「${s}」`, CH[ok ? 0 : 1], CH.filter((_, k) => k !== (ok ? 0 : 1)),
-        `(외항의 곱) = ${o[0]} = ${o[1]}, (내항의 곱) = ${i[0]} = ${i[1]}${fy(i[1].includes('[') ? +i[1].slice(1) : +i[1])}. 외항의 곱과 내항의 곱이 ${ok ? '같으므로 비례식이에요' : '다르므로 비례식이 아니에요'}.`); },
+        `(외항의 곱) = ${o[0]} = ${o[1]}, (내항의 곱) = ${i[0]} = ${i[1]}${fy(parseInt(i[1].replace('[', ''), 10))}. 외항의 곱과 내항의 곱이 ${ok ? '같으므로 비례식이에요' : '다르므로 비례식이 아니에요'}.`); },
     20: () => { const [a, b] = sample(range(2, 9), 2), k = R(2, 4), up = coin(), t = up ? [a, b, a * k, b * k] : [a * k, b * k, a, b], f = v => `${v[0]} : ${v[1]} = ${v[2]} : ${v[3]}`;
       const W = [() => { const [x, y] = sample(range(2, 9), 2), c = R(2, 4); return [x, y, x + c, y + c]; }, () => { const [x, y] = sample(range(2, 9), 2); return [x, y, y, x]; },
         () => { const [x, c] = sample(range(2, 5), 2); return [x * c, x, x, 1]; }, () => { const [x, y] = sample(range(2, 9), 2); return [x, y, x + 10, y + 10]; }];
@@ -161,7 +161,7 @@ const GEN_6_2_4 = (C => {
         return `${fr(a, b)} : ${fr(c, d)} = ${a * c} : ${b * d}`; };
       const [s, pr] = pick([cD, cF, cF, cD, cN])();
       return mk('다음 중 참인 비례식은 어느 것일까요?', s, sample([wD, wM, wN, wF], 3).map(g => g()),
-        `외항의 곱과 내항의 곱이 같은 식을 찾아요. ${s} → ${pr}${Y(pr)}. 외항의 곱과 내항의 곱이 같으므로 참인 비례식이에요.`); },
+        `외항의 곱과 내항의 곱이 같은 식을 찾아요. ${s} → ${pr}${fy(pr)}. 외항의 곱과 내항의 곱이 같으므로 참인 비례식이에요.`); },
     22: () => { let a, k; do { a = pick(range(11, 29).filter(v => v % 10)); k = R(2, 3); } while (a * k % 10 === 0);
       const b = pick(range(11, 49).filter(v => v % 10 && v !== a)), ans = b * k * a, s = D(ans, 2);
       return mk(`다음 비례식에서 외항의 곱은 얼마일까요?\n「${D(a, 1)} : ${D(b, 1)} = ${D(a * k, 1)} : □」`, s, [D(a * k * a, 2), ...shuffle([D(b * k, 1), D(ans, 1), D(a * b, 2), D(ans - 100, 2), D(ans + 100, 2)])],
@@ -170,7 +170,7 @@ const GEN_6_2_4 = (C => {
       return mk(`다음 비례식에서 ㉠ × ㉡의 값은 얼마일까요?\n「${s}」`, ans, [a + d, ...shuffle([ans - 1, ans + 1, ans - 2, ans + 2, ans + 3])].filter(v => v > 0),
         `비례식에서 ${outer ? '내항의 곱은 외항의 곱' : '외항의 곱은 내항의 곱'}과 같아요. ㉠ × ㉡ = ${a} × ${d} = ${Y(ans)}.`); },
     24: () => { let w, d, n, A, B, Dd, n0, d0; do { w = R(1, 3); d = pick([2, 5, 5]); n = R(1, d - 1); A = w * 10 + n * 10 / d; B = pick([15, 25, 35, 45, 55, 65, 12, 18, 24, 36]); Dd = R(2, 9); [n0, d0] = redp(A * Dd, 10 * B); }
-      while (d0 === 1 || d0 > 60 || n0 > 60 || A === B || n0 === 1);
+      while (d0 === 1 || d0 > 60 || n0 > 60 || A === B || n0 === 1 || n0 >= d0);
       const mx = `${w}${fr(n, d)}`, [bn, bd] = redp(B, 10);
       return mkv(`다음 비례식에서 □ 안에 알맞은 수는 어느 것일까요?\n「${mx} : ${D(B, 1)} = □ : ${D(Dd, 1)}」`, fr(n0, d0),
         [red(d0, n0), ...shuffle([red(n0, bn), red(bn, n0), red(n0 > 10 ? n0 - 10 : n0 + 10, d0), red(n0, d0 + n0), red(n0 + bd, d0)])].filter(v => v.includes('[')),
@@ -179,7 +179,7 @@ const GEN_6_2_4 = (C => {
     26: speedQ(true),
     27: () => { let p, q, k; do { [p, q] = coprime(2, 9); k = R(6, 40); } while ((p + q) * k > 480 || (p + q) * k < 60);
       const N = (p + q) * k, A = p * k, B = q * k, f = (x, y) => `${x}, ${y}`;
-      const W = [[B, A], [A - k, B + k], [A + k, B - k], [k, N - k], ...(N % p === 0 && N % q === 0 ? [[N / q, N / p]] : [])].filter(([x, y]) => x > 0 && y > 0);
+      const W = [[B, A], [A - k, B + k], [A + k, B - k], [k, N - k], [A, N], [A + 2 * k, B - 2 * k], ...(N % p === 0 && N % q === 0 ? [[N / q, N / p]] : [])].filter(([x, y]) => x > 0 && y > 0);
       return mk(`${J(N, '을', '를')} ${p} : ${ro(q)} 나누었을 때, 나눈 두 수를 차례로 쓴 것은 어느 것일까요?`, f(A, B), [W[0], ...shuffle(W.slice(1))].map(v => f(...v)),
         `${N} × [${p}/${p + q}] = ${A}, ${N} × [${q}/${p + q}] = ${B}이므로 나눈 두 수는 차례로 ${A}, ${Y(B)}.`); },
     28: () => { const s = shares();
@@ -189,7 +189,7 @@ const GEN_6_2_4 = (C => {
     30: () => { const [n1, n2] = sample(STU, 2).map(ni), th = pick(['이익금', '용돈', '상금', '색종이', '사탕', '구슬', '찰흙']), [p, q] = coprime(2, 9), second = Math.random() < 0.6, [who, x, o] = second ? [n2, q, p] : [n1, p, q];
       return mkv(`${J(th, '을', '를')} ${J(n1, '과', '와')} ${J(n2, '이', '가')} ${p} : ${q}의 비로 나누어 가지려고 해요. ${J(who, '은', '는')} 전체 ${th}의 얼마를 가지게 될까요?`, fr(x, p + q),
         [fr(o, p + q), ...shuffle([fr(p, q), fr(q, p), `[${x}/${2 * x}]`, fr(x, p * q)])],
-        `${J(who, '이', '가')} 가지는 ${th}의 비율은 [${x}/${p} + ${q}] = ${fr(x, p + q)}${fy(x)}.`); }
+        `${J(who, '이', '가')} 가지는 ${th}의 비율은 ${x} ÷ (${p} + ${q}) = ${fr(x, p + q)}${fy(x)}.`); }
   };
   const P1 = '비의 성질(2)_0이 아닌 같은 수 나누기', N = '(자연수):(자연수)를 간단한 자연수의 비로 나타내기', S = '(소수):(소수)를 간단한 자연수의 비로 나타내기', F = '(분수):(분수)를 간단한 자연수의 비로 나타내기', M = '소수와 분수의 비를 간단한 자연수의 비로 나타내기';
   const A = '비례식 알아보기', B = '외항, 내항', G = '비례식의 성질', H = '비례식의 □의 값 구하기', I = '비례식을 이용하여 비가 주어진 실생활 문제 해결하기', K = '비례배분 알아보기';
