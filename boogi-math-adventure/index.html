@@ -1585,7 +1585,7 @@ body.touch .tutbar { top: 22%; }
       <div class="set-lb"><b>한 판 문항 수</b></div>
       <div class="qcnt"><button type="button" class="qc-btn" data-qc="-1" aria-label="문항 수 줄이기">−</button><output id="qcOut" aria-live="polite">5문항</output><button type="button" class="qc-btn" data-qc="1" aria-label="문항 수 늘리기">+</button></div>
     </div>
-    <input type="range" id="qcRange" min="3" max="30" step="1" value="5" aria-label="한 판 문항 수">
+    <input type="range" id="qcRange" min="3" max="24" step="1" value="5" aria-label="한 판 문항 수">
     <div class="qc-presets" id="qcPresets"></div>
     <h3 class="set-sec">게임</h3>
     <div class="set-row"><div class="set-lb"><b>게임 난이도</b><small>하트·헷갈이·보기 도움</small></div><div class="seg" id="segDiff" role="radiogroup" aria-label="게임 난이도"></div></div>
@@ -13602,7 +13602,7 @@ body.touch .tutbar { top: 22%; }
   const HOST6 = { name: '토리', art: 6 }, hostOf = i => GUARD[i] || HOST6;
   const hasContent = key => !!CONTENT[key];
   // 단계별 문제: 콘텐츠의 6묶음(개념·어휘·연산·적용·서술·실생활)을 5단계로 다시 묶어요
-  // 설정한 문항 수(3~30)에 맞춰 단계 문제를 늘리거나 줄여요. 모자라면 같은 단원의 다른 문제·쌍둥이 문제로 채워요
+  // 설정한 문항 수(3~24)에 맞춰 단계 문제를 늘리거나 줄여요. 모자라면 같은 단원의 다른 문제·쌍둥이 문제로 채워요
   function stageQuestions(key, i) {
     regenContent(key);
     const base = stageQuestionsBase(key, i), N = qCount(), C = CONTENT[key], G = GUARD[i];
@@ -13617,7 +13617,7 @@ body.touch .tutbar { top: 22%; }
       const set = C.stages[s2][k]; seen.add(id);
       out.push({ unit: i === 3 ? '단원 총괄' : i === 4 ? '도전 문제' : G.step, src: [s2, k], swap, main: swap ? set.twin : set.main, twin: swap ? set.main : set.twin });
     }
-    // 그래도 모자라면(예: 30문항) 같은 단원의 유형으로 새 문제를 더 만들어요
+    // 그래도 모자라면 같은 단원의 유형으로 새 문제를 더 만들어요
     const G2 = GENS[key], cut = ({ q, c, a, e }) => ({ q, c, a, e });
     for (let t = 0; G2 && out.length < N && t < 90; t++) { const s2 = order[t % order.length], k = t % 2;
       try { const id = GENCORE.pick(G2.bands[s2]), m = G2.make(id); let tw = G2.make(id); for (let r = 0; r < 6 && tw.q === m.q; r++) tw = G2.make(id);
@@ -13749,7 +13749,7 @@ body.touch .tutbar { top: 22%; }
   }
   const wearIcon = w => `<svg viewBox="${w.slot === 'head' ? '-26 -38 52 46' : '-40 -26 80 72'}" aria-hidden="true">${w.svg}</svg>`;
   claimMilestones();
-  const qCount = () => Math.max(3, Math.min(30, +M.set.qn || 5));
+  const qCount = () => Math.max(3, Math.min(24, +M.set.qn || 5));
   // 레벨: 푼 문제 수로 올라가요. Lv.1→2는 10문제, 그다음부터 5문제씩 더 필요해요
   const TITLES = [[1, '새싹 탐험가'], [3, '꼬마 탐험가'], [5, '숲속 탐험가'], [8, '용감한 탐험가'], [12, '시계탑 수리공'], [16, '매쓰 아일랜드 영웅'], [20, '전설의 탐험가']];
   function levelInfo(n) { let L = 1, acc = 0, need = 10; while (n >= acc + need) { acc += need; L++; need = 10 + 5 * (L - 1); } const t = TITLES.filter(([l]) => l <= L).pop()[1]; return { L, into: n - acc, need, title: t }; }
@@ -15902,8 +15902,8 @@ body.touch .tutbar { top: 22%; }
   function drawSettings() {
     const n = qCount(), seg = (id, opts, cur) => { $(id).innerHTML = opts.map(([v, lb]) => `<button type="button" role="radio" data-seg="${id}" data-v="${v}" aria-checked="${v === cur}">${lb}</button>`).join(''); };
     $('qcOut').textContent = `${n}문항`; $('qcRange').value = n;
-    $('setModal').querySelector('[data-qc="-1"]').disabled = n <= 3; $('setModal').querySelector('[data-qc="1"]').disabled = n >= 30;
-    $('qcPresets').innerHTML = [3, 5, 10, 15, 20, 30].map(v => `<button type="button" data-qp="${v}" class="${v === n ? 'on' : ''}">${v}문항</button>`).join('');
+    $('setModal').querySelector('[data-qc="-1"]').disabled = n <= 3; $('setModal').querySelector('[data-qc="1"]').disabled = n >= 24;
+    $('qcPresets').innerHTML = [3, 5, 10, 15, 20, 24].map(v => `<button type="button" data-qp="${v}" class="${v === n ? 'on' : ''}">${v}문항</button>`).join('');
     seg('segDiff', Object.entries(DIFF).map(([k, v]) => [k, v.label]), M.set.diff);
     seg('segSpeed', Object.entries(GSPEED).map(([k, v]) => [k, v.label]), M.set.speed);
     seg('segSound', [['on', '켜기'], ['off', '끄기']], M.set.sound === false ? 'off' : 'on');
@@ -15911,7 +15911,7 @@ body.touch .tutbar { top: 22%; }
     $('volRange').value = M.set.vol; $('volRange').disabled = M.set.sound === false;
     $('setNote').textContent = `다음 판부터 적용돼요: 문제 문 ${n}개 · 게임 난이도 ${diffCfg().label} · 게임 속도 ${(GSPEED[M.set.speed] || GSPEED.normal).label}. 4단계(단원 총괄)는 ${n}문제 중 ${n - 1}개 이상 한 번에 맞히면 별 3개예요.`;
   }
-  function setQn(v) { M.set.qn = Math.max(3, Math.min(30, v)); saveM(); drawSettings(); }
+  function setQn(v) { M.set.qn = Math.max(3, Math.min(24, v)); saveM(); drawSettings(); }
   function openSettings() { drawSettings(); $('setModal').hidden = false; $('setClose').focus({ preventScroll: true }); }
   $('homeWallet').addEventListener('click', e => { if (e.target.closest('#badgeOpen')) openBadges(); else if (e.target.closest('#setOpen')) openSettings(); });
   $('homeAtt').addEventListener('click', openSummary);
