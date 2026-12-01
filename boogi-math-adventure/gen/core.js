@@ -36,7 +36,8 @@ const GENCORE = (() => {
   // 단원 만들기. T: 유형 번호 → 만드는 함수, META: 유형 번호 → [유형 이름, 원본 정답률], bands: 게임용 6묶음(앞일수록 쉬움)
   const unit = ({ unit: name, key, max, T, META, bands, allowDecimal }) => {
     const ids = Object.keys(T).map(Number);
-    const make = id => { const [type, rate] = META[id]; return { id, type, diff: rate >= 80 ? '하' : '중', ...T[id]() }; };
+    // 드물게 오답 후보가 겹쳐 실패하면 수를 다시 뽑아요 (게임에서 문제가 비지 않도록). strict: 검증할 때는 다시 뽑지 않고 실패를 그대로 알려요
+    const make = (id, strict) => { const [type, rate] = META[id]; for (let t = 0; ; t++) { try { return { id, type, diff: rate >= 80 ? '하' : '중', ...T[id]() }; } catch (e) { if (strict || t >= 20) throw e; } } };
     const all = () => ids.map(make);
     // 묶음을 따로 주지 않으면 정답률이 높은(쉬운) 유형부터 6묶음으로 나눠요. 유형이 적으면 같은 유형이 여러 묶음에 들어가요
     const B = bands || (() => { const so = ids.slice().sort((x, y) => META[y][1] - META[x][1]), n = so.length;

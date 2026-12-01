@@ -13,7 +13,7 @@ for (const G of UNITS) {
   for (const id of G.ids) {
     const seen = new Set();
     for (let i = 0; i < N; i++) {
-      let p; try { p = G.make(id); } catch (e) { console.log('오류', id, e.message); bad++; break; }
+      let p; try { p = G.make(id, true); } catch (e) { console.log('오류', id, e.message); bad++; break; }
       seen.add(p.q + '|' + p.c[p.a]);
       const fail = m => { console.log('실패', id, m, JSON.stringify(p)); bad++; };
       if (p.c.length !== 4) { fail('보기 4개 아님'); break; }
