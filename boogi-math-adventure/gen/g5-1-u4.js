@@ -47,10 +47,10 @@ const GEN_5_1_4 = (C => {
       if (!t2 || t2 < 1 || t2 >= T10) continue;
       const fs = F(n, d), ds = dec(t2, p), fv = dec(t, p), left = Math.random() < 0.5;   // left: 소수가 왼쪽
       const s = left ? (t2 > t ? '>' : t2 < t ? '<' : '=') : (t > t2 ? '>' : t < t2 ? '<' : '=');
-      return { s, show: left ? `${ds} ○ ${fs}` : `${fs} ○ ${ds}`, why: `${fs} = ${fv}이므로 ${left ? `${ds} ${s} ${fs}` : `${fs} ${s} ${ds}`}` }; } };
+      return { s, show: left ? `${ds} ○ ${fs}` : `${fs} ○ ${ds}`, why: `${fs} = ${fv}이므로 ${left ? `${ds} ${s} ${fs}` : `${fs} ${s} ${ds}`}`, last: left ? fs : ds }; } };
   const fdCmp = p => () => { const A = fdItem(p), B = fdItem(p), all = ['<', '=', '>'].flatMap(x => ['<', '=', '>'].map(y => `${x}, ${y}`));
     return mk(`두 수의 크기를 비교하여 ○ 안에 알맞은 기호를 차례로 쓴 것은 어느 것일까요?\n㉠ ${A.show}\n㉡ ${B.show}`, `${A.s}, ${B.s}`, shuffle(all),
-      `분수를 소수로 나타내어 비교해요. ㉠ ${A.why}, ㉡ ${B.why}예요.`); };
+      `분수를 소수로 나타내어 비교해요. ㉠ ${A.why}, ㉡ ${B.why}${jo(B.last, '이에요', '예요')}.`); };
 
   const T = {
     1: () => { const b = R(2, 5), a = R(1, b - 1), k = R(2, 4), ans = b * k, col = pick(['🟨', '🟦', '🟩', '🟧', '🟪']);
@@ -85,7 +85,7 @@ const GEN_5_1_4 = (C => {
         [...shuffle([t(c2, d / c), t(c2, d / c2), t(c, d / c2), t(c, 2 * d / c)]), t(c, d), t(c, d / c + 1)],
         `분모와 분자를 같은 수 ${ro(c)} 나누어요. ${d} ÷ ${c} = ${d / c}이므로 ${F(n, d)} = ${ye(F(n / c, d / c))}.`); },
     8: () => { let g, p, q; for (;;) { g = pick([6, 8, 10, 12, 16, 18, 20]); [p, q] = rf(2, 7); if (q * g <= 100) break; }
-      const n = p * g, d = q * g, ds = divs(g), non = range(3, g + 6).filter(v => g % v !== 0), near2 = non.filter(v => n % v === 0 || d % v === 0), X = pick(near2.length ? near2 : non);
+      const n = p * g, d = q * g, ds = divs(g), non = range(3, Math.min(g + 6, 15)).filter(v => g % v !== 0), near2 = non.filter(v => n % v === 0 || d % v === 0), X = pick(near2.length ? near2 : non);
       return mk(`${jo(F(n, d), '을', '를')} 약분하려고 해요. 이 분수를 약분할 수 없는 수는 어느 것일까요?`, X, shuffle(ds.filter(v => v > 1)),
         `분모와 분자의 공약수로 약분할 수 있어요. ${J(n, '과', '와')} ${d}의 최대공약수는 ${g}이고, 공약수는 ${Y(ds.join(', '))}. ${J(X, '은', '는')} 공약수가 아니므로 ${ro(X)} 약분할 수 없어요.`); },
     9: () => { const [p, q] = rf(3, 12), g = R(2, 13), W = R(1, 3), mixed = Math.random() < 0.4;
@@ -125,7 +125,7 @@ const GEN_5_1_4 = (C => {
       while (ps.length < 4 && guard++ < 500) { const [b, d] = sample(range(2, 15), 2).sort((u, v) => u - v), L = lcm(b, d); if (L <= 60 && !ps.some(o => o.L === L)) ps.push({ b, d, L, s: `(${F(rfD(b)[0], b)}, ${F(rfD(d)[0], d)})` }); }
       const so = ps.slice().sort((u, v) => u.L - v.L), ok = so[0];
       return mk('두 분모의 최소공배수를 공통분모로 하여 통분할 때, 공통분모가 가장 작은 것은 어느 것일까요?', ok.s, so.slice(1).map(o => o.s),
-        `두 분모의 최소공배수는 ${so.map(o => `${o.b}, ${o.d} → ${o.L}`).join(' / ')}${C.hasBat(so[3].L) ? '이에요' : '예요'}. 이 중 가장 작은 수는 ${ok.L}이므로 ${ye(ok.s.replace(/[()]/g, ''))}.`); },
+        `두 분모의 최소공배수는 ${so.map(o => `(${o.b}, ${o.d}) → ${o.L}`).join(', ')}${C.hasBat(so[3].L) ? '이에요' : '예요'}. 이 중 가장 작은 수는 ${ok.L}이므로 공통분모가 가장 작은 것은 ${ok.s}${C.hasBat(tail(ok.s.slice(0, -1))) ? '이에요' : '예요'}.`); },
     18: notCommon([3, 4, 6], 24),
     19: notCommon([2, 3], 12),
     20: () => { let a, b, c, d; for (;;) { [a, b] = rf(3, 9); [c, d] = rf(3, 9); if (gcd(b, d) === 1 && b * d <= 72) break; }
