@@ -50,7 +50,7 @@ const GEN_5_1_4 = (C => {
       return { s, show: left ? `${ds} ○ ${fs}` : `${fs} ○ ${ds}`, why: `${fs} = ${fv}이므로 ${left ? `${ds} ${s} ${fs}` : `${fs} ${s} ${ds}`}`, last: left ? fs : ds }; } };
   const fdCmp = p => () => { const A = fdItem(p), B = fdItem(p), all = ['<', '=', '>'].flatMap(x => ['<', '=', '>'].map(y => `${x}, ${y}`));
     return mk(`두 수의 크기를 비교하여 ○ 안에 알맞은 기호를 차례로 쓴 것은 어느 것일까요?\n㉠ ${A.show}\n㉡ ${B.show}`, `${A.s}, ${B.s}`, shuffle(all),
-      `분수를 소수로 나타내어 비교해요. ㉠ ${A.why}, ㉡ ${B.why}${jo(B.last, '이에요', '예요')}.`); };
+      `분수를 소수로 나타내어 비교해요. ㉠ ${A.why}, ㉡ ${B.why}${C.hasBat(tail(B.last)) ? '이에요' : '예요'}.`); };
 
   const T = {
     1: () => { const b = R(2, 5), a = R(1, b - 1), k = R(2, 4), ans = b * k, col = pick(['🟨', '🟦', '🟩', '🟧', '🟪']);
@@ -144,7 +144,7 @@ const GEN_5_1_4 = (C => {
       const so = fs.slice().sort((u, v) => v[0] * u[1] - u[0] * v[1]), S = o => F(o[0], o[1]), t = arr => arr.map(S).join(', '), ok = t(so);
       const perms = [[0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(ix => t(ix.map(i => so[i])));
       return mk(`${fs.map(S).join(', ')}의 크기를 비교하여 큰 분수부터 차례로 쓴 것은 어느 것일까요?\n□ > □ > □`, ok, shuffle(perms),
-        `분모를 ${ro(L)} 통분하면 ${fs.map(o => `${S(o)} = ${F(o[0] * L / o[1], L)}`).join(', ')}${C.hasBat(fs[2][0] * L / fs[2][1]) ? '이에요' : '예요'}. 분자가 큰 분수부터 쓰면 ${ye(so.map(S).join(' > '))}.`); },
+        `분모를 ${ro(L)} 통분하면 ${fs.map(o => o[1] === L ? S(o) : `${S(o)} = ${F(o[0] * L / o[1], L)}`).join(', ')}${C.hasBat(fs[2][0] * L / fs[2][1]) ? '이에요' : '예요'}. 분자가 큰 분수부터 쓰면 ${ye(so.map(S).join(' > '))}.`); },
     23: () => { let fs; for (;;) { fs = sample(range(2, 9), 3).map(d => rfD(d)); if (fs[0][0] * fs[1][1] !== fs[1][0] * fs[0][1] && fs[1][0] * fs[2][1] !== fs[2][0] * fs[1][1]) break; }
       const [A, B, D] = fs, S = o => F(o[0], o[1]), s1 = cmp(...A, ...B), s2 = cmp(...B, ...D), t = (x, y) => `${x}, ${y}`;
       return mk(`분수의 크기를 비교하여 ○ 안에 알맞은 기호를 차례로 쓴 것은 어느 것일까요?\n${S(A)} ○ ${S(B)} ○ ${S(D)}`, t(s1, s2), [t('<', '<'), t('<', '>'), t('>', '<'), t('>', '>')],
