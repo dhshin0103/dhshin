@@ -4993,6 +4993,164 @@ body.touch .tutbar { top: 22%; }
       11: ['여러 가지 모양의 특징 알아보기', 89], 12: ['여러 가지 모양의 특징 알아보기', 89], 13: ['만들어진 모양을 보고 이용한 모양 찾기', 86], 14: ['만들어진 모양을 보고 이용한 모양 찾기', 87], 15: ['만들어진 모양을 보고 이용한 모양의 수 구하기', 80], 16: ['만들어진 모양을 보고 이용한 모양의 수 구하기', 69], 17: ['성냥개비로 만든 모양 알아보기', 76], 18: ['성냥개비로 만든 모양 알아보기', 77], 19: ['색종이로 만든 모양 알아보기', 84], 20: ['색종이로 만든 모양 알아보기', 77],
       21: ['색종이로 만든 모양 알아보기', 80], 22: ['몇 시 30분 알아보기', 87], 23: ['몇 시 30분 알아보기', 90], 24: ['몇 시 30분 알아보기', 91], 25: ['시각 읽기의 실생활 문제 해결하기', 78], 26: ['시각 읽기의 실생활 문제 해결하기', 77], 27: ['시각의 순서 알아보기', 72], 28: ['시각의 순서 알아보기', 70], 29: ['시각과 시각 사이의 시각 구하기', 67], 30: ['시각과 시각 사이의 시각 구하기', 66] };
 
+    // ===== 3단원 그림으로 내는 유형 (원본 학습지처럼 물건·꾸민 그림·색종이·시계를 그림으로 보여 줘요. 그림 이름은 g12_ 로 시작해요) =====
+    {
+      const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, poly, txt, OL, reg, ptsOf } = FIG.h;
+      const ci = (x, y, r, f = '#fff', sw = 2.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${OL}" stroke-width="${sw}"/>`;
+      const rc = (x, y, w, h, f = '#fff', sw = 2.4, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${OL}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+      const ln = (x1, y1, x2, y2, sw = 2, c = OL, extra = '') => `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" stroke-width="${sw}" fill="none" stroke-linecap="round" ${extra}/>`;
+      const pa = (d, f = 'none', sw = 2, c = OL) => `<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      const gt = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
+      const dots = (ps, r, f) => ps.map(([x, y]) => ci(x, y, r, f, 1.2)).join('');
+      // ---- 시계 (긴바늘: 파란색, 12 또는 6. 짧은바늘: 빨간색, 「몇 시 30분」이면 두 수의 한가운데)
+      const clockBody = (h, half) => { let b = ci(50, 50, 46, '#fff', 3);
+        for (let i = 1; i <= 12; i++) { const t = i * Math.PI / 6; b += ln(50 + 42.5 * Math.sin(t), 50 - 42.5 * Math.cos(t), 50 + 45 * Math.sin(t), 50 - 45 * Math.cos(t), 1.6) + txt(50 + 35.5 * Math.sin(t), 50 - 35.5 * Math.cos(t) + 3.6, i, 10); }
+        const a = ((+h % 12) + (+half ? 0.5 : 0)) * Math.PI / 6, m = +half ? Math.PI : 0;
+        return b + ln(50, 50, 50 + 27 * Math.sin(m), 50 - 27 * Math.cos(m), 2.6, '#1d5fbf') + ln(50, 50, 50 + 17 * Math.sin(a), 50 - 17 * Math.cos(a), 4.4, '#e5484d') + `<circle cx="50" cy="50" r="3.2" fill="${OL}"/>`; };
+      FIG.add('g12_clock', (h, half, cls = '', label = '') => label ? svg(100, 120, txt(50, 14, label, 14) + gt(0, 20, 1, clockBody(h, half)), cls) : svg(100, 100, clockBody(h, half), cls));
+      // 이름표가 붙은 시계 여러 개 (2개씩 줄지어요). 인수: 이름, 시, 30분(0/1) …
+      FIG.add('g12_clocks', (...a) => { const n = a.length / 3, rows = Math.ceil(n / 2); let b = '';
+        for (let i = 0; i < n; i++) b += gt(6 + (i % 2) * 114, 4 + Math.floor(i / 2) * 126, 1, txt(50, 13, a[i * 3], 12) + gt(0, 19, 1, clockBody(a[i * 3 + 1], a[i * 3 + 2])));
+        return svg(226, rows * 126 + 2, b, 'big'); });
+      // ---- 물건 (100×100 칸)
+      const TH = {
+        env: ['편지 봉투', '□', () => rc(10, 24, 80, 54, '#fff') + rc(70, 31, 13, 15, '#f7a8c4', 1.6) + ln(22, 52, 56, 52, 1.8) + ln(22, 62, 48, 62, 1.8)],
+        book: ['동화책', '□', () => rc(22, 10, 56, 80, '#a48fd6') + rc(31, 20, 38, 18, '#fff', 1.6) + txt(50, 33, '동화책', 10) + pa('M50 50 l5 10 l11 1 l-8 8 l2 11 l-10 -6 l-10 6 l2 -11 l-8 -8 l11 -1 Z', '#ffd54a', 1.4)],
+        note: ['공책', '□', () => rc(22, 10, 56, 80, '#ffe08a') + [28, 42, 56, 70].map(y => ln(34, y, 68, y, 1.4)).join('') + [22, 36, 50, 64, 78].map(y => ln(18, y, 26, y, 2.4)).join('')],
+        window: ['창문', '□', () => rc(12, 12, 76, 76, '#bfe6fb', 4) + ln(50, 12, 50, 88, 3) + ln(12, 50, 88, 50, 3)],
+        cal: ['달력', '□', () => rc(16, 14, 68, 74, '#fff') + rc(16, 14, 68, 18, '#e5484d') + [44, 56, 68].map(y => ln(16, y, 84, y, 1.2)).join('') + [33, 50, 67].map(x => ln(x, 32, x, 88, 1.2)).join('')],
+        board: ['칠판', '□', () => rc(6, 22, 88, 54, '#c98a3c') + rc(12, 28, 76, 42, '#2f7d57', 1.6) + ln(22, 40, 44, 40, 2, '#fff') + ln(22, 50, 58, 50, 2, '#fff')],
+        tv: ['텔레비전', '□', () => rc(8, 20, 84, 54, '#39424e', 2.4, 4) + rc(15, 27, 70, 40, '#9fd3f0', 1.6) + ln(50, 74, 50, 84, 3) + ln(34, 85, 66, 85, 3)],
+        frame: ['액자', '□', () => rc(14, 14, 72, 72, '#c98a3c') + rc(25, 25, 50, 50, '#eaf7e4', 1.6) + pa('M25 66 Q40 48 52 62 Q62 52 75 64 V75 H25 Z', '#8fc97a', 1.4)],
+        setsq: ['삼각자', '△', () => poly([[16, 84], [16, 14], [86, 84]], '#bfe6fb') + poly([[30, 72], [30, 46], [56, 72]], '#fff', 1.6)],
+        kimbap: ['삼각김밥', '△', () => pa('M50 12 Q56 12 60 19 L90 76 Q94 86 82 86 L18 86 Q6 86 10 76 L40 19 Q44 12 50 12 Z', '#2b2f36', 2.4) + pa('M50 20 L64 44 H36 Z', '#fff', 1.6)],
+        tri: ['트라이앵글', '△', () => ln(50, 4, 50, 18, 2) + pa('M62 78 H16 L50 18 L84 78 H74', 'none', 8) + pa('M62 78 H16 L50 18 L84 78 H74', 'none', 4, '#cfd8e0') + ln(72, 44, 94, 34, 3.4)],
+        pizza: ['조각 피자', '△', () => poly([[50, 92], [16, 18], [84, 18]], '#ffd27a') + ln(18, 20, 82, 20, 7, '#c98a3c') + ln(40, 36, 46, 42, 3.4, '#e5484d') + ln(62, 38, 56, 46, 3.4, '#e5484d') + ln(48, 60, 53, 66, 3.4, '#8fc97a')],
+        flag: ['삼각 깃발', '△', () => ln(20, 8, 20, 94, 3.4) + poly([[20, 12], [88, 36], [20, 60]], '#e5484d')],
+        sign: ['위험 표지판', '△', () => poly([[50, 10], [92, 84], [8, 84]], '#ffd54a', 4) + pa('M54 34 L42 58 H56 L46 78', 'none', 4.4)],
+        sandwich: ['샌드위치', '△', () => poly([[12, 82], [88, 82], [12, 20]], '#f4d9a6') + ln(22, 72, 22, 44, 3, '#8fc97a') + ln(30, 74, 60, 74, 3, '#e5484d')],
+        tamb: ['탬버린', '○', () => ci(50, 50, 38, '#f6c56b') + ci(50, 50, 28, '#fffaf0', 1.6) + dots(reg(6, 50, 50, 33, 0), 5, '#c9d0d6')],
+        coin: ['동전', '○', () => ci(50, 50, 36, '#d7dbe0') + ci(50, 50, 29, 'none', 1.4) + txt(50, 57, '100', 19)],
+        clock: ['벽시계', '○', () => ci(50, 50, 38, '#fff', 4.5) + dots(reg(12, 50, 50, 29, 0), 1.6, OL) + ln(50, 50, 50, 28, 2.4) + ln(50, 50, 64, 58, 3.6) + `<circle cx="50" cy="50" r="3" fill="${OL}"/>`],
+        plate: ['접시', '○', () => ci(50, 50, 38, '#fff') + ci(50, 50, 25, '#eef2f6', 1.6)],
+        button: ['단추', '○', () => ci(50, 50, 34, '#7fb6ee') + ci(50, 50, 26, 'none', 1.4) + dots([[43, 43], [57, 43], [43, 57], [57, 57]], 3.4, '#fff')],
+        pizzaw: ['피자 한 판', '○', () => ci(50, 50, 39, '#c98a3c') + ci(50, 50, 32, '#ffd27a', 1.6) + dots([[40, 38], [62, 42], [46, 62], [64, 62], [34, 54]], 5, '#e5484d')],
+        cookie: ['쿠키', '○', () => ci(50, 50, 34, '#d9a55f') + dots([[40, 40], [58, 36], [62, 56], [44, 60], [50, 48]], 3.6, '#6b4423')],
+        sqplate: ['네모 접시', '□', () => rc(14, 14, 72, 72, '#fff', 2.4, 5) + rc(27, 27, 46, 46, '#eef2f6', 1.6, 3)],
+        napkin: ['냅킨', '□', () => rc(18, 18, 64, 64, '#ffc9d6') + `<rect x="25" y="25" width="50" height="50" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`],
+        cracker: ['네모 과자', '□', () => rc(18, 18, 64, 64, '#f2c57c') + [39, 61].map(v => ln(v, 18, v, 82, 1.6, '#b9843a') + ln(18, v, 82, v, 1.6, '#b9843a')).join('')],
+        milk: ['우유갑', '□', () => poly([[64, 44], [82, 34], [82, 80], [64, 90]], '#dfe5ec') + poly([[64, 44], [82, 34], [74, 18], [60, 28]], '#5a93cf') + rc(26, 44, 38, 46, '#fff') + poly([[26, 44], [64, 44], [60, 28], [30, 28]], '#7fb6ee') + rc(30, 18, 30, 10, '#fff', 2) + txt(45, 73, '우유', 13, '#1d5fbf')],
+        can: ['음료수 캔', '○', () => pa('M30 26 V78 A20 8 0 0 0 70 78 V26 Z', '#e5484d', 2.4) + `<ellipse cx="50" cy="26" rx="20" ry="8" fill="#c9d0d6" stroke="${OL}" stroke-width="2.4"/>` + txt(50, 64, '음료', 12, '#fff')]
+      };
+      const nm = k => TH[k][0], so = k => TH[k][1], tf = k => fg('g12_th', k);
+      FIG.add('g12_th', k => svg(100, 100, (TH[k] || TH.env)[2]()));
+      const FLAT = { '□': ['env', 'book', 'note', 'window', 'cal', 'board', 'tv', 'frame'], '△': ['setsq', 'kimbap', 'tri', 'pizza', 'flag', 'sign', 'sandwich'], '○': ['tamb', 'coin', 'clock', 'plate', 'button', 'pizzaw', 'cookie'] };
+      // ---- 색칠한 모양 한 개. kind: sq rect tri rtri circle star, c: 색 번호(0 흰색)
+      const PAL = ['#fff', '#7aa7e8', '#8fc97a', '#e58a8a', '#ffd54a', '#d8b4e8', '#ffc9a3'];
+      const shBody = (kind, c) => kind === 'circle' ? ci(50, 50, 40, PAL[+c || 0]) : poly(kind === 'star' ? Array.from({ length: 10 }, (_, i) => { const t = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 19 : 44; return [50 + r * Math.cos(t), 54 + r * Math.sin(t)]; }) : ptsOf(kind) || ptsOf('sq'), PAL[+c || 0]);
+      FIG.add('g12_sh', (kind, c) => svg(100, 100, shBody(kind, c)));
+      const KIND = { '□': ['sq', 'rect'], '△': ['tri', 'rtri'], '○': ['circle'], '☆': ['star'] }, CI = { '□': 1, '△': 2, '○': 3, '☆': 4 };
+      const sf = (s, white, kind) => fg('g12_sh', kind || KIND[s][0], white ? 0 : CI[s]);   // 모양 보기 그림
+      const shapeCh = (s, white) => [sf(s, white), ['□', '△', '○', '☆'].filter(v => v !== s).map(v => sf(v, white))];
+      // 물건 — 모양 짝
+      FIG.add('g12_pair', (k, kind, c) => svg(170, 100, gt(2, 10, 0.8, (TH[k] || TH.env)[2]()) + ln(90, 50, 108, 50, 2.4) + gt(114, 22, 0.56, shBody(kind, c)), 'wide'));
+      // 방 안 (벽에 물건 3개), 식탁 위 (물건 4개)
+      FIG.add('g12_room', (place, a, b, c) => svg(240, 150, `<rect width="240" height="112" fill="${place === 'c' ? '#fdf3dc' : '#ffe9ee'}"/><rect y="112" width="240" height="38" fill="${place === 'c' ? '#e3c08f' : '#f6c9d3'}"/>` + ln(0, 112, 240, 112, 2, '#b89b74')
+        + [a, b, c].map((k, i) => gt(10 + i * 78, 22, 0.64, (TH[k] || TH.env)[2]())).join('')
+        + (place === 'c' ? [24, 96, 168].map(x => `<path d="M${x} 128 h48 M${x + 6} 128 v18 M${x + 42} 128 v18" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('') : pa('M62 146 V124 Q62 118 70 118 H170 Q178 118 178 124 V146', '#f7a8c4', 2.2)), 'big'));
+      FIG.add('g12_table', (...ks) => svg(240, 120, `<path d="M30 12 H210 L236 108 H4 Z" fill="#d5efcf" stroke="#9cc98f" stroke-width="2" stroke-linejoin="round"/>` + ks.map((k, i) => gt(12 + i * 55, 30 + (i % 2) * 16, 0.52, (TH[k] || TH.env)[2]())).join(''), 'big'));
+      // 본뜨기: 물건 → 빈 종이
+      FIG.add('g12_trace', k => svg(220, 110, gt(6, 5, 1, (TH[k] || TH.env)[2]()) + pa('M112 55 H130 M124 47 L132 55 L124 63', 'none', 3.4, '#e0457b') + `<rect x="142" y="14" width="70" height="82" rx="8" fill="#fffdf6" stroke="#8fa3b8" stroke-width="2" stroke-dasharray="6 4"/>` + txt(177, 66, '?', 30, '#8fa3b8'), 'big'));
+      // ---- □ △ ○ 로 꾸민 그림. 조각: ['s', x, y, 가로, 세로] ['t', 꼭짓점 3개] ['c', x, y, 반지름] ['l', 선]
+      const DECO = {
+        flower: (n, pot) => { n = +n; const by = +pot ? 150 : 172, o = [['l', 110, 60, 110, by], ['t', 108, by - 10, 64, by - 40, 84, by - 4], ['t', 112, by - 10, 156, by - 40, 136, by - 4]];
+          if (+pot) o.push(['s', 86, 150, 48, 24]);
+          for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n - Math.PI / 2; o.push(['c', 110 + 33 * Math.cos(a), 58 + 33 * Math.sin(a), 11]); }
+          return [...o, ['c', 110, 58, 19]]; },
+        house: (w, sun, tree) => [['s', 50, 82, 90, 80], ['t', 38, 82, 152, 82, 95, 30], ['s', 84, 122, 22, 40], ['s', 60, 94, 18, 18], ...(+w > 1 ? [['s', 112, 94, 18, 18]] : []), ...(+sun ? [['c', 186, 34, 16]] : []), ...(+tree ? [['s', 181, 134, 10, 28], ['t', 164, 134, 208, 134, 186, 84]] : [])],
+        robot: (hat, b) => [['s', 85, 36, 50, 40], ['c', 98, 54, 6], ['c', 122, 54, 6], ['s', 70, 80, 80, 60], ['s', 46, 86, 20, 44], ['s', 154, 86, 20, 44], ['s', 84, 144, 20, 30], ['s', 116, 144, 20, 30], ...Array.from({ length: +b }, (_, i) => ['c', 110, 94 + i * 16, 6]), ...(+hat ? [['t', 92, 36, 128, 36, 110, 10]] : [])],
+        train: (n, flag) => { n = +n; const x0 = (220 - (n * 64 - 8) - 22) / 2, o = [], xl = x0 + (n - 1) * 64;
+          for (let i = 0; i < n; i++) { const x = x0 + i * 64; if (i) o.push(['l', x - 8, 112, x, 112]); o.push(['s', x, 84, 56, 40], ['c', x + 14, 133, 9], ['c', x + 42, 133, 9]); }
+          o.push(['s', xl + 34, 62, 12, 22]); if (+flag) o.push(['t', xl + 56, 124, xl + 56, 100, xl + 78, 124]); return o; },
+        rocket: k => [['t', 95, 140, 125, 140, 110, 174], ['s', 85, 50, 50, 90], ['t', 85, 50, 135, 50, 110, 10], ['t', 85, 140, 85, 100, 55, 140], ['t', 135, 140, 135, 100, 165, 140], ...Array.from({ length: +k }, (_, i) => ['c', 110, 68 + i * 24, 8])],
+        boat: (sail, sun, k) => [['s', 70, 122, 80, 32], ['t', 70, 122, 70, 154, 38, 122], ['t', 150, 122, 150, 154, 182, 122], ['s', 92, 88, 32, 34], ['l', 108, 88, 108, 50], ['t', 108, 50, 108, 72, 132, 61], ...(+sail ? [['t', 134, 122, 134, 74, 170, 122]] : []), ...(+sun ? [['c', 46, 46, 15]] : []), ...Array.from({ length: +k }, (_, i) => ['c', 90 + i * 20, 138, 6])],
+        tree: (n, m, hat) => { n = +n; const o = [], by = 132, top = +m === 3 ? 58 : 70; o.push(['s', 53, by, 14, 172 - by]);
+          for (let i = n - 1; i >= 0; i--) { const ay = 102 - (n - 1 - i) * 30, hw = 16 + i * 6; o.push(['t', 60 - hw, ay + 30, 60 + hw, ay + 30, 60, ay]); }
+          if (+m === 3) o.push(['c', 160, 144, 26], ['c', 160, 100, 18], ['c', 160, 70, 12]); else o.push(['c', 160, 140, 30], ['c', 160, 90, 20]);
+          o.push(+hat ? ['t', 146, top, 174, top, 160, top - 22] : ['s', 149, top - 20, 22, 20]); return o; },
+        ice: n => { const r = +n === 3 ? 15 : +n === 2 ? 19 : 24; return [['t', 84, 96, 136, 96, 110, 174], ...Array.from({ length: +n }, (_, i) => ['c', 110, 96 - r - i * 2 * r, r])]; }
+      };
+      const PICN = { flower: '꽃', house: '집', robot: '로봇', train: '기차', rocket: '로켓', boat: '배', tree: '나무와 눈사람', ice: '아이스크림' };
+      const cnt = o => ['s', 't', 'c'].map(k => o.filter(p => p[0] === k).length);   // [□, △, ○] 개수
+      FIG.add('g12_deco', (name, c, ...p) => { const f = PAL[+c || 0];
+        return svg(220, 180, (DECO[name] || DECO.house)(...p).map(q => q[0] === 's' ? rc(q[1], q[2], q[3], q[4], f, 2.2) : q[0] === 'c' ? ci(+q[1].toFixed(1), +q[2].toFixed(1), q[3], f, 2.2) : q[0] === 't' ? poly([[q[1], q[2]], [q[3], q[4]], [q[5], q[6]]], f, 2.2) : ln(q[1], q[2], q[3], q[4], 3)).join(''), 'big'); });
+      const RND = { flower: () => [R(5, 8), R(0, 1)], house: () => [R(1, 2), R(0, 1), R(0, 1)], robot: () => [R(0, 1), R(1, 3)], train: () => [R(2, 3), R(0, 1)], rocket: () => [R(0, 3)], boat: () => [R(0, 1), R(0, 1), R(0, 3)], tree: () => [R(1, 3), R(2, 3), R(0, 1)], ice: () => [R(1, 3)] };
+      const deco = ok => { for (;;) { const name = pick(Object.keys(RND)), p = RND[name](), n = cnt(DECO[name](...p)); if (ok(n)) return { name, p, n }; } };
+      const unusedQ = () => { const miss = R(0, 2), d = deco(n => n[miss] === 0 && n.filter(v => v > 0).length === 2), used = [0, 1, 2].filter(i => i !== miss);
+        return mk(`${PICN[d.name]} 그림을 꾸미는 데 쓰이지 않은 모양은 어느 것일까요?\n${fg('g12_deco', d.name, R(4, 6), ...d.p)}`, sf(SK[miss]), [...used.map(i => sf(SK[i])), '세 모양을 모두 사용했어요'],
+          `${SK[used[0]]} 모양 ${d.n[used[0]]}개와 ${SK[used[1]]} 모양 ${d.n[used[1]]}개로 꾸몄어요. ${SK[miss]} 모양은 쓰이지 않았어요.`); };
+      // ---- 색종이와 점선. 한 번 자르기(100×100), 칸마다 자르기(큰 그림)
+      const DASH = 'stroke-dasharray="5 4"', CUT = { d1: [[10, 10, 90, 90]], d2: [[90, 10, 10, 90]], x: [[10, 10, 90, 90], [90, 10, 10, 90]], fan1: [[10, 90, 50, 10], [10, 90, 90, 10], [10, 90, 90, 50]], fan2: [[10, 50, 90, 10], [10, 50, 90, 50], [10, 50, 90, 90]],
+        v: [[50, 10, 50, 90]], h: [[10, 50, 90, 50]], plus: [[50, 10, 50, 90], [10, 50, 90, 50]], v3: [[37, 10, 37, 90], [63, 10, 63, 90]], h3: [[10, 37, 90, 37], [10, 63, 90, 63]], tee: [[50, 10, 50, 90], [50, 50, 90, 50]] };
+      const PAPER = ['#8fc6ea', '#c9dba0', '#ffd9a0', '#f7b9cd'];
+      FIG.add('g12_cut', (k, c) => svg(100, 100, rc(10, 10, 80, 80, PAPER[+c % 4], 2.2) + (CUT[k] || CUT.v).map(l => ln(l[0], l[1], l[2], l[3], 2, OL, DASH)).join('')));
+      FIG.add('g12_grid', (cols, mask, dir, c) => { cols = +cols; const s = 60, x0 = (220 - cols * s) / 2, y0 = 10; let b = rc(x0, y0, cols * s, 2 * s, PAPER[+c % 4], 2.4);
+        for (let i = 1; i < cols; i++) b += ln(x0 + i * s, y0, x0 + i * s, y0 + 2 * s, 2, OL, DASH);
+        b += ln(x0, y0 + s, x0 + cols * s, y0 + s, 2, OL, DASH);
+        for (let i = 0; i < cols * 2; i++) if (+mask >> i & 1) { const x = x0 + (i % cols) * s, y = y0 + Math.floor(i / cols) * s, d = +dir >> i & 1; b += ln(x + (d ? s : 0), y, x + (d ? 0 : s), y + s, 2, OL, DASH); }
+        return svg(220, 140, b, 'big'); });
+      const TRI_CUT = ['d1', 'd2', 'x', 'fan1', 'fan2'], SQ_CUT = ['v', 'h', 'plus', 'v3', 'h3', 'tee'];
+      // ---- 시각 문제 (시계 그림)
+      const cf = (h, half, cls = '', label = '') => fg('g12_clock', h, half ? 1 : 0, cls, label), hv = v => [Math.floor(v / 2) || 12, v % 2 === 1];
+      const readQ = () => { const h = R(1, 11), half = Math.random() < 0.8;
+        return mk(`시계를 보고 시각을 바르게 읽은 것은 어느 것일까요?\n${cf(h, half, 'big')}`, tl(h, half), [tl(h, !half), tl(h + 1, half), tl(h + 1, !half), tl(half ? 6 : 12, true), tl(h - 1 || 12, half)], half ? `긴바늘이 6을 가리키므로 몇 시 30분이고, 짧은바늘이 ${J(h, '과', '와')} ${h + 1} 사이에 있으므로 ${tl(h, true)}이에요.` : `긴바늘이 12를 가리키므로 몇 시이고, 짧은바늘이 ${J(h, '을', '를')} 가리키므로 ${tl(h, false)}예요.`); };
+      const activQ = () => { const VERB = { '운동하기': '운동을 했습니다', '책 읽기': '책을 읽었습니다', '청소하기': '청소를 했습니다', '심부름 가기': '심부름을 다녀왔습니다', '텔레비전 보기': '텔레비전을 봤습니다', '숙제하기': '숙제를 했습니다', '그림 그리기': '그림을 그렸습니다' };
+        const acts = sample(Object.keys(VERB), 4), ts = sample(range(2, 23), 4).map(hv), bad = R(0, 3), wrongT = ts[bad][1] ? tl(ts[bad][0] % 12 + 1, true) : tl(12, true);
+        const st = acts.map((a, i) => `${i === bad ? wrongT : tl(...ts[i])}에 ${VERB[a]}.`);
+        return mk(`${fg('g12_clocks', ...acts.flatMap((a, i) => [a, ts[i][0], ts[i][1] ? 1 : 0]))}\n시계를 보고 오늘 한 일에 대한 설명으로 옳지 않은 것은 어느 것일까요?`, st[bad], st.filter((_, i) => i !== bad), `${acts[bad]} 시계는 ${th(...ts[bad])}${ts[bad][1] ? '을' : '를'} 가리키므로 ${tl(...ts[bad])}${ts[bad][1] ? '이에요' : '예요'}.`); };
+      const orderQ = (what, first, lo, hi) => () => { const ns = sample(NAMES, 3), ts = sample(range(lo, hi), 3).map(v => [Math.floor(v / 2), v % 2 === 1]), idx = [0, 1, 2].sort((x, y) => tv(...ts[x]) - tv(...ts[y])), ok = idx.map(i => ns[i]).join(', ');
+        const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(p => p.map(i => ns[i]).join(', ')).filter(s => s !== ok);
+        return mk(`세 친구가 ${what} 시각이에요. ${first} 순서대로 이름을 바르게 쓴 것은 어느 것일까요?\n${ns.map((n, i) => cf(ts[i][0], ts[i][1], '', n)).join(' ')}`, ok, shuffle(perms), `${what} 시각은 ${ns.map((n, i) => `${n}: ${tl(...ts[i])}`).join(', ')}이므로 ${ok} 순서예요.`); };
+      const betweenQ = () => { const lo = R(2, 14), hi = lo + R(4, 6), inside = R(lo + 1, hi - 1), outs = sample(range(2, 23).filter(v => v < lo || v > hi), 3);
+        return mk(`다음 중 ${J(tl(...hv(lo)), '과', '와')} ${tl(...hv(hi))} 사이의 시각을 나타내는 시계는 어느 것일까요?`, cf(...hv(inside), 'wide'), outs.map(v => cf(...hv(v), 'wide')), `시계가 나타내는 시각 가운데 ${J(tl(...hv(lo)), '과', '와')} ${tl(...hv(hi))} 사이의 시각은 ${tl(...hv(inside))}${hv(inside)[1] ? '이에요' : '예요'}. 나머지 시계는 ${outs.sort((a, b) => a - b).map(v => tl(...hv(v))).join(', ')}${hv(outs[2])[1] ? '이에요' : '예요'}.`); };
+      const findQ = s => () => { const ok = pick(FLAT[s]), o = SK.filter(k => k !== s), w = shuffle([...sample(FLAT[o[0]], 2), ...sample(FLAT[o[1]], 2)]).slice(0, 3);
+        return mk(`다음 중에서 ${s} 모양을 찾을 수 있는 물건은 어느 것일까요?`, tf(ok), w.map(tf), `${J(nm(ok), '은', '는')} ${s} 모양이에요. ${w.map(x => `${J(nm(x), '은', '는')} ${so(x)} 모양`).join(', ')}이에요.`); };
+      const roomQ = (place, pool) => () => { const ks = shuffle(pool.map(pick)), x = pick(ks), [a, w] = shapeCh(so(x));
+        return mk(`${place}에 있는 ${J(nm(x), '은', '는')} 어떤 모양일까요?\n${fg('g12_room', place === '교실' ? 'c' : 'l', ...ks)}`, a, w, `${J(nm(x), '은', '는')} ${so(x)} 모양이에요.`); };
+      const traceQ = () => { const x = pick(['kimbap', 'setsq', 'sandwich', 'milk', 'note', 'cracker', 'coin', 'can', 'plate', 'cookie']), [a, w] = shapeCh(so(x), true);
+        return mk(`${J(nm(x), '을', '를')} 종이 위에 대고 본떠 그렸어요. 이때 생기는 모양은 어느 것일까요?\n${fg('g12_trace', x)}`, a, w, `${J(nm(x), '을', '를')} 종이 위에 대고 그리면 ${so(x)} 모양이 돼요.`); };
+      const pointyQ = k => () => { const s = { 3: '△', 0: '○', 4: '□' }[k];
+        return mk(`「뾰족한 부분이 ${k ? `${k}군데입니다` : '없습니다'}.」\n설명에 맞는 모양은 어느 것일까요?`, sf(s, false, pick(KIND[s])), ['□', '△', '○', '☆'].filter(v => v !== s).map(v => sf(v, false, pick(KIND[v]))), `뾰족한 부분이 ${k ? `${k}군데인` : '없는'} 모양은 ${s} 모양이에요.`); };
+      Object.assign(T3, {
+        1: findQ('□'), 2: findQ('△'), 3: findQ('○'),
+        4: roomQ('거실', [['tv', 'frame', 'window', 'cal'], ['flag'], ['clock']]), 5: roomQ('교실', [['board', 'note', 'cal', 'window'], ['setsq', 'tri'], ['clock', 'tamb']]),
+        6: () => { const items = sample(['sqplate', 'napkin', 'cracker', 'pizza', 'kimbap', 'sandwich', 'plate', 'pizzaw', 'cookie'], 4), c = s => items.filter(x => so(x) === s).length, ns = sample(NAMES, 4), tS = pick(SK);
+          const truth = `${tS} 모양이 ${c(tS) ? `${c(tS)}개 있어` : '없어'}.`, lies = shuffle([...SK.map(s => c(s) ? `${s} 모양이 없어.` : `${s} 모양이 있어.`), ...SK.map(s => `${s} 모양이 ${c(s) + 1}개 있어.`)]).slice(0, 3);
+          return mk(`식탁 위의 물건을 보고 바르게 이야기한 친구는 누구일까요?\n${fg('g12_table', ...items)}\n${shuffle([truth, ...lies].map((s, i) => `${ns[i]}: ${s}`)).join('\n')}`, ns[0], ns.slice(1), `식탁 위에는 ${items.map(x => `${nm(x)}(${so(x)})`).join(', ')}${C.hasBat(nm(items[3])) ? '이' : '가'} 있어요. □ 모양 ${c('□')}개, △ 모양 ${c('△')}개, ○ 모양 ${c('○')}개예요.`); },
+        7: traceQ, 8: traceQ,
+        9: () => { const xs = sample(Object.values(FLAT).flat(), 4), pf = (x, s) => fg('g12_pair', x, KIND[s][0], CI[s]);
+          return mk('물건과 모양을 알맞게 짝 지은 것은 어느 것일까요?', pf(xs[0], so(xs[0])), xs.slice(1).map(x => pf(x, pick(SK.filter(k => k !== so(x))))), `${J(nm(xs[0]), '은', '는')} ${so(xs[0])} 모양이에요. ${xs.slice(1).map(x => `${J(nm(x), '은', '는')} ${so(x)} 모양`).join(', ')}이에요.`); },
+        10: pointyQ(3), 11: pointyQ(0), 12: pointyQ(4), 13: unusedQ, 14: unusedQ,
+        15: () => { const t = R(0, 2), d = deco(n => n[t] >= 1 && n[t] <= 9), tgt = SK[t], col = pick(['노란색', '파란색', '초록색']);
+          return mk(`${tgt} 모양은 ${ro2(col)} 칠하려고 해요. ${ro2(col)} 칠해야 할 ${tgt} 모양은 몇 개일까요?\n${fg('g12_deco', d.name, 0, ...d.p)}`, `${d.n[t]}개`, near(d.n[t], 0, 9).map(v => `${v}개`), `${tgt} 모양만 골라 세어 보면 ${d.n[t]}개예요.`); },
+        16: () => { const d = deco(n => n.every(v => v >= 1 && v <= 9)), n = d.n, f = a => `□ ${a[0]}개, △ ${a[1]}개, ○ ${a[2]}개`;
+          return mk(`□ 모양, △ 모양, ○ 모양은 각각 몇 개씩일까요?\n${fg('g12_deco', d.name, 0, ...d.p)}`, f(n), [f([n[0] + 1, n[1], n[2]]), f([n[0], n[1] + 1, n[2]]), f([n[0], n[1] - 1, n[2] + 1]), f([n[0] + 1, n[1] - 1, n[2]]), f([n[0], n[1], n[2] + 1])], `모양별로 표시하며 세어 보면 ${f(n)}예요.`); },
+        17: () => mk('성냥개비처럼 곧은 것을 이어 붙여서 모양을 만들 때, 만들 수 없는 모양은 어느 것일까요?', fg('g12_sh', 'circle', 0), sample(['tri', 'sq', 'rhom', 'rtri', 'rect'], 3).map(k => fg('g12_sh', k, 0)), '○ 모양에는 곧은 선이 없으므로 성냥개비로 만들 수 없어요.'),
+        18: () => { const tool = pick(['수수깡', '빨대', '나무젓가락']);
+          return mk(`${tool}처럼 곧은 것을 이어 붙여서 모양을 만들 때, 만들 수 없는 모양은 어느 것일까요?`, sf('○'), [sf('△', false, pick(KIND['△'])), sf('□'), sf('□', false, 'rect')], `○ 모양에는 곧은 선이 없으므로 ${ro2(tool)} 만들 수 없어요.`); },
+        19: () => { const c = R(0, 3);
+          return mk('□ 모양 색종이를 점선을 따라 오렸어요. △ 모양이 만들어지는 것은 어느 것일까요?', fg('g12_cut', pick(['d1', 'd2', 'x']), c), sample(SQ_CUT, 3).map(k => fg('g12_cut', k, c)), '꼭짓점에서 마주 보는 꼭짓점까지 비스듬히 오리면 △ 모양이 만들어져요. 나머지는 곧게 가로나 세로로 오려서 모두 □ 모양이 만들어져요.'); },
+        20: () => { const c = R(0, 3), odd = Math.random() < 0.6;
+          return mk('□ 모양 색종이를 점선을 따라 잘랐어요. 만들어지는 모양이 나머지 셋과 다른 것은 어느 것일까요?', fg('g12_cut', pick(odd ? SQ_CUT : TRI_CUT), c), sample(odd ? TRI_CUT : SQ_CUT, 3).map(k => fg('g12_cut', k, c)), odd ? '가로나 세로로 곧게 자르면 □ 모양이 만들어지고, 나머지는 비스듬히 잘라서 모두 △ 모양이 만들어져요.' : '비스듬히 자르면 △ 모양이 만들어지고, 나머지는 가로나 세로로 곧게 잘라서 모두 □ 모양이 만들어져요.'); },
+        21: () => { const cols = R(2, 3), N = cols * 2, cells = sample(range(0, N - 1), pick(range(1, N - 1).filter(v => N - v !== 2 * v))), k = cells.length, a = N - k, b = 2 * k, f = (x, y) => `□ ${x}개, △ ${y}개`;
+          return mk(`색종이를 점선을 따라 모두 잘랐어요. □ 모양과 △ 모양은 각각 몇 개 만들어질까요?\n${fg('g12_grid', cols, cells.reduce((s, i) => s + (1 << i), 0), R(0, 63), R(0, 3))}`, f(a, b), [f(a, k), f(b, a), f(a + 1, b), f(a, b + 1), f(N, b)], `곧게 자른 칸은 □ 모양이 1개씩, 비스듬히 한 번 더 자른 칸은 △ 모양이 2개씩 만들어져요. 그래서 □ 모양 ${a}개, △ 모양 ${b}개예요.`); },
+        22: readQ, 23: readQ,
+        24: () => { const h = R(1, 11), half = Math.random() < 0.8, c = (x, y) => cf(x, y, 'wide');
+          return mk(`${tl(h, half)}${half ? '을' : '를'} 모형 시계에 바르게 나타낸 것은 어느 것일까요?`, c(h, half), [c(h + 1, half), c(h, !half), c(h - 1 || 12, half), c(half ? 6 : 12, true)], `${tl(h, half)} → ${th(h, half)}${half ? '을' : '를'} 가리켜야 해요.`); },
+        25: activQ, 26: activQ, 27: orderQ('잠자리에 든', '일찍 잠자리에 든', 16, 21), 28: orderQ('아침에 일어난', '가장 먼저 일어난', 12, 18), 29: betweenQ, 30: betweenQ
+      });
+    }
+
     // ================= 4단원: 덧셈과 뺄셈(2) =================
     const addp = () => { const a = R(5, 9), b = R(Math.max(2, 11 - a), 9); return [a, b, a + b]; };   // 받아올림이 있는 (몇)+(몇)
     const subp = () => { const x = R(11, 17), o = x % 10, y = R(o + 1, 9); return [x, y, x - y]; };   // 받아내림이 있는 (십몇)−(몇)
@@ -6315,7 +6473,7 @@ body.touch .tutbar { top: 22%; }
   if (typeof module !== 'undefined' && module.exports) module.exports = GEN_2_2_3;
   // 스쿨 go 문제 생성기 — 초2 2학기 4단원 「시각과 시간」 (22개정)
   // 출처: 스쿨플랫 학습지 「초2 [2-2] 04. 시각과 시간」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-  // 시계 그림은 「짧은바늘이 3과 4 사이, 긴바늘이 7」처럼 바늘 위치를 글로 풀어 썼어요. 모든 수는 0~180 안에서만 나와요.
+  // 시계·거울에 비친 시계·달력은 그림으로 보여 줘요(맨 아래 「그림으로 내는 유형」). 글로 낸 유형은 「짧은바늘이 3과 4 사이, 긴바늘이 7」처럼 바늘 위치를 풀어 썼어요. 모든 수는 0~180 안에서만 나와요.
   const GEN_2_2_4 = (C => {
     const { R, pick, shuffle, sample, J, Y, NAMES, ORD, mk } = C;
     const uniq = arr => [...new Set(arr)];
@@ -6433,6 +6591,66 @@ body.touch .tutbar { top: 22%; }
         return mk('날수가 같은 월끼리 짝 지은 것은 어느 것일까요?', f(ok), ws, `1월, 3월, 5월, 7월, 8월, 10월, 12월은 31일, 4월, 6월, 9월, 11월은 30일, 2월은 28일(29일)까지 있어요. ${f(ok)}은 날수가 ${DAYS[ok[0]]}일로 같아요.`); },
       29: nthDay, 30: nthDay
     };
+    // ===== 그림으로 내는 유형 (원본 학습지처럼 시계·거울에 비친 시계·달력 그림을 보여 줘요. 그림 도구는 gen/fig.js, 이 단원만의 그림은 g22_ 로 시작해요) =====
+    const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, txt, OL, f1 } = FIG.h;
+    // 시계 판: 숫자 1~12, 1분 눈금 60개, 짧은바늘(빨강)은 분만큼 조금씩 더 가요. mir: 거울에 비친 모습(좌우로 뒤집힘)
+    const face = (h, m, cx, cy, r, mir) => { h = +h; m = +m; const at = (deg, L) => [f1(cx + L * Math.sin(deg * Math.PI / 180)), f1(cy - L * Math.cos(deg * Math.PI / 180))];
+      const ln = (a, b, sw, col) => `<path d="M${a[0]} ${a[1]} L${b[0]} ${b[1]}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
+      let b = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f5c542" stroke="${OL}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="${f1(r * 0.9)}" fill="#fff" stroke="${OL}" stroke-width="1.4"/>`;
+      for (let i = 0; i < 60; i++) b += ln(at(i * 6, r * 0.9), at(i * 6, r * (i % 5 ? 0.84 : 0.79)), i % 5 ? 1 : 2, OL);
+          const hd = (h % 12) * 30 + m / 2, md = m * 6;
+      b += ln(at(hd + 180, r * 0.08), at(hd, r * 0.44), f1(Math.max(3.4, r * 0.075)), '#e5484d') + ln(at(md + 180, r * 0.1), at(md, r * 0.8), f1(Math.max(2, r * 0.04)), '#1d5fbf') + `<circle cx="${cx}" cy="${cy}" r="${f1(Math.max(2.6, r * 0.05))}" fill="${OL}"/>`;
+      let nums = ''; for (let n = 1; n <= 12; n++) { const p = at(n * 30, r * 0.64), fs = f1(r * 0.2); nums += txt(+p[0], +p[1] + fs * 0.36, n, fs); }
+      b += `<g stroke="#fff" stroke-width="${f1(r * 0.05)}" paint-order="stroke" stroke-linejoin="round">${nums}</g>`;   // 숫자는 바늘 위에 흰 테두리와 함께 그려 가려지지 않게 해요
+      return +mir ? `<g transform="translate(${2 * cx} 0) scale(-1 1)">${b}</g>` : b; };
+    // 시계 한 개. size b: 문제 글에 넣는 큰 시계, 그 밖: 보기에 넣는 시계
+    FIG.add('g22_clock', (h, m, size, mir) => size === 'b' ? svg(200, 200, face(h, m, 100, 100, 94, mir), 'big') : svg(130, 130, face(h, m, 65, 65, 61, mir), 'wide'));
+    // 이름표가 붙은 시계 1개 또는 2개(화살표로 이음)
+    const tagc = (x, s) => `<rect x="${x - 50}" y="4" width="100" height="24" rx="8" fill="#e6f5fd" stroke="#8fc6ea" stroke-width="1.6"/>` + txt(x, 21, s, 13.5);
+    FIG.add('g22_clocks', (l1, h1, m1, l2, h2, m2) => l2 === undefined ? svg(200, 172, tagc(100, l1) + face(h1, m1, 100, 102, 64), 'big')
+      : svg(304, 172, tagc(70, l1) + face(h1, m1, 70, 102, 64) + tagc(234, l2) + face(h2, m2, 234, 102, 64) + '<path d="M142 102 H158 M153 95 L161 102 L153 109" fill="none" stroke="#d6336c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>', 'big'));
+    // 달력: M월, 1일의 요일(0 일요일 ~ 6 토요일), 날수, 표시할 날짜
+    FIG.add('g22_cal', (M, first, days, D) => { first = +first; days = +days; D = +D; const cw = 34, ch = 23, x0 = 7, y0 = 28, rows = Math.ceil((first + days) / 7), W = 2 * x0 + 7 * cw, H = y0 + (rows + 1) * ch + 7, col = i => i === 0 ? '#d92d20' : i === 6 ? '#1d5fbf' : OL;
+      let b = `<rect x="${x0}" y="${y0}" width="${7 * cw}" height="${(rows + 1) * ch}" fill="#fff"/><rect x="${x0}" y="${y0}" width="${7 * cw}" height="${ch}" fill="#e6eef6"/>` + txt(W / 2, 20, M + '월', 16), g = '';
+      for (let i = 0; i <= 7; i++) g += `M${x0 + i * cw} ${y0} V${y0 + (rows + 1) * ch} `; for (let j = 0; j <= rows + 1; j++) g += `M${x0} ${y0 + j * ch} H${x0 + 7 * cw} `;
+      b += `<path d="${g}" fill="none" stroke="${OL}" stroke-width="1.2"/>`;
+      [...WD].forEach((w, i) => { b += txt(x0 + (i + 0.5) * cw, y0 + ch / 2 + 4.6, w, 13, col(i)); });
+      for (let d = 1; d <= days; d++) { const k = first + d - 1, x = x0 + (k % 7 + 0.5) * cw, y = y0 + (Math.floor(k / 7) + 1.5) * ch;
+        if (d === D) b += `<circle cx="${x}" cy="${y}" r="10" fill="#ffe08a" stroke="#e5484d" stroke-width="1.8"/>`;
+        b += txt(x, y + 4.6, d, 13, col(k % 7)); }
+      return svg(W, H, b, 'big'); });
+    const ck = (h, m) => fg('g22_clock', h, m, 'w'), CK = (h, m, mir = 0) => fg('g22_clock', h, m, 'b', mir);
+    const read1F = () => { const h = R(1, 12), m = pick(MIN1), k = Math.floor(m / 5), r = m % 5;
+      return who(CK(h, m), h, m, misread(h, m), `짧은바늘이 ${J(h, '과', '와')} ${nx(h)} 사이를 가리키므로 ${h}시이고, 긴바늘은 ${k}(${k * 5}분)에서 작은 눈금으로 ${r}칸 더 간 곳을 가리키므로 ${m}분이에요.`); };
+    const modelF = () => { const h = R(1, 11), m = pick([1, 2, 3, 4, 6, 7, 8, 9, 11, 12]), k = Math.floor(m / 5), r = m % 5;
+      return mk(`${J(fmt(h, m), '을', '를')} 모형 시계에 바르게 나타낸 것은 어느 것일까요?`, ck(h, m), [ck(h, 5 * m % 60), ck(m, 5 * h), ck(h, m + 5), ck(pv(h), m), ck(nx(h), m)],
+        `${J(fmt(h, m), '은', '는')} 짧은바늘이 ${J(h, '과', '와')} ${nx(h)} 사이에 있고, 긴바늘이 ${k || 12}에서 작은 눈금으로 ${r}칸 더 간 곳을 가리켜야 해요.`); };
+    const hour1F = halfOK => () => { const s = halfOK ? R(4, 19) : 2 * R(2, 9), nm = pick(NAMES), [a, did] = pick(ACT), c = v => ck(...hv(v));
+      return mk(`${J(nm, '은', '는')} 60분 동안 ${did}. ${J(a, '을', '를')} 시작한 시각을 보고 끝난 시각을 바르게 나타낸 시계는 어느 것일까요?\n${fg('g22_clocks', '시작한 시각', ...hv(s))}`, c(s + 2), [c(s), ...shuffle([c(s + 1), c(s + 3), c(s - 2), c(s + 4)])],
+        `60분은 1시간이에요. 시작한 시각은 ${fmt(...hv(s))}이고, ${fmt(...hv(s))}에서 긴바늘을 1바퀴 돌리면 ${Y(fmt(...hv(s + 2)))}.`); };
+    Object.assign(T, {
+      1: () => { const h = R(1, 11), k = R(1, 11), nm = pick(NAMES), alt = k === 11 ? 50 : 5 * k + 5, K = J(k, '은', '는'), gap = `짧은바늘이 ${J(h, '과', '와')} ${h + 1} 사이를 가리키므로 ${h + 1}시라고 읽어야 해요.`;
+        return mk(`${CK(h, 5 * k)}\n${J(nm, '은', '는')} 시계를 보고 「${h}시 ${k}분」이라고 잘못 읽었어요. 잘못 읽은 까닭과 바르게 읽은 시각으로 옳은 것은 어느 것일까요?`, `긴바늘이 가리키는 ${K} ${5 * k}분이라고 읽어야 해요. → ${h}시 ${5 * k}분`,
+          [`${gap} → ${h + 1}시 ${k}분`, `긴바늘이 가리키는 ${K} ${alt}분이라고 읽어야 해요. → ${h}시 ${alt}분`, `${gap} → ${h + 1}시 ${5 * k}분`], `시계의 짧은바늘은 ${J(h, '과', '와')} ${h + 1} 사이를, 긴바늘은 ${J(k, '을', '를')} 가리켜요. 긴바늘이 가리키는 숫자가 1씩 커지면 나타내는 시각은 5분씩 커져요. 긴바늘이 ${J(k, '을', '를')} 가리키면 ${5 * k}분이므로 ${h}시 ${5 * k}분이에요.`); },
+      3: read1F, 4: read1F, 7: modelF, 8: modelF, 9: hour1F(false), 10: hour1F(true),
+      12: () => { const h = R(1, 11), k1 = R(0, 7), k2 = R(k1 + 3, 11), d = 5 * (k2 - k1), nm = pick(NAMES), [a] = pick(ACT.slice(1, 5));
+        return mk(`${J(nm, '이', '가')} ${J(a, '을', '를')} 시작한 시각과 끝낸 시각이에요. ${J(a, '을', '를')} 한 시간은 몇 분일까요?\n${fg('g22_clocks', '시작한 시각', h, 5 * k1, '끝낸 시각', h, 5 * k2)}`, `${d}분`, [k2 - k1, ...shuffle([d - 5, d + 5, d + 10, d - 10])].map(v => `${v}분`), `시작한 시각은 ${fmt(h, 5 * k1)}이고 끝낸 시각은 ${h}시 ${5 * k2}분이므로 ${J(a, '을', '를')} 한 시간은 ${d}분이에요.`); },
+      13: () => { const h = R(1, 12), m = pick([5, 10, 15, 20]), b = pick([15, 20, 25, 30].filter(v => v > m)), ph = pv(h), pm = 60 + m - b;
+        return mk(`${CK(h, m)}\n이 시계가 나타내는 시각에서 ${b}분 전의 시각은 몇 시 몇 분일까요?`, fmt(ph, pm), [fmt(h, pm), fmt(h, m + b), fmt(h, b - m), fmt(h, 0), fmt(ph, m)], `시계가 나타내는 시각은 ${h}시 ${m}분이에요. ${m}분 전은 ${h}시이고, 거기서 ${b - m}분 더 전은 ${ph}시 ${pm}분이에요.`); },
+      15: () => { const d = R(4, 11), s = R(2, 25 - d), ev = pick(['야구 경기', '축구 경기', '음악회', '운동회', '연극 공연', '체험 학습']), lab = v => `${Math.floor(v / 2)}바퀴${v % 2 ? ' 반' : ''}`, dur = `${Math.floor(d / 2)}시간${d % 2 ? ' 30분' : ''}`;
+        return mk(`${J(ev, '을', '를')} 시작한 시각과 끝난 시각이에요. ${J(ev, '을', '를')} 하는 동안 시계의 긴바늘은 몇 바퀴를 돌았을까요?\n${fg('g22_clocks', '시작한 시각', ...hv(s), '끝난 시각', ...hv(s + d))}`, lab(d), shuffle([d - 1, d + 1, d - 2, d + 2]).map(lab),
+          `긴바늘은 1시간에 한 바퀴, 30분에 반 바퀴 돌아요. ${fmt(...hv(s))}부터 ${fmt(...hv(s + d))}까지는 ${dur}이므로 긴바늘은 ${J(lab(d), '을', '를')} 돌았어요.`); },
+      16: () => { const h = R(1, 10), k = pick([1, 2, 3, 4, 5, 7, 8, 9, 10, 11]);
+        return mk(`거울에 비친 시계예요. 이 시계가 나타내는 시각은 몇 시 몇 분일까요?\n${CK(h, 5 * k, 1)}`, fmt(h, 5 * k), [fmt(h, k), fmt(h, 60 - 5 * k), fmt(pv(h), 5 * k), fmt(mh(h), 60 - 5 * k), fmt(pv(h), k)], `거울에 비쳐도 바늘이 가리키는 숫자는 그대로예요. 짧은바늘: 숫자 ${J(h, '과', '와')} ${h + 1} 사이 → ${h}시, 긴바늘: 숫자 ${k} → ${5 * k}분. 그래서 ${h}시 ${5 * k}분이에요.`); },
+      17: () => { const h = R(1, 10), m = pick(MIN1), k = Math.floor(m / 5), r = m % 5;
+        return who(`거울에 비친 시계를 보고 시각을 말했어요.\n${CK(h, m, 1)}`, h, m, uniq([fmt(mh(h), 60 - m), fmt(h, 60 - m), ...misread(h, m)]).filter(s => s !== fmt(h, m)),
+          `거울에 비쳐도 바늘이 가리키는 숫자는 그대로예요. 짧은바늘: ${J(h, '과', '와')} ${h + 1} 사이 → ${h}시, 긴바늘: ${k}(${5 * k}분)에서 작은 눈금 ${r}칸 더 간 곳 → ${m}분. 시계가 나타내는 시각은 ${h}시 ${m}분이에요.`); },
+      24: () => { const HOL = [[3, 1, '삼일절'], [5, 5, '어린이날'], [6, 6, '현충일'], [8, 15, '광복절'], [10, 3, '개천절'], [10, 9, '한글날'], [12, 25, '성탄절']]; let M, D, ev;
+        if (Math.random() < 0.5) [M, D, ev] = pick(HOL); else { M = R(1, 12); D = R(1, DAYS[M]); ev = `${pick(NAMES)}의 생일`; }
+        const dm = DAYS[M], opts = [1, 2, 3].flatMap(k => [[k, -1], [k, 1]]).filter(([k, s]) => D + 7 * k * s >= 1 && D + 7 * k * s <= dm), [k, s] = pick(opts), ans = D + 7 * k * s, wi = R(0, 6), wd = WD[wi], dir = s < 0 ? '전' : '후', dirT = s < 0 ? '전은' : '후는';
+        return mk(`어느 해의 ${M}월 달력이에요. ${M}월 ${D}일 ${ev}부터 ${k}주일 ${dirT} 며칠일까요?\n${fg('g22_cal', M, ((wi - (D - 1)) % 7 + 7) % 7, dm, D)}`, `${ans}일`, shuffle(uniq([D + 7 * (k - 1) * s, D + 7 * (k + 1) * s, D + k * s, ans + 1, ans - 1, D - 7 * k * s, ans + 3, ans - 3]).filter(v => v >= 1 && v <= dm && v !== D)).map(v => `${v}일`),
+          `${M}월 ${D}일은 ${wd}요일이에요. 1주일은 7일이므로 ${k}주일 ${dirT} ${k > 1 ? `${Array(k).fill(7).join(' + ')} = ${7 * k}(일)` : '7일'} ${dir}이에요. ${D} ${s < 0 ? '−' : '+'} ${7 * k} = ${ans}(일)이에요. 달력에서 ${D}일의 ${k}칸 ${s < 0 ? '위' : '아래'}에 있는 날이고, ${ans}일도 ${wd}요일이에요.`); }
+    });
     const META = { 1: ['5분 단위로 시각 읽기', 87], 2: ['5분 단위로 시각 읽기', 91], 3: ['1분 단위로 시각 읽기', 92], 4: ['1분 단위로 시각 읽기', 87], 5: ['몇 시 몇 분 전으로 시각 읽기', 78], 6: ['몇 시 몇 분 전으로 시각 읽기', 80], 7: ['시각을 시계에 나타내기', 88], 8: ['시각을 시계에 나타내기', 91], 9: ['1시간 알아보기', 85], 10: ['1시간 알아보기', 84],
       11: ['시간과 분 사이의 관계', 88], 12: ['걸린 시간 구하기', 84], 13: ['▲분 전의 시각 구하기', 79], 14: ['■시간 ▲분 전(후)의 시각 구하기', 87], 15: ['긴 바늘이 도는 횟수와 시간 사이의 관계', 70], 16: ['거울에 비친 시각 알아보기', 88], 17: ['거울에 비친 시각 알아보기', 86], 18: ['하루의 시간 알아보기', 72], 19: ['하루의 시간 알아보기', 79], 20: ['오전과 오후 알아보기', 78],
       21: ['오전과 오후 알아보기', 70], 22: ['오전과 오후에 걸쳐 걸린 시간 구하기', 69], 23: ['1주일 알아보기', 74], 24: ['달력 알아보기', 73], 25: ['1년 알아보기', 75], 26: ['1년 알아보기', 85], 27: ['각 달의 날수 알아보기', 76], 28: ['각 달의 날수 알아보기', 72], 29: ['조건에 맞는 날짜와 요일 구하기', 72], 30: ['조건에 맞는 날짜와 요일 구하기', 73] };
@@ -7888,7 +8106,7 @@ body.touch .tutbar { top: 22%; }
   if (typeof module !== 'undefined' && module.exports) module.exports = GEN_3_2_2;
   // 스쿨 go 문제 생성기 — 초3 2학기 3단원 「원」 (22개정)
   // 출처: 스쿨플랫 학습지 「초3 [3-2] 03. 원」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-  // 원본은 거의 모두 그림 문제라서, 그림(점의 위치·선분·원의 모양)을 글로 풀어 썼어요. 길이는 cm·모눈 칸으로 100 이하만 나와요.
+  // 원본은 거의 모두 그림 문제라서, 아래쪽 「그림으로 내는 유형」에서 그림(점의 위치·선분·원의 모양)으로 내요. 길이는 cm·모눈 칸으로 100 이하만 나와요.
   const GEN_3_2_3 = (C => {
     const { R, pick, shuffle, sample, J, Y, NAMES, mk } = C;
     const uniq = arr => [...new Set(arr)];
@@ -8037,6 +8255,119 @@ body.touch .tutbar { top: 22%; }
       29: shapeQ('B', '원의 반지름은 같고 원의 중심을 옮겨 가며 그린 모양은 어느 것일까요?'),
       30: shapeQ('A', '원의 중심은 같고 반지름을 다르게 하여 그린 모양은 어느 것일까요?')
     };
+    // ===== 그림으로 내는 유형 (원본 학습지처럼 원·점·선분·모눈종이 그림을 보여 줘요. 그림 도구는 gen/fig.js, 이 단원만의 그림은 g32_ 로 시작해요) =====
+    const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, txt, OL, f1 } = FIG.h;
+    const RED = '#e5484d', BLUE = '#1d5fbf', CIRC = ['㉠', '㉡', '㉢', '㉣'], GA = ['가', '나', '다', '라'];
+    const ci = (x, y, r, fill = 'none', sw = 2.4, col = OL) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${fill}" stroke="${col}" stroke-width="${sw}"/>`;
+    const sg = (a, b, sw = 2.2, col = OL) => `<path d="M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    const pt = (p, r = 3.2, fill = OL) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${fill}"/>`;
+    const lab = (p, s, size = 15, fill = OL) => txt(p[0], p[1] + size * 0.36, s, size, fill);
+    const pol = (c, r, deg) => [c[0] + r * Math.cos(deg * Math.PI / 180), c[1] + r * Math.sin(deg * Math.PI / 180)];
+    const card = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fffdf6" stroke="#d9cdb4" stroke-width="2"/>`;
+    const ring = (c, r, n, rot, dr, fill = OL) => Array.from({ length: n }, (_, k) => pt(pol(c, r, rot + k * 360 / n), dr, fill)).join('');
+    const gridBg = (cols, rows, s, m) => { let d = ''; for (let i = 0; i <= cols; i++) d += `M${f1(m + i * s)} ${m} V${f1(m + rows * s)} `; for (let j = 0; j <= rows; j++) d += `M${m} ${f1(m + j * s)} H${f1(m + cols * s)} `;
+      return `<rect x="${m}" y="${m}" width="${f1(cols * s)}" height="${f1(rows * s)}" fill="#f4fbff"/><path d="${d}" stroke="#8fc6ea" stroke-width="1" fill="none"/>`; };
+
+    // 원 모양으로 찍은 점 n개 (한 상자)
+    FIG.add('g32_dots', (n, rot) => svg(100, 100, card(2, 2, 96, 96) + ring([50, 50], 34, +n, +rot || 0, 2.6)));
+    // 원 모양으로 찍은 점 상자 4개 (가~라)
+    FIG.add('g32_dots4', (...ns) => svg(200, 180, ns.map((n, i) => { const x = 6 + (i % 2) * 98, y = 6 + Math.floor(i / 2) * 88; return card(x, y, 90, 80) + lab([x + 13, y + 14], GA[i], 14, BLUE) + ring([x + 49, y + 42], 30, +n, 0, 2.3); }).join(''), 'big'));
+    // 정사각형 2개 안에 원 모양으로 찍은 점
+    FIG.add('g32_sq2', (a, b) => svg(230, 112, [[+a, 9], [+b, 127]].map(([n, x]) => `<rect x="${x}" y="9" width="94" height="94" fill="#fff" stroke="${OL}" stroke-width="2.4"/>` + ring([x + 47, 56], 40, n, -90, 2.8, RED)).join(''), 'big'));
+    // 원의 중심 ㅇ과 원 위의 한 점 p를 이은 선분 (반지름)
+    FIG.add('g32_rad', (p, deg) => { const c = [110, 88], E = pol(c, 64, +deg);
+      return svg(220, 176, ci(c[0], c[1], 64, '#fff') + sg(c, E) + pt(c, 3.4) + pt(E, 3.4) + lab(pol(c, 14, +deg + 150), 'ㅇ', 16) + lab(pol(c, 79, +deg), p, 16), 'big'); });
+    // 원의 중심 m을 지나는 선분 ab (지름)
+    FIG.add('g32_dia', (a, m, b, deg) => { const c = [110, 88], A = pol(c, 64, +deg + 180), B = pol(c, 64, +deg), dn = Math.sin((+deg + 90) * Math.PI / 180) > 0 ? +deg + 90 : +deg - 90;
+      return svg(220, 176, ci(c[0], c[1], 64, '#fff') + sg(A, B) + pt(A, 3.2) + pt(B, 3.2) + pt(c, 3.8, RED) + lab(pol(c, 79, +deg + 180), a, 16) + lab(pol(c, 79, +deg), b, 16) + lab(pol(c, 15, dn), m, 16), 'big'); });
+    // 원 위의 두 점을 이은 선분 4개 (㉠~㉣). th: 선분의 방향(도), offs: 중심에서 떨어진 정도(반지름의 백분율, '_'로 이음. 0이면 지름)
+    FIG.add('g32_chords', (th, offs) => { const c = [110, 95], r = 66, t = +th * Math.PI / 180, u = [Math.cos(t), Math.sin(t)], n = [-u[1], u[0]]; let b = ci(c[0], c[1], r, '#fff');
+      String(offs).split('_').map(Number).forEach((o, i) => { const d = o / 100, m = [c[0] + n[0] * d * r, c[1] + n[1] * d * r], h = r * Math.sqrt(1 - d * d), A = [m[0] - u[0] * h, m[1] - u[1] * h], B = [m[0] + u[0] * h, m[1] + u[1] * h];
+        b += sg(A, B) + lab([c[0] + (A[0] - c[0]) * (r + 14) / r, c[1] + (A[1] - c[1]) * (r + 14) / r], CIRC[i], 15, BLUE); });
+      return svg(220, 190, b + pt(c, 3.6, RED), 'big'); });
+    // 원과 점 4개. grid 1: 모눈종이 위, r: 반지름(칸), L: 점 이름 4개, cs: 중심에서 본 점의 자리(칸, x_y_x_y…)
+    FIG.add('g32_cpts', (grid, r, L, cs) => { const s = 15, c = [100, 100], v = String(cs).split('_').map(Number), N = [...String(L)], P = N.map((_, i) => [v[2 * i], v[2 * i + 1]]);
+      let b = (+grid ? gridBg(12, 12, s, 10) : '') + ci(c[0], c[1], +r * s, +grid ? 'none' : '#fff');
+      P.forEach(([x, y], i) => { const p = [c[0] + x * s, c[1] + y * s]; let o = [x, y];
+        if (!x && !y) { const q = P.filter((_, j) => j !== i).sort((A, B) => Math.hypot(A[0], A[1]) - Math.hypot(B[0], B[1]))[0]; o = [-q[0], -q[1]]; }
+        const h = Math.hypot(o[0], o[1]) || 1; b += pt(p, 3.6, RED) + lab([p[0] + o[0] / h * 13, p[1] + o[1] / h * 13], N[i], 15); });
+      return svg(200, 200, b, 'big'); });
+    // 원 한 개와 점 (원의 중심 나타내기). c: 한가운데, on: 원 위, in: 가장자리 가까이, out: 원 밖, m3: 원 안 여기저기 3개, on2: 원 위 2개
+    FIG.add('g32_cdot', (k, deg) => { const c = [50, 50], d = +deg, D = { c: [[0, 0]], on: [[38, d]], in: [[27, d]], out: [[46, d]], m3: [[23, d], [24, d + 130], [22, d + 235]], on2: [[38, d], [38, d + 150]] }[k] || [[0, 0]];
+      return svg(100, 100, ci(50, 50, 38, '#fff') + D.map(([r, a]) => pt(pol(c, r, a), 3.6)).join('')); });
+    // 반지름 r cm, 지름 d cm 를 적은 원. side 1: 반지름을 왼쪽으로
+    FIG.add('g32_rd', (r, d, side) => { const c = [110, 92], R0 = 66, sx = +side ? -1 : 1;
+      return svg(220, 184, ci(c[0], c[1], R0, '#fff') + sg([c[0], c[1] - R0], [c[0], c[1] + R0], 2.2, BLUE) + sg(c, [c[0] + sx * R0, c[1]]) + pt(c, 3.8, RED) + txt(c[0] + sx * 34, c[1] - 8, `${r} cm`, 15) + txt(c[0] - sx * 8, c[1] + 38, `${d} cm`, 15, BLUE, sx > 0 ? 'end' : 'start'), 'big'); });
+    // 모눈종이 위의 선분(n칸)과 원 4개(㉠~㉣, 반지름 rs칸). hz 1: 가로 선분
+    FIG.add('g32_segc', (n, hz, rs) => { n = +n; const s = 8.5, m = 6, g = (x, y) => [m + x * s, m + y * s], A = +hz ? g(1, 11) : g(3, 9), B = +hz ? g(1 + n, 11) : g(3, 9 + n);
+      let b = gridBg(25, 21, s, m) + sg(A, B, 2.6) + pt(A, 2.8) + pt(B, 2.8);
+      String(rs).split('_').map(Number).forEach((r, i) => { const x = 10 + (i % 2) * 10, y = 6 + Math.floor(i / 2) * 10, c = g(x, y); b += ci(c[0], c[1], r * s, 'none', 2.2) + pt(c, 2.4) + lab(g(x - 3.9, y - 3.7), CIRC[i], 14, BLUE); });
+      return svg(f1(25 * s + 2 * m), f1(21 * s + 2 * m), b, 'big'); });
+    // 모눈종이에 한 줄로 그린 원들. spec: 중심 자리_반지름_중심 자리_반지름… (칸), big 1: 큰 그림
+    FIG.add('g32_rule', (spec, big) => { const s = +big ? 14 : 10, m = 4, v = String(spec).split('_').map(Number); let b = gridBg(15, 6, s, m);
+      for (let i = 0; i + 1 < v.length; i += 2) b += ci(m + v[i] * s, m + 3 * s, v[i + 1] * s, 'none', +big ? 2.4 : 2) + pt([m + v[i] * s, m + 3 * s], +big ? 3 : 2.4, RED);
+      return svg(15 * s + 2 * m, 6 * s + 2 * m, b, +big ? 'big' : 'wide'); });
+    // 원으로 만든 모양. a…: 중심이 같고 반지름이 다름, b…: 중심이 다르고 반지름이 같음, c…: 중심도 반지름도 다름. dots 1: 원의 중심도 찍어요
+    const PAT = { a1: [[50, 50, 40], [50, 50, 27], [50, 50, 14]], a2: [[50, 50, 43], [50, 50, 33], [50, 50, 23], [50, 50, 13]], a3: [[50, 50, 40], [50, 50, 22]],
+      b1: [[23, 50, 20], [41, 50, 20], [59, 50, 20], [77, 50, 20]], b2: [[29, 32, 21], [71, 32, 21], [50, 68.4, 21]], b3: [20, 50, 80].flatMap(y => [20, 50, 80].map(x => [x, y, 15])), b4: [[50, 31, 24], [69, 50, 24], [50, 69, 24], [31, 50, 24]], b5: [[27, 50, 23], [73, 50, 23]],
+      c1: [[50, 68, 28], [50, 24, 16]], c2: [[14, 50, 9], [37, 50, 14], [73, 50, 22]], c3: [[38, 42, 29], [76, 30, 13], [68, 74, 19]], c4: [[50, 50, 43], [64, 50, 29], [79, 50, 14]], c5: [[50, 24, 20], [50, 57, 13], [50, 77, 7]] };
+    FIG.add('g32_pat', (k, dots) => { const L = PAT[k] || PAT.a1; return svg(100, 100, L.map(([x, y, r]) => ci(x, y, r, 'none', 2.2)).join('') + (+dots ? L.map(([x, y]) => pt([x, y], 2.3, RED)).join('') : '')); });
+
+    const ord4 = (q, a, e, c = CIRC) => ({ q, c, a, e });   // 보기가 ㉠㉡㉢㉣ 처럼 차례가 있는 문제
+    const dotNs = () => shuffle([pick([20, 24, 28]), ...sample([5, 6, 8, 10, 12, 14], 3)]);
+    // 점 4개 중 원의 중심 찾기
+    const cptsQ = (grid, LB, tail, fmt, expl) => () => { const r = grid ? pick([4, 5]) : 5, all = []; for (let x = -5; x <= 5; x++) for (let y = -5; y <= 5; y++) all.push([x, y]);
+      const dd = p => Math.hypot(p[0], p[1]), K = { on: all.filter(p => p[0] * p[0] + p[1] * p[1] === r * r), in: all.filter(p => dd(p) >= 2 && dd(p) <= r - 1.5), out: all.filter(p => dd(p) >= r + 1) };
+      const kinds = ['on', 'in', pick(['in', 'in', 'on', 'out'])]; let P, ok = false;
+      for (let t = 0; t < 300 && !ok; t++) { P = [[0, 0], ...kinds.map(k => pick(K[k]))]; ok = P.every((p, i) => P.every((q, j) => i === j || !i || !j || Math.hypot(p[0] - q[0], p[1] - q[1]) >= 2.8)); }
+      if (!ok) throw new Error('점 자리');
+      P.sort((p, q) => p[1] - q[1] || p[0] - q[0]); const a = P.findIndex(p => !p[0] && !p[1]);
+      return ord4(`${grid ? '모눈종이에 그린 원과 점이에요.' : '원과 점 4개가 있어요.'} ${tail}\n${fg('g32_cpts', grid, r, LB.join(''), P.flat().join('_'))}`, a, expl(LB[a], r), LB.map(fmt)); };
+    const gridExpl = l => (L, r) => `원의 중심은 원 위의 어느 점에서나 모눈 ${r}칸만큼 떨어져 있는 점 ${L}이에요. ${l(L)}`;
+    // 선분을 반지름으로 하는 원 찾기
+    const segQ = hz => () => { const n = R(2, hz ? 3 : 4), rs = shuffle([1, 2, 3, 4]), a = rs.indexOf(n);
+      return ord4(`모눈종이에 그은 선분을 반지름으로 하는 원을 컴퍼스로 그리려고 해요. 바르게 그린 원은 어느 것일까요?\n${fg('g32_segc', n, hz, rs.join('_'))}`, a,
+        `선분의 길이는 모눈 ${n}칸이에요. 컴퍼스를 ${n}칸만큼 벌려서 그리면 원의 중심에서 원 위의 한 점까지가 ${n}칸인 원이 돼요. 반지름이 ${n}칸인 원은 ${CIRC[a]}이에요.`); };
+    // 원으로 만든 모양 고르기
+    const PK = { A: ['a1', 'a2', 'a3'], B: ['b1', 'b2', 'b3', 'b4', 'b5'], C: ['c1', 'c2', 'c3', 'c4', 'c5'] };
+    const patQ = (cls, q, dots) => () => { const o = shuffle(Object.keys(PK).filter(k => k !== cls)), w0 = sample(PK[o[0]], 2), f = k => fg('g32_pat', k, dots);
+      return mk(q, f(pick(PK[cls])), [f(w0[0]), f(pick(PK[o[1]])), f(w0[1])], `${WHY[cls][0]} ${WHY[cls][1]}`); };
+    Object.assign(T, {
+      2: () => { const ns = dotNs(), big = Math.max(...ns), f = n => fg('g32_dots', n, R(0, 3) * 5);
+        return mk('원 모양이 되도록 점을 찍은 다음, 점들을 이어 원을 그리려고 해요. 원을 가장 정확하게 그릴 수 있는 것은 어느 것일까요?', f(big), ns.filter(v => v !== big).map(f), `점이 많을수록 원을 더 정확하게 그릴 수 있어요. 점이 가장 많은 것은 ${big}개를 찍은 것이에요.`); },
+      3: () => { const ns = dotNs(), a = ns.indexOf(Math.max(...ns));
+        return ord4(`원 모양이 되도록 점을 찍은 다음, 점들을 이어 원을 그리려고 해요. 원을 가장 정확하게 그릴 수 있는 것은 어느 것일까요?\n${fg('g32_dots4', ...ns)}`, a, `점의 수가 많아질수록 원을 더 정확하게 그릴 수 있어요. 점을 가장 많이 찍은 것은 ${ns[a]}개를 찍은 ${GA[a]}예요.`, GA); },
+      4: () => { const a = R(5, 10), b = a + R(6, 12), [l, r] = Math.random() < 0.5 ? [a, b] : [b, a], f = (n, w) => `${n}개를 찍은 쪽 · 찍은 점의 수가 ${w} 더 정확해요`;
+        return mk(`크기가 같은 정사각형 2개 안에 점을 각각 ${l}개, ${r}개 찍은 다음, 점들을 이어 원을 그리려고 해요.\n${fg('g32_sq2', l, r)}\n원을 더 정확하게 그릴 수 있는 쪽과 그 까닭을 바르게 짝 지은 것은 어느 것일까요?`, f(b, '많을수록'), [f(a, '적을수록'), f(a, '많을수록'), f(b, '적을수록')], `찍은 점의 수가 많을수록 원을 더 정확하게 그릴 수 있어요. 그래서 ${b}개를 찍은 쪽이 더 정확해요.`); },
+      5: () => { const t = pick(TOOLS), p = pick(PTS);
+        return partQ(`${t.how} 원을 그렸어요. 원의 중심 ㅇ과 원 위의 한 점 ${p}을 이은 선분 ㅇ${p}을 원의 무엇이라고 할까요?\n${fg('g32_rad', p, pick([0, 25, 50, 130, 155, 180, 205, 310, 335]))}`, '반지름', '점 ㅇ은 원의 중심이에요. 원의 중심과 원 위의 한 점을 이은 선분을 원의 반지름이라고 해요.'); },
+      6: cptsQ(0, CIRC, '원의 중심을 나타낸 점은 어느 것일까요?', l => `점 ${l}`, l => `원의 중심은 원의 한가운데에 있어요. 원 위의 어느 점에서나 같은 거리에 있는 점 ${l}이 원의 중심이에요.`),
+      7: () => { const ds = shuffle([20, 65, 110, 160, 205, 250, 295, 340]), ws = sample(['on', 'in', 'out', 'm3', 'on2'], 3);
+        return mk('다음 중 원의 중심을 바르게 나타낸 것은 어느 것일까요?', fg('g32_cdot', 'c', 0), ws.map((k, i) => fg('g32_cdot', k, ds[i])), '원의 중심은 원의 한가운데에 있는 1개의 점이고, 원 위의 어느 점에서나 거리가 같아요. 점이 원의 한가운데에 1개 찍힌 것을 찾아요.'); },
+      8: () => { const [a, c, b] = sample(PTS, 3).sort(), mode = pick(['지름', '지름', '반지름', '중심']), e = pick([a, b]), fig = fg('g32_dia', a, c, b, pick([0, 0, 15, 30, 330, 345]));
+        if (mode === '지름') return partQ(`${fig}\n「선분 ${a}${b}은 원의 ㉠입니다.」 ㉠에 알맞은 말은 어느 것일까요?`, '지름', `선분 ${a}${b}은 원의 중심 ${c}을 지나도록 원 위의 두 점을 이은 선분이에요. 이런 선분을 원의 지름이라고 해요.`);
+        if (mode === '반지름') return partQ(`${fig}\n「선분 ${c}${e}은 원의 ㉠입니다.」 ㉠에 알맞은 말은 어느 것일까요?`, '반지름', `원의 중심 ${c}과 원 위의 한 점 ${e}을 이은 선분 ${c}${e}은 원의 반지름이에요.`);
+        return partQ(`${fig}\n선분 ${a}${b}은 원의 지름이에요. 「점 ${c}은 원의 ㉠입니다.」 ㉠에 알맞은 말은 어느 것일까요?`, '중심', `지름은 원의 중심을 지나고, 지름의 한가운데에 있는 점 ${c}이 원의 중심이에요.`); },
+      9: () => { const os = [0, ...sample([-85, -65, -45, 45, 65, 85], 3)].sort((x, y) => x - y), a = os.indexOf(0);
+        return ord4(`다음 그림에서 길이가 가장 긴 선분은 어느 것일까요?\n${fg('g32_chords', pick([20, 40, 60, 115, 135, 155]), os.join('_'))}`, a, `원 위의 두 점을 이은 선분 중 가장 긴 선분은 원의 중심을 지나는 지름이에요. 원의 중심을 지나는 선분은 ${CIRC[a]}이에요.`); },
+      12: () => { const t = pick(TOOLS), [a, b] = sample(PTS, 2).sort();
+        return partQ(`${t.how} 원을 그렸어요. 원 위의 두 점을 이은 선분 중에서 원의 중심 ㅇ을 지나는 선분 ${a}${b}을 원의 무엇이라고 할까요?\n${fg('g32_dia', a, 'ㅇ', b, pick([0, 0, 15, 30, 330, 345]))}`, '지름', '원 위의 두 점을 이은 선분 중에서 원의 중심을 지나는 선분을 원의 지름이라고 해요.'); },
+      20: () => { const r = R(2, 15), d = 2 * r, useR = Math.random() < 0.5, ok = useR ? `반지름이 ${r} cm인 원` : `지름이 ${d} cm인 원`;
+        const wrongs = shuffle([`지름이 ${r} cm인 원`, `반지름이 ${d} cm인 원`, `지름이 ${2 * d} cm인 원`, `반지름이 ${r + 2} cm인 원`, `지름이 ${d + 2} cm인 원`]);
+        return mk(`${fg('g32_rd', r, d, R(0, 1))}\n위의 원과 크기가 같은 원은 어느 것일까요?`, ok, wrongs, `주어진 원의 반지름은 ${r} cm, 지름은 ${d} cm예요. 크기가 같은 원을 그리려면 ${useR ? `반지름이 ${r} cm` : `지름이 ${d} cm`}인 원을 그려야 해요.`); },
+      21: segQ(0), 22: segQ(1),
+      23: cptsQ(1, PTS.slice(0, 4), '「컴퍼스의 침을 점 □에 꽂고 이 원을 그렸습니다.」 □ 안에 알맞은 것은 어느 것일까요?', l => l, gridExpl(l => `컴퍼스의 침을 점 ${l}에 꽂고 그린 원이에요.`)),
+      24: cptsQ(1, PTS.slice(0, 4), '컴퍼스를 이용하여 이 원을 그릴 때, 컴퍼스의 침은 어느 점에 꽂아야 할까요?', l => `점 ${l}`, gridExpl(l => `컴퍼스의 침을 원의 중심인 점 ${l}에 꽂아야 해요.`)),
+      25: cptsQ(1, PTS.slice(0, 4), '컴퍼스를 이용하여 이 원을 그릴 때, 컴퍼스의 침은 어느 점에 꽂아야 할까요?', l => `점 ${l}`, gridExpl(l => `컴퍼스의 침을 원의 중심인 점 ${l}에 꽂아야 해요.`)),
+      26: patQ('C', '원의 중심을 옮겨 가며 반지름을 다르게 하여 그린 모양은 어느 것일까요?', 0),
+      27: () => { const a = R(1, 2), alt = Math.random() < 0.6, b = alt ? 3 - a : a, k = R(2, 3), x0 = R(2, 3), ps = [0, 1, 2, 3].map(i => x0 + i * k), rs = [a, b, a, b];
+        const sp = (p, r) => fg('g32_rule', [ps[0], rs[0], ps[1], rs[1], ps[2], rs[2], p, r].join('_'), 0);
+        return mk(`모눈종이에 규칙에 따라 원을 3개 그렸어요.\n${fg('g32_rule', [0, 1, 2].map(i => `${ps[i]}_${rs[i]}`).join('_'), 1)}\n규칙에 따라 넷째 원까지 바르게 그린 것은 어느 것일까요?`, sp(ps[3], rs[3]), [sp(ps[3], 3 - rs[3]), sp(ps[3] + 1, rs[3]), sp(ps[3] - 1, rs[3])],
+          `원의 중심은 오른쪽으로 모눈 ${k}칸씩 옮겨 가고, 반지름은 ${alt ? `${a}칸, ${b}칸이 번갈아 나오는` : `모두 ${a}칸으로 같은`} 규칙이에요. 그래서 넷째 원은 셋째 원의 중심에서 오른쪽으로 ${k}칸 간 곳이 중심이고, 반지름이 ${rs[3]}칸이에요.`); },
+      28: patQ('C', '원의 중심과 원의 반지름을 모두 다르게 하여 그린 모양은 어느 것일까요?', 0),
+      29: patQ('B', '원의 반지름은 같고 원의 중심을 옮겨 가며 그린 모양은 어느 것일까요?', 0),
+      30: patQ('A', '원의 중심은 같고 반지름을 다르게 하여 그린 모양은 어느 것일까요?', 1)
+    });
     const META = { 1: ['여러 가지 방법으로 원 그리기', 83], 2: ['여러 가지 방법으로 원 그리기', 89], 3: ['여러 가지 방법으로 원 그리기', 89], 4: ['여러 가지 방법으로 원 그리기', 90], 5: ['원의 중심, 반지름, 지름 알아보기', 93],
       6: ['원의 중심, 반지름, 지름 알아보기', 95], 7: ['원의 중심, 반지름, 지름 알아보기', 95], 8: ['원의 중심, 반지름, 지름 알아보기', 88], 9: ['원의 중심, 반지름, 지름 알아보기', 89], 10: ['원의 성질 알아보기', 67],
       11: ['원의 성질 알아보기', 80], 12: ['원의 성질 알아보기', 89], 13: ['원의 성질 알아보기', 85], 14: ['원의 성질 알아보기', 67], 15: ['원의 지름과 반지름의 관계 알아보기', 71],

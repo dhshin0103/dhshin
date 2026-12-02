@@ -178,6 +178,164 @@ const GEN_1_2 = (C => {
     11: ['여러 가지 모양의 특징 알아보기', 89], 12: ['여러 가지 모양의 특징 알아보기', 89], 13: ['만들어진 모양을 보고 이용한 모양 찾기', 86], 14: ['만들어진 모양을 보고 이용한 모양 찾기', 87], 15: ['만들어진 모양을 보고 이용한 모양의 수 구하기', 80], 16: ['만들어진 모양을 보고 이용한 모양의 수 구하기', 69], 17: ['성냥개비로 만든 모양 알아보기', 76], 18: ['성냥개비로 만든 모양 알아보기', 77], 19: ['색종이로 만든 모양 알아보기', 84], 20: ['색종이로 만든 모양 알아보기', 77],
     21: ['색종이로 만든 모양 알아보기', 80], 22: ['몇 시 30분 알아보기', 87], 23: ['몇 시 30분 알아보기', 90], 24: ['몇 시 30분 알아보기', 91], 25: ['시각 읽기의 실생활 문제 해결하기', 78], 26: ['시각 읽기의 실생활 문제 해결하기', 77], 27: ['시각의 순서 알아보기', 72], 28: ['시각의 순서 알아보기', 70], 29: ['시각과 시각 사이의 시각 구하기', 67], 30: ['시각과 시각 사이의 시각 구하기', 66] };
 
+  // ===== 3단원 그림으로 내는 유형 (원본 학습지처럼 물건·꾸민 그림·색종이·시계를 그림으로 보여 줘요. 그림 이름은 g12_ 로 시작해요) =====
+  {
+    const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, poly, txt, OL, reg, ptsOf } = FIG.h;
+    const ci = (x, y, r, f = '#fff', sw = 2.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${OL}" stroke-width="${sw}"/>`;
+    const rc = (x, y, w, h, f = '#fff', sw = 2.4, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${OL}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    const ln = (x1, y1, x2, y2, sw = 2, c = OL, extra = '') => `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" stroke-width="${sw}" fill="none" stroke-linecap="round" ${extra}/>`;
+    const pa = (d, f = 'none', sw = 2, c = OL) => `<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const gt = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
+    const dots = (ps, r, f) => ps.map(([x, y]) => ci(x, y, r, f, 1.2)).join('');
+    // ---- 시계 (긴바늘: 파란색, 12 또는 6. 짧은바늘: 빨간색, 「몇 시 30분」이면 두 수의 한가운데)
+    const clockBody = (h, half) => { let b = ci(50, 50, 46, '#fff', 3);
+      for (let i = 1; i <= 12; i++) { const t = i * Math.PI / 6; b += ln(50 + 42.5 * Math.sin(t), 50 - 42.5 * Math.cos(t), 50 + 45 * Math.sin(t), 50 - 45 * Math.cos(t), 1.6) + txt(50 + 35.5 * Math.sin(t), 50 - 35.5 * Math.cos(t) + 3.6, i, 10); }
+      const a = ((+h % 12) + (+half ? 0.5 : 0)) * Math.PI / 6, m = +half ? Math.PI : 0;
+      return b + ln(50, 50, 50 + 27 * Math.sin(m), 50 - 27 * Math.cos(m), 2.6, '#1d5fbf') + ln(50, 50, 50 + 17 * Math.sin(a), 50 - 17 * Math.cos(a), 4.4, '#e5484d') + `<circle cx="50" cy="50" r="3.2" fill="${OL}"/>`; };
+    FIG.add('g12_clock', (h, half, cls = '', label = '') => label ? svg(100, 120, txt(50, 14, label, 14) + gt(0, 20, 1, clockBody(h, half)), cls) : svg(100, 100, clockBody(h, half), cls));
+    // 이름표가 붙은 시계 여러 개 (2개씩 줄지어요). 인수: 이름, 시, 30분(0/1) …
+    FIG.add('g12_clocks', (...a) => { const n = a.length / 3, rows = Math.ceil(n / 2); let b = '';
+      for (let i = 0; i < n; i++) b += gt(6 + (i % 2) * 114, 4 + Math.floor(i / 2) * 126, 1, txt(50, 13, a[i * 3], 12) + gt(0, 19, 1, clockBody(a[i * 3 + 1], a[i * 3 + 2])));
+      return svg(226, rows * 126 + 2, b, 'big'); });
+    // ---- 물건 (100×100 칸)
+    const TH = {
+      env: ['편지 봉투', '□', () => rc(10, 24, 80, 54, '#fff') + rc(70, 31, 13, 15, '#f7a8c4', 1.6) + ln(22, 52, 56, 52, 1.8) + ln(22, 62, 48, 62, 1.8)],
+      book: ['동화책', '□', () => rc(22, 10, 56, 80, '#a48fd6') + rc(31, 20, 38, 18, '#fff', 1.6) + txt(50, 33, '동화책', 10) + pa('M50 50 l5 10 l11 1 l-8 8 l2 11 l-10 -6 l-10 6 l2 -11 l-8 -8 l11 -1 Z', '#ffd54a', 1.4)],
+      note: ['공책', '□', () => rc(22, 10, 56, 80, '#ffe08a') + [28, 42, 56, 70].map(y => ln(34, y, 68, y, 1.4)).join('') + [22, 36, 50, 64, 78].map(y => ln(18, y, 26, y, 2.4)).join('')],
+      window: ['창문', '□', () => rc(12, 12, 76, 76, '#bfe6fb', 4) + ln(50, 12, 50, 88, 3) + ln(12, 50, 88, 50, 3)],
+      cal: ['달력', '□', () => rc(16, 14, 68, 74, '#fff') + rc(16, 14, 68, 18, '#e5484d') + [44, 56, 68].map(y => ln(16, y, 84, y, 1.2)).join('') + [33, 50, 67].map(x => ln(x, 32, x, 88, 1.2)).join('')],
+      board: ['칠판', '□', () => rc(6, 22, 88, 54, '#c98a3c') + rc(12, 28, 76, 42, '#2f7d57', 1.6) + ln(22, 40, 44, 40, 2, '#fff') + ln(22, 50, 58, 50, 2, '#fff')],
+      tv: ['텔레비전', '□', () => rc(8, 20, 84, 54, '#39424e', 2.4, 4) + rc(15, 27, 70, 40, '#9fd3f0', 1.6) + ln(50, 74, 50, 84, 3) + ln(34, 85, 66, 85, 3)],
+      frame: ['액자', '□', () => rc(14, 14, 72, 72, '#c98a3c') + rc(25, 25, 50, 50, '#eaf7e4', 1.6) + pa('M25 66 Q40 48 52 62 Q62 52 75 64 V75 H25 Z', '#8fc97a', 1.4)],
+      setsq: ['삼각자', '△', () => poly([[16, 84], [16, 14], [86, 84]], '#bfe6fb') + poly([[30, 72], [30, 46], [56, 72]], '#fff', 1.6)],
+      kimbap: ['삼각김밥', '△', () => pa('M50 12 Q56 12 60 19 L90 76 Q94 86 82 86 L18 86 Q6 86 10 76 L40 19 Q44 12 50 12 Z', '#2b2f36', 2.4) + pa('M50 20 L64 44 H36 Z', '#fff', 1.6)],
+      tri: ['트라이앵글', '△', () => ln(50, 4, 50, 18, 2) + pa('M62 78 H16 L50 18 L84 78 H74', 'none', 8) + pa('M62 78 H16 L50 18 L84 78 H74', 'none', 4, '#cfd8e0') + ln(72, 44, 94, 34, 3.4)],
+      pizza: ['조각 피자', '△', () => poly([[50, 92], [16, 18], [84, 18]], '#ffd27a') + ln(18, 20, 82, 20, 7, '#c98a3c') + ln(40, 36, 46, 42, 3.4, '#e5484d') + ln(62, 38, 56, 46, 3.4, '#e5484d') + ln(48, 60, 53, 66, 3.4, '#8fc97a')],
+      flag: ['삼각 깃발', '△', () => ln(20, 8, 20, 94, 3.4) + poly([[20, 12], [88, 36], [20, 60]], '#e5484d')],
+      sign: ['위험 표지판', '△', () => poly([[50, 10], [92, 84], [8, 84]], '#ffd54a', 4) + pa('M54 34 L42 58 H56 L46 78', 'none', 4.4)],
+      sandwich: ['샌드위치', '△', () => poly([[12, 82], [88, 82], [12, 20]], '#f4d9a6') + ln(22, 72, 22, 44, 3, '#8fc97a') + ln(30, 74, 60, 74, 3, '#e5484d')],
+      tamb: ['탬버린', '○', () => ci(50, 50, 38, '#f6c56b') + ci(50, 50, 28, '#fffaf0', 1.6) + dots(reg(6, 50, 50, 33, 0), 5, '#c9d0d6')],
+      coin: ['동전', '○', () => ci(50, 50, 36, '#d7dbe0') + ci(50, 50, 29, 'none', 1.4) + txt(50, 57, '100', 19)],
+      clock: ['벽시계', '○', () => ci(50, 50, 38, '#fff', 4.5) + dots(reg(12, 50, 50, 29, 0), 1.6, OL) + ln(50, 50, 50, 28, 2.4) + ln(50, 50, 64, 58, 3.6) + `<circle cx="50" cy="50" r="3" fill="${OL}"/>`],
+      plate: ['접시', '○', () => ci(50, 50, 38, '#fff') + ci(50, 50, 25, '#eef2f6', 1.6)],
+      button: ['단추', '○', () => ci(50, 50, 34, '#7fb6ee') + ci(50, 50, 26, 'none', 1.4) + dots([[43, 43], [57, 43], [43, 57], [57, 57]], 3.4, '#fff')],
+      pizzaw: ['피자 한 판', '○', () => ci(50, 50, 39, '#c98a3c') + ci(50, 50, 32, '#ffd27a', 1.6) + dots([[40, 38], [62, 42], [46, 62], [64, 62], [34, 54]], 5, '#e5484d')],
+      cookie: ['쿠키', '○', () => ci(50, 50, 34, '#d9a55f') + dots([[40, 40], [58, 36], [62, 56], [44, 60], [50, 48]], 3.6, '#6b4423')],
+      sqplate: ['네모 접시', '□', () => rc(14, 14, 72, 72, '#fff', 2.4, 5) + rc(27, 27, 46, 46, '#eef2f6', 1.6, 3)],
+      napkin: ['냅킨', '□', () => rc(18, 18, 64, 64, '#ffc9d6') + `<rect x="25" y="25" width="50" height="50" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`],
+      cracker: ['네모 과자', '□', () => rc(18, 18, 64, 64, '#f2c57c') + [39, 61].map(v => ln(v, 18, v, 82, 1.6, '#b9843a') + ln(18, v, 82, v, 1.6, '#b9843a')).join('')],
+      milk: ['우유갑', '□', () => poly([[64, 44], [82, 34], [82, 80], [64, 90]], '#dfe5ec') + poly([[64, 44], [82, 34], [74, 18], [60, 28]], '#5a93cf') + rc(26, 44, 38, 46, '#fff') + poly([[26, 44], [64, 44], [60, 28], [30, 28]], '#7fb6ee') + rc(30, 18, 30, 10, '#fff', 2) + txt(45, 73, '우유', 13, '#1d5fbf')],
+      can: ['음료수 캔', '○', () => pa('M30 26 V78 A20 8 0 0 0 70 78 V26 Z', '#e5484d', 2.4) + `<ellipse cx="50" cy="26" rx="20" ry="8" fill="#c9d0d6" stroke="${OL}" stroke-width="2.4"/>` + txt(50, 64, '음료', 12, '#fff')]
+    };
+    const nm = k => TH[k][0], so = k => TH[k][1], tf = k => fg('g12_th', k);
+    FIG.add('g12_th', k => svg(100, 100, (TH[k] || TH.env)[2]()));
+    const FLAT = { '□': ['env', 'book', 'note', 'window', 'cal', 'board', 'tv', 'frame'], '△': ['setsq', 'kimbap', 'tri', 'pizza', 'flag', 'sign', 'sandwich'], '○': ['tamb', 'coin', 'clock', 'plate', 'button', 'pizzaw', 'cookie'] };
+    // ---- 색칠한 모양 한 개. kind: sq rect tri rtri circle star, c: 색 번호(0 흰색)
+    const PAL = ['#fff', '#7aa7e8', '#8fc97a', '#e58a8a', '#ffd54a', '#d8b4e8', '#ffc9a3'];
+    const shBody = (kind, c) => kind === 'circle' ? ci(50, 50, 40, PAL[+c || 0]) : poly(kind === 'star' ? Array.from({ length: 10 }, (_, i) => { const t = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 19 : 44; return [50 + r * Math.cos(t), 54 + r * Math.sin(t)]; }) : ptsOf(kind) || ptsOf('sq'), PAL[+c || 0]);
+    FIG.add('g12_sh', (kind, c) => svg(100, 100, shBody(kind, c)));
+    const KIND = { '□': ['sq', 'rect'], '△': ['tri', 'rtri'], '○': ['circle'], '☆': ['star'] }, CI = { '□': 1, '△': 2, '○': 3, '☆': 4 };
+    const sf = (s, white, kind) => fg('g12_sh', kind || KIND[s][0], white ? 0 : CI[s]);   // 모양 보기 그림
+    const shapeCh = (s, white) => [sf(s, white), ['□', '△', '○', '☆'].filter(v => v !== s).map(v => sf(v, white))];
+    // 물건 — 모양 짝
+    FIG.add('g12_pair', (k, kind, c) => svg(170, 100, gt(2, 10, 0.8, (TH[k] || TH.env)[2]()) + ln(90, 50, 108, 50, 2.4) + gt(114, 22, 0.56, shBody(kind, c)), 'wide'));
+    // 방 안 (벽에 물건 3개), 식탁 위 (물건 4개)
+    FIG.add('g12_room', (place, a, b, c) => svg(240, 150, `<rect width="240" height="112" fill="${place === 'c' ? '#fdf3dc' : '#ffe9ee'}"/><rect y="112" width="240" height="38" fill="${place === 'c' ? '#e3c08f' : '#f6c9d3'}"/>` + ln(0, 112, 240, 112, 2, '#b89b74')
+      + [a, b, c].map((k, i) => gt(10 + i * 78, 22, 0.64, (TH[k] || TH.env)[2]())).join('')
+      + (place === 'c' ? [24, 96, 168].map(x => `<path d="M${x} 128 h48 M${x + 6} 128 v18 M${x + 42} 128 v18" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('') : pa('M62 146 V124 Q62 118 70 118 H170 Q178 118 178 124 V146', '#f7a8c4', 2.2)), 'big'));
+    FIG.add('g12_table', (...ks) => svg(240, 120, `<path d="M30 12 H210 L236 108 H4 Z" fill="#d5efcf" stroke="#9cc98f" stroke-width="2" stroke-linejoin="round"/>` + ks.map((k, i) => gt(12 + i * 55, 30 + (i % 2) * 16, 0.52, (TH[k] || TH.env)[2]())).join(''), 'big'));
+    // 본뜨기: 물건 → 빈 종이
+    FIG.add('g12_trace', k => svg(220, 110, gt(6, 5, 1, (TH[k] || TH.env)[2]()) + pa('M112 55 H130 M124 47 L132 55 L124 63', 'none', 3.4, '#e0457b') + `<rect x="142" y="14" width="70" height="82" rx="8" fill="#fffdf6" stroke="#8fa3b8" stroke-width="2" stroke-dasharray="6 4"/>` + txt(177, 66, '?', 30, '#8fa3b8'), 'big'));
+    // ---- □ △ ○ 로 꾸민 그림. 조각: ['s', x, y, 가로, 세로] ['t', 꼭짓점 3개] ['c', x, y, 반지름] ['l', 선]
+    const DECO = {
+      flower: (n, pot) => { n = +n; const by = +pot ? 150 : 172, o = [['l', 110, 60, 110, by], ['t', 108, by - 10, 64, by - 40, 84, by - 4], ['t', 112, by - 10, 156, by - 40, 136, by - 4]];
+        if (+pot) o.push(['s', 86, 150, 48, 24]);
+        for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n - Math.PI / 2; o.push(['c', 110 + 33 * Math.cos(a), 58 + 33 * Math.sin(a), 11]); }
+        return [...o, ['c', 110, 58, 19]]; },
+      house: (w, sun, tree) => [['s', 50, 82, 90, 80], ['t', 38, 82, 152, 82, 95, 30], ['s', 84, 122, 22, 40], ['s', 60, 94, 18, 18], ...(+w > 1 ? [['s', 112, 94, 18, 18]] : []), ...(+sun ? [['c', 186, 34, 16]] : []), ...(+tree ? [['s', 181, 134, 10, 28], ['t', 164, 134, 208, 134, 186, 84]] : [])],
+      robot: (hat, b) => [['s', 85, 36, 50, 40], ['c', 98, 54, 6], ['c', 122, 54, 6], ['s', 70, 80, 80, 60], ['s', 46, 86, 20, 44], ['s', 154, 86, 20, 44], ['s', 84, 144, 20, 30], ['s', 116, 144, 20, 30], ...Array.from({ length: +b }, (_, i) => ['c', 110, 94 + i * 16, 6]), ...(+hat ? [['t', 92, 36, 128, 36, 110, 10]] : [])],
+      train: (n, flag) => { n = +n; const x0 = (220 - (n * 64 - 8) - 22) / 2, o = [], xl = x0 + (n - 1) * 64;
+        for (let i = 0; i < n; i++) { const x = x0 + i * 64; if (i) o.push(['l', x - 8, 112, x, 112]); o.push(['s', x, 84, 56, 40], ['c', x + 14, 133, 9], ['c', x + 42, 133, 9]); }
+        o.push(['s', xl + 34, 62, 12, 22]); if (+flag) o.push(['t', xl + 56, 124, xl + 56, 100, xl + 78, 124]); return o; },
+      rocket: k => [['t', 95, 140, 125, 140, 110, 174], ['s', 85, 50, 50, 90], ['t', 85, 50, 135, 50, 110, 10], ['t', 85, 140, 85, 100, 55, 140], ['t', 135, 140, 135, 100, 165, 140], ...Array.from({ length: +k }, (_, i) => ['c', 110, 68 + i * 24, 8])],
+      boat: (sail, sun, k) => [['s', 70, 122, 80, 32], ['t', 70, 122, 70, 154, 38, 122], ['t', 150, 122, 150, 154, 182, 122], ['s', 92, 88, 32, 34], ['l', 108, 88, 108, 50], ['t', 108, 50, 108, 72, 132, 61], ...(+sail ? [['t', 134, 122, 134, 74, 170, 122]] : []), ...(+sun ? [['c', 46, 46, 15]] : []), ...Array.from({ length: +k }, (_, i) => ['c', 90 + i * 20, 138, 6])],
+      tree: (n, m, hat) => { n = +n; const o = [], by = 132, top = +m === 3 ? 58 : 70; o.push(['s', 53, by, 14, 172 - by]);
+        for (let i = n - 1; i >= 0; i--) { const ay = 102 - (n - 1 - i) * 30, hw = 16 + i * 6; o.push(['t', 60 - hw, ay + 30, 60 + hw, ay + 30, 60, ay]); }
+        if (+m === 3) o.push(['c', 160, 144, 26], ['c', 160, 100, 18], ['c', 160, 70, 12]); else o.push(['c', 160, 140, 30], ['c', 160, 90, 20]);
+        o.push(+hat ? ['t', 146, top, 174, top, 160, top - 22] : ['s', 149, top - 20, 22, 20]); return o; },
+      ice: n => { const r = +n === 3 ? 15 : +n === 2 ? 19 : 24; return [['t', 84, 96, 136, 96, 110, 174], ...Array.from({ length: +n }, (_, i) => ['c', 110, 96 - r - i * 2 * r, r])]; }
+    };
+    const PICN = { flower: '꽃', house: '집', robot: '로봇', train: '기차', rocket: '로켓', boat: '배', tree: '나무와 눈사람', ice: '아이스크림' };
+    const cnt = o => ['s', 't', 'c'].map(k => o.filter(p => p[0] === k).length);   // [□, △, ○] 개수
+    FIG.add('g12_deco', (name, c, ...p) => { const f = PAL[+c || 0];
+      return svg(220, 180, (DECO[name] || DECO.house)(...p).map(q => q[0] === 's' ? rc(q[1], q[2], q[3], q[4], f, 2.2) : q[0] === 'c' ? ci(+q[1].toFixed(1), +q[2].toFixed(1), q[3], f, 2.2) : q[0] === 't' ? poly([[q[1], q[2]], [q[3], q[4]], [q[5], q[6]]], f, 2.2) : ln(q[1], q[2], q[3], q[4], 3)).join(''), 'big'); });
+    const RND = { flower: () => [R(5, 8), R(0, 1)], house: () => [R(1, 2), R(0, 1), R(0, 1)], robot: () => [R(0, 1), R(1, 3)], train: () => [R(2, 3), R(0, 1)], rocket: () => [R(0, 3)], boat: () => [R(0, 1), R(0, 1), R(0, 3)], tree: () => [R(1, 3), R(2, 3), R(0, 1)], ice: () => [R(1, 3)] };
+    const deco = ok => { for (;;) { const name = pick(Object.keys(RND)), p = RND[name](), n = cnt(DECO[name](...p)); if (ok(n)) return { name, p, n }; } };
+    const unusedQ = () => { const miss = R(0, 2), d = deco(n => n[miss] === 0 && n.filter(v => v > 0).length === 2), used = [0, 1, 2].filter(i => i !== miss);
+      return mk(`${PICN[d.name]} 그림을 꾸미는 데 쓰이지 않은 모양은 어느 것일까요?\n${fg('g12_deco', d.name, R(4, 6), ...d.p)}`, sf(SK[miss]), [...used.map(i => sf(SK[i])), '세 모양을 모두 사용했어요'],
+        `${SK[used[0]]} 모양 ${d.n[used[0]]}개와 ${SK[used[1]]} 모양 ${d.n[used[1]]}개로 꾸몄어요. ${SK[miss]} 모양은 쓰이지 않았어요.`); };
+    // ---- 색종이와 점선. 한 번 자르기(100×100), 칸마다 자르기(큰 그림)
+    const DASH = 'stroke-dasharray="5 4"', CUT = { d1: [[10, 10, 90, 90]], d2: [[90, 10, 10, 90]], x: [[10, 10, 90, 90], [90, 10, 10, 90]], fan1: [[10, 90, 50, 10], [10, 90, 90, 10], [10, 90, 90, 50]], fan2: [[10, 50, 90, 10], [10, 50, 90, 50], [10, 50, 90, 90]],
+      v: [[50, 10, 50, 90]], h: [[10, 50, 90, 50]], plus: [[50, 10, 50, 90], [10, 50, 90, 50]], v3: [[37, 10, 37, 90], [63, 10, 63, 90]], h3: [[10, 37, 90, 37], [10, 63, 90, 63]], tee: [[50, 10, 50, 90], [50, 50, 90, 50]] };
+    const PAPER = ['#8fc6ea', '#c9dba0', '#ffd9a0', '#f7b9cd'];
+    FIG.add('g12_cut', (k, c) => svg(100, 100, rc(10, 10, 80, 80, PAPER[+c % 4], 2.2) + (CUT[k] || CUT.v).map(l => ln(l[0], l[1], l[2], l[3], 2, OL, DASH)).join('')));
+    FIG.add('g12_grid', (cols, mask, dir, c) => { cols = +cols; const s = 60, x0 = (220 - cols * s) / 2, y0 = 10; let b = rc(x0, y0, cols * s, 2 * s, PAPER[+c % 4], 2.4);
+      for (let i = 1; i < cols; i++) b += ln(x0 + i * s, y0, x0 + i * s, y0 + 2 * s, 2, OL, DASH);
+      b += ln(x0, y0 + s, x0 + cols * s, y0 + s, 2, OL, DASH);
+      for (let i = 0; i < cols * 2; i++) if (+mask >> i & 1) { const x = x0 + (i % cols) * s, y = y0 + Math.floor(i / cols) * s, d = +dir >> i & 1; b += ln(x + (d ? s : 0), y, x + (d ? 0 : s), y + s, 2, OL, DASH); }
+      return svg(220, 140, b, 'big'); });
+    const TRI_CUT = ['d1', 'd2', 'x', 'fan1', 'fan2'], SQ_CUT = ['v', 'h', 'plus', 'v3', 'h3', 'tee'];
+    // ---- 시각 문제 (시계 그림)
+    const cf = (h, half, cls = '', label = '') => fg('g12_clock', h, half ? 1 : 0, cls, label), hv = v => [Math.floor(v / 2) || 12, v % 2 === 1];
+    const readQ = () => { const h = R(1, 11), half = Math.random() < 0.8;
+      return mk(`시계를 보고 시각을 바르게 읽은 것은 어느 것일까요?\n${cf(h, half, 'big')}`, tl(h, half), [tl(h, !half), tl(h + 1, half), tl(h + 1, !half), tl(half ? 6 : 12, true), tl(h - 1 || 12, half)], half ? `긴바늘이 6을 가리키므로 몇 시 30분이고, 짧은바늘이 ${J(h, '과', '와')} ${h + 1} 사이에 있으므로 ${tl(h, true)}이에요.` : `긴바늘이 12를 가리키므로 몇 시이고, 짧은바늘이 ${J(h, '을', '를')} 가리키므로 ${tl(h, false)}예요.`); };
+    const activQ = () => { const VERB = { '운동하기': '운동을 했습니다', '책 읽기': '책을 읽었습니다', '청소하기': '청소를 했습니다', '심부름 가기': '심부름을 다녀왔습니다', '텔레비전 보기': '텔레비전을 봤습니다', '숙제하기': '숙제를 했습니다', '그림 그리기': '그림을 그렸습니다' };
+      const acts = sample(Object.keys(VERB), 4), ts = sample(range(2, 23), 4).map(hv), bad = R(0, 3), wrongT = ts[bad][1] ? tl(ts[bad][0] % 12 + 1, true) : tl(12, true);
+      const st = acts.map((a, i) => `${i === bad ? wrongT : tl(...ts[i])}에 ${VERB[a]}.`);
+      return mk(`${fg('g12_clocks', ...acts.flatMap((a, i) => [a, ts[i][0], ts[i][1] ? 1 : 0]))}\n시계를 보고 오늘 한 일에 대한 설명으로 옳지 않은 것은 어느 것일까요?`, st[bad], st.filter((_, i) => i !== bad), `${acts[bad]} 시계는 ${th(...ts[bad])}${ts[bad][1] ? '을' : '를'} 가리키므로 ${tl(...ts[bad])}${ts[bad][1] ? '이에요' : '예요'}.`); };
+    const orderQ = (what, first, lo, hi) => () => { const ns = sample(NAMES, 3), ts = sample(range(lo, hi), 3).map(v => [Math.floor(v / 2), v % 2 === 1]), idx = [0, 1, 2].sort((x, y) => tv(...ts[x]) - tv(...ts[y])), ok = idx.map(i => ns[i]).join(', ');
+      const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(p => p.map(i => ns[i]).join(', ')).filter(s => s !== ok);
+      return mk(`세 친구가 ${what} 시각이에요. ${first} 순서대로 이름을 바르게 쓴 것은 어느 것일까요?\n${ns.map((n, i) => cf(ts[i][0], ts[i][1], '', n)).join(' ')}`, ok, shuffle(perms), `${what} 시각은 ${ns.map((n, i) => `${n}: ${tl(...ts[i])}`).join(', ')}이므로 ${ok} 순서예요.`); };
+    const betweenQ = () => { const lo = R(2, 14), hi = lo + R(4, 6), inside = R(lo + 1, hi - 1), outs = sample(range(2, 23).filter(v => v < lo || v > hi), 3);
+      return mk(`다음 중 ${J(tl(...hv(lo)), '과', '와')} ${tl(...hv(hi))} 사이의 시각을 나타내는 시계는 어느 것일까요?`, cf(...hv(inside), 'wide'), outs.map(v => cf(...hv(v), 'wide')), `시계가 나타내는 시각 가운데 ${J(tl(...hv(lo)), '과', '와')} ${tl(...hv(hi))} 사이의 시각은 ${tl(...hv(inside))}${hv(inside)[1] ? '이에요' : '예요'}. 나머지 시계는 ${outs.sort((a, b) => a - b).map(v => tl(...hv(v))).join(', ')}${hv(outs[2])[1] ? '이에요' : '예요'}.`); };
+    const findQ = s => () => { const ok = pick(FLAT[s]), o = SK.filter(k => k !== s), w = shuffle([...sample(FLAT[o[0]], 2), ...sample(FLAT[o[1]], 2)]).slice(0, 3);
+      return mk(`다음 중에서 ${s} 모양을 찾을 수 있는 물건은 어느 것일까요?`, tf(ok), w.map(tf), `${J(nm(ok), '은', '는')} ${s} 모양이에요. ${w.map(x => `${J(nm(x), '은', '는')} ${so(x)} 모양`).join(', ')}이에요.`); };
+    const roomQ = (place, pool) => () => { const ks = shuffle(pool.map(pick)), x = pick(ks), [a, w] = shapeCh(so(x));
+      return mk(`${place}에 있는 ${J(nm(x), '은', '는')} 어떤 모양일까요?\n${fg('g12_room', place === '교실' ? 'c' : 'l', ...ks)}`, a, w, `${J(nm(x), '은', '는')} ${so(x)} 모양이에요.`); };
+    const traceQ = () => { const x = pick(['kimbap', 'setsq', 'sandwich', 'milk', 'note', 'cracker', 'coin', 'can', 'plate', 'cookie']), [a, w] = shapeCh(so(x), true);
+      return mk(`${J(nm(x), '을', '를')} 종이 위에 대고 본떠 그렸어요. 이때 생기는 모양은 어느 것일까요?\n${fg('g12_trace', x)}`, a, w, `${J(nm(x), '을', '를')} 종이 위에 대고 그리면 ${so(x)} 모양이 돼요.`); };
+    const pointyQ = k => () => { const s = { 3: '△', 0: '○', 4: '□' }[k];
+      return mk(`「뾰족한 부분이 ${k ? `${k}군데입니다` : '없습니다'}.」\n설명에 맞는 모양은 어느 것일까요?`, sf(s, false, pick(KIND[s])), ['□', '△', '○', '☆'].filter(v => v !== s).map(v => sf(v, false, pick(KIND[v]))), `뾰족한 부분이 ${k ? `${k}군데인` : '없는'} 모양은 ${s} 모양이에요.`); };
+    Object.assign(T3, {
+      1: findQ('□'), 2: findQ('△'), 3: findQ('○'),
+      4: roomQ('거실', [['tv', 'frame', 'window', 'cal'], ['flag'], ['clock']]), 5: roomQ('교실', [['board', 'note', 'cal', 'window'], ['setsq', 'tri'], ['clock', 'tamb']]),
+      6: () => { const items = sample(['sqplate', 'napkin', 'cracker', 'pizza', 'kimbap', 'sandwich', 'plate', 'pizzaw', 'cookie'], 4), c = s => items.filter(x => so(x) === s).length, ns = sample(NAMES, 4), tS = pick(SK);
+        const truth = `${tS} 모양이 ${c(tS) ? `${c(tS)}개 있어` : '없어'}.`, lies = shuffle([...SK.map(s => c(s) ? `${s} 모양이 없어.` : `${s} 모양이 있어.`), ...SK.map(s => `${s} 모양이 ${c(s) + 1}개 있어.`)]).slice(0, 3);
+        return mk(`식탁 위의 물건을 보고 바르게 이야기한 친구는 누구일까요?\n${fg('g12_table', ...items)}\n${shuffle([truth, ...lies].map((s, i) => `${ns[i]}: ${s}`)).join('\n')}`, ns[0], ns.slice(1), `식탁 위에는 ${items.map(x => `${nm(x)}(${so(x)})`).join(', ')}${C.hasBat(nm(items[3])) ? '이' : '가'} 있어요. □ 모양 ${c('□')}개, △ 모양 ${c('△')}개, ○ 모양 ${c('○')}개예요.`); },
+      7: traceQ, 8: traceQ,
+      9: () => { const xs = sample(Object.values(FLAT).flat(), 4), pf = (x, s) => fg('g12_pair', x, KIND[s][0], CI[s]);
+        return mk('물건과 모양을 알맞게 짝 지은 것은 어느 것일까요?', pf(xs[0], so(xs[0])), xs.slice(1).map(x => pf(x, pick(SK.filter(k => k !== so(x))))), `${J(nm(xs[0]), '은', '는')} ${so(xs[0])} 모양이에요. ${xs.slice(1).map(x => `${J(nm(x), '은', '는')} ${so(x)} 모양`).join(', ')}이에요.`); },
+      10: pointyQ(3), 11: pointyQ(0), 12: pointyQ(4), 13: unusedQ, 14: unusedQ,
+      15: () => { const t = R(0, 2), d = deco(n => n[t] >= 1 && n[t] <= 9), tgt = SK[t], col = pick(['노란색', '파란색', '초록색']);
+        return mk(`${tgt} 모양은 ${ro2(col)} 칠하려고 해요. ${ro2(col)} 칠해야 할 ${tgt} 모양은 몇 개일까요?\n${fg('g12_deco', d.name, 0, ...d.p)}`, `${d.n[t]}개`, near(d.n[t], 0, 9).map(v => `${v}개`), `${tgt} 모양만 골라 세어 보면 ${d.n[t]}개예요.`); },
+      16: () => { const d = deco(n => n.every(v => v >= 1 && v <= 9)), n = d.n, f = a => `□ ${a[0]}개, △ ${a[1]}개, ○ ${a[2]}개`;
+        return mk(`□ 모양, △ 모양, ○ 모양은 각각 몇 개씩일까요?\n${fg('g12_deco', d.name, 0, ...d.p)}`, f(n), [f([n[0] + 1, n[1], n[2]]), f([n[0], n[1] + 1, n[2]]), f([n[0], n[1] - 1, n[2] + 1]), f([n[0] + 1, n[1] - 1, n[2]]), f([n[0], n[1], n[2] + 1])], `모양별로 표시하며 세어 보면 ${f(n)}예요.`); },
+      17: () => mk('성냥개비처럼 곧은 것을 이어 붙여서 모양을 만들 때, 만들 수 없는 모양은 어느 것일까요?', fg('g12_sh', 'circle', 0), sample(['tri', 'sq', 'rhom', 'rtri', 'rect'], 3).map(k => fg('g12_sh', k, 0)), '○ 모양에는 곧은 선이 없으므로 성냥개비로 만들 수 없어요.'),
+      18: () => { const tool = pick(['수수깡', '빨대', '나무젓가락']);
+        return mk(`${tool}처럼 곧은 것을 이어 붙여서 모양을 만들 때, 만들 수 없는 모양은 어느 것일까요?`, sf('○'), [sf('△', false, pick(KIND['△'])), sf('□'), sf('□', false, 'rect')], `○ 모양에는 곧은 선이 없으므로 ${ro2(tool)} 만들 수 없어요.`); },
+      19: () => { const c = R(0, 3);
+        return mk('□ 모양 색종이를 점선을 따라 오렸어요. △ 모양이 만들어지는 것은 어느 것일까요?', fg('g12_cut', pick(['d1', 'd2', 'x']), c), sample(SQ_CUT, 3).map(k => fg('g12_cut', k, c)), '꼭짓점에서 마주 보는 꼭짓점까지 비스듬히 오리면 △ 모양이 만들어져요. 나머지는 곧게 가로나 세로로 오려서 모두 □ 모양이 만들어져요.'); },
+      20: () => { const c = R(0, 3), odd = Math.random() < 0.6;
+        return mk('□ 모양 색종이를 점선을 따라 잘랐어요. 만들어지는 모양이 나머지 셋과 다른 것은 어느 것일까요?', fg('g12_cut', pick(odd ? SQ_CUT : TRI_CUT), c), sample(odd ? TRI_CUT : SQ_CUT, 3).map(k => fg('g12_cut', k, c)), odd ? '가로나 세로로 곧게 자르면 □ 모양이 만들어지고, 나머지는 비스듬히 잘라서 모두 △ 모양이 만들어져요.' : '비스듬히 자르면 △ 모양이 만들어지고, 나머지는 가로나 세로로 곧게 잘라서 모두 □ 모양이 만들어져요.'); },
+      21: () => { const cols = R(2, 3), N = cols * 2, cells = sample(range(0, N - 1), pick(range(1, N - 1).filter(v => N - v !== 2 * v))), k = cells.length, a = N - k, b = 2 * k, f = (x, y) => `□ ${x}개, △ ${y}개`;
+        return mk(`색종이를 점선을 따라 모두 잘랐어요. □ 모양과 △ 모양은 각각 몇 개 만들어질까요?\n${fg('g12_grid', cols, cells.reduce((s, i) => s + (1 << i), 0), R(0, 63), R(0, 3))}`, f(a, b), [f(a, k), f(b, a), f(a + 1, b), f(a, b + 1), f(N, b)], `곧게 자른 칸은 □ 모양이 1개씩, 비스듬히 한 번 더 자른 칸은 △ 모양이 2개씩 만들어져요. 그래서 □ 모양 ${a}개, △ 모양 ${b}개예요.`); },
+      22: readQ, 23: readQ,
+      24: () => { const h = R(1, 11), half = Math.random() < 0.8, c = (x, y) => cf(x, y, 'wide');
+        return mk(`${tl(h, half)}${half ? '을' : '를'} 모형 시계에 바르게 나타낸 것은 어느 것일까요?`, c(h, half), [c(h + 1, half), c(h, !half), c(h - 1 || 12, half), c(half ? 6 : 12, true)], `${tl(h, half)} → ${th(h, half)}${half ? '을' : '를'} 가리켜야 해요.`); },
+      25: activQ, 26: activQ, 27: orderQ('잠자리에 든', '일찍 잠자리에 든', 16, 21), 28: orderQ('아침에 일어난', '가장 먼저 일어난', 12, 18), 29: betweenQ, 30: betweenQ
+    });
+  }
+
   // ================= 4단원: 덧셈과 뺄셈(2) =================
   const addp = () => { const a = R(5, 9), b = R(Math.max(2, 11 - a), 9); return [a, b, a + b]; };   // 받아올림이 있는 (몇)+(몇)
   const subp = () => { const x = R(11, 17), o = x % 10, y = R(o + 1, 9); return [x, y, x - y]; };   // 받아내림이 있는 (십몇)−(몇)
