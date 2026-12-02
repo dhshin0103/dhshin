@@ -4064,7 +4064,9 @@ body.touch .tutbar { top: 22%; }
     const expand = html => String(html).replace(RE, (_, n, a) => render(n, a));
     const strip = s => String(s).replace(RE, ' ');   // 검사·글자 수 세기용: 그림 표시를 뺀 글
     const f = (name, ...args) => `[[fig:${name}:${args.join(',')}]]`;
-    return { render, expand, strip, f, RE, names: Object.keys(F) };
+    // 단원 파일이 자기 그림을 더할 때 써요: GENFIG.add('g21_tangram', (a, b) => GENFIG.h.svg(120, 100, …)). 이름은 단원 접두사(g21_ 등)로 시작해 겹치지 않게 해요
+    const add = (name, fn) => { F[name] = fn; };
+    return { render, expand, strip, f, add, RE, h: { svg, poly, reg, txt, P, f1, OL, dotGrid, ptsOf }, has: n => !!F[n] };
   })();
   if (typeof module !== 'undefined' && module.exports) module.exports = GENFIG;
   // 스쿨 go 문제 생성기 — 초1 1학기 1단원 「9까지의 수」 (22개정)
@@ -4178,7 +4180,7 @@ body.touch .tutbar { top: 22%; }
   if (typeof module !== 'undefined' && module.exports) module.exports = GEN_1_1_1;
   // 스쿨 go 문제 생성기 — 초1 1학기 2단원 「여러 가지 모양」 (22개정)
   // 출처: 스쿨플랫 학습지 「초1 [1-1] 02. 여러 가지 모양」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-  // 원본은 모두 그림 문제라서, 입체 모양을 📦 상자 모양 · 🛢️ 둥근 기둥 모양 · ⚽ 공 모양으로, 물건 그림을 낱말(+이모지)로 옮겼어요. 수는 0~9 안에서만 나와요.
+  // 원본은 모두 그림 문제라서, 맨 아래 「그림으로 내는 유형」에서 물건·입체 모양·쌓은 모양을 그림으로 그려서 내요. 모양 이름은 📦 상자 모양 · 🛢️ 둥근 기둥 모양 · ⚽ 공 모양으로 써요. 수는 0~9 안에서만 나와요.
   const GEN_1_1_2 = (C => {
     const { R, pick, shuffle, sample, J, Y, NAMES, rep, mk, near } = C;
     const SK = ['box', 'cyl', 'ball'];
@@ -4301,6 +4303,169 @@ body.touch .tutbar { top: 22%; }
       // 27~30 | 이용한 모양의 개수 구하기
       27: countRow('cyl'), 28: countRow('box'), 29: countFig('cyl'), 30: countFig('box')
     };
+    // ===== 그림으로 내는 유형 (원본 학습지처럼 물건·입체 모양·쌓은 모양 그림을 보여 줘요. 그림 표시는 gen/fig.js 가 그려요) =====
+    const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, H = FIG.h, OL = H.OL;
+    // 색: [앞면, 밝은 면, 어두운 면]
+    const PAL = [['#8fc7f2', '#c9e5fb', '#5f9fd4'], ['#f7a8c4', '#fcd5e2', '#e2789f'], ['#a9dc8a', '#d5f0c4', '#7fb961'], ['#ffd76a', '#ffedb5', '#e0b23c'], ['#c3a6ee', '#e2d5f8', '#9c7cd0'], ['#ffb877', '#ffdcba', '#e08f45']];
+    const ST = `stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"`, n1 = v => +(+v).toFixed(1);
+    // 상자(앞면 왼쪽 위 x, y · 너비 · 높이 · 깊이), 세운 기둥(가운데 x · 윗면 y · 너비 · 높이), 눕힌 기둥, 앞을 보는 기둥, 공
+    const bx = (x, y, w, h, d, c) => H.poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], c[0]) + H.poly([[x, y], [x + d, y - d / 2], [x + w + d, y - d / 2], [x + w, y]], c[1]) + H.poly([[x + w, y], [x + w + d, y - d / 2], [x + w + d, y + h - d / 2], [x + w, y + h]], c[2]);
+    const cy = (cx, y, w, h, c, ry = Math.min(w * 0.2, 12)) => `<path d="M${n1(cx - w / 2)} ${n1(y)} V${n1(y + h)} A${n1(w / 2)} ${n1(ry)} 0 0 0 ${n1(cx + w / 2)} ${n1(y + h)} V${n1(y)} Z" fill="${c[0]}" ${ST}/><ellipse cx="${n1(cx)}" cy="${n1(y)}" rx="${n1(w / 2)}" ry="${n1(ry)}" fill="${c[1]}" ${ST}/>`;
+    const cl = (x, yc, len, r, c) => { const rx = r * 0.4; return `<path d="M${n1(x)} ${n1(yc - r)} H${n1(x + len)} A${n1(rx)} ${n1(r)} 0 0 1 ${n1(x + len)} ${n1(yc + r)} H${n1(x)} Z" fill="${c[0]}" ${ST}/><ellipse cx="${n1(x)}" cy="${n1(yc)}" rx="${n1(rx)}" ry="${n1(r)}" fill="${c[1]}" ${ST}/>`; };
+    const cf = (cx, yc, r, d, c) => { const bX = cx + d, bY = yc - d / 2, nx = 0.447 * r, ny = 0.894 * r;
+      return `<circle cx="${n1(bX)}" cy="${n1(bY)}" r="${r}" fill="${c[0]}" ${ST}/><path d="M${n1(cx + nx)} ${n1(yc + ny)} L${n1(bX + nx)} ${n1(bY + ny)} L${n1(bX - nx)} ${n1(bY - ny)} L${n1(cx - nx)} ${n1(yc - ny)} Z" fill="${c[0]}"/><path d="M${n1(cx + nx)} ${n1(yc + ny)} L${n1(bX + nx)} ${n1(bY + ny)} M${n1(bX - nx)} ${n1(bY - ny)} L${n1(cx - nx)} ${n1(yc - ny)}" fill="none" ${ST}/><circle cx="${n1(cx)}" cy="${n1(yc)}" r="${r}" fill="${c[1]}" ${ST}/>`; };
+    const bl = (cx, yc, r, c) => `<circle cx="${n1(cx)}" cy="${n1(yc)}" r="${n1(r)}" fill="${c[0]}" ${ST}/><path d="M${n1(cx - r * 0.55)} ${n1(yc - r * 0.3)} Q${n1(cx - r * 0.4)} ${n1(yc - r * 0.62)} ${n1(cx - r * 0.05)} ${n1(yc - r * 0.66)}" fill="none" stroke="#fff" stroke-width="${n1(Math.max(2, r * 0.13))}" stroke-linecap="round"/>`;
+    const ln = (d, col = OL, sw = 1.8) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // ---- 입체 모양 한 개 (120×110). bc 네모난 상자, bf 납작한 상자, bt 길쭉한 상자, cs 세운 기둥, cw 낮은 기둥, cl 눕힌 기둥, ba 공 + 색 번호
+    const SOL = { bc: c => bx(28, 40, 52, 52, 24, c), bf: c => bx(14, 54, 68, 28, 32, c), bt: c => bx(38, 28, 36, 66, 20, c), cs: c => cy(60, 24, 44, 62, c), cw: c => cy(60, 46, 72, 28, c), cl: c => cl(26, 56, 70, 23, c), ba: c => bl(60, 56, 34, c) };
+    const SOLK = { box: ['bc', 'bf', 'bt'], cyl: ['cs', 'cw', 'cl'], ball: ['ba'] };
+    // ---- 더 그린 물건 (120×110)
+    const GRAY = ['#eef2f6', '#fff', '#cfd8e1'];
+    const MY = {
+      gift: () => bx(30, 44, 50, 46, 24, ['#f26d6d', '#f9a3a3', '#cf4747']) + H.poly([[49, 44], [61, 44], [61, 90], [49, 90]], '#ffd76a', 2) + H.poly([[49, 44], [61, 44], [85, 32], [73, 32]], '#ffd76a', 2) + `<ellipse cx="58" cy="27" rx="9" ry="5" fill="#ffd76a" ${ST}/><ellipse cx="78" cy="27" rx="9" ry="5" fill="#ffd76a" ${ST}/>`,
+      fridge: () => bx(36, 16, 40, 82, 18, GRAY) + ln('M36 46 H76') + ln('M42 32 V40 M42 54 V68', OL, 2.6),
+      parcel: () => bx(20, 48, 62, 40, 30, ['#dcb37c', '#ecd2a6', '#bb8f58']) + H.poly([[45, 48], [57, 48], [57, 66], [45, 66]], '#fff3d6', 1.8) + H.poly([[45, 48], [57, 48], [87, 33], [75, 33]], '#fff3d6', 1.8),
+      battery: () => cy(60, 28, 36, 62, ['#7fcf7a', '#d9dee4', '#5aa955']) + cy(60, 21, 12, 6, ['#d9dee4', '#f3f5f7', '#aab3bd'], 3) + H.txt(60, 68, '+', 22, '#fff'),
+      tuna: () => cy(60, 48, 72, 26, ['#5fa8e6', '#dfe5ec', '#3f86c4']) + H.txt(60, 78, '참치', 13, '#fff'),
+      chips: () => cy(60, 20, 36, 72, ['#f26d6d', '#fff', '#cf4747'], 7) + H.txt(60, 66, '칩', 15, '#fff'),
+      soccer: () => { let b = `<circle cx="60" cy="56" r="34" fill="#fff" ${ST}/>` + H.poly(H.reg(5, 60, 56, 11), OL, 1); const P = (r, a) => [60 + r * Math.cos(a * Math.PI / 180), 56 + r * Math.sin(a * Math.PI / 180)];
+        for (let k = 0; k < 5; k++) { const a = -90 + 72 * k, p = P(11, a), q = P(23, a); b += ln(`M${n1(p[0])} ${n1(p[1])} L${n1(q[0])} ${n1(q[1])}`) + H.poly([P(23, a), P(31, a - 14), P(33.200, a), P(31, a + 14)], OL, 1); } return b; },
+      melon: () => `<circle cx="60" cy="56" r="34" fill="#6cc24a" ${ST}/>` + ['M60 22 Q46 56 60 90', 'M60 22 Q74 56 60 90', 'M60 22 Q16 56 60 90', 'M60 22 Q104 56 60 90'].map(d => ln(d, '#256b2c', 3.4)).join('') + ln('M60 22 q2 -8 8 -9', OL, 2.6),
+      baseball: () => `<circle cx="60" cy="56" r="30" fill="#fff" ${ST}/>` + ln('M40 34 Q54 56 40 78', '#e5484d', 2.2) + ln('M80 34 Q66 56 80 78', '#e5484d', 2.2),
+      tennis: () => `<circle cx="60" cy="58" r="27" fill="#d7e84a" ${ST}/>` + ln('M40 40 Q58 58 40 76', '#fff', 3) + ln('M80 40 Q62 58 80 76', '#fff', 3)
+    };
+    const OLD = ['eraser', 'wood', 'dice', 'snack', 'tissue', 'book', 'glue', 'can', 'roll', 'drum', 'ball', 'marble'];
+    // ---- 비스듬한 판 위에 놓은 모양. rba 공, rcl 눕힌 기둥(둥근 부분이 닿음), rcs 세운 기둥, rbf·rbc 상자 + 색 번호
+    const RAMP = { ba: c => bl(0, -17, 17, c), cl: c => cf(0, -15, 15, 10, c), cs: c => cy(0, -45, 26, 40, c, 5), bf: c => bx(-20, -18, 36, 18, 10, c), bc: c => bx(-15, -27, 27, 27, 10, c) };
+    const ramp = (k, c) => bx(12, 60, 16, 34, 6, PAL[5]) + H.poly([[20, 44], [112, 85], [112, 92], [20, 51]], '#b9d6c0') + `<g transform="translate(50 57.400) rotate(24)">${RAMP[k](c)}</g>`;
+    // 그림 한 칸(120×110)의 내용
+    const item = tok => { tok = String(tok); if (OLD.includes(tok)) return FIG.render('obj', tok).replace(/^<svg[^>]*>|<\/svg>$/g, ''); if (MY[tok]) return MY[tok]();
+      let m = /^r(ba|cl|cs|bf|bc)(\d)$/.exec(tok); if (m) return ramp(m[1], PAL[+m[2] % 6]);
+      m = /^(bc|bf|bt|cs|cw|cl|ba)(\d)$/.exec(tok); return m ? SOL[m[1]](PAL[+m[2] % 6]) : SOL.bc(PAL[0]); };
+    FIG.add('g11_o', tok => H.svg(120, 110, item(tok)));
+    // 여러 칸을 한 상자에 모아 그려요. mode L: 가·나·다… 이름표를 붙여요
+    FIG.add('g11_set', (mode, ...toks) => { const n = toks.length, cols = n <= 4 ? 2 : n <= 6 ? 3 : 4, rows = Math.ceil(n / cols), W = cols * 124 + 12, Ht = rows * 118 + 12;
+      let b = `<rect x="2" y="2" width="${W - 4}" height="${Ht - 4}" rx="14" fill="#fff" stroke="#c7d6e4" stroke-width="3"/>`;
+      toks.forEach((t, i) => { const r = Math.floor(i / cols), inRow = r === rows - 1 ? n - cols * (rows - 1) : cols, x = 8 + (i % cols) * 124 + (cols - inRow) * 62, y = 8 + r * 118;
+        b += `<g transform="translate(${x} ${y})">${item(t)}${mode === 'L' ? H.txt(15, 24, L[i], 23, '#1d5fbf') : ''}</g>`; });
+      return H.svg(W, Ht, b, 'big'); });
+    // 돋보기로 본 모양의 한 부분
+    FIG.add('g11_mag', (k, ci) => { const c = PAL[+ci % 6], id = `g11m${k}${+ci % 6}`;
+      const part = k === 'box' ? bx(-50, 56, 112, 130, 60, c) : k === 'cyl' ? cy(26, 50, 124, 150, c, 26) : bl(22, 84, 74, c);
+      return H.svg(150, 118, `<path d="M96 84 L132 110" stroke="#b98f58" stroke-width="11" stroke-linecap="round"/><defs><clipPath id="${id}"><circle cx="62" cy="56" r="44"/></clipPath></defs><circle cx="62" cy="56" r="44" fill="#f4fbff"/><g clip-path="url(#${id})">${part}</g><circle cx="62" cy="56" r="44" fill="none" stroke="${OL}" stroke-width="4.500"/>`, 'wide'); });
+    // ---- 여러 가지 모양으로 만든 모양. 모양마다 색을 다르게 칠해요. { b: 그림, n: 모양별 개수 }
+    const scene = p => { const o = { b: '', n: { box: 0, cyl: 0, ball: 0 } }, C3 = { box: PAL[+p % 6], cyl: PAL[(+p + 2) % 6], ball: PAL[(+p + 4) % 6] };
+      o.box = (...a) => { o.n.box++; o.b += bx(...a, C3.box); }; o.cy = (...a) => { o.n.cyl++; o.b += cy(...a.slice(0, 4), C3.cyl, a[4]); }; o.cl = (...a) => { o.n.cyl++; o.b += cl(...a, C3.cyl); };
+      o.cf = (...a) => { o.n.cyl++; o.b += cf(...a, C3.cyl); }; o.ball = (...a) => { o.n.ball++; o.b += bl(...a, C3.ball); }; return o; };
+    const spread = (n, lo, hi) => Array.from({ length: n }, (_, i) => n === 1 ? (lo + hi) / 2 : lo + (hi - lo) * i / (n - 1));
+    // 쌓은 탑: seq 는 아래부터 b 상자, c 기둥, a 공
+    const stack = (o, seq, cx, base, W0, hh, dw, d) => { let y = base, prev = ''; const allA = /^a+$/.test(String(seq)); [...String(seq)].forEach((k, i) => { const w = W0 - dw * i;
+      if (k === 'b') { const yb = prev === 'c' ? y + 2 : y; o.box(cx - w / 2 - d / 2, yb - hh, w, hh, d); y = yb - hh - d * 0.25; }
+      else if (k === 'c') { const ry = Math.min(6, hh * 0.25), yb = prev === 'b' ? y - ry + d * 0.2 : prev === 'c' ? y : y - ry; o.cy(cx, yb - hh, w, hh, ry); y = yb - hh; }
+      else { const r = hh * (allA ? 0.9 : 0.75) * (1 - 0.15 * i); o.ball(cx, y - r + (i ? 2 : 0), r); y -= 2 * r - (i ? 3 : 1); }
+      prev = k; }); return y; };
+    const BUILD = {
+      car: (c2, nw, nl, p) => { const o = scene(p); spread(+nw, +nw === 2 ? 62 : 50, +nw === 2 ? 150 : 166).forEach(x => o.cf(x, 152, 15, 12)); o.box(25, 110, 160, 28, 24);
+        if (+nl >= 1) o.ball(50, 93, 11); if (+c2) o.box(85, 68, 62, 36, 16); if (+nl >= 2) o.ball(176, 93, 11); return o; },
+      tab: (pk, np, tk, nt, p) => { const o = scene(p); o.box(25, 140, 150, 22, 30); spread(+np, 62, 156).forEach(x => pk === 'b' ? o.box(x - 13, 92, 24, 42, 8) : o.cy(x, 92, 26, 42, 5)); o.box(30, 78, 150, 18, 30);
+        spread(+nt, 72, 164).forEach(x => tk === 'b' ? o.box(x - 12, 50, 22, 22, 8) : tk === 'c' ? o.cy(x, 42, 26, 30, 5) : o.ball(x, 60, 12)); return o; },
+      ani: (lk, nk, hk, hn, p) => { const o = scene(p); [[97, 104], [165, 104], [71, 117], [139, 117]].forEach(([x, y]) => lk === 'b' ? o.box(x - 9, y, 16, 49, 5) : o.cy(x, y, 18, 49, 4)); o.box(60, 95, 90, 26, 30);
+        nk === 'b' ? o.box(74, 42, 18, 46, 8) : o.cy(84, 42, 18, 46, 4); hk === 'c' ? o.cl(50, 30, 52, 12) : hk === 'b' ? o.box(52, 20, 50, 22, 10) : o.ball(84, 28, 15);
+        if (+hn && hk !== 'a') { const y = hk === 'c' ? 14 : 12; o.ball(78, y, 5); o.ball(94, y, 5); } return o; },
+      tow: (seq, p) => { const o = scene(p); o.top = stack(o, seq, 110, 172, 150, 34, 26, 14); return o; }
+    };
+    const build = a => (BUILD[a[0]] || BUILD.tow)(...a.slice(1));
+    FIG.add('g11_bd', (...a) => { const o = build(a), cut = Math.max(0, Math.floor((o.top || 0) - 26)); return H.svg(220, 190 - cut, `<g transform="translate(0 ${-cut})">${o.b}</g>`, 'big'); });
+    FIG.add('g11_st', (seq, p) => { const o = scene(p); stack(o, seq, 58, 104, 84, 22, 16, 10); return H.svg(120, 110, o.b); });
+
+    // ---- 그림 문제에 쓰는 물건
+    const OB = { box: [['eraser', '지우개'], ['wood', '나무토막'], ['dice', '주사위'], ['snack', '과자 상자'], ['tissue', '휴지 상자'], ['book', '책'], ['gift', '선물 상자'], ['fridge', '냉장고'], ['parcel', '택배 상자']],
+      cyl: [['glue', '딱풀'], ['can', '음료수 캔'], ['roll', '두루마리 휴지'], ['drum', '북'], ['battery', '건전지'], ['tuna', '참치 캔'], ['chips', '감자칩 통']],
+      ball: [['ball', '농구공'], ['marble', '구슬'], ['soccer', '축구공'], ['melon', '수박'], ['baseball', '야구공'], ['tennis', '테니스공']] };
+    const PI = {}; SK.forEach(k => { PI[k] = OB[k].map(([t, n]) => ({ t, n, s: k })); });
+    const pf = x => fg('g11_o', x.t), noBig = xs => xs.filter(x => x.t !== 'fridge');
+    const pNot = (s, n = 3, pool = PI) => { const [a, b] = others(s), k = R(1, n - 1); return shuffle([...sample(pool[a], k), ...sample(pool[b], n - k)]); };
+    const SMALL = { box: noBig(PI.box), cyl: PI.cyl, ball: PI.ball };
+    const sol = s => `${pick(SOLK[s])}${R(0, 5)}`, sf = t => fg('g11_o', t);
+    const setF = (mode, xs) => fg('g11_set', mode, ...xs.map(x => x.t || x));
+    // 모양 이름을 주고 물건 그림 고르기
+    const pFind = (s, q) => () => { const ok = pick(PI[s]), w = pNot(s); return mk(q, pf(ok), w.map(pf), `${J(ok.n, '은', '는')} ${lab(s)}이에요. ${why(w)}`); };
+    // 입체 모양 그림을 보고 같은 모양의 물건 고르기
+    const pLike = s => () => { const ok = pick(PI[s]), w = pNot(s);
+      return mk(`다음과 같은 모양의 물건은 어느 것일까요?\n${sf(sol(s))}`, pf(ok), w.map(pf), `그림은 ${lab(s)}이에요. ${J(ok.n, '도', '도')} ${S[s].n}이에요. ${why(w)}`); };
+    // 물건 그림을 보고 같은 모양의 물건 고르기
+    const pSame = s => () => { const [ref, ok] = sample(PI[s], 2), w = pNot(s);
+      return mk(`다음 물건과 같은 모양의 물건은 어느 것일까요?\n${pf(ref)}`, pf(ok), w.map(pf), `${J(ref.n, '은', '는')} ${lab(s)}이에요. ${J(ok.n, '도', '도')} ${S[s].n}이에요.`); };
+    // 가~라 이름표가 붙은 그림에서 하나 고르기
+    const pLab = s => () => { const ok = pick(PI[s]), xs = shuffle([ok, ...pNot(s)]), i = xs.indexOf(ok);
+      return mk(`${lab(s)}인 물건을 찾아 보세요.\n${setF('L', xs)}`, L[i], L.slice(0, 4).split('').filter((_, k) => k !== i), `${L[i]}의 ${J(ok.n, '이', '가')} ${lab(s)}이에요. ${why(xs.filter(x => x !== ok))}`); };
+    // 이름표가 붙은 그림에서 둘을 골라 짝 짓기
+    const pPair = (xs, good, head, e) => { const idx = xs.map((_, i) => i), ok = idx.filter(i => good(xs[i])), f = p => p.map(i => L[i]).join(', ');
+      const all = []; idx.forEach(i => idx.forEach(j => { if (i < j) all.push([i, j]); }));
+      const one = shuffle(all.filter(p => p.filter(i => ok.includes(i)).length === 1)), none = shuffle(all.filter(p => p.every(i => !ok.includes(i))));
+      return mk(`${head}\n${setF('L', xs)}`, f(ok), [...one.slice(0, 2), ...none, ...one.slice(2)].map(f), e(ok.map(i => xs[i]), f(ok))); };
+    // 굴려 보기: 입체 모양 그림 고르기
+    const cols3 = () => sample([0, 1, 2, 3, 4, 5], 4);
+    // 만든 모양 뽑기
+    const rb = () => pick(['b', 'c']);
+    const RND = { car: () => ['car', R(0, 1), R(2, 4), R(0, 2)], tab: () => { const nt = R(0, 3); return ['tab', rb(), R(2, 3), nt ? pick(['b', 'c', 'a', 'a']) : 'n', nt]; },
+      ani: () => { const hk = pick(['c', 'c', 'b', 'a']); return ['ani', rb(), rb(), hk, hk === 'a' ? 0 : R(0, 1)]; },
+      tow: () => { const m = R(2, 4), top = R(0, 1), base = pick(['b', 'c', 'm', 'm']); return ['tow', Array.from({ length: m - top }, () => base === 'm' ? rb() : base).join('') + (top ? 'a' : '')]; } };
+    const made = (kinds, ok) => { for (let t = 0; t < 500; t++) { const a = [...RND[pick(kinds)](), R(0, 5)], n = build(a).n; if (n.box + n.cyl + n.ball <= 9 && ok(n)) return { a, n, f: fg('g11_bd', ...a) }; }
+      const a = ['tow', 'bc', 0]; return { a, n: build(a).n, f: fg('g11_bd', ...a) }; };
+    const NM = { car: '자동차', tab: '탑', ani: '기린', tow: '탑' };
+    const used = n => SK.filter(k => n[k] > 0);
+    const pUnused = kinds => () => { const miss = pick(SK), [a, b] = others(miss), M = made(miss === 'box' ? ['tow'] : kinds, n => n[miss] === 0 && n[a] > 0 && n[b] > 0), ci = cols3();
+      if (M.n[miss] !== 0) return pUnused(kinds)();
+      return mk(`여러 가지 모양으로 ${J(NM[M.a[0]], '을', '를')} 만들었어요.\n${M.f}\n만드는 데 사용하지 않은 모양은 어느 것일까요?`, sf(`${pick(SOLK[miss])}${ci[0]}`), [sf(`${pick(SOLK[a])}${ci[1]}`), sf(`${pick(SOLK[b])}${ci[2]}`), ALLUSED],
+        `${say(M.n, [a, b]).join(', ')}를 사용했어요. ${lab(miss)}은 사용하지 않았어요.`); };
+    const pCount = (s, kinds) => () => { const M = made(kinds, n => n[s] >= 1 && used(n).length >= 2), c = M.n[s], th = NM[M.a[0]];
+      return mk(`여러 가지 모양으로 ${J(th, '을', '를')} 만들었어요.\n${M.f}\n${lab(s)}은 모두 몇 개 사용했을까요?`, `${c}개`, cntCh(c, M.n, s), `${S[s].n}만 찾아 하나씩 세어 보면 ${c}개예요. (${say(M.n, used(M.n)).join(', ')})`); };
+
+    Object.assign(T, {
+      // 01~04 | 상자 모양 찾기
+      1: pFind('box', `${lab('box')}인 물건은 어느 것일까요?`), 2: pLike('box'), 3: pFind('box', `다음 중 ${lab('box')}은 어느 것일까요?`), 4: pLab('box'),
+      // 05~08 | 둥근 기둥 모양 찾기
+      5: pFind('cyl', `${lab('cyl')}은 어느 것일까요?`), 6: pLab('cyl'),
+      7: () => { const xs = shuffle([...sample(PI.cyl, 2), ...pNot('cyl', 3)]);
+        return pPair(xs, x => x.s === 'cyl', `${sf(`${pick(['cs', 'cw'])}${R(0, 5)}`)}\n위와 같은 모양의 물건을 모두 찾아 바르게 짝 지은 것은 어느 것일까요?`, (g, f) => `그림은 ${lab('cyl')}이에요. ${g.map(x => x.n).join(', ')}${C.hasBat(g[1].n) ? '이' : '가'} ${S.cyl.n}이에요. 그래서 ${Y(f)}.`); },
+      8: pFind('cyl', `다음 중 ${lab('cyl')}인 물건은 어느 것일까요?`),
+      // 09~12 | 공 모양 찾기
+      9: () => { const bad = pick([...PI.box, ...PI.cyl]), w = sample(PI.ball, 3);
+        return mk(`다음 중 ${lab('ball')}이 아닌 것은 어느 것일까요?`, pf(bad), w.map(pf), `${J(bad.n, '은', '는')} ${lab(bad.s)}이에요. 공 모양이 아니에요.`); },
+      10: pLike('ball'),
+      11: () => { let cnt; do { cnt = { box: R(1, 3), cyl: R(1, 3), ball: R(1, 4) }; } while (cnt.box + cnt.cyl + cnt.ball > 8 || cnt.box + cnt.cyl + cnt.ball < 5);
+        const c = cnt.ball, xs = shuffle(SK.flatMap(k => Array.from({ length: cnt[k] }, () => sol(k))));
+        return mk(`그림에서 ${lab('ball')}은 몇 개일까요?\n${setF('N', xs)}`, `${c}개`, cntCh(c, cnt, 'ball'), `공 모양만 찾아 하나씩 세어 보면 ${c}개예요. (${say(cnt, SK).join(', ')})`); },
+      12: () => { const c = R(1, 4), balls = sample(PI.ball, c), rest = pNot('ball', R(Math.max(2, 5 - c), 7 - c)), xs = shuffle([...balls, ...rest]);
+        return mk(`그림에서 ${lab('ball')}인 물건은 몇 개일까요?\n${setF('N', xs)}`, `${c}개`, near(c, 1, 6).map(v => `${v}개`), `${lab('ball')}을 모두 찾으면 ${Y(xs.filter(x => x.s === 'ball').map(x => x.n).join(', '))}. 그래서 ${c}개예요.`); },
+      // 13~15 | 같은 모양끼리 모으기
+      13: pSame('ball'), 14: pSame('box'), 15: pSame('cyl'),
+      // 16~21 | 여러 가지 모양 굴려 보고 쌓아 보기
+      16: () => { const ci = cols3(), [b1, b2] = sample(SOLK.box, 2);
+        return mk('눕혀서 굴렸을 때 한쪽 방향으로만 잘 굴러가는 모양은 어느 것일까요?', sf(`${pick(SOLK.cyl)}${ci[0]}`), [sf(`ba${ci[1]}`), sf(`${b1}${ci[2]}`), sf(`${b2}${ci[3]}`)], '둥근 기둥 모양은 눕히면 한쪽 방향으로만 잘 굴러가요. 공 모양은 어느 쪽으로나 잘 굴러가고, 상자 모양은 잘 굴러가지 않아요.'); },
+      17: () => { const ci = cols3();
+        return mk('굴렸을 때 잘 굴러가지 않는 모양은 어느 것일까요?', sf(`${pick(SOLK.box)}${ci[0]}`), [sf(`ba${ci[1]}`), sf(`${pick(['cs', 'cw'])}${ci[2]}`), sf(`cl${ci[3]}`)], '상자 모양은 둥근 부분이 없어서 잘 굴러가지 않아요. 둥근 기둥 모양이나 공 모양은 잘 굴러가요.'); },
+      18: () => { const ci = cols3(), xs = shuffle([{ t: `rba${ci[0]}`, go: 1 }, { t: `rcl${ci[1]}`, go: 1 }, { t: `rcs${ci[2]}` }, { t: `${pick(['rbf', 'rbc'])}${ci[3]}` }]);
+        return pPair(xs, v => v.go, '비스듬한 판 위에 모양을 그림과 같이 놓았어요. 잘 굴러가는 것을 모두 찾아 바르게 짝 지은 것은 어느 것일까요?', (g, f) => `공 모양과 눕혀 놓은 둥근 기둥 모양은 둥근 부분이 닿아서 잘 굴러가요. 평평한 부분이 닿으면 굴러가지 않아요. 그래서 ${Y(f)}.`); },
+      19: () => { const ci = cols3();
+        return mk('어느 방향으로 굴려도 가장 잘 굴러가는 모양은 어느 것일까요?', sf(`ba${ci[0]}`), [sf(`cs${ci[1]}`), sf(`cl${ci[2]}`), sf(`${pick(SOLK.box)}${ci[3]}`)], `${lab('ball')}은 전체가 둥글어서 어느 방향으로 굴려도 잘 굴러가요.`); },
+      20: () => { const xs = shuffle([...sample(PI.ball, 2), pick(PI.cyl), pick(SMALL.box)]);
+        return pPair(xs, v => v.s === 'ball', '어느 쪽으로 굴려도 잘 굴러가는 물건을 모두 찾아 바르게 짝 지은 것은 어느 것일까요?', (g, f) => `${g.map(v => v.n).join(', ')}${C.hasBat(g[1].n) ? '은' : '는'} 공 모양이라서 어느 쪽으로 굴려도 잘 굴러가요. 둥근 기둥 모양은 한쪽 방향으로만 굴러가고, 상자 모양은 잘 굴러가지 않아요.`); },
+      21: () => { const ok = pick(PI.ball), w = pNot('ball', 3, SMALL);
+        return mk('어느 방향에서 보아도 같은 모양이고, 어느 방향으로나 잘 굴러가는 물건은 어느 것일까요?', pf(ok), w.map(pf), `${J(ok.n, '은', '는')} ${lab('ball')}이에요. 공 모양은 어느 방향에서 보아도 동그랗고, 어느 방향으로나 잘 굴러가요.`); },
+      // 22 | 일부분만 보고 모양 알아맞히기
+      22: () => { const s = pick(['cyl', 'cyl', 'box', 'ball']), ok = pick(PI[s]), w = pNot(s);
+        const V = { box: '뾰족한 부분이 보이면', cyl: '평평한 부분과 둥근 부분이 함께 보이면', ball: '둥근 부분만 보이면' }[s];
+        return mk(`돋보기로 어떤 모양의 한 부분을 보았어요.\n${fg('g11_mag', s, R(0, 5))}\n이 모양과 같은 모양의 물건은 어느 것일까요?`, pf(ok), w.map(pf), `${V} ${lab(s)}이에요. ${J(ok.n, '이', '가')} ${S[s].n}이에요.`); },
+      // 23~26 | 여러 가지 모양 만들기
+      23: pUnused(['tab', 'tow']), 24: pUnused(['car']), 25: pUnused(['tab', 'ani']),
+      26: () => { const s = pick(SK), p = R(0, 5), k = { box: 'b', cyl: 'c', ball: 'a' }[s], ok = k.repeat(s === 'ball' ? R(2, 3) : R(2, 4)), ws = new Set();
+        for (let t = 0; t < 200 && ws.size < 3; t++) { const q = RND.tow()[1]; if (![...q].every(ch => ch === k)) ws.add(q); }
+        return mk(`${lab(s)}만 사용하여 만든 것은 어느 것일까요?`, fg('g11_st', ok, p), [...ws].map(q => fg('g11_st', q, p)), `${lab(s)}만 쌓아서 만든 것을 찾아요. 나머지는 다른 모양도 함께 사용했어요.`); },
+      // 27~30 | 이용한 모양의 개수 구하기
+      27: pCount('cyl', ['car', 'tab', 'tow']), 28: pCount('box', ['car', 'tab', 'tow']), 29: pCount('cyl', ['ani']), 30: pCount('box', ['ani'])
+    });
     const META = { 1: ['상자 모양 찾기', 92], 2: ['상자 모양 찾기', 92], 3: ['상자 모양 찾기', 89], 4: ['상자 모양 찾기', 91], 5: ['둥근 기둥 모양 찾기', 89], 6: ['둥근 기둥 모양 찾기', 86], 7: ['둥근 기둥 모양 찾기', 76], 8: ['둥근 기둥 모양 찾기', 89], 9: ['공 모양 찾기', 86], 10: ['공 모양 찾기', 94],
       11: ['공 모양 찾기', 88], 12: ['공 모양 찾기', 79], 13: ['같은 모양끼리 모으기', 85], 14: ['같은 모양끼리 모으기', 86], 15: ['같은 모양끼리 모으기', 87], 16: ['여러 가지 모양 굴려 보고 쌓아 보기', 83], 17: ['여러 가지 모양 굴려 보고 쌓아 보기', 91], 18: ['여러 가지 모양 굴려 보고 쌓아 보기', 82], 19: ['여러 가지 모양 굴려 보고 쌓아 보기', 91], 20: ['여러 가지 모양 굴려 보고 쌓아 보기', 79],
       21: ['여러 가지 모양 굴려 보고 쌓아 보기', 83], 22: ['일부분만 보고 모양 알아맞히기', 90], 23: ['여러 가지 모양 만들기', 90], 24: ['여러 가지 모양 만들기', 83], 25: ['여러 가지 모양 만들기', 87], 26: ['여러 가지 모양 만들기', 85], 27: ['이용한 모양의 개수 구하기', 85], 28: ['이용한 모양의 개수 구하기', 84], 29: ['이용한 모양의 개수 구하기', 80], 30: ['이용한 모양의 개수 구하기', 81] };
@@ -5079,7 +5244,7 @@ body.touch .tutbar { top: 22%; }
   if (typeof module !== 'undefined' && module.exports) module.exports = GEN_2_1_1;
   // 스쿨 go 문제 생성기 — 초2 1학기 2단원 「여러 가지 도형」 (22개정)
   // 출처: 스쿨플랫 학습지 「초2 [2-1] 02. 여러 가지 도형」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-  // 원본은 그림 문제가 많아서, 도형은 △ □ ○ 같은 글자로, 쌓기나무는 🟦(쌓기나무)·⬜(빈 곳)으로 앞에서 본 모양을 그리거나 「1층 3개, 2층 1개」처럼 말로 풀어 썼어요.
+  // 원본이 그림 문제인 유형은 맨 아래 「그림으로 내는 유형」에서 그림(g21_ 그림)으로 내요. 위쪽 T 의 글 유형은 그 전 모습이고, 같은 번호는 아래에서 덮어써요.
   const GEN_2_1_2 = (C => {
     const { R, pick, shuffle, sample, J, Y, NAMES, THINGS, rep, mk, near } = C;
     const uniq = arr => [...new Set(arr)];
@@ -5205,6 +5370,166 @@ body.touch .tutbar { top: 22%; }
         const okP = pairs.find(([x, y]) => pcs[x][1] && pcs[y][1]), f = ([x, y]) => `${nm[x]}, ${nm[y]}`;
         return mk(`${pic(h)}\n${LEG}\n위 모양을 두 부분으로 나누었더니 아래 네 모양 중 두 모양이 되었어요.\n${pcs.map((p, x) => `${nm[x]}: ${fmtL(p[0])}`).join('\n')}\n쌓기나무의 수를 세어, 위 모양을 만드는 데 필요한 두 모양을 고르면 어느 것일까요?`, f(okP), shuffle(pairs.filter(p => p !== okP)).map(f), `위 모양은 쌓기나무 ${n}개로 쌓았어요. ${nm[okP[0]]}(${sum(pcs[okP[0]][0])}개)와 ${nm[okP[1]]}(${sum(pcs[okP[1]][0])}개)를 붙이면 ${sum(pcs[okP[0]][0])} + ${sum(pcs[okP[1]][0])} = ${n}(개)가 돼요.`); }
     };
+    // ================= 그림으로 내는 유형 =================
+    // 원본 학습지가 그림 문제인 유형은 글 설명 대신 그림으로 내요. (그림 도구: gen/fig.js, 이 단원 그림은 g21_ 로 시작해요)
+    const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, H = FIG.h, OL = H.OL;
+    const PAL = ['#ffd9d9', '#ffe9b8', '#d9f2d0', '#d3e8ff', '#eadcff', '#ffffff'];
+    // ---- 삼각형·사각형에 화살표로 변/꼭짓점 가리키기. n: 3·4, v: 모양 번호, code: 's'(변)·'v'(꼭짓점)을 차례로, rot: 시작 위치, labels: 붙일 글자('□'는 빈 상자)
+    const PSH = { 3: [[[115, 46], [176, 134], [54, 134]], [[54, 50], [176, 50], [115, 136]], [[72, 44], [172, 136], [72, 136]]], 4: [[[76, 46], [160, 56], [176, 136], [54, 124]], [[82, 48], [150, 48], [178, 134], [52, 134]], [[60, 58], [166, 46], [158, 136], [72, 122]]] };
+    FIG.add('g21_parts', (n, v, code, rot = 0, labels = '㉠㉡㉢') => { n = +n; const pts = PSH[n][+v % 3], cx = pts.reduce((s, p) => s + p[0], 0) / n, cy = pts.reduce((s, p) => s + p[1], 0) / n; let b = H.poly(pts, n === 3 ? '#ecd6ee' : '#f1e3bd', 2.4);
+      [...String(code)].forEach((ch, i) => { const k = (i + +rot) % n, p = pts[k], q = pts[(k + 1) % n], T = ch === 'v' ? p : [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; let ux, uy;
+        if (ch === 'v') { ux = T[0] - cx; uy = T[1] - cy; } else { ux = q[1] - p[1]; uy = p[0] - q[0]; if (ux * (T[0] - cx) + uy * (T[1] - cy) < 0) { ux = -ux; uy = -uy; } }
+        const d = Math.hypot(ux, uy) || 1; ux /= d; uy /= d;
+        const lx = Math.max(17, Math.min(213, T[0] + ux * 40)), ly = Math.max(15, Math.min(165, T[1] + uy * 36)), dd = Math.hypot(T[0] - lx, T[1] - ly) || 1, vx = (T[0] - lx) / dd, vy = (T[1] - ly) / dd;
+        const tip = [T[0] - vx * 4, T[1] - vy * 4], st = [lx + vx * 15, ly + vy * 13], L = labels[i] || '';
+        b += `<path d="M${H.f1(st[0])} ${H.f1(st[1])} L${H.f1(tip[0])} ${H.f1(tip[1])}" stroke="#e5484d" stroke-width="2" fill="none"/><polygon points="${H.P([tip, [tip[0] - vx * 8 - vy * 4, tip[1] - vy * 8 + vx * 4], [tip[0] - vx * 8 + vy * 4, tip[1] - vy * 8 - vx * 4]])}" fill="#e5484d"/>`;
+        b += `<rect x="${H.f1(lx - 14)}" y="${H.f1(ly - 12)}" width="28" height="24" rx="4" fill="#fff" stroke="${OL}" stroke-width="1.8"/>${L && L !== '□' ? H.txt(lx, ly + 5.500, L, 15) : ''}`; });
+      return H.svg(230, 180, b, 'big'); });
+    // ---- 여러 도형을 늘어놓은 그림. codes: 도형마다 두 글자(t 삼각형·q 사각형·c 원·o 길쭉하게 둥근 모양 + 모양 번호)
+    const one = (ty, k, cx, cy, fill) => { const P = (...a) => H.poly(a.map(([x, y]) => [cx + x, cy + y]), fill, 2.2), E = (rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${OL}" stroke-width="2.2"/>`;
+      if (ty === 't') return [P([0, -15], [15, 13], [-15, 13]), P([-15, -13], [15, -13], [0, 15]), P([-13, -15], [-13, 14], [15, 14]), P([-13, -15], [15, 0], [-13, 15]), P([0, -16], [9, 14], [-9, 14])][k % 5];
+      if (ty === 'q') return [P([-13, -13], [13, -13], [13, 13], [-13, 13]), P([-16, -9], [16, -9], [16, 9], [-16, 9]), P([0, -16], [12, 0], [0, 16], [-12, 0]), P([-8, -11], [17, -11], [8, 11], [-17, 11]), P([-8, -11], [8, -11], [16, 11], [-16, 11]), P([-9, -16], [9, -16], [9, 16], [-9, 16])][k % 6];
+      if (ty === 'o') return k % 2 ? E(8.500, 16) : E(16.500, 8.500);
+      return E([15, 10, 12.500][k % 3], [15, 10, 12.500][k % 3]); };
+    FIG.add('g21_mix', codes => { const it = String(codes).match(/[tqco]\d/g) || [], n = it.length, cols = n <= 4 ? Math.max(n, 1) : n <= 8 ? 4 : n <= 10 ? 5 : 6, rows = Math.ceil(n / cols), W = cols * 40 + 16, Hh = rows * 40 + 16;
+      let b = `<rect x="2" y="2" width="${W - 4}" height="${Hh - 4}" rx="10" fill="#fffdf6" stroke="#d9cdb4" stroke-width="2"/>`;
+      it.forEach((c, i) => { b += one(c[0], +c[1], 28 + (i % cols) * 40, 28 + Math.floor(i / cols) * 40, PAL[(i * 2 + +c[1]) % PAL.length]); });
+      return H.svg(W, Hh, b, 'big'); });
+    // ---- 해 모양: 가운데 원 1개와 둘레의 삼각형 n개
+    FIG.add('g21_sun', n => { n = +n; let b = `<circle cx="110" cy="95" r="30" fill="#fff6c9" stroke="${OL}" stroke-width="2.4"/>`; const hw = Math.min(0.300, Math.PI / n * 0.700);
+      for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / n, r1 = 39, r2 = k % 2 ? 74 : 86, pt = (r, t) => [110 + r * Math.cos(t), 95 + r * Math.sin(t)]; b += H.poly([pt(r1, a - hw), pt(r1, a + hw), pt(r2, a)], '#d9f2d0', 2.2); }
+      return H.svg(220, 190, b, 'big'); });
+    // ---- 물건 그림 (본뜨기)
+    const THING = { button: `<circle cx="50" cy="50" r="38" fill="#f4a261" stroke="${OL}" stroke-width="2.4"/><circle cx="50" cy="50" r="27" fill="none" stroke="${OL}" stroke-width="1.6"/><g fill="#fff" stroke="${OL}" stroke-width="1.6"><circle cx="41" cy="41" r="5"/><circle cx="59" cy="41" r="5"/><circle cx="41" cy="59" r="5"/><circle cx="59" cy="59" r="5"/></g>`,
+      coin: `<circle cx="50" cy="50" r="38" fill="#d9dde3" stroke="${OL}" stroke-width="2.4"/><circle cx="50" cy="50" r="30" fill="none" stroke="${OL}" stroke-width="1.4"/>${H.txt(50, 59, '100', 24)}`,
+      cd: `<circle cx="50" cy="50" r="40" fill="#cfe8ff" stroke="${OL}" stroke-width="2.4"/><circle cx="50" cy="50" r="15" fill="#eef4fa" stroke="${OL}" stroke-width="1.6"/><circle cx="50" cy="50" r="6" fill="#fff" stroke="${OL}" stroke-width="1.8"/>`,
+      plate: `<circle cx="50" cy="50" r="40" fill="#fff" stroke="${OL}" stroke-width="2.4"/><circle cx="50" cy="50" r="26" fill="#f4f7fb" stroke="${OL}" stroke-width="1.6"/>`,
+      clock: `<circle cx="50" cy="50" r="40" fill="#fff" stroke="${OL}" stroke-width="3.4"/><path d="M50 14 V20 M50 80 V86 M14 50 H20 M80 50 H86" stroke="${OL}" stroke-width="2.4"/><path d="M50 50 V26 M50 50 L66 58" stroke="${OL}" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="50" cy="50" r="3.500" fill="${OL}"/>`,
+      triruler: H.poly([[18, 12], [18, 88], [88, 88]], '#9ad5f5') + H.poly([[32, 44], [32, 74], [60, 74]], '#fff', 2),
+      trisign: H.poly([[50, 10], [92, 84], [8, 84]], '#fff', 6).replace(OL, '#e5484d') + H.txt(50, 76, '!', 40),
+      onigiri: H.poly([[50, 10], [92, 84], [8, 84]], '#fff', 7) + H.poly([[30, 60], [70, 60], [70, 84], [30, 84]], '#333c4d', 2),
+      flag: H.poly([[14, 16], [92, 44], [14, 72]], '#ffb347') + `<path d="M14 10 V94" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`,
+      book: H.poly([[22, 10], [80, 10], [80, 90], [22, 90]], '#f59e2b') + `<path d="M32 10 V90" stroke="${OL}" stroke-width="2"/><rect x="42" y="24" width="28" height="16" fill="#fff" stroke="${OL}" stroke-width="1.6"/>`,
+      paper: H.poly([[14, 14], [86, 14], [86, 86], [14, 86]], '#ffe08a'),
+      sketch: H.poly([[8, 26], [92, 26], [92, 84], [8, 84]], '#bfe3c0') + `<g fill="#fff" stroke="${OL}" stroke-width="1.6">${[18, 32, 46, 60, 74].map(x => `<rect x="${x}" y="19" width="7" height="13" rx="3"/>`).join('')}</g>`,
+      frame: H.poly([[20, 8], [80, 8], [80, 92], [20, 92]], '#c98f52') + H.poly([[30, 18], [70, 18], [70, 82], [30, 82]], '#eaf6ff', 2) };
+    FIG.add('g21_thing', name => H.svg(100, 100, THING[name] || THING.paper));
+    // ---- 칠교판(가~사)과 조각으로 만든 모양. target: 만든 모양 이름(없으면 칠교판만). 점선은 조각의 경계예요
+    const TGP = { 가: [[0, 0], [4, 0], [2, 2]], 나: [[0, 0], [2, 2], [0, 4]], 다: [[2, 2], [3, 1], [3, 3]], 라: [[4, 0], [4, 2], [3, 3], [3, 1]], 마: [[2, 2], [3, 3], [2, 4], [1, 3]], 바: [[0, 4], [1, 3], [2, 4]], 사: [[4, 2], [4, 4], [2, 4]] };
+    const TGC = { 가: '#f6b0a8', 나: '#ffe58a', 다: '#a9dcf7', 라: '#d8b7e8', 마: '#a8e0bd', 바: '#ffcf9c', 사: '#9fc4f2' };
+    const S2 = Math.SQRT2;
+    // 만든 모양: [쓴 조각, 모양 이름, 한 칸 길이, 조각들의 꼭짓점]
+    const TGT = { trap: [['다', '마', '바'], '사각형', 32 * S2, [[[0, 1], [1, 1], [1, 0]], [[1, 0], [2, 0], [2, 1], [1, 1]], [[2, 0], [3, 1], [2, 1]]]],
+      rect: [['다', '라', '바'], '사각형', 32 * S2, [[[0, 0], [1, 0], [0, 1]], [[1, 0], [2, 0], [1, 1], [0, 1]], [[2, 0], [2, 1], [1, 1]]]],
+      rect2: [['다', '마', '바'], '사각형', 32 * S2, [[[0, 0], [1, 0], [1, 1], [0, 1]], [[1, 0], [2, 0], [1, 1]], [[2, 0], [2, 1], [1, 1]]]],
+      sq: [['다', '바', '사'], '사각형', 32, [[[0, 0], [2, 0], [0, 2]], [[2, 0], [2, 2], [1, 1]], [[2, 2], [0, 2], [1, 1]]]],
+      tri: [['다', '바', '사'], '삼각형', 32, [[[2, 0], [2, 2], [0, 2]], [[2, 0], [3, 1], [2, 2]], [[3, 1], [4, 2], [2, 2]]]],
+      para: [['다', '라', '바'], '사각형', 32 * S2, [[[1, 0], [1, 1], [0, 1]], [[1, 0], [2, 0], [1, 1]], [[2, 0], [3, 0], [2, 1], [1, 1]]]] };
+    FIG.add('g21_tan', (target = '') => { const u = 32, x0 = 56, y0 = 6; let b = '';
+      for (const k of Object.keys(TGP)) { const pts = TGP[k].map(([x, y]) => [x0 + x * u, y0 + y * u]), cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length; b += H.poly(pts, TGC[k], 2.2) + H.txt(cx, cy + 5, k, 14); }
+      const t = TGT[target]; if (!t) return H.svg(240, 140, b, 'big');
+      const s = t[2], all = t[3].flat(), w = Math.max(...all.map(p => p[0])) * s, hh = Math.max(...all.map(p => p[1])) * s, X = 120 - w / 2, Y = 154;
+      b += t[3].map(pc => `<polygon points="${H.P(pc.map(([x, y]) => [X + x * s, Y + y * s]))}" fill="#fff" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`).join('');
+      return H.svg(240, Y + hh + 8, b, 'big'); });
+    // ---- 쌓기나무. rows: 뒤→앞 줄을 '/'로 나눈 높이 숫자열(예: '2110/0100'), cls: 크기, labels: 맨 앞줄의 줄마다 맨 위 쌓기나무에 쓸 글자('-'는 없음), cap: 아래에 쓸 글자, dir: 1이면 왼쪽·오른쪽·앞 표시
+    FIG.add('g21_blk', (rows, cls = '', labels = '', cap = '', dir = '') => { const R0 = String(rows).split('/').map(r => [...r].map(Number)), D = R0.length, Wn = Math.max(...R0.map(r => r.length)), mh = Math.max(1, ...R0.flat());
+      const [cw, ch] = cls === 'big' ? [220, 150] : cls === 'wide' ? [150, 112] : [110, 100], pad = +dir ? 38 : 6, capH = cap ? 18 : 0, dirH = +dir ? 16 : 0;
+      const s = Math.min(cls === 'big' ? 34 : cls === 'wide' ? 26 : 22, (cw - 2 * pad) / (Wn + D * 0.500), (ch - 10) / (mh + D * 0.320)), dx = s * 0.500, dy = s * 0.320;
+      const tw = Wn * s + D * dx, th = mh * s + D * dy, x0 = (cw - tw) / 2, base = (ch + th) / 2; let b = '';
+      for (let y = 0; y < D; y++) { const k = D - 1 - y; for (let z = 0; z < mh; z++) for (let x = 0; x < Wn; x++) { if (!((R0[y][x] || 0) > z)) continue; const X = x0 + x * s + k * dx, Y = base - (z + 1) * s - k * dy, L = y === D - 1 && z === R0[y][x] - 1 && labels[x] && labels[x] !== '-' ? labels[x] : '';
+        b += H.poly([[X, Y], [X + s, Y], [X + s, Y + s], [X, Y + s]], L ? '#ffe9a6' : '#f6dcae', 2) + H.poly([[X, Y], [X + dx, Y - dy], [X + s + dx, Y - dy], [X + s, Y]], '#fcf0d6', 2) + H.poly([[X + s, Y], [X + s + dx, Y - dy], [X + s + dx, Y + s - dy], [X + s, Y + s]], '#dfb777', 2) + (L ? H.txt(X + s / 2, Y + s / 2 + s * 0.220, L, s * 0.620) : ''); } }
+      if (+dir) b += H.txt(x0 - 5, base - s / 2 + 4, '왼쪽', 11, '#1d5fbf', 'end') + H.txt(x0 + tw + 5, base - s / 2 + 4 - D * dy / 2, '오른쪽', 11, '#1d5fbf', 'start') + H.txt(x0 + Wn * s / 2, base + 14, '앞', 12, '#1d5fbf');
+      if (cap) b += H.txt(cw / 2, ch + dirH + 13, cap, 14);
+      return H.svg(cw, ch + dirH + capH, b, cls === 'big' ? 'big' : cls === 'wide' ? 'wide' : ''); });
+
+    const blk = (h, cls = '', labels = '', cap = '', dir = '') => fg('g21_blk', Array.isArray(h[0]) ? h.map(r => r.join('')).join('/') : h.join(''), cls, labels, cap, dir);
+    // 한 줄로 쌓고(h) 앞에 1개를 더 놓기도 하는 모양 (쌓기나무 n개)
+    const solid = n => { const nf = n >= 4 && Math.random() < 0.500 ? 1 : 0, h = flip(pick(shapes(n - nf, 2, 4))); if (!nf) return [h]; const f = h.map(() => 0); f[R(0, h.length - 1)] = 1; return [h, f]; };
+    const fromLayers = L => range(0, L[0] - 1).map(i => L.filter(v => v > i).length);
+    const mixCodes = n => shuffle([...range(1, n.삼각형 || 0).map(() => `t${R(0, 4)}`), ...range(1, n.사각형 || 0).map(() => `q${R(0, 5)}`), ...range(1, n.큰원 || 0).map(() => 'c0'), ...range(1, n.작은원 || 0).map(() => `c${R(1, 2)}`), ...range(1, n.원 || 0).map(() => `c${R(0, 2)}`), ...range(1, n.길쭉 || 0).map(() => `o${R(0, 1)}`)]).join('');
+    const countFig = kind => () => { const n = { 삼각형: R(2, 6), 사각형: R(2, 6), 원: R(1, 4) }; if (kind === '원') { n.원 = R(3, 8); n.삼각형 = R(1, 4); n.사각형 = R(1, 3); }
+      const a = n[kind], others = ['삼각형', '사각형', '원'].filter(k => k !== kind), how = { 삼각형: '곧은 선 3개로 둘러싸인 도형을', 사각형: '곧은 선 4개로 둘러싸인 도형을', 원: '크기가 달라도 동그란 모양은 모두 원이에요. 동그란 모양을' }[kind];
+      return mk(`여러 가지 도형으로 무늬를 꾸몄어요. ${J(kind, '은', '는')} 몇 개 사용했을까요?\n${fg('g21_mix', mixCodes(n))}`, `${a}개`, gae([n[others[0]], n[others[1]], ...near(a, 1, 12), a + n[others[0]]]), `${how} 모두 찾으면 ${a}개예요. (${others.map(k => `${k} ${n[k]}개`).join(', ')})`); };
+    const partsFig = (n, shape) => () => { const code = pick(['svs', 'vsv', 'ssv', 'vss', 'svv', 'vvs']), ok = [...code].map(c => c === 's' ? '변' : '꼭짓점').join(', ');
+      return mk(`㉠, ㉡, ㉢에 알맞은 말을 차례로 쓴 것은 어느 것일까요?\n${fg('g21_parts', n, R(0, 2), code, R(0, n - 1))}`, ok, shuffle(ALL8.filter(s => s !== ok)), `${shape}을 둘러싼 곧은 선을 변, 변과 변이 만나는 점을 꼭짓점이라고 해요. 그래서 차례로 ${Y(ok)}.`); };
+    const TN = { button: '단추', coin: '동전', cd: 'CD', plate: '둥근 접시', clock: '벽시계', triruler: '삼각자', trisign: '세모 모양 표지판', onigiri: '삼각김밥', flag: '삼각 깃발', book: '동화책', paper: '색종이', sketch: '스케치북', frame: '액자' };
+    const tanQ = keys => () => { const key = pick(keys), [use, shape] = TGT[key], ans = pick(TK.filter(k => !use.includes(k)));
+      return mk(`칠교판의 조각 중 3조각으로 아래와 같은 ${J(shape, '을', '를')} 만들었어요. 필요한 조각이 아닌 것은 어느 것일까요?\n${fg('g21_tan', key)}`, ans, use, `모양을 이루는 조각의 모양과 크기를 칠교판과 비교해요. 필요한 조각은 ${use.join(', ')}예요. ${J(ans, '은', '는')} ${TG[ans]} 조각이라서 필요하지 않아요.`); };
+    const CIRW = ['oval', 'sector', 'semi', 'para', 'rect', 'r6', 'sq', 'tri', 'r5', 'drop', 'moon', 'rhom'];
+    Object.assign(T, {
+      1: () => { const k = R(0, 4), s = '삼각형';
+        if (k >= 2) { const w = k === 2 ? '변' : '꼭짓점'; if (k === 4) { const c = pick(['v', 's']), a = c === 'v' ? '꼭짓점' : '변';
+            return mk(`□ 안에 알맞은 말은 어느 것일까요?\n${fg('g21_parts', 3, R(0, 2), c, R(0, 2), '□')}`, a, [c === 'v' ? '변' : '꼭짓점', ...sample(['대각선', '면', '모서리', '원'], 2)], c === 'v' ? '삼각형에서 변과 변이 만나는 점을 꼭짓점이라고 해요.' : '삼각형을 둘러싸고 있는 곧은 선을 변이라고 해요.'); }
+          return mk(`그림과 같은 ${s}의 ${J(w, '은', '는')} 모두 몇 개일까요?\n${fg('shape', pick(['tri', 'tri2', 'rtri', 'i3a']), '#ecd6ee')}`, '3개', gae([1, 2, 4, 5, 6]), `삼각형은 변이 3개, 꼭짓점이 3개인 도형이에요. 그래서 ${J(w, '은', '는')} 3개예요.`); }
+        const c = k ? 'v' : 's';
+        return mk(`□ 안에 알맞은 말은 어느 것일까요?\n${fg('g21_parts', 3, R(0, 2), c, R(0, 2), '□')}`, c === 'v' ? '꼭짓점' : '변', [c === 'v' ? '변' : '꼭짓점', ...sample(['대각선', '면', '모서리', '원'], 2)], c === 'v' ? '삼각형에서 변과 변이 만나는 점을 꼭짓점이라고 해요.' : '삼각형을 둘러싸고 있는 곧은 선을 변이라고 해요.'); },
+      2: partsFig(3, '삼각형'), 7: partsFig(4, '사각형'),
+      3: () => { const ok = pick(['triruler', 'trisign', 'onigiri', 'flag']), w = sample(['button', 'coin', 'cd', 'plate', 'clock', 'book', 'paper', 'sketch', 'frame'], 3);
+        return mk('다음 중 본을 떠서 삼각형을 그릴 수 있는 물건은 어느 것일까요?', fg('g21_thing', ok), w.map(x => fg('g21_thing', x)), `${J(TN[ok], '을', '를')} 대고 본을 떠 그리면 세모 모양인 삼각형이 돼요. (나머지: ${w.map(x => TN[x]).join(', ')})`); },
+      4: countFig('삼각형'), 8: countFig('사각형'), 14: countFig('원'),
+      5: () => { const n = R(5, 9);
+        return mk(`해 모양을 꾸몄어요. 그림에서 삼각형은 모두 몇 개일까요?\n${fg('g21_sun', n)}`, `${n}개`, gae(near(n, 3, 12)), `가운데 원의 둘레에 놓인 뾰족한 모양이 삼각형이에요. 방향과 크기가 달라도 변이 3개이면 모두 삼각형이에요. 하나씩 표시하면서 세면 ${n}개예요.`); },
+      6: () => { const c = pick(PAL.slice(0, 5)), ok = pick(['sq', 'rect', 'trap', 'trap2', 'para', 'rhom', 'i4a', 'kite']), w = sample(['tri', 'r6', 'circle', 'arrow', 'r5', 'rtri', 'oval', 'i5a', 'semi', 'tri2'], 3);
+        return mk('다음 중 사각형은 어느 것일까요?', fg('shape', ok, c), w.map(x => fg('shape', x, c)), '사각형은 변이 4개, 꼭짓점이 4개인 도형이에요. 곧은 선 4개로 둘러싸인 도형을 찾아요.'); },
+      9: () => { const c = pick(['#f3e3c0', '#ffe9b8']), w = sample(['oval', 'sector', 'para', 'rect', 'semi', 'drop'], 3);
+        return mk('다음 중에서 원은 어느 것일까요?', fg('shape', 'circle', c), w.map(x => fg('shape', x, c)), '원은 변과 꼭짓점이 없고, 어느 쪽에서 보아도 똑같이 동그란 모양이에요. 길쭉하게 둥근 모양이나 곧은 선이 있는 모양은 원이 아니에요.'); },
+      10: () => { const cs = shuffle(PAL.slice(0, 5)), w = sample(['r6', 'sq', 'oval', 'tri', 'r5', 'rhom', 'moon', 'tri2', 'rect'], 3);
+        return mk('다음 중 원은 어느 것일까요?', fg('shape', 'circle', cs[0]), w.map((x, i) => fg('shape', x, cs[i + 1])), '원은 변과 꼭짓점이 없고, 어느 쪽에서 보아도 모양이 항상 같아요. 색깔과 관계없이 동그란 모양을 찾아요.'); },
+      11: () => { const F = [['꼭짓점이 1개 있어요.', '원에는 꼭짓점이 없어요.'], ['곧은 선으로 둘러싸여 있어요.', '원은 굽은 선으로 둘러싸여 있어요.'], ['변이 1개 있어요.', '원에는 변이 없어요.'], ['뾰족한 부분이 있어요.', '원에는 뾰족한 부분이 없어요.'], ['보는 쪽에 따라 모양이 달라져요.', '원은 어느 쪽에서 보아도 모양이 같아요.']];
+        const [bad, why] = pick(F), good = sample(['변이 없어요.', '꼭짓점이 없어요.', '동그란 모양이에요.', '굽은 선으로 둘러싸여 있어요.', '원이라고 해요.', '어느 쪽에서 보아도 똑같이 동그란 모양이에요.'], 3);
+        return mk(`다음 도형에 대한 설명으로 틀린 것은 어느 것일까요?\n${fg('shape', 'circle', pick(['#ffd9a8', '#d3e8ff', '#d9f2d0']))}`, bad, good, `그림의 도형은 원이에요. ${why}`); },
+      12: () => { const x = pick(['coin', 'button', 'cd', 'plate', 'clock']), c = pick(PAL.slice(0, 5)), w = sample(['oval', 'semi', 'arrow', 'rect', 'drop', 'r6', 'sq'], 3);
+        return mk(`다음 ${J(TN[x], '을', '를')} 종이에 대고 본떠 그렸어요. 그린 모양은 어느 것일까요?\n${fg('g21_thing', x)}`, fg('shape', 'circle', c), w.map(k => fg('shape', k, c)), `${J(TN[x], '을', '를')} 대고 본떠 그리면 동그란 모양인 원이 돼요.`); },
+      15: () => { const a = R(1, 3), b = R(1, 3), o = R(2, 4), t = R(1, 2), q = R(1, 3);
+        return mk(`여러 가지 모양으로 무늬를 꾸몄어요. 그림에서 원은 모두 몇 개일까요?\n${fg('g21_mix', mixCodes({ 큰원: a, 작은원: b, 길쭉: o, 삼각형: t, 사각형: q }))}`, `${a + b}개`, gae([a + b + o, o, a, b, a + b + 1, a + b - 1, a + b + o + 1].filter(v => v > 0)), `크기가 달라도 동그란 모양은 모두 원이에요. 길쭉하게 둥근 모양 ${o}개는 원이 아니에요. 큰 원 ${a}개와 작은 원 ${b}개가 있으므로 ${a} + ${b} = ${a + b}(개)`); },
+      16: tanQ(['trap', 'rect', 'sq']),
+      17: () => { if (Math.random() < 0.500) return tanQ(['tri', 'rect2', 'para'])();
+        const use = sample(TK, 3).sort(), kind = pick(['삼각형', '사각형']), all = kind === '삼각형' ? 5 : 2, k = use.filter(x => TG[x].endsWith(kind)).length, ans = all - k;
+        return mk(`칠교판의 조각 중 ${use.join(', ')} 3조각을 사용하여 모양을 만들었어요. 사용하지 않아 남은 조각 중에서 ${kind} 조각은 몇 개일까요?\n${fg('g21_tan')}`, `${ans}개`, gae(uniq([k, all, 4 - ans, ...near(ans, 0, 5)].filter(v => v >= 0 && v <= 5))), k ? `칠교판에서 ${kind} 조각은 모두 ${all}개예요. 그중 ${k}개를 사용했으므로 남은 ${kind} 조각은 ${all} − ${k} = ${ans}(개)예요.` : `칠교판에서 ${kind} 조각은 모두 ${all}개예요. ${kind} 조각은 하나도 사용하지 않았으므로 ${all}개가 그대로 남아요.`); },
+      19: () => { const NO = [['glue', '딱풀'], ['can', '음료수 캔'], ['roll', '두루마리 휴지'], ['drum', '작은북'], ['ball', '농구공'], ['marble', '구슬']], ok = pick([['dice', '주사위'], ['wood', '네모난 나무토막']]), w = sample(NO, 3);
+        return mk('쌓기나무와 닮은 모양은 어느 것일까요?', fg('obj', ok[0]), w.map(x => fg('obj', x[0])), `쌓기나무와 닮은 모양은 ${Y(ok[1])}. 반듯한 상자 모양을 찾아요. ${w.map(x => x[1]).join(', ')}에는 둥근 부분이 있어요.`); },
+      20: () => { const n = R(4, 6), [ok, ...w] = sample(shapes(n), 4).map(flip);
+        return mk(`쌓은 모양과 똑같이 쌓은 것은 어느 것일까요?\n${blk(ok, 'wide')}`, blk(ok), w.map(h => blk(h)), `왼쪽 줄부터 차례로 세어 보면 ${fmtC(ok)}를 쌓았어요. 줄마다 쌓기나무의 수와 위치가 같아야 똑같이 쌓은 모양이에요.`); },
+      21: () => { const n = R(4, 7), h = flip(pick(shapes(n).filter(s => Math.max(...s) >= 2))), [a, b, c = 0] = layers(h);
+        const w = [[a - 1, b + 1, c], [a + 1, b, c], [a, b + 1, c], [a - 1, b, c], [a + 1, b - 1, c], [a, b - 1, c], [a, b, c + 1], [a + 1, b + 1, c], [a + 1, b + 1, c + 1], [a, b, c - 1], [a + 2, b, c], [a + 2, b + 1, c]].filter(L => L[0] >= 2 && L[1] >= 1 && L[1] <= L[0] && L[2] <= L[1] && L[2] >= 0);
+        return mk(`그림과 똑같이 쌓으려면 층마다 쌓기나무를 몇 개씩 놓아야 할까요?\n${blk(h, 'big')}`, fmtL([a, b, c]), shuffle(w).map(fmtL), `층별로 세어 보면 ${fmtL([a, b, c])}예요. 똑같이 쌓으려면 층마다 쌓기나무의 수와 위치가 같아야 해요.`); },
+      22: () => { const n = R(5, 8), nf = R(0, n >= 6 ? 2 : 1); let h = flip(pick(shapes(n - nf, 3, 4).filter(s => Math.max(...s) >= 2))); const f = h.map(() => 0); sample(range(0, h.length - 1), nf).forEach(i => { f[i] = 1; });
+        const L = layers(h); L[0] += nf;
+        return mk(`다음 모양은 쌓기나무 몇 개로 쌓은 것일까요?\n${blk(nf ? [h, f] : h, 'big')}`, `${n}개`, gae([L[0], ...near(n, 3, 11)]), `위에 쌓은 쌓기나무 아래에 놓인 것과 앞의 쌓기나무에 가려진 것까지 빠짐없이 세어야 해요. ${fmtL(L)} → ${addL(L)}`); },
+      23: () => { const n = R(5, 8), hs = sample(shapes(n, 2, 4), 3).map(flip);
+        return mk(`다음 세 모양은 각각 쌓기나무 몇 개로 만든 것일까요?\n${hs.map((h, i) => blk(h, '', '', '가나다'[i])).join(' ')}`, `${n}개`, gae(near(n, 3, 11)), `${hs.map((h, i) => `${'가나다'[i]}: ${addL(layers(h))}`).join(', ')}. 세 모양 모두 쌓기나무 ${n}개로 만들었어요.`); },
+      24: () => { const n = R(4, 6), ok = flip(pick(shapes(n))), w = shuffle([n - 1, n + 1, n + 2, n - 2 >= 3 ? n - 2 : n + 3]).map(m => flip(pick(shapes(m))));
+        return mk(`쌓기나무 ${n}개로 만든 모양은 어느 것일까요?`, blk(ok), w.map(h => blk(h)), `층별로 세면 ${fmtL(layers(ok))}이므로 ${addL(layers(ok))}로 만들었어요. 나머지는 쌓기나무의 수가 ${n}개가 아니에요.`); },
+      25: () => { const n = R(4, 7), ok = solid(n), w = shuffle([n - 1, n + 1, n + 2, n - 2 >= 3 ? n - 2 : n + 3]).map(solid), L = layers(ok[0]); if (ok[1]) L[0]++;
+        return mk(`쌓기나무 ${n}개를 모두 사용하여 쌓은 것은 어느 것일까요?`, blk(ok), w.map(h => blk(h)), `가려진 쌓기나무까지 층별로 세면 ${fmtL(L)}이므로 ${addL(L)}를 모두 사용했어요.`); },
+      26: () => { const w = pick([3, 4]), p = R(0, w - 1), h = Array(w).fill(1); h[p] = 2; const P = POS[w], o = P.filter((_, i) => i !== p);
+        return mk(`쌓기나무로 쌓은 모양을 설명한 글이에요.\n${blk(h, 'big', '', '', 1)}\n「쌓기나무 (가)개가 옆으로 나란히 있고, (나) 쌓기나무의 위에 쌓기나무 1개가 있습니다.」\n(가), (나)에 알맞은 말을 차례로 쓴 것은 어느 것일까요?`, `${w}, ${P[p]}`, [`${w}, ${o[0]}`, `${w + 1}, ${P[p]}`, `${w}, ${o[1]}`, `${w + 1}, ${o[0]}`], `1층에 쌓기나무 ${w}개가 옆으로 나란히 있고, ${P[p]} 쌓기나무의 위에 1개가 있어요.`); },
+      27: () => { const n = pick([3, 3, 4]), DS = ['앞', '뒤', '위'], d1 = pick(DS), d2 = pick(DS), [i1, i2] = sample([0, n - 1], 2), nm = i => i === 0 ? '맨 왼쪽' : '맨 오른쪽';
+        const rows = [Array(n).fill(0), Array(n).fill(1), Array(n).fill(0)]; [[i1, d1], [i2, d2]].forEach(([i, d]) => { if (d === '위') rows[1][i] = 2; else rows[d === '앞' ? 2 : 0][i] = 1; });
+        const f = (a, b) => `(가) ${a}, (나) ${b}`, all = DS.flatMap(a => DS.map(b => f(a, b))), ok = f(d1, d2);
+        return mk(`쌓기나무로 쌓은 모양을 설명한 글이에요.\n${blk(rows, 'big', '', '', 1)}\n「쌓기나무 ${n}개가 옆으로 나란히 있고, ${nm(i1)} 쌓기나무의 (가)에, ${nm(i2)} 쌓기나무의 (나)에 쌓기나무가 각각 1개씩 있습니다.」\n(가), (나)에 알맞은 말을 고르면 어느 것일까요?`, ok, shuffle(all.filter(s => s !== ok)), `${nm(i1)} 쌓기나무의 ${d1}에 1개, ${nm(i2)} 쌓기나무의 ${d2}에 1개가 있어요. 우리 쪽으로 나온 것이 앞, 가려져서 윗부분만 보이는 것이 뒤예요.`); },
+      28: () => { let h = [2, 1, 1, 3], i = 3, j = 1;
+        for (let t = 0; t < 300; t++) { const g = [R(1, 3), R(1, 3), R(1, 3), R(1, 3)], gi = R(0, 3), gj = R(0, 3); if (sum(g) < 6 || sum(g) > 9 || gi === gj || g[gi] < 2 || g[gj] > 2) continue;
+          const tn = norm(moved(g, gi, gj)); if (tn === norm(g)) continue;
+          if ([0, 1, 2, 3].filter(x => x !== gi).some(x => range(-1, 4).filter(y => y !== x).some(y => norm(moved(g, x, y)) === tn))) continue;
+          h = g; i = gi; j = gj; break; }
+        const nm = '㉠㉡㉢㉣', t = moved(h, i, j);
+        return mk(`왼쪽 모양에서 쌓기나무 한 개를 옮겨 오른쪽 모양과 똑같이 만들려고 해요. 옮겨야 할 쌓기나무는 어느 것일까요?\n${blk(h, 'wide', nm, '처음 모양')} ${blk(t, 'wide', '', '바꾼 모양')}`, nm[i], [...nm].filter((_, k) => k !== i), `${nm[i]} 쌓기나무를 ${nm[j]} 쌓기나무 위로 옮기면 왼쪽부터 ${fmtC(t)}가 되어 바꾼 모양과 똑같아져요.`); },
+      29: () => { let h = [1, 2, 3, 1], i = 2;
+        for (let t = 0; t < 300; t++) { const g = [R(1, 3), R(1, 3), R(1, 3), R(1, 3)], gi = R(0, 3); if (sum(g) < 6 || sum(g) > 9 || (g[gi] === 1 && gi !== 0 && gi !== 3)) continue;
+          const rm = x => { const a = g.slice(); a[x]--; return a; }, tn = norm(rm(gi));
+          if ([0, 1, 2, 3].filter(x => x !== gi).some(x => norm(rm(x)) === tn)) continue;
+          h = g; i = gi; break; }
+        const nm = '㉠㉡㉢㉣', t = h.slice(); t[i]--; const tt = t.filter(v => v > 0);
+        return mk(`왼쪽 모양에서 쌓기나무 한 개만 빼서 오른쪽 모양과 똑같이 만들려고 해요. 빼야 할 쌓기나무는 어느 것일까요?\n${blk(h, 'wide', nm, '처음 모양')} ${blk(tt, 'wide', '', '바꾼 모양')}`, nm[i], [...nm].filter((_, k) => k !== i), `${nm[i]} 쌓기나무를 빼면 왼쪽부터 ${fmtC(tt)}가 되어 바꾼 모양과 똑같아져요.`); },
+      30: () => { let h, k, a, b, d;
+        for (;;) { h = flip(pick(shapes(R(5, 8), 3, 4))); k = R(1, h.length - 1); a = sum(h.slice(0, k)); b = sum(h.slice(k)); const n = a + b;
+          d = sample(range(2, 6).filter(v => v !== a && v !== b), 2); if (d.length === 2 && d[0] + d[1] !== n) break; }
+        const n = a + b, pcs = shuffle([[h.slice(0, k), 1], [h.slice(k), 1], [flip(fromLayers(pick(partsOf(d[0], 1).filter(L => L[0] <= 4)))), 0], [flip(fromLayers(pick(partsOf(d[1], 1).filter(L => L[0] <= 4)))), 0]]), nm = '가나다라';
+        const pairs = []; for (let x = 0; x < 4; x++) for (let y = x + 1; y < 4; y++) pairs.push([x, y]);
+        const okP = pairs.find(([x, y]) => pcs[x][1] && pcs[y][1]), f = ([x, y]) => `${nm[x]}, ${nm[y]}`;
+        return mk(`${blk(h, 'wide')}\n위 모양을 두 부분으로 나누었더니 아래 네 모양 중 두 모양이 되었어요. 쌓기나무의 수를 세어, 위 모양을 만드는 데 필요한 두 모양을 고르면 어느 것일까요?\n${pcs.map((p, x) => blk(p[0], '', '', nm[x])).join(' ')}`, f(okP), shuffle(pairs.filter(p => p !== okP)).map(f), `위 모양은 쌓기나무 ${n}개로 쌓았어요. ${nm[okP[0]]}(${sum(pcs[okP[0]][0])}개)와 ${nm[okP[1]]}(${sum(pcs[okP[1]][0])}개)를 붙이면 ${sum(pcs[okP[0]][0])} + ${sum(pcs[okP[1]][0])} = ${n}(개)가 돼요.`); }
+    });
     const META = { 1: ['삼각형 알아보기', 92], 2: ['삼각형 알아보기', 78], 3: ['삼각형 그리기', 93], 4: ['만들거나 자른 모양에서 삼각형 찾기', 90], 5: ['만들거나 자른 모양에서 삼각형 찾기', 91], 6: ['사각형 알아보기', 88], 7: ['사각형 알아보기', 86], 8: ['만들거나 자른 모양에서 사각형 찾기', 90], 9: ['원 알아보기', 93], 10: ['원 알아보기', 93],
       11: ['원 알아보기', 81], 12: ['원 그리기', 93], 13: ['원 그리기', 89], 14: ['원 찾기', 75], 15: ['원 찾기', 87], 16: ['칠교 조각으로 삼각형, 사각형 만들기', 74], 17: ['칠교 조각으로 삼각형, 사각형 만들기', 79], 18: ['쌓기나무로 높이 쌓기', 82], 19: ['쌓기나무로 높이 쌓기', 93], 20: ['똑같이 쌓은 모양 알아보기', 91],
       21: ['똑같이 쌓은 모양 알아보기', 92], 22: ['똑같은 모양으로 쌓을 때 필요한 쌓기나무의 수 구하기', 84], 23: ['똑같은 모양으로 쌓을 때 필요한 쌓기나무의 수 구하기', 86], 24: ['쌓기나무 ★개로 여러 가지 모양 만들기', 86], 25: ['쌓기나무 ★개로 여러 가지 모양 만들기', 85], 26: ['쌓은 모양 설명하기', 73], 27: ['쌓은 모양 설명하기', 69], 28: ['쌓기나무를 옮기거나 빼서 똑같이 쌓기', 82], 29: ['쌓기나무를 옮기거나 빼서 똑같이 쌓기', 80], 30: ['여러 가지 도형의 활용', 71] };
@@ -6614,6 +6939,208 @@ body.touch .tutbar { top: 22%; }
         const [f, e] = pick(FA);
         return mk('설명이 잘못된 것은 어느 것일까요?', f, sample(TR, 3), e); }
     };
+    // ===== 그림으로 내는 유형 (원본 학습지처럼 선·각·도형·모눈종이 그림을 보여 줘요. 그림 도구는 gen/fig.js, 이 단원만의 그림은 g31_ 로 시작해요) =====
+    const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, poly, txt, OL, f1, reg } = FIG.h;
+    const RED = '#e5484d', CIRC = ['㉠', '㉡', '㉢', '㉣', '㉤'], NUM = ['①', '②', '③', '④', '⑤'];
+    const sg = (a, b, sw = 2.4, col = OL) => `<path d="M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    const pt = (p, r = 3.4, fill = OL) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${fill}"/>`;
+    const pa = (d, col = OL, sw = 2.4, fill = 'none') => `<path d="${d}" fill="${fill}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const un = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; };
+    const add = (p, v, k = 1) => [p[0] + v[0] * k, p[1] + v[1] * k];
+    const lab = (p, s, size = 15, fill = OL) => txt(p[0], p[1] + size * 0.36, s, size, fill);
+    const tag = (p, s) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="8.5" fill="#fff" opacity="0.85"/>${lab(p, s, 13, '#c0262b')}`;
+    const ctr = ps => [ps.reduce((s, q) => s + q[0], 0) / ps.length, ps.reduce((s, q) => s + q[1], 0) / ps.length];
+    const rmark = (r, a, b, m = 9, col = RED) => { const u = un(r, a), w = un(r, b); return pa(`M${f1(r[0] + u[0] * m)} ${f1(r[1] + u[1] * m)} L${f1(r[0] + (u[0] + w[0]) * m)} ${f1(r[1] + (u[1] + w[1]) * m)} L${f1(r[0] + w[0] * m)} ${f1(r[1] + w[1] * m)}`, col, 1.8); };
+    // 모눈종이: 가로 cols칸, 세로 rows칸, 한 칸 s. gp(s)(x, y) 는 모눈 점의 자리
+    const grid = (cols, rows, s, body) => { const m = 10; let d = '';
+      for (let i = 0; i <= cols; i++) d += `M${m + i * s} ${m} V${m + rows * s} `; for (let j = 0; j <= rows; j++) d += `M${m} ${m + j * s} H${m + cols * s} `;
+      return svg(cols * s + 2 * m, rows * s + 2 * m, `<rect x="${m}" y="${m}" width="${cols * s}" height="${rows * s}" fill="#f4fbff"/><path d="${d}" stroke="#8fc6ea" stroke-width="1" fill="none"/>${body}`, 'big'); };
+    const gp = s => (x, y) => [10 + x * s, 10 + y * s];
+
+    // 곧은 선·굽은 선 한 개
+    const LN = { st1: 'M12 50 L88 50', st2: 'M50 12 L50 88', st3: 'M14 82 L86 18', st4: 'M14 18 L86 82', st5: 'M12 66 L88 34',
+      cv1: 'M10 62 C24 6 40 6 50 50 S76 94 90 38', cv2: 'M12 74 Q50 2 88 74', cv3: 'M16 18 Q14 86 86 80', cv4: 'M82 16 C14 18 22 48 50 50 S82 84 18 86', cv5: 'M8 50 q10.5 -24 21 0 t21 0 t21 0 t21 0', cv6: 'M14 30 C40 96 62 4 88 70' };
+    FIG.add('g31_ln', k => svg(100, 100, pa(LN[k] || LN.st1, OL, 2.8)));
+    // 원과 다각형 (선분 세기). kind: star(삼각형 2개가 겹친 별), in(원 안의 a각형, b가 있으면 옆에 원을 품은 b각형)
+    FIG.add('g31_segs', (kind, a, b) => { a = +a; b = +b || 0; const c = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${OL}" stroke-width="2.4"/>`;
+      if (kind === 'star') return svg(220, 176, c(110, 88, 70) + poly(reg(3, 110, 88, 70, -90), 'none') + poly(reg(3, 110, 88, 70, 90), 'none'), 'big');
+      if (!b) return svg(220, 176, c(110, 88, 70) + poly(reg(a, 110, 88, 70), 'none'), 'big');
+      return svg(220, 176, c(58, 88, 50) + poly(reg(a, 58, 88, 50), 'none') + poly(reg(b, 164, b === 3 ? 96 : 88, b === 3 ? 58 : 50), '#fff') + c(164, b === 3 ? 96 : 88, f1((b === 3 ? 58 : 50) * Math.cos(Math.PI / b) - 9)), 'big'); });
+    // 두 점을 지나는 선. kind: seg 선분, ray 반직선(첫 점에서 시작), line 직선, curve 굽은 선. 점 이름(l1, l2)을 주면 큰 그림
+    FIG.add('g31_line', (kind, ang, l1 = '', l2 = '') => { const big = !!l1, W = big ? 220 : 100, Hh = big ? 130 : 100, c = [W / 2, Hh / 2], t = +ang * Math.PI / 180, u = [Math.cos(t), Math.sin(t)], n = [-u[1], u[0]], d = big ? 46 : 21, L = big ? 96 : 45;
+      const A = add(c, u, -d), B = add(c, u, d), E1 = add(c, u, -L), E2 = add(c, u, L);
+      let b = kind === 'curve' ? pa(`M${f1(A[0])} ${f1(A[1])} Q${f1(c[0] + n[0] * d * 1.5)} ${f1(c[1] + n[1] * d * 1.5)} ${f1(B[0])} ${f1(B[1])}`, OL, 2.6) : sg(kind === 'line' ? E1 : A, kind === 'seg' ? B : E2, 2.6);
+      b += pt(A, big ? 4 : 3.6) + pt(B, big ? 4 : 3.6);
+      if (big) { const s = n[1] > 0 ? 1 : -1; b += lab(add(A, n, 17 * s), l1, 17) + lab(add(B, n, 17 * s), l2, 17); }
+      return svg(W, Hh, b, big ? 'big' : ''); });
+    // 사각형과 대각선 한 개. 선분마다 번호(perm: 변 4개와 대각선에 붙일 번호 순서)
+    FIG.add('g31_quad', (L, dg, perm, flip) => { const ps = [[70, 26], [28, 118], [188, 146], [202, 64]].map(([x, y]) => [+flip ? 230 - x : x, y]), c = ctr(ps), S = [[0, 1], [1, 2], [2, 3], [3, 0], +dg ? [1, 3] : [0, 2]];
+      let b = poly(ps, '#fff') + sg(ps[S[4][0]], ps[S[4][1]], 2.2);
+      S.forEach(([i, j], k) => { const m = k < 4 ? ctr([ps[i], ps[j]]) : add(ps[i], [ps[j][0] - ps[i][0], ps[j][1] - ps[i][1]], 0.36), u = un(ps[i], ps[j]), n = [-u[1], u[0]], o = k < 4 ? ((m[0] - c[0]) * n[0] + (m[1] - c[1]) * n[1] > 0 ? 1 : -1) : 1;
+        b += lab(add(m, n, 12 * o), NUM[+perm[k]], 14, '#1d5fbf'); });
+      [...L].forEach((ch, i) => { b += lab(add(ps[i], un(c, ps[i]), 13), ch, 16); });
+      return svg(230, 172, b, 'big'); });
+    // 이름이 붙은 점 4개
+    const PT4 = [[[36, 38], [150, 26], [78, 98], [186, 90]], [[40, 92], [96, 28], [140, 96], [190, 40]], [[30, 30], [110, 62], [56, 100], [188, 30]]];
+    FIG.add('g31_pts', (L, lay) => svg(220, 130, `<rect x="3" y="3" width="214" height="124" rx="10" fill="#fffdf6" stroke="#d9cdb4" stroke-width="2"/>` + PT4[+lay % 3].map((p, i) => pt(p, 4) + lab([p[0], p[1] + 16], [...L][i], 16)).join(''), 'big'));
+    // 물건 (각이 있는 것 / 둥근 것)
+    const rc = (x, y, w, h, fill, sw = 2.4) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${OL}" stroke-width="${sw}" stroke-linejoin="round"/>`, ci = (x, y, r, fill, sw = 2.4, col = OL) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${col}" stroke-width="${sw}"/>`;
+    const THING = { book: () => rc(22, 12, 58, 76, '#7fb6ee') + sg([32, 12], [32, 88], 2) + rc(42, 26, 28, 16, '#fff', 1.8), frame: () => rc(10, 20, 80, 60, '#d6b17c') + rc(21, 31, 58, 38, '#e6f5fd', 2) + poly([[28, 69], [46, 42], [58, 58], [64, 50], [76, 69]], '#86cc74', 1.8),
+      envelope: () => rc(10, 24, 80, 54, '#fff') + pa('M10 24 L50 56 L90 24', OL, 2.2), setsq: () => poly([[18, 86], [18, 16], [86, 86]], '#ffe08a') + poly([[32, 74], [32, 46], [60, 74]], '#fff', 1.8), window: () => rc(16, 12, 68, 76, '#bfe3f7') + sg([50, 12], [50, 88], 2.2) + sg([16, 50], [84, 50], 2.2),
+      coin: () => ci(50, 50, 36, '#d9dde2') + ci(50, 50, 28, 'none', 1.6) + txt(50, 56, '100', 17), button: () => ci(50, 50, 34, '#f7a8c4') + ci(50, 50, 24, 'none', 1.6) + [[43, 43], [57, 43], [43, 57], [57, 57]].map(p => ci(p[0], p[1], 3.4, '#fff', 1.4)).join(''),
+      ball: () => ci(50, 50, 36, '#ffb347') + pa('M14 50 Q50 30 86 50 M50 14 Q32 50 50 86', OL, 1.8), plate: () => ci(50, 50, 38, '#fff') + ci(50, 50, 25, '#f1f4f8', 1.8), hoop: () => ci(50, 50, 36, 'none', 8, OL) + ci(50, 50, 36, 'none', 4.5, '#3b8fd9'),
+      cookie: () => ci(50, 50, 35, '#e8b877') + [[38, 38], [60, 34], [64, 56], [42, 62], [52, 48]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#7a4a21"/>`).join('') };
+    FIG.add('g31_thing', k => svg(100, 100, (THING[k] || THING.book)()));
+    // 풍경 그림. 인수: 표시할 곳 4개 (차례로 ㉠㉡㉢㉣). roof·flag 만 각이 있어요
+    const SPOT = { sun: ['M43 28 A15 15 0 0 1 30.6 42.8', [53, 47]], cloud: ['M106 20 a17 17 0 0 1 32 -2', [122, 34]], hill: ['M32.800 98.600 A105 105 0 0 1 87.200 98.600', [60, 85]], tree: ['M8.800 123.200 A14 14 0 0 1 29 115.900', [43, 116]],
+      pond: ['M56 148 A28 8 0 0 1 104 148', [80, 135]], flag: ['M130 96.500 L142 101 L130 105.500', [153, 101]], roof: ['M176 102.400 L188 92 L200 102.400', [188, 81]] };
+    FIG.add('g31_scene', (...sp) => { let b = `<rect width="240" height="168" fill="#e6f5fd"/>` + ci(28, 28, 15, '#ffd54a', 2) + pa('M100 40 a11 11 0 0 1 6 -20 a17 17 0 0 1 32 -2 a11 11 0 0 1 4 22 Z', OL, 2, '#fff')
+        + ci(196, 222, 118, '#a6dc93', 2) + ci(60, 200, 105, '#86cc74', 2) + `<rect x="0" y="134" width="240" height="34" fill="#c8eab0"/>` + `<ellipse cx="80" cy="152" rx="28" ry="8" fill="#8fd0f5" stroke="${OL}" stroke-width="2"/>`
+        + sg([118, 152], [118, 90], 2.4) + poly([[118, 92], [118, 110], [142, 101]], '#f59e2b', 2) + rc(166, 118, 44, 34, '#fff3d6', 2) + poly([[158, 118], [188, 92], [218, 118]], '#7fb6ee', 2) + rc(182, 134, 12, 18, '#d6b17c', 1.6)
+        + rc(19, 140, 6, 16, '#b98f58', 1.6) + ci(22, 128, 14, '#4fae5a', 2);
+      sp.forEach((k, i) => { if (SPOT[k]) b += pa(SPOT[k][0], RED, 4.2) + tag(SPOT[k][1], CIRC[i]); });
+      return svg(240, 168, b, 'big'); });
+    // 각 한 개. v: 꼭짓점 이름, a·b: 두 변 위의 점 이름, rot: 첫 변의 방향(도), open: 벌어진 정도(도), big: 큰 그림
+    FIG.add('g31_angle', (v, a, b, rot, open, big) => { const W = big ? 220 : 154, Hh = big ? 170 : 118, t1 = +rot * Math.PI / 180, t2 = (+rot + +open) * Math.PI / 180, d1 = [Math.cos(t1), Math.sin(t1)], d2 = [Math.cos(t2), Math.sin(t2)];
+      const xs = [0, d1[0], d2[0]], ys = [0, d1[1], d2[1]], w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), pad = big ? 52 : 44, L = Math.min((W - pad) / Math.max(w, 0.3), (Hh - pad) / Math.max(h, 0.3), big ? 130 : 92);
+      const V = [W / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * L, Hh / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * L], A = add(V, d1, L * 0.64), B = add(V, d2, L * 0.64), bis = un([0, 0], [d1[0] + d2[0], d1[1] + d2[1]]), fs = big ? 17 : 16;
+      const side = (d, o) => { const n = [-d[1], d[0]]; return n[0] * o[0] + n[1] * o[1] > 0 ? [-n[0], -n[1]] : n; };
+      return svg(W, Hh, sg(V, add(V, d1, L), 2.6) + sg(V, add(V, d2, L), 2.6) + pt(V) + pt(A) + pt(B) + lab(add(V, bis, -15), v, fs) + lab(add(A, side(d1, d2), 15), a, fs) + lab(add(B, side(d2, d1), 15), b, fs), big ? 'big' : 'wide'); });
+    // 세 점으로 각 그리기. mode 0~2: 그 번호의 점이 꼭짓점, 3: 첫 점에서 굽은 선으로 이음
+    const PT3 = [[[34, 44], [122, 30], [84, 92]], [[36, 86], [64, 28], [124, 74]], [[30, 34], [124, 56], [58, 92]]];
+    FIG.add('g31_ang3', (l0, l1, l2, mode, lay) => { const ps = PT3[+lay % 3], c = ctr(ps), m = +mode, Ls = [l0, l1, l2]; let b = '';
+      const oth = i => [0, 1, 2].filter(k => k !== i);
+      if (m < 3) oth(m).forEach(k => { b += sg(ps[m], add(ps[k], un(ps[m], ps[k]), 15), 2.4); });
+      else oth(0).forEach((k, i) => { const mid = ctr([ps[0], ps[k]]), u = un(ps[0], ps[k]), n = [-u[1], u[0]], s = (mid[0] - c[0]) * n[0] + (mid[1] - c[1]) * n[1] > 0 ? 1 : -1; b += pa(`M${ps[0][0]} ${ps[0][1]} Q${f1(mid[0] + n[0] * 20 * s)} ${f1(mid[1] + n[1] * 20 * s)} ${ps[k][0]} ${ps[k][1]}`, OL, 2.4); });
+      ps.forEach((p, i) => { let dir = un(c, p);
+        if (m < 3 && i !== m) { const u = un(ps[m], p), n = [-u[1], u[0]], k = oth(m).find(x => x !== i); dir = (ps[k][0] - p[0]) * n[0] + (ps[k][1] - p[1]) * n[1] > 0 ? [-n[0], -n[1]] : n; }
+        b += pt(p) + lab(add(p, dir, 14), Ls[i], 16); });
+      return svg(154, 118, `<rect x="2" y="2" width="150" height="114" rx="8" fill="#fffdf6" stroke="#d9cdb4" stroke-width="2"/>` + b, 'wide'); });
+    // 삼각자 (직각 부분에 색칠)
+    FIG.add('g31_setsq', v => { const fx = x => +v & 1 ? 180 - x : x, fy = y => +v & 2 ? 130 - y : y, T3 = [[30, 108], [30, 22], [152, 108]].map(([x, y]) => [fx(x), fy(y)]), r = T3[0], u = un(r, T3[1]), w = un(r, T3[2]), q = k => add(add(r, u, k), w, k);
+      return svg(180, 130, poly(T3, '#ffe9a8') + poly([r, add(r, u, 13), q(13), add(r, w, 13)], RED, 1.6) + `<circle cx="${f1(q(30)[0])}" cy="${f1(q(30)[1])}" r="7" fill="#fff" stroke="${OL}" stroke-width="1.8"/>`, 'big'); });
+    // 직각 그리기: 모눈 위의 점 ㄱ에서 그은 선과 보기 점 4개. hz 1: 가로선(d 1 오른쪽, an 1 위), hz 0: 세로선(d 1 위, an 1 오른쪽). offs: 보기 점이 선을 따라 벗어난 칸 수('_'로 이음)
+    FIG.add('g31_perp', (hz, d, an, k, offs) => { hz = +hz; d = +d; an = +an; k = +k; const g = gp(20), os = String(offs).split('_').map(Number);
+      const O = hz ? [4, an > 0 ? 5 : 1] : [an > 0 ? 2 : 6, 3], E = hz ? [4 + 4 * d, O[1]] : [O[0], 3 - 3 * d];
+      let b = sg(g(...O), g(...E), 2.8) + pt(g(...O), 4) + lab(add(g(...O), hz ? [-d * 9, an * 13] : [-an * 13, d * 9]), 'ㄱ', 16);
+      os.forEach((o, i) => { const p = g(...(hz ? [4 + o, O[1] - an * k] : [O[0] + an * k, 3 + o])); b += pt(p, 3.6) + lab(add(p, hz ? [0, -an * 12] : [an * 13, 0]), CIRC[i], 14, '#c0262b'); });
+      return grid(9, 7, 20, b); });
+    // 시계 (긴바늘은 12, 짧은바늘은 h). st r: 빨간 테두리
+    FIG.add('g31_clock', (h, st) => { let b = ci(50, 50, 44, '#fff', st === 'r' ? 4 : 2.6, st === 'r' ? '#c0392b' : OL);
+      for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6, r0 = i % 3 ? 37 : 34; b += sg([50 + r0 * Math.sin(t), 50 - r0 * Math.cos(t)], [50 + 40 * Math.sin(t), 50 - 40 * Math.cos(t)], i % 3 ? 1.4 : 2.4); }
+      const t = +h * Math.PI / 6; return svg(100, 100, b + sg([50, 50], [50, 17], 2.4) + sg([50, 50], [50 + 22 * Math.sin(t), 50 - 22 * Math.cos(t)], 4.2) + pt([50, 50], 3.4)); });
+    // 삼각형. r로 시작하면 직각삼각형(둘째 점이 직각), n으로 시작하면 직각이 없는 삼각형
+    const TRI = { ra: [[18, 14], [18, 84], [82, 84]], rb: [[86, 22], [86, 82], [12, 82]], rc: [[12, 22], [88, 22], [88, 76]], rd: [[22, 88], [22, 26], [90, 26]], re: [[87, 51], [30, 70], [15.75, 27.25]],
+      na: [[50, 14], [91, 85], [9, 85]], nb: [[50, 8], [76, 90], [24, 90]], nc: [[6, 70], [94, 70], [38, 44]], nd: [[16, 80], [88, 62], [44, 14]], ne: [[8, 34], [94, 22], [58, 50]] };
+    const triBody = (k, mark) => poly(TRI[k] || TRI.na, '#eaf2ff') + (+mark && k[0] === 'r' ? rmark(TRI[k][1], TRI[k][0], TRI[k][2]) : '');
+    FIG.add('g31_tri', (k, mark) => svg(100, 100, triBody(k, mark)));
+    FIG.add('g31_tri2', (k1, k2) => svg(220, 110, `<rect x="2" y="2" width="216" height="106" rx="8" fill="#fff" stroke="#c7d6e4" stroke-width="2"/><g transform="translate(8 5)">${triBody(k1, 1)}</g><g transform="translate(112 5)">${triBody(k2, 1)}</g>`, 'big'));
+    // 직각삼각형 만들기: 모눈 위의 삼각형 ㄱㄴㄷ (ㄴ에서 오른쪽으로 w칸에 ㄷ, 높이 h칸에 ㄱ)과 같은 줄의 보기 점 4개
+    FIG.add('g31_gtri', (w, h, gx, cs) => { w = +w; h = +h; gx = +gx; const g = gp(20), q = (x, y) => g(x + 2, 5 - y), A = q(gx, h), B = q(0, 0), Cc = q(w, 0);
+      let b = poly([A, B, Cc], 'none', 2.6) + pt(A, 3.6) + lab(add(A, [0, -11]), 'ㄱ', 15) + lab(add(B, [-2, 14]), 'ㄴ', 15) + lab(add(Cc, [2, 14]), 'ㄷ', 15);
+      String(cs).split('_').map(Number).forEach((x, i) => { const p = q(x, h); b += pt(p, 3.6, '#c0262b') + lab(add(p, [0, -11]), CIRC[i], 14, '#c0262b'); });
+      return grid(10, 6, 20, b); });
+    // 모눈 위의 사각형 5개 (가~마). R 직사각형, S 정사각형, N 직사각형이 아닌 사각형
+    const QD = { R1: [[0, 0], [4, 0], [4, 3], [0, 3]], R2: [[1, 0], [3, 0], [3, 4], [1, 4]], R3: [[1, 0], [4, 3], [3, 4], [0, 1]], S1: [[0, 0], [3, 0], [3, 3], [0, 3]], S2: [[2, 0], [4, 2], [2, 4], [0, 2]], S3: [[0, 0], [4, 0], [4, 4], [0, 4]],
+      N1: [[1, 0], [4, 0], [3, 3], [0, 3]], N2: [[2, 0], [3, 2], [2, 4], [1, 2]], N3: [[1, 0], [3, 0], [4, 3], [0, 3]], N4: [[0, 0], [2, 0], [4, 3], [0, 3]], N5: [[2, 1], [4, 2], [2, 3], [0, 2]] };
+    FIG.add('g31_rects', spec => { const g = gp(13), SL = [[1, 1], [6, 1], [11, 1], [3, 6], [9, 6]];
+      return grid(16, 11, 13, String(spec).split('_').map((k, i) => { const ps = (QD[k] || QD.R1).map(([x, y]) => g(SL[i][0] + x, SL[i][1] + y)); return poly(ps, '#fff', 2.2) + lab(ctr(ps), '가나다라마'[i], 13); }).join('')); });
+    // 직사각형 그리기: 두 선분(가로 a칸, 세로 b칸)과 보기 점. order: 보기 점 자리(c 정답, l·r·u·d 한 칸 옆)를 ㉠부터 차례로
+    const NB = { c: [0, 0], l: [-1, 0], r: [1, 0], u: [0, 1], d: [0, -1], m: [-2, 0] };
+    FIG.add('g31_rectpt', (a, b0, flip, order) => { a = +a; b0 = +b0; const fx = +flip ? -1 : 1, g = gp(22), q = (x, y) => g(+flip ? 7 - x : 1 + x, 6 - y), LO = { c: [10 * fx, -9], l: [-9 * fx, -10], r: [13 * fx, 2], u: [0, -11], d: [13 * fx, 2] };
+      let b = sg(q(0, 0), q(a, 0), 3) + sg(q(0, 0), q(0, b0), 3) + pt(q(0, 0), 3.6) + pt(q(a, 0), 3.6) + pt(q(0, b0), 3.6);
+      [...String(order)].forEach((k, i) => { const p = q(a + NB[k][0], b0 + NB[k][1]); b += pt(p, 3.6, '#c0262b') + lab(add(p, LO[k]), CIRC[i], 13, '#c0262b'); });
+      return grid(8, 7, 22, b); });
+    // 정사각형 만들기: 한 꼭짓점(빨간색 점)이 어긋난 사각형과 보기 점. s: 한 변의 칸 수
+    FIG.add('g31_sqpt', (s, flip, order) => { s = +s; const fx = +flip ? -1 : 1, g = gp(20), q = (x, y) => g(+flip ? 5 - x : 4 + x, 6 - y), LO = { c: [-8 * fx, -9], l: [-8 * fx, -9], m: [-8 * fx, -9], r: [-8 * fx, -9], u: [0, -11], d: [12 * fx, 3] };
+      let b = poly([q(0, 0), q(s, 0), q(s, s), q(-3, s)], 'none', 2.6);
+      [...String(order)].forEach((k, i) => { const p = q(NB[k][0], s + NB[k][1]); b += pt(p, 3.4) + lab(add(p, LO[k]), CIRC[i], 13, '#1d5fbf'); });
+      return grid(9, 7, 20, b + pt(q(-3, s), 5, RED)); });
+    // 사각형 한 개 (정사각형 찾기). sq로 시작하면 정사각형
+    const Q4 = { sqa: [[14, 14], [86, 14], [86, 86], [14, 86]], sqb: [[30, 30], [70, 30], [70, 70], [30, 70]], sqc: [[50, 8], [92, 50], [50, 92], [8, 50]], rw: [[5, 30], [95, 30], [95, 70], [5, 70]], rt: [[30, 5], [70, 5], [70, 95], [30, 95]], rh: [[50, 24], [95, 50], [50, 76], [5, 50]], pa: [[32, 26], [95, 26], [68, 74], [5, 74]] };
+    const COL = ['#fbd0df', '#cfe9c9', '#ffd9a8', '#e3d3f0', '#cfe3fb'];
+    FIG.add('g31_q4', (k, c) => svg(100, 100, poly(Q4[k] || Q4.sqa, COL[+c % 5])));
+
+    const ord4 = (q, a, e, c = CIRC.slice(0, 4)) => ({ q, c, a, e });   // 보기가 ㉠㉡㉢㉣ 처럼 차례가 있는 문제
+    const ANG = () => [pick([0, 15, 30, 160, 180, 200, 330, 345]), pick([35, 50, 65, 80, 105, 125])];
+    const SH = { sq: ['정사각형', 4], rect: ['직사각형', 4], rtri: ['직각삼각형', 1], trap2: ['한쪽만 반듯한 사각형', 2], r3: ['삼각형', 0], circle: ['원', 0], para: ['기울어진 사각형', 0], r6: ['육각형', 0] };
+    const perpQ = hz => () => { const d = pick([1, -1]), an = pick([1, -1]), k = R(2, 4), os = [0, ...sample([-3, -2, -1, 1, 2, 3], 3)].sort((x, y) => x - y), i = os.indexOf(0);
+      const dn = hz ? (d > 0 ? '오른쪽' : '왼쪽') : (d > 0 ? '위' : '아래'), ans = hz ? (an > 0 ? '위' : '아래') : (an > 0 ? '오른쪽' : '왼쪽');
+      return ord4(`점 ㄱ에서 ${GO[dn]} 곧은 선을 그었어요. 이 선과 직각을 이루는 선을 그리려면 점 ㄱ과 어느 점을 이어야 할까요?\n${fg('g31_perp', hz, d, an, k, os.join('_'))}`, i,
+        `삼각자의 직각 부분을 점 ㄱ에 대어 보면, ${GO[dn]} 그은 선과 직각을 이루는 선은 점 ㄱ에서 똑바로 ${GO[ans]} 가는 선이에요. 점 ㄱ의 바로 ${ans}에 있는 점은 ${CIRC[i]}이에요.`); };
+    const clockQ = st => () => { const h = pick([3, 9]), ws = sample([1, 2, 4, 5, 7, 8, 10, 11], 3);
+      return mk(st === 'r' ? '시계의 긴바늘과 짧은바늘이 이루는 작은 쪽의 각이 직각인 시각은 어느 것일까요?' : '시계의 긴바늘과 짧은바늘이 이루는 작은 쪽의 각이 직각인 것은 어느 것일까요?', fg('g31_clock', h, st), ws.map(v => fg('g31_clock', v, st)),
+        `긴바늘이 12, 짧은바늘이 ${J(h, '을', '를')} 가리키면 두 바늘이 삼각자의 직각 부분과 꼭 맞아요. ${h}시에 두 바늘이 직각을 이루어요.`); };
+    Object.assign(T, {
+      1: () => mk('다음 중 곧은 선은 어느 것일까요?', fg('g31_ln', pick(['st1', 'st2', 'st3', 'st4', 'st5'])), sample(['cv1', 'cv2', 'cv3', 'cv4', 'cv5', 'cv6'], 3).map(k => fg('g31_ln', k)), '곧은 선은 자를 대고 선을 그었을 때의 모양과 같아요. 휘지 않고 반듯한 선은 하나뿐이고, 나머지는 굽은 선이에요.'),
+      2: () => { const ST = ['st1', 'st2', 'st3', 'st4', 'st5'], CV = ['cv1', 'cv2', 'cv3', 'cv4', 'cv5', 'cv6'], f = k => fg('g31_ln', k);
+        if (Math.random() < 0.5) return mk('다음 중 굽은 선은 어느 것일까요?', f(pick(CV)), sample(ST, 3).map(f), '굽은 선은 휘어진 선이에요. 나머지는 자를 대고 그은 것 같은 곧은 선이에요.');
+        return mk('다음 중 곧은 선은 어느 것일까요?', f(pick(ST)), sample(CV, 3).map(f), '곧은 선은 자를 대고 선을 그었을 때의 모양과 같아요. 나머지는 휘어진 굽은 선이에요.'); },
+      3: () => { const NM = { 3: '삼각형', 4: '사각형', 5: '오각형', 6: '육각형' }, v = R(0, 9), q = f => `다음 도형에서 선분은 모두 몇 개일까요?\n${f}`, w = n => [n + 1, n - 1, n + 2, n - 2, n + 3, n * 2].filter(x => x > 0).map(x => `${x}개`);
+        if (v < 2) return mk(q(fg('g31_segs', 'star', 3, 0)), '6개', w(6), '원은 굽은 선이라 선분이 아니에요. 삼각형 2개가 겹쳐 있고, 삼각형 한 개에는 선분이 3개 있으므로 선분은 모두 6개예요.');
+        if (v < 5) { const a = R(3, 6); return mk(q(fg('g31_segs', 'in', a, 0)), `${a}개`, w(a), `원은 굽은 선이라 선분이 아니에요. 원 안의 ${NM[a]}에 선분이 ${a}개 있어요.`); }
+        const a = R(3, 6), b = R(3, 6), ans = a + b;
+        return mk(q(fg('g31_segs', 'in', a, b)), `${ans}개`, w(ans), `원은 굽은 선이라 선분이 아니에요. 왼쪽 도형의 ${NM[a]}에 선분이 ${a}개, 오른쪽 도형의 ${NM[b]}에 선분이 ${b}개 있으므로 모두 ${ans}개예요.`); },
+      4: () => { const k = pick(['반직선', '반직선', '선분', '직선']), K = { '선분': 'seg', '반직선': 'ray', '직선': 'line' }, as = sample([0, 20, 160, 35, 145, 180, 200, 340], 4), f = (kind, i) => fg('g31_line', kind, as[i]);
+        const E = { '선분': '두 점을 곧게 이은 선을 선분이라고 해요. 두 점에서 끝나는 곧은 선을 찾아요.', '반직선': '한 점에서 시작하여 한쪽으로 끝없이 늘인 곧은 선을 반직선이라고 해요. 한쪽만 점을 지나 더 뻗은 선을 찾아요.', '직선': '선분을 양쪽으로 끝없이 늘인 곧은 선을 직선이라고 해요. 양쪽 모두 점을 지나 더 뻗은 선을 찾아요.' };
+        const all = ['seg', 'ray', 'line', 'curve'], i = all.indexOf(K[k]);
+        return mk(`다음 중 ${k}은 어느 것일까요?`, f(K[k], i), all.map(f).filter((_, j) => j !== i), E[k]); },
+      5: () => { const [x, y] = pts(2), k = pick(['선분', '선분', '직선', '반직선']), K = { '선분': 'seg', '반직선': 'ray', '직선': 'line' };
+        const E = { '선분': `두 점을 곧게 이은 선을 선분이라고 해요. 점 ${x}과 점 ${y}을 이었으므로 선분 ${x}${y}이에요.`, '반직선': `한 점에서 시작하여 한쪽으로 끝없이 늘인 곧은 선을 반직선이라고 해요. 점 ${x}에서 시작하여 점 ${y}을 지나므로 반직선 ${x}${y}이에요.`, '직선': `선분을 양쪽으로 끝없이 늘인 곧은 선을 직선이라고 해요. 점 ${x}과 점 ${y}을 지나므로 직선 ${x}${y}이에요.` };
+        return mk(`다음 도형의 이름으로 알맞은 것은 어느 것일까요?\n${fg('g31_line', K[k], pick([0, 0, 12, 348, 20, 340, 180, 192, 168]), x, y)}`, `${k} ${x}${y}`, [`선분 ${x}${y}`, `직선 ${x}${y}`, `반직선 ${x}${y}`, `반직선 ${y}${x}`], E[k]); },
+      6: () => { const L = pts(4), dg = R(0, 1), S = [[0, 1], [1, 2], [2, 3], [3, 0], dg ? [1, 3] : [0, 2]], perm = shuffle([0, 1, 2, 3, 4]), k = R(0, 4), [i, j] = Math.random() < 0.5 ? S[k] : [S[k][1], S[k][0]];
+        const c = sample(range(0, 4).filter(v => v !== perm[k]), 3).concat(perm[k]).sort((a, b) => a - b);
+        return ord4(`선분 ${L[i]}${L[j]}은 어느 것일까요?\n${fg('g31_quad', L.join(''), dg, perm.join(''), R(0, 1))}`, c.indexOf(perm[k]), `선분 ${L[i]}${L[j]}은 점 ${L[i]}과 점 ${L[j]}을 곧게 이은 선이에요. 두 점을 이은 선에 붙은 번호는 ${NUM[perm[k]]}이에요.`, c.map(v => NUM[v])); },
+      7: () => { const [x, y, z, w] = pts(4), nm = pick(NAMES), L = shuffle([x, y, z, w]);
+        return mk(`${J(nm, '은', '는')} 반직선 ${x}${y}을 그어 보려고 해요. 어느 점에서 시작해야 할까요?\n${fg('g31_pts', L.join(''), R(0, 2))}`, `점 ${x}`, [`점 ${y}`, `점 ${z}`, `점 ${w}`], `반직선 ${x}${y}은 점 ${x}에서 시작하여 점 ${y}을 지나는 곧은 선이므로 점 ${x}에서 시작해야 해요.`); },
+      8: () => { const ok = pick([['book', '책'], ['frame', '액자'], ['envelope', '편지 봉투'], ['setsq', '삼각자'], ['window', '창문']]), w = sample(['coin', 'button', 'ball', 'plate', 'hoop', 'cookie'], 3);
+        return mk('다음 중 각이 있는 물건은 어느 것일까요?', fg('g31_thing', ok[0]), w.map(k => fg('g31_thing', k)), `한 점에서 그은 두 반직선으로 이루어진 도형을 각이라고 해요. ${J(ok[1], '은', '는')} 곧은 선 두 개가 만나는 곳이 있어서 각을 찾을 수 있어요. 나머지는 둥근 모양이라 각이 없어요.`); },
+      9: () => { const ok = pick([['roof', '뾰족한 지붕의 꼭대기'], ['flag', '깃발의 뾰족한 끝']]), sp = shuffle([ok[0], ...sample(['sun', 'cloud', 'hill', 'tree', 'pond'], 3)]), i = sp.indexOf(ok[0]);
+        return ord4(`다음 그림에서 빨간색으로 표시한 곳 중 각을 찾을 수 있는 곳은 어느 것일까요?\n${fg('g31_scene', ...sp)}`, i, `각은 한 점에서 그은 두 반직선으로 이루어진 도형이에요. 굽은 선으로 된 곳에는 각이 없고, ${ok[1]}인 ${CIRC[i]}에서 각을 찾을 수 있어요.`); },
+      10: () => { const [v, a, b] = pts(3), ok = Math.random() < 0.5 ? `각 ${a}${v}${b}` : `각 ${b}${v}${a}`, [rot, open] = ANG();
+        return mk(`다음 각을 바르게 읽은 것은 어느 것일까요?\n${fg('g31_angle', v, a, b, rot, open, 1)}`, ok, shuffle([`각 ${v}${a}${b}`, `각 ${a}${b}${v}`, `각 ${b}${a}${v}`, `각 ${v}${b}${a}`]),
+          `각의 꼭짓점 ${v}이 가운데에 오도록 읽어요. 각 ${a}${v}${b} 또는 각 ${b}${v}${a}이라고 읽어요.`); },
+      11: () => { const [v, a, b] = pts(3), L = shuffle([v, a, b]), lay = R(0, 2), f = m => fg('g31_ang3', ...L, m, lay), vi = L.indexOf(v), o = [0, 1, 2].filter(k => k !== vi);
+        return mk(`세 점을 이용하여 각 ${a}${v}${b}을 바르게 그린 것은 어느 것일까요?`, f(vi), [f(o[0]), f(o[1]), fg('g31_ang3', v, ...shuffle([a, b]), 3, lay)],
+          `각 ${a}${v}${b}은 점 ${v}이 가운데에 오므로 점 ${v}이 꼭짓점이 되도록 점 ${v}에서 반직선 두 개를 그어요.`); },
+      12: () => { const [v, a, b, c] = pts(4), nm = pick(NAMES), A = shuffle([[0, 50], [15, 80], [200, 65], [345, 105], [180, 50], [30, 35]]), f = (x, y, z, i) => fg('g31_angle', x, y, z, ...A[i]);
+        return mk(`${J(nm, '은', '는')} 점 ${v}을 꼭짓점으로 하는 각을 그렸어요. ${J(nm, '이', '가')} 그린 각은 어느 것일까요?`, f(v, a, b, 0), [f(a, v, b, 1), f(b, c, v, 2), f(c, a, v, 3)],
+          `각의 꼭짓점은 두 반직선이 시작하는 점이에요. 점 ${v}에서 두 반직선이 시작하는 각을 찾아요.`); },
+      13: () => { const n = R(3, 8), k = pick({ 3: ['r3', 'rtri', 'tri2', 'i3a'], 4: ['sq', 'rect', 'para', 'trap', 'i4a'], 5: ['r5', 'i5a', 'i5b'], 6: ['r6', 'i6a', 'i6b'], 7: ['r7', 'i7a'], 8: ['r8', 'i8a'] }[n]);
+        return mk(`다음 도형에는 각이 모두 몇 개 있을까요?\n${fg('shape', k)}`, `${n}개`, near(n, 1, 12).map(v => `${v}개`), `두 변이 만나는 꼭짓점마다 각이 하나씩 있어요. 변이 ${n}개인 도형에는 꼭짓점이 ${n}개이므로 각도 ${n}개예요.`); },
+      14: () => mk(`다음 삼각자에서 색칠한 부분과 같은 각을 무엇이라고 할까요?\n${fg('g31_setsq', R(0, 3))}`, '직각', sample(['꼭짓점', '변', '빗변', '밑변', '선분', '반직선', '직선'], 3), '삼각자의 반듯한 모서리나 수학책·창문의 모서리에 있는 각을 직각이라고 해요.'),
+      15: () => mk('다음 중 직각이 없는 도형은 어느 것일까요?', fg('shape', pick(['r3', 'tri2', 'para', 'trap', 'r6', 'circle'])), sample(['sq', 'rect', 'rtri', 'trap2'], 3).map(k => fg('shape', k)), '삼각자의 직각 부분을 대어 보면 알 수 있어요. 나머지 도형에는 삼각자의 직각 부분과 꼭 맞는 각이 있어요.'),
+      16: perpQ(1), 17: perpQ(0),
+      18: () => { const f = k => fg('shape', k);
+        if (Math.random() < 0.7) { const ok = pick(['rect', 'sq']); return mk('직각이 4개인 도형은 어느 것일까요?', f(ok), sample(['trap2', 'rtri', 'circle', 'para', 'r6', 'r3'], 3).map(f), `${J(SH[ok][0], '은', '는')} 네 각이 모두 직각이므로 직각이 4개예요.`); }
+        return mk('직각이 1개인 도형은 어느 것일까요?', f('rtri'), sample(['rect', 'sq', 'circle', 'r3', 'para', 'trap2', 'r6'], 3).map(f), '직각삼각형은 한 각이 직각인 삼각형이므로 직각이 1개예요. 직사각형과 정사각형에는 직각이 4개 있어요.'); },
+      19: () => { const ks = [pick(['sq', 'rect', 'rtri', 'trap2']), ...sample(Object.keys(SH), 8)].filter((k, i, a) => a.indexOf(k) === i).slice(0, 4), sh = shuffle(ks), ans = sh.reduce((s, k) => s + SH[k][1], 0);
+        return mk(`다음 도형들에 있는 직각은 모두 몇 개일까요?\n${fg('row', ...sh)}`, `${ans}개`, [ans + 1, ans - 1, ans + 2, ans - 2, ans + 4, ans + 3].filter(v => v >= 0).map(v => `${v}개`),
+          `왼쪽부터 직각의 수를 세면 ${sh.map(k => `${SH[k][0]} ${SH[k][1]}개`).join(', ')}예요. 모두 더하면 ${ans}개예요.`); },
+      20: clockQ(''), 21: clockQ('r'),
+      22: () => { const [k1, k2] = sample(['ra', 'rb', 'rc', 'rd', 're'], 2);
+        return mk(`다음과 같이 한 각이 직각인 삼각형의 이름은 무엇일까요?\n${fg('g31_tri2', k1, k2)}`, '직각삼각형', sample(['예각삼각형', '둔각삼각형', '이등변삼각형', '정삼각형', '직사각형', '정사각형'], 3), '한 각이 직각인 삼각형을 직각삼각형이라고 해요.'); },
+      23: () => mk('다음 중 직각삼각형은 어느 것일까요?', fg('g31_tri', pick(['ra', 'rb', 'rc', 'rd']), 0), sample(['na', 'nb', 'nc', 'nd', 'ne'], 3).map(k => fg('g31_tri', k, 0)), '한 각이 직각인 삼각형을 직각삼각형이라고 해요. 삼각자의 직각 부분을 대었을 때 꼭 맞는 각이 있는 삼각형은 하나뿐이에요.'),
+      24: () => { const w = R(3, 6), h = R(2, 4), x = pick([0, w]), pool = range(-2, w + 2).filter(v => v !== 0 && v !== w && v * (w - v) !== h * h);
+        let bad = shuffle(pool); for (let t = 0; t < 30 && [x, ...bad.slice(1, 4)].some(v => Math.abs(v - bad[0]) < 2); t++) bad = shuffle(pool);   // 점 ㄱ의 이름이 보기 점과 겹치지 않게 떨어뜨려요
+        const cs = [x, ...bad.slice(1, 4)].sort((p, q) => p - q), i = cs.indexOf(x);
+        return ord4(`삼각형 ㄱㄴㄷ의 꼭짓점 ㄱ만 옮겨 직각삼각형을 만들려고 해요. 꼭짓점 ㄱ을 어느 점으로 옮겨야 할까요?\n${fg('g31_gtri', w, h, bad[0], cs.join('_'))}`, i,
+          `${CIRC[i]}은 점 ${x ? 'ㄷ' : 'ㄴ'}의 바로 위에 있어요. 꼭짓점 ㄱ을 그곳으로 옮기면 변 ㄱ${x ? 'ㄷ' : 'ㄴ'}과 변 ㄴㄷ이 직각으로 만나 직각삼각형이 돼요.`); },
+      26: () => { const three = Math.random() < 0.6, rk = sample(['R1', 'R2', 'R3'], 2), sk = sample(['S1', 'S2', 'S3'], 2), good = three ? [rk[0], sk[0], pick([rk[1], sk[1]])] : [rk[0], sk[0]], non = sample(['N1', 'N2', 'N3', 'N4', 'N5'], 5 - good.length);
+        const L = '가나다라마', all = shuffle([...good, ...non]).map((k, i) => ({ k, ok: k[0] !== 'N', sq: k[0] === 'S', l: L[i] })), lb = f => all.filter(f).map(o => o.l).join(', ');
+        const ans = lb(o => o.ok), firstNon = all.find(o => !o.ok).l, lastNon = all.filter(o => !o.ok).pop().l, oneRect = all.find(o => o.ok && !o.sq).l;
+        const wrongs = [lb(o => o.ok && !o.sq), lb(o => o.ok || o.l === firstNon), lb(o => o.sq), lb(o => o.ok || o.l === lastNon), lb(o => (o.ok && o.l !== oneRect) || o.l === firstNon), lb(o => !o.ok)];
+        return mk(`모눈종이에 그린 도형 중에서 직사각형을 모두 고른 것은 어느 것일까요?\n${fg('g31_rects', all.map(o => o.k).join('_'))}`, ans, wrongs, `네 각이 모두 직각인 사각형을 모두 찾으면 ${Y(ans)}. 기울어져 있거나 네 변의 길이가 모두 같아도 네 각이 모두 직각이면 직사각형이에요.`); },
+      27: () => { const a = R(2, 5), b = R(2, 4), fl = R(0, 1), ks = ['c', ...sample(['l', 'r', 'u', 'd'], 3)].sort((p, q) => NB[q][1] - NB[p][1] || (NB[p][0] - NB[q][0]) * (fl ? -1 : 1)), i = ks.indexOf('c');
+        return ord4(`모눈종이에 그은 두 선분을 두 변으로 하는 직사각형을 그리려고 해요. 나머지 한 꼭짓점을 어느 점으로 해야 할까요?\n${fg('g31_rectpt', a, b, fl, ks.join(''))}`, i,
+          `네 각이 모두 직각인 사각형이 되려면 가로 선분의 끝에서 똑바로 위로 ${b}칸, 세로 선분의 끝에서 똑바로 옆으로 ${a}칸 간 곳에 찍어야 해요. 그곳은 ${CIRC[i]}이에요.`); },
+      28: () => { const ok = pick(['rw', 'rt', 'rh', 'pa']), cs = shuffle([0, 1, 2, 3, 4]), f = (k, i) => fg('g31_q4', k, cs[i]);
+        return mk('다음 중 정사각형이 아닌 것은 어느 것일까요?', f(ok, 0), ['sqa', 'sqb', 'sqc'].map((k, i) => f(k, i + 1)),
+          ok[0] === 'r' && ok !== 'rh' ? '정사각형은 네 각이 모두 직각이고 네 변의 길이가 모두 같은 사각형이에요. 네 각이 모두 직각이어도 가로와 세로의 길이가 다르면 정사각형이 아닌 직사각형이에요.' : '정사각형은 네 각이 모두 직각이고 네 변의 길이가 모두 같은 사각형이에요. 직각이 없으면 정사각형이 아니에요. 나머지는 크기와 놓인 방향이 달라도 모두 정사각형이에요.'); },
+      29: () => { const s = R(2, 4), fl = R(0, 1), ks = ['c', ...sample(['l', 'r', 'u', 'd', 'm'], 3)].sort((p, q) => NB[q][1] - NB[p][1] || (NB[p][0] - NB[q][0]) * (fl ? -1 : 1)), i = ks.indexOf('c');
+        return ord4(`사각형의 빨간색 꼭짓점만 옮겨 정사각형이 되도록 하려고 해요. 빨간색 점을 어느 점으로 옮겨야 할까요?\n${fg('g31_sqpt', s, fl, ks.join(''))}`, i,
+          `네 각이 모두 직각이고 네 변의 길이가 모두 ${s}칸으로 같은 사각형이 되어야 해요. 빨간색 점을 옮길 곳은 ${CIRC[i]}이에요.`); }
+    });
     const META = { 1: ['곧은 선과 굽은 선 알아보기', 95], 2: ['곧은 선과 굽은 선 알아보기', 97], 3: ['선분, 반직선, 직선 알아보기', 86], 4: ['선분, 반직선, 직선 알아보기', 91], 5: ['선분, 반직선, 직선 읽기', 90], 6: ['선분, 반직선, 직선 읽기', 90], 7: ['선분, 반직선, 직선 긋기', 85], 8: ['각 알아보기', 93], 9: ['각 알아보기', 84], 10: ['각 읽기, 각의 구성 요소', 81],
       11: ['각 읽기, 각의 구성 요소', 82], 12: ['각 그리기', 91], 13: ['각의 개수 세기', 81], 14: ['직각 알아보기', 88], 15: ['직각 알아보기', 81], 16: ['직각 그리기', 88], 17: ['직각 그리기', 89], 18: ['직각 세기', 89], 19: ['직각 세기', 92], 20: ['실생활에서 직각 알아보기', 90],
       21: ['실생활에서 직각 알아보기', 91], 22: ['직각삼각형 알아보기 및 찾기', 92], 23: ['직각삼각형 알아보기 및 찾기', 86], 24: ['직각삼각형 그리기', 60], 25: ['직사각형 알아보기 및 찾기', 78], 26: ['직사각형 알아보기 및 찾기', 75], 27: ['직사각형 그리기', 78], 28: ['정사각형 알아보기 및 찾기', 85], 29: ['정사각형 그리기', 87], 30: ['직각삼각형, 직사각형, 정사각형에 대한 종합 문제', 71] };
