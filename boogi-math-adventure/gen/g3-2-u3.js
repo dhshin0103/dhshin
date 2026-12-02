@@ -1,6 +1,6 @@
 // 스쿨 go 문제 생성기 — 초3 2학기 3단원 「원」 (22개정)
 // 출처: 스쿨플랫 학습지 「초3 [3-2] 03. 원」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-// 원본은 거의 모두 그림 문제라서, 그림(점의 위치·선분·원의 모양)을 글로 풀어 썼어요. 길이는 cm·모눈 칸으로 100 이하만 나와요.
+// 원본은 거의 모두 그림 문제라서, 아래쪽 「그림으로 내는 유형」에서 그림(점의 위치·선분·원의 모양)으로 내요. 길이는 cm·모눈 칸으로 100 이하만 나와요.
 const GEN_3_2_3 = (C => {
   const { R, pick, shuffle, sample, J, Y, NAMES, mk } = C;
   const uniq = arr => [...new Set(arr)];
@@ -149,6 +149,119 @@ const GEN_3_2_3 = (C => {
     29: shapeQ('B', '원의 반지름은 같고 원의 중심을 옮겨 가며 그린 모양은 어느 것일까요?'),
     30: shapeQ('A', '원의 중심은 같고 반지름을 다르게 하여 그린 모양은 어느 것일까요?')
   };
+  // ===== 그림으로 내는 유형 (원본 학습지처럼 원·점·선분·모눈종이 그림을 보여 줘요. 그림 도구는 gen/fig.js, 이 단원만의 그림은 g32_ 로 시작해요) =====
+  const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, txt, OL, f1 } = FIG.h;
+  const RED = '#e5484d', BLUE = '#1d5fbf', CIRC = ['㉠', '㉡', '㉢', '㉣'], GA = ['가', '나', '다', '라'];
+  const ci = (x, y, r, fill = 'none', sw = 2.4, col = OL) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${fill}" stroke="${col}" stroke-width="${sw}"/>`;
+  const sg = (a, b, sw = 2.2, col = OL) => `<path d="M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const pt = (p, r = 3.2, fill = OL) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${fill}"/>`;
+  const lab = (p, s, size = 15, fill = OL) => txt(p[0], p[1] + size * 0.36, s, size, fill);
+  const pol = (c, r, deg) => [c[0] + r * Math.cos(deg * Math.PI / 180), c[1] + r * Math.sin(deg * Math.PI / 180)];
+  const card = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fffdf6" stroke="#d9cdb4" stroke-width="2"/>`;
+  const ring = (c, r, n, rot, dr, fill = OL) => Array.from({ length: n }, (_, k) => pt(pol(c, r, rot + k * 360 / n), dr, fill)).join('');
+  const gridBg = (cols, rows, s, m) => { let d = ''; for (let i = 0; i <= cols; i++) d += `M${f1(m + i * s)} ${m} V${f1(m + rows * s)} `; for (let j = 0; j <= rows; j++) d += `M${m} ${f1(m + j * s)} H${f1(m + cols * s)} `;
+    return `<rect x="${m}" y="${m}" width="${f1(cols * s)}" height="${f1(rows * s)}" fill="#f4fbff"/><path d="${d}" stroke="#8fc6ea" stroke-width="1" fill="none"/>`; };
+
+  // 원 모양으로 찍은 점 n개 (한 상자)
+  FIG.add('g32_dots', (n, rot) => svg(100, 100, card(2, 2, 96, 96) + ring([50, 50], 34, +n, +rot || 0, 2.6)));
+  // 원 모양으로 찍은 점 상자 4개 (가~라)
+  FIG.add('g32_dots4', (...ns) => svg(200, 180, ns.map((n, i) => { const x = 6 + (i % 2) * 98, y = 6 + Math.floor(i / 2) * 88; return card(x, y, 90, 80) + lab([x + 13, y + 14], GA[i], 14, BLUE) + ring([x + 49, y + 42], 30, +n, 0, 2.3); }).join(''), 'big'));
+  // 정사각형 2개 안에 원 모양으로 찍은 점
+  FIG.add('g32_sq2', (a, b) => svg(230, 112, [[+a, 9], [+b, 127]].map(([n, x]) => `<rect x="${x}" y="9" width="94" height="94" fill="#fff" stroke="${OL}" stroke-width="2.4"/>` + ring([x + 47, 56], 40, n, -90, 2.8, RED)).join(''), 'big'));
+  // 원의 중심 ㅇ과 원 위의 한 점 p를 이은 선분 (반지름)
+  FIG.add('g32_rad', (p, deg) => { const c = [110, 88], E = pol(c, 64, +deg);
+    return svg(220, 176, ci(c[0], c[1], 64, '#fff') + sg(c, E) + pt(c, 3.4) + pt(E, 3.4) + lab(pol(c, 14, +deg + 150), 'ㅇ', 16) + lab(pol(c, 79, +deg), p, 16), 'big'); });
+  // 원의 중심 m을 지나는 선분 ab (지름)
+  FIG.add('g32_dia', (a, m, b, deg) => { const c = [110, 88], A = pol(c, 64, +deg + 180), B = pol(c, 64, +deg), dn = Math.sin((+deg + 90) * Math.PI / 180) > 0 ? +deg + 90 : +deg - 90;
+    return svg(220, 176, ci(c[0], c[1], 64, '#fff') + sg(A, B) + pt(A, 3.2) + pt(B, 3.2) + pt(c, 3.8, RED) + lab(pol(c, 79, +deg + 180), a, 16) + lab(pol(c, 79, +deg), b, 16) + lab(pol(c, 15, dn), m, 16), 'big'); });
+  // 원 위의 두 점을 이은 선분 4개 (㉠~㉣). th: 선분의 방향(도), offs: 중심에서 떨어진 정도(반지름의 백분율, '_'로 이음. 0이면 지름)
+  FIG.add('g32_chords', (th, offs) => { const c = [110, 95], r = 66, t = +th * Math.PI / 180, u = [Math.cos(t), Math.sin(t)], n = [-u[1], u[0]]; let b = ci(c[0], c[1], r, '#fff');
+    String(offs).split('_').map(Number).forEach((o, i) => { const d = o / 100, m = [c[0] + n[0] * d * r, c[1] + n[1] * d * r], h = r * Math.sqrt(1 - d * d), A = [m[0] - u[0] * h, m[1] - u[1] * h], B = [m[0] + u[0] * h, m[1] + u[1] * h];
+      b += sg(A, B) + lab([c[0] + (A[0] - c[0]) * (r + 14) / r, c[1] + (A[1] - c[1]) * (r + 14) / r], CIRC[i], 15, BLUE); });
+    return svg(220, 190, b + pt(c, 3.6, RED), 'big'); });
+  // 원과 점 4개. grid 1: 모눈종이 위, r: 반지름(칸), L: 점 이름 4개, cs: 중심에서 본 점의 자리(칸, x_y_x_y…)
+  FIG.add('g32_cpts', (grid, r, L, cs) => { const s = 15, c = [100, 100], v = String(cs).split('_').map(Number), N = [...String(L)], P = N.map((_, i) => [v[2 * i], v[2 * i + 1]]);
+    let b = (+grid ? gridBg(12, 12, s, 10) : '') + ci(c[0], c[1], +r * s, +grid ? 'none' : '#fff');
+    P.forEach(([x, y], i) => { const p = [c[0] + x * s, c[1] + y * s]; let o = [x, y];
+      if (!x && !y) { const q = P.filter((_, j) => j !== i).sort((A, B) => Math.hypot(A[0], A[1]) - Math.hypot(B[0], B[1]))[0]; o = [-q[0], -q[1]]; }
+      const h = Math.hypot(o[0], o[1]) || 1; b += pt(p, 3.6, RED) + lab([p[0] + o[0] / h * 13, p[1] + o[1] / h * 13], N[i], 15); });
+    return svg(200, 200, b, 'big'); });
+  // 원 한 개와 점 (원의 중심 나타내기). c: 한가운데, on: 원 위, in: 가장자리 가까이, out: 원 밖, m3: 원 안 여기저기 3개, on2: 원 위 2개
+  FIG.add('g32_cdot', (k, deg) => { const c = [50, 50], d = +deg, D = { c: [[0, 0]], on: [[38, d]], in: [[27, d]], out: [[46, d]], m3: [[23, d], [24, d + 130], [22, d + 235]], on2: [[38, d], [38, d + 150]] }[k] || [[0, 0]];
+    return svg(100, 100, ci(50, 50, 38, '#fff') + D.map(([r, a]) => pt(pol(c, r, a), 3.6)).join('')); });
+  // 반지름 r cm, 지름 d cm 를 적은 원. side 1: 반지름을 왼쪽으로
+  FIG.add('g32_rd', (r, d, side) => { const c = [110, 92], R0 = 66, sx = +side ? -1 : 1;
+    return svg(220, 184, ci(c[0], c[1], R0, '#fff') + sg([c[0], c[1] - R0], [c[0], c[1] + R0], 2.2, BLUE) + sg(c, [c[0] + sx * R0, c[1]]) + pt(c, 3.8, RED) + txt(c[0] + sx * 34, c[1] - 8, `${r} cm`, 15) + txt(c[0] - sx * 8, c[1] + 38, `${d} cm`, 15, BLUE, sx > 0 ? 'end' : 'start'), 'big'); });
+  // 모눈종이 위의 선분(n칸)과 원 4개(㉠~㉣, 반지름 rs칸). hz 1: 가로 선분
+  FIG.add('g32_segc', (n, hz, rs) => { n = +n; const s = 8.5, m = 6, g = (x, y) => [m + x * s, m + y * s], A = +hz ? g(1, 11) : g(3, 9), B = +hz ? g(1 + n, 11) : g(3, 9 + n);
+    let b = gridBg(25, 21, s, m) + sg(A, B, 2.6) + pt(A, 2.8) + pt(B, 2.8);
+    String(rs).split('_').map(Number).forEach((r, i) => { const x = 10 + (i % 2) * 10, y = 6 + Math.floor(i / 2) * 10, c = g(x, y); b += ci(c[0], c[1], r * s, 'none', 2.2) + pt(c, 2.4) + lab(g(x - 3.9, y - 3.7), CIRC[i], 14, BLUE); });
+    return svg(f1(25 * s + 2 * m), f1(21 * s + 2 * m), b, 'big'); });
+  // 모눈종이에 한 줄로 그린 원들. spec: 중심 자리_반지름_중심 자리_반지름… (칸), big 1: 큰 그림
+  FIG.add('g32_rule', (spec, big) => { const s = +big ? 14 : 10, m = 4, v = String(spec).split('_').map(Number); let b = gridBg(15, 6, s, m);
+    for (let i = 0; i + 1 < v.length; i += 2) b += ci(m + v[i] * s, m + 3 * s, v[i + 1] * s, 'none', +big ? 2.4 : 2) + pt([m + v[i] * s, m + 3 * s], +big ? 3 : 2.4, RED);
+    return svg(15 * s + 2 * m, 6 * s + 2 * m, b, +big ? 'big' : 'wide'); });
+  // 원으로 만든 모양. a…: 중심이 같고 반지름이 다름, b…: 중심이 다르고 반지름이 같음, c…: 중심도 반지름도 다름. dots 1: 원의 중심도 찍어요
+  const PAT = { a1: [[50, 50, 40], [50, 50, 27], [50, 50, 14]], a2: [[50, 50, 43], [50, 50, 33], [50, 50, 23], [50, 50, 13]], a3: [[50, 50, 40], [50, 50, 22]],
+    b1: [[23, 50, 20], [41, 50, 20], [59, 50, 20], [77, 50, 20]], b2: [[29, 32, 21], [71, 32, 21], [50, 68.4, 21]], b3: [20, 50, 80].flatMap(y => [20, 50, 80].map(x => [x, y, 15])), b4: [[50, 31, 24], [69, 50, 24], [50, 69, 24], [31, 50, 24]], b5: [[27, 50, 23], [73, 50, 23]],
+    c1: [[50, 68, 28], [50, 24, 16]], c2: [[14, 50, 9], [37, 50, 14], [73, 50, 22]], c3: [[38, 42, 29], [76, 30, 13], [68, 74, 19]], c4: [[50, 50, 43], [64, 50, 29], [79, 50, 14]], c5: [[50, 24, 20], [50, 57, 13], [50, 77, 7]] };
+  FIG.add('g32_pat', (k, dots) => { const L = PAT[k] || PAT.a1; return svg(100, 100, L.map(([x, y, r]) => ci(x, y, r, 'none', 2.2)).join('') + (+dots ? L.map(([x, y]) => pt([x, y], 2.3, RED)).join('') : '')); });
+
+  const ord4 = (q, a, e, c = CIRC) => ({ q, c, a, e });   // 보기가 ㉠㉡㉢㉣ 처럼 차례가 있는 문제
+  const dotNs = () => shuffle([pick([20, 24, 28]), ...sample([5, 6, 8, 10, 12, 14], 3)]);
+  // 점 4개 중 원의 중심 찾기
+  const cptsQ = (grid, LB, tail, fmt, expl) => () => { const r = grid ? pick([4, 5]) : 5, all = []; for (let x = -5; x <= 5; x++) for (let y = -5; y <= 5; y++) all.push([x, y]);
+    const dd = p => Math.hypot(p[0], p[1]), K = { on: all.filter(p => p[0] * p[0] + p[1] * p[1] === r * r), in: all.filter(p => dd(p) >= 2 && dd(p) <= r - 1.5), out: all.filter(p => dd(p) >= r + 1) };
+    const kinds = ['on', 'in', pick(['in', 'in', 'on', 'out'])]; let P, ok = false;
+    for (let t = 0; t < 300 && !ok; t++) { P = [[0, 0], ...kinds.map(k => pick(K[k]))]; ok = P.every((p, i) => P.every((q, j) => i === j || !i || !j || Math.hypot(p[0] - q[0], p[1] - q[1]) >= 2.8)); }
+    if (!ok) throw new Error('점 자리');
+    P.sort((p, q) => p[1] - q[1] || p[0] - q[0]); const a = P.findIndex(p => !p[0] && !p[1]);
+    return ord4(`${grid ? '모눈종이에 그린 원과 점이에요.' : '원과 점 4개가 있어요.'} ${tail}\n${fg('g32_cpts', grid, r, LB.join(''), P.flat().join('_'))}`, a, expl(LB[a], r), LB.map(fmt)); };
+  const gridExpl = l => (L, r) => `원의 중심은 원 위의 어느 점에서나 모눈 ${r}칸만큼 떨어져 있는 점 ${L}이에요. ${l(L)}`;
+  // 선분을 반지름으로 하는 원 찾기
+  const segQ = hz => () => { const n = R(2, hz ? 3 : 4), rs = shuffle([1, 2, 3, 4]), a = rs.indexOf(n);
+    return ord4(`모눈종이에 그은 선분을 반지름으로 하는 원을 컴퍼스로 그리려고 해요. 바르게 그린 원은 어느 것일까요?\n${fg('g32_segc', n, hz, rs.join('_'))}`, a,
+      `선분의 길이는 모눈 ${n}칸이에요. 컴퍼스를 ${n}칸만큼 벌려서 그리면 원의 중심에서 원 위의 한 점까지가 ${n}칸인 원이 돼요. 반지름이 ${n}칸인 원은 ${CIRC[a]}이에요.`); };
+  // 원으로 만든 모양 고르기
+  const PK = { A: ['a1', 'a2', 'a3'], B: ['b1', 'b2', 'b3', 'b4', 'b5'], C: ['c1', 'c2', 'c3', 'c4', 'c5'] };
+  const patQ = (cls, q, dots) => () => { const o = shuffle(Object.keys(PK).filter(k => k !== cls)), w0 = sample(PK[o[0]], 2), f = k => fg('g32_pat', k, dots);
+    return mk(q, f(pick(PK[cls])), [f(w0[0]), f(pick(PK[o[1]])), f(w0[1])], `${WHY[cls][0]} ${WHY[cls][1]}`); };
+  Object.assign(T, {
+    2: () => { const ns = dotNs(), big = Math.max(...ns), f = n => fg('g32_dots', n, R(0, 3) * 5);
+      return mk('원 모양이 되도록 점을 찍은 다음, 점들을 이어 원을 그리려고 해요. 원을 가장 정확하게 그릴 수 있는 것은 어느 것일까요?', f(big), ns.filter(v => v !== big).map(f), `점이 많을수록 원을 더 정확하게 그릴 수 있어요. 점이 가장 많은 것은 ${big}개를 찍은 것이에요.`); },
+    3: () => { const ns = dotNs(), a = ns.indexOf(Math.max(...ns));
+      return ord4(`원 모양이 되도록 점을 찍은 다음, 점들을 이어 원을 그리려고 해요. 원을 가장 정확하게 그릴 수 있는 것은 어느 것일까요?\n${fg('g32_dots4', ...ns)}`, a, `점의 수가 많아질수록 원을 더 정확하게 그릴 수 있어요. 점을 가장 많이 찍은 것은 ${ns[a]}개를 찍은 ${GA[a]}예요.`, GA); },
+    4: () => { const a = R(5, 10), b = a + R(6, 12), [l, r] = Math.random() < 0.5 ? [a, b] : [b, a], f = (n, w) => `${n}개를 찍은 쪽 · 찍은 점의 수가 ${w} 더 정확해요`;
+      return mk(`크기가 같은 정사각형 2개 안에 점을 각각 ${l}개, ${r}개 찍은 다음, 점들을 이어 원을 그리려고 해요.\n${fg('g32_sq2', l, r)}\n원을 더 정확하게 그릴 수 있는 쪽과 그 까닭을 바르게 짝 지은 것은 어느 것일까요?`, f(b, '많을수록'), [f(a, '적을수록'), f(a, '많을수록'), f(b, '적을수록')], `찍은 점의 수가 많을수록 원을 더 정확하게 그릴 수 있어요. 그래서 ${b}개를 찍은 쪽이 더 정확해요.`); },
+    5: () => { const t = pick(TOOLS), p = pick(PTS);
+      return partQ(`${t.how} 원을 그렸어요. 원의 중심 ㅇ과 원 위의 한 점 ${p}을 이은 선분 ㅇ${p}을 원의 무엇이라고 할까요?\n${fg('g32_rad', p, pick([0, 25, 50, 130, 155, 180, 205, 310, 335]))}`, '반지름', '점 ㅇ은 원의 중심이에요. 원의 중심과 원 위의 한 점을 이은 선분을 원의 반지름이라고 해요.'); },
+    6: cptsQ(0, CIRC, '원의 중심을 나타낸 점은 어느 것일까요?', l => `점 ${l}`, l => `원의 중심은 원의 한가운데에 있어요. 원 위의 어느 점에서나 같은 거리에 있는 점 ${l}이 원의 중심이에요.`),
+    7: () => { const ds = shuffle([20, 65, 110, 160, 205, 250, 295, 340]), ws = sample(['on', 'in', 'out', 'm3', 'on2'], 3);
+      return mk('다음 중 원의 중심을 바르게 나타낸 것은 어느 것일까요?', fg('g32_cdot', 'c', 0), ws.map((k, i) => fg('g32_cdot', k, ds[i])), '원의 중심은 원의 한가운데에 있는 1개의 점이고, 원 위의 어느 점에서나 거리가 같아요. 점이 원의 한가운데에 1개 찍힌 것을 찾아요.'); },
+    8: () => { const [a, c, b] = sample(PTS, 3).sort(), mode = pick(['지름', '지름', '반지름', '중심']), e = pick([a, b]), fig = fg('g32_dia', a, c, b, pick([0, 0, 15, 30, 330, 345]));
+      if (mode === '지름') return partQ(`${fig}\n「선분 ${a}${b}은 원의 ㉠입니다.」 ㉠에 알맞은 말은 어느 것일까요?`, '지름', `선분 ${a}${b}은 원의 중심 ${c}을 지나도록 원 위의 두 점을 이은 선분이에요. 이런 선분을 원의 지름이라고 해요.`);
+      if (mode === '반지름') return partQ(`${fig}\n「선분 ${c}${e}은 원의 ㉠입니다.」 ㉠에 알맞은 말은 어느 것일까요?`, '반지름', `원의 중심 ${c}과 원 위의 한 점 ${e}을 이은 선분 ${c}${e}은 원의 반지름이에요.`);
+      return partQ(`${fig}\n선분 ${a}${b}은 원의 지름이에요. 「점 ${c}은 원의 ㉠입니다.」 ㉠에 알맞은 말은 어느 것일까요?`, '중심', `지름은 원의 중심을 지나고, 지름의 한가운데에 있는 점 ${c}이 원의 중심이에요.`); },
+    9: () => { const os = [0, ...sample([-85, -65, -45, 45, 65, 85], 3)].sort((x, y) => x - y), a = os.indexOf(0);
+      return ord4(`다음 그림에서 길이가 가장 긴 선분은 어느 것일까요?\n${fg('g32_chords', pick([20, 40, 60, 115, 135, 155]), os.join('_'))}`, a, `원 위의 두 점을 이은 선분 중 가장 긴 선분은 원의 중심을 지나는 지름이에요. 원의 중심을 지나는 선분은 ${CIRC[a]}이에요.`); },
+    12: () => { const t = pick(TOOLS), [a, b] = sample(PTS, 2).sort();
+      return partQ(`${t.how} 원을 그렸어요. 원 위의 두 점을 이은 선분 중에서 원의 중심 ㅇ을 지나는 선분 ${a}${b}을 원의 무엇이라고 할까요?\n${fg('g32_dia', a, 'ㅇ', b, pick([0, 0, 15, 30, 330, 345]))}`, '지름', '원 위의 두 점을 이은 선분 중에서 원의 중심을 지나는 선분을 원의 지름이라고 해요.'); },
+    20: () => { const r = R(2, 15), d = 2 * r, useR = Math.random() < 0.5, ok = useR ? `반지름이 ${r} cm인 원` : `지름이 ${d} cm인 원`;
+      const wrongs = shuffle([`지름이 ${r} cm인 원`, `반지름이 ${d} cm인 원`, `지름이 ${2 * d} cm인 원`, `반지름이 ${r + 2} cm인 원`, `지름이 ${d + 2} cm인 원`]);
+      return mk(`${fg('g32_rd', r, d, R(0, 1))}\n위의 원과 크기가 같은 원은 어느 것일까요?`, ok, wrongs, `주어진 원의 반지름은 ${r} cm, 지름은 ${d} cm예요. 크기가 같은 원을 그리려면 ${useR ? `반지름이 ${r} cm` : `지름이 ${d} cm`}인 원을 그려야 해요.`); },
+    21: segQ(0), 22: segQ(1),
+    23: cptsQ(1, PTS.slice(0, 4), '「컴퍼스의 침을 점 □에 꽂고 이 원을 그렸습니다.」 □ 안에 알맞은 것은 어느 것일까요?', l => l, gridExpl(l => `컴퍼스의 침을 점 ${l}에 꽂고 그린 원이에요.`)),
+    24: cptsQ(1, PTS.slice(0, 4), '컴퍼스를 이용하여 이 원을 그릴 때, 컴퍼스의 침은 어느 점에 꽂아야 할까요?', l => `점 ${l}`, gridExpl(l => `컴퍼스의 침을 원의 중심인 점 ${l}에 꽂아야 해요.`)),
+    25: cptsQ(1, PTS.slice(0, 4), '컴퍼스를 이용하여 이 원을 그릴 때, 컴퍼스의 침은 어느 점에 꽂아야 할까요?', l => `점 ${l}`, gridExpl(l => `컴퍼스의 침을 원의 중심인 점 ${l}에 꽂아야 해요.`)),
+    26: patQ('C', '원의 중심을 옮겨 가며 반지름을 다르게 하여 그린 모양은 어느 것일까요?', 0),
+    27: () => { const a = R(1, 2), alt = Math.random() < 0.6, b = alt ? 3 - a : a, k = R(2, 3), x0 = R(2, 3), ps = [0, 1, 2, 3].map(i => x0 + i * k), rs = [a, b, a, b];
+      const sp = (p, r) => fg('g32_rule', [ps[0], rs[0], ps[1], rs[1], ps[2], rs[2], p, r].join('_'), 0);
+      return mk(`모눈종이에 규칙에 따라 원을 3개 그렸어요.\n${fg('g32_rule', [0, 1, 2].map(i => `${ps[i]}_${rs[i]}`).join('_'), 1)}\n규칙에 따라 넷째 원까지 바르게 그린 것은 어느 것일까요?`, sp(ps[3], rs[3]), [sp(ps[3], 3 - rs[3]), sp(ps[3] + 1, rs[3]), sp(ps[3] - 1, rs[3])],
+        `원의 중심은 오른쪽으로 모눈 ${k}칸씩 옮겨 가고, 반지름은 ${alt ? `${a}칸, ${b}칸이 번갈아 나오는` : `모두 ${a}칸으로 같은`} 규칙이에요. 그래서 넷째 원은 셋째 원의 중심에서 오른쪽으로 ${k}칸 간 곳이 중심이고, 반지름이 ${rs[3]}칸이에요.`); },
+    28: patQ('C', '원의 중심과 원의 반지름을 모두 다르게 하여 그린 모양은 어느 것일까요?', 0),
+    29: patQ('B', '원의 반지름은 같고 원의 중심을 옮겨 가며 그린 모양은 어느 것일까요?', 0),
+    30: patQ('A', '원의 중심은 같고 반지름을 다르게 하여 그린 모양은 어느 것일까요?', 1)
+  });
   const META = { 1: ['여러 가지 방법으로 원 그리기', 83], 2: ['여러 가지 방법으로 원 그리기', 89], 3: ['여러 가지 방법으로 원 그리기', 89], 4: ['여러 가지 방법으로 원 그리기', 90], 5: ['원의 중심, 반지름, 지름 알아보기', 93],
     6: ['원의 중심, 반지름, 지름 알아보기', 95], 7: ['원의 중심, 반지름, 지름 알아보기', 95], 8: ['원의 중심, 반지름, 지름 알아보기', 88], 9: ['원의 중심, 반지름, 지름 알아보기', 89], 10: ['원의 성질 알아보기', 67],
     11: ['원의 성질 알아보기', 80], 12: ['원의 성질 알아보기', 89], 13: ['원의 성질 알아보기', 85], 14: ['원의 성질 알아보기', 67], 15: ['원의 지름과 반지름의 관계 알아보기', 71],
