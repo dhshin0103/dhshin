@@ -90,6 +90,50 @@ const GEN_2_2_3 = (C => {
     30: () => { const ok = pick(ARM_L), ws = sample(ARM_S, 3);
       return mk('내 양팔 사이의 길이보다 더 긴 것은 어느 것일까요?', ok, ws, ok === '줄넘기 줄의 길이' ? '줄넘기 줄의 길이는 내 키보다 길어야 줄넘기를 할 수 있으므로 내 양팔 사이의 길이보다 길어요.' : `내 양팔 사이의 길이는 내 키와 비슷해요. ${ok}는 내 양팔 사이의 길이보다 길어요.`); }
   };
+  // ===== 그림으로 내는 유형 (원본 학습지처럼 줄 공책에 쓴 글씨·색 테이프·곧은 선 그림을 보여 줘요. 그림 도구는 gen/fig.js, 이 단원만의 그림은 g223_ 로 시작해요) =====
+  const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, txt, OL, f1 } = FIG.h;
+  const FONT = `font-family="Jua, 'Noto Sans KR', sans-serif"`;
+  const halo = (x, y, s, size = 13, bg = '#fff') => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" ${FONT} font-size="${size}" fill="${OL}" stroke="${bg}" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${s}</text>`;
+  const cmL = v => L(Math.floor(+v / 100), +v % 100);
+  const dash = d => `<path d="${d}" fill="none" stroke="${OL}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+  // 줄 공책에 쓴 「숫자 + m」. k: ok 바르게, mbig m를 숫자만큼 크게, dsm 숫자를 m만큼 작게, dsmb 숫자는 작게 m는 크게, h·n m를 다른 글자로, pre m를 앞에
+  FIG.add('g223_write', (n, k) => { const T0 = 20, M0 = 44, B0 = 68, big = !/^dsm/.test(k), fs = big ? 66 : 33, dw = fs * 0.58;
+    const arch = (x, top, r) => `M${f1(x)} ${f1(top + r)} A${r} ${r} 0 0 1 ${f1(x + 2 * r)} ${f1(top + r)} V${B0} `;
+    const letter = { ok: ['m', M0, 7.5], dsm: ['m', M0, 7.5], pre: ['m', M0, 7.5], mbig: ['m', T0, 8.5], dsmb: ['m', T0, 8.5], h: ['h', M0, 9], n: ['n', M0, 9] }[k] || ['m', M0, 7.5];
+    const [ch, top, r] = letter, lw = ch === 'm' ? 4 * r : 2 * r, gap = 7, tot = dw + gap + lw, x0 = (110 - tot) / 2, pre = k === 'pre', lx = pre ? x0 : x0 + dw + gap, dx = pre ? x0 + lw + gap : x0;
+    const glyph = `<path d="M${f1(lx)} ${ch === 'h' ? T0 : top} V${B0} ${arch(lx, top, r)}${ch === 'm' ? arch(lx + 2 * r, top, r) : ''}" fill="none" stroke="${OL}" stroke-width="${big || k === 'dsmb' ? 5 : 4.4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const lines = [T0, M0, B0, 86].map(y => `<path d="M5 ${y} H105" stroke="#5aa9e6" stroke-width="1.2" stroke-dasharray="3 2.5"/>`).join('');
+    return svg(110, 100, `<rect x="1" y="6" width="108" height="90" rx="8" fill="#fff"/>${lines}<text x="${f1(dx + dw / 2)}" y="${B0}" text-anchor="middle" ${FONT} font-size="${fs}" fill="${OL}">${n}</text>${glyph}`); });
+  // 두 사람의 색 테이프 (이름, 길이 cm). 길이에 맞춰 띠를 그리고 오른쪽에 길이를 적어요
+  FIG.add('g223_tapes', (n1, a, n2, b) => { const mx = Math.max(+a, +b), row = (nm, v, y, col) => { const w = Math.max(34, 108 * +v / mx);
+      return txt(6, y + 14, nm, 13, OL, 'start') + `<rect x="50" y="${y}" width="${f1(w)}" height="20" rx="2" fill="${col}" stroke="${OL}" stroke-width="2.2"/>` + txt(50 + w + 6, y + 15, cmL(v), 13, OL, 'start'); };
+    return svg(230, 92, row(n1, a, 14, '#ffc48a') + row(n2, b, 56, '#b5e58c'), 'big'); });
+  // 곧은 선을 두 부분으로 나눈 그림. tot: 전체(cm), kn: 아는 부분(cm), left 1: 아는 부분이 왼쪽
+  FIG.add('g223_line', (tot, kn, left) => { const x0 = 20, x1 = 220, y = 66, fr = Math.min(0.64, Math.max(0.36, +kn / +tot)), xs = +left ? x0 + (x1 - x0) * fr : x1 - (x1 - x0) * fr;
+    const tick = x => `<path d="M${f1(x)} ${y - 7} V${y + 7}" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/>`, arc = (a, b, up, h) => dash(`M${f1(a)} ${y + up * 10} Q${f1((a + b) / 2)} ${y + up * h} ${f1(b)} ${y + up * 10}`);
+    const kx = +left ? (x0 + xs) / 2 : (xs + x1) / 2, ux = +left ? (xs + x1) / 2 : (x0 + xs) / 2;
+    return svg(240, 124, arc(x0, x1, -1, 62) + arc(x0, xs, 1, 34) + arc(xs, x1, 1, 34) + `<path d="M${x0} ${y} H${x1}" stroke="#1d5fbf" stroke-width="3"/>` + tick(x0) + tick(xs) + tick(x1)
+      + halo(120, 26, cmL(tot), 14) + halo(kx, 106, cmL(kn), 13) + halo(ux, 106, '□m □cm', 13), 'big'); });
+  // 색 테이프 2개 (길이 cm, 색 번호). 위에 길이를 적어요
+  const TAPE = { 빨간: '#f6a5a5', 파란: '#9fd6f7', 노란: '#ffe27a', 초록: '#a9e08f', 분홍: '#f9bcd6', 보라: '#cdb8f2' }, TAPEK = Object.keys(TAPE);
+  FIG.add('g223_join', (a, b, c1, c2) => { const mx = Math.max(+a, +b), one = (v, y, ci) => { const w = Math.max(76, 196 * +v / mx), x = (230 - w) / 2;
+      return dash(`M${f1(x)} ${y - 3} Q115 ${y - 26} ${f1(x + w)} ${y - 3}`) + `<rect x="${f1(x)}" y="${y}" width="${f1(w)}" height="18" fill="${TAPE[TAPEK[+ci]] || '#ffe27a'}" stroke="${OL}" stroke-width="2.2"/>` + halo(115, y - 10, cmL(v), 13); };
+    return svg(230, 128, one(a, 36, c1) + one(b, 100, c2), 'big'); });
+
+  const WR = { mbig: 'm를 숫자만큼 크게 쓴 것', dsm: '숫자를 m만큼 작게 쓴 것', dsmb: '숫자는 작게, m는 크게 쓴 것', h: 'm를 h처럼 쓴 것', n: 'm를 n처럼 산을 하나만 그린 것', pre: 'm를 숫자 앞에 쓴 것' };
+  const writeQ = (q, lo, pool) => () => { const n = R(lo, 9), ws = sample(pool, 3);
+    return mk(q(n), fg('g223_write', n, 'ok'), ws.map(k => fg('g223_write', n, k)), `${n}m를 쓸 때 숫자 ${J(n, '은', '는')} 크게 쓰고, 단위 m는 숫자보다 작게 숫자 뒤에 써요. 나머지는 ${ws.map(k => WR[k]).join(', ')}이라서 바르지 않아요.`); };
+  const lineFig = () => { const v = subN(), left = R(0, 1), known = L(v.c, v.d), side = left ? '왼쪽' : '오른쪽';
+    return mk(`${fg('g223_line', v.a * 100 + v.b, v.c * 100 + v.d, left)}\n그림을 보고, □ 안에 알맞은 수를 차례로 쓴 것은 어느 것일까요?`, P(v.m, v.s), offs(v.m, v.s, P), `전체 길이는 ${L(v.a, v.b)}이고 ${side} 부분은 ${known}예요. 전체 길이에서 ${side} 부분의 길이를 빼요. ${L(v.a, v.b)} − ${known} = ${L(v.m, v.s)}예요.`); };
+  Object.assign(T, {
+    1: writeQ(n => `「${n}m」를 바르게 쓴 것은 어느 것일까요?`, 2, ['mbig', 'dsm', 'dsmb', 'h']),
+    2: writeQ(n => `「${n} 미터」를 바르게 쓴 것은 어느 것일까요?`, 1, ['mbig', 'dsm', 'n', 'pre', 'h']),
+    24: () => { const v = subN(), [n1, n2] = sample(NAMES, 2), sw = R(0, 1), x = v.a * 100 + v.b, y = v.c * 100 + v.d, [p, q] = sw ? [x, y] : [y, x];
+      return mk(`${J(n1, '이와', '와')}${J(n2, '이', '가')} 가지고 있는 색 테이프예요.\n${fg('g223_tapes', n1, p, n2, q)}\n두 사람이 가지고 있는 색 테이프의 길이의 차는 몇 m 몇 cm일까요?`, L(v.m, v.s), offs(v.m, v.s, L), `${n1}의 색 테이프는 ${cmL(p)}, ${n2}의 색 테이프는 ${cmL(q)}예요. 긴 길이에서 짧은 길이를 빼요. ${L(v.a, v.b)} − ${L(v.c, v.d)} = ${L(v.m, v.s)}예요.`); },
+    25: lineFig, 26: lineFig,
+    27: () => { const v = addN(false), [c1, c2] = sample(TAPEK, 2);
+      return mk(`${fg('g223_join', v.a * 100 + v.b, v.c * 100 + v.d, TAPEK.indexOf(c1), TAPEK.indexOf(c2))}\n위의 두 색 테이프를 겹치지 않게 이으면 길이는 얼마일까요?`, L(v.m, v.s), offs(v.m, v.s, L), `${c1}색 테이프는 ${L(v.a, v.b)}, ${c2}색 테이프는 ${L(v.c, v.d)}예요. 두 길이를 더해요. ${L(v.a, v.b)} + ${L(v.c, v.d)} = ${L(v.m, v.s)}예요.`); }
+  });
   const META = { 1: ['1m 알아보기', 89], 2: ['1m 알아보기', 93], 3: ['1m 알아보기', 94], 4: ['1m 알아보기', 91], 5: ['몇 m 몇 cm 알아보기', 93], 6: ['몇 m 몇 cm 알아보기', 80], 7: ['몇 m 몇 cm 알아보기', 72], 8: ['알맞은 단위 사용하기', 87], 9: ['알맞은 단위 사용하기', 86], 10: ['알맞은 단위 사용하기', 81],
     11: ['알맞은 단위 사용하기', 83], 12: ['길이 비교하기', 91], 13: ['받아올림이 없는 길이의 합 구하기', 94], 14: ['받아올림이 없는 길이의 합 구하기', 95], 15: ['받아올림이 없는 길이의 합 구하기', 95], 16: ['받아올림이 없는 길이의 합 구하기', 94], 17: ['받아내림이 없는 길이의 차 구하기', 85], 18: ['받아내림이 없는 길이의 차 구하기', 81], 19: ['받아내림이 없는 길이의 차 구하기', 90], 20: ['받아내림이 없는 길이의 차 구하기', 93],
     21: ['받아내림이 없는 길이의 차 구하기', 86], 22: ['단위가 다른 길이의 차 구하기', 82], 23: ['단위가 다른 길이의 차 구하기', 83], 24: ['실생활 속에서 길이의 차 구하기', 86], 25: ['수직선에서의 길이 구하기', 88], 26: ['수직선에서의 길이 구하기', 88], 27: ['이어 붙인 테이프에서 길이 구하기', 86], 28: ['알맞은 길이 알아보기', 87], 29: ['길이 어림하여 비교하기', 85], 30: ['길이 어림하여 비교하기', 75] };
