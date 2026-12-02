@@ -1087,7 +1087,7 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 .mline { display: block; text-align: left; font-family: var(--body); font-weight: 700; font-size: clamp(.82rem, 1.5vw, 1rem); line-height: 1.55; } .mline.tight { font-size: clamp(.74rem, 1.25vw, .88rem); letter-spacing: -1.5px; }
 .mline.two { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; } .ml-k { white-space: nowrap; color: #33485e; } .ml-v { white-space: normal; word-break: break-all; letter-spacing: -.5px; line-height: 1.25; padding: 2px 0; } .ml-row { display: block; } .ml-it { white-space: nowrap; }
 .mline .ml-row:last-child:not(:first-child) { margin-top: 2px; padding-top: 2px; border-top: 1.5px dashed #c5d3e0; }
-#qText .fig { display: inline-block; vertical-align: middle; margin: 4px 6px; height: auto; width: 84px; max-width: 100%; } #qText .fig.big { width: min(230px, 62%); display: block; margin: 6px auto; } #qText .fig.wide { width: min(270px, 74%); }
+#qText .fig { display: inline-block; vertical-align: middle; margin: 4px 6px; height: auto; width: 84px; max-width: 100%; } #qText .fig.big { width: min(330px, 90%); display: block; margin: 6px auto; } #qText .fig.wide { width: min(330px, 90%); }
 #qText .figbox, .qExText .figbox { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; justify-content: center; margin: 4px auto 6px; padding: 8px 10px; background: #fff; border: 2px solid #c7d6e4; border-radius: 14px; width: fit-content; max-width: 100%; }
 #qText .figbox .fig { width: 64px; margin: 0; } #qText .figbox .fig.blk { width: auto; height: 58px; }
 #qChoices .fig { display: block; height: auto; width: clamp(64px, 9vw, 92px); } #qChoices .fig.wide { width: clamp(96px, 15vw, 150px); } #qChoices button:has(.fig) > span:last-child { margin: 0 auto; }
@@ -6834,7 +6834,7 @@ body.touch .tutbar { top: 22%; }
   if (typeof module !== 'undefined' && module.exports) module.exports = GEN_2_2_4;
   // 스쿨 go 문제 생성기 — 초2 2학기 5단원 「표와 그래프」 (22개정)
   // 출처: 스쿨플랫 학습지 「초2 [2-2] 05. 표와 그래프」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-  // 그림으로 된 조사 자료·표·그래프는 글줄로 옮겼어요 (표: 「딸기 4명 · …」, 그래프: 「딸기: ○○○○」).
+  // 원본이 그림인 조사 자료·표·그래프는 아래쪽 「그림으로 내는 유형」에서 그려서 내요 (그림은 g225_ 로 시작). 위쪽 T 의 글줄 유형은 그 밑바탕이에요.
   const GEN_2_2_5 = (C => {
     const { R, pick, shuffle, sample, J, Y, mk, near } = C;
     const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -6882,14 +6882,14 @@ body.touch .tutbar { top: 22%; }
     // 자료, 표, 그래프의 편리한 점: wantWrong이면 잘못 설명한 어린이, 아니면 바르게 설명한 어린이
     const CV = [{ t: '점심시간에 하고 싶은 활동', L: '활동', cats: ['책 읽기', '음악 듣기', '축구', '술래잡기', '줄넘기', '그림 그리기'] }, { t: '좋아하는 색깔', L: '색깔', cats: ['분홍', '노랑', '보라', '하늘', '초록', '빨강'] },
       { t: '가 보고 싶은 나라', L: '나라', cats: ['미국', '일본', '캐나다', '호주', '영국', '프랑스'] }, { t: '좋아하는 계절', L: '계절', cats: ['봄', '여름', '가을', '겨울'] }, { t: '기르고 싶은 동물', L: '동물', cats: ['강아지', '고양이', '햄스터', '토끼', '거북', '앵무새'] }];
-    const conv = (wantWrong, tIdx) => () => { const tp = pick(CV), cats = sample(tp.cats, 4), cnt = sample(range(1, 6), 4), kids = sample(STU, 5), who = kids[4], L = tp.L, Lr = J(L, '을', '를');
+    const conv = (wantWrong, tIdx, figs) => () => { const tp = pick(CV), cats = sample(tp.cats, 4), cnt = sample(range(1, 6), 4), kids = sample(STU, 5), who = kids[4], L = tp.L, Lr = J(L, '을', '를');
       const TS = [[`표를 보니까 ${L}별 학생 수를 바로 알 수 있어.`, `${L}별 학생 수는 표의 수를 보면 바로 알 수 있어요.`], [`표를 보니까 조사한 전체 학생 수를 한눈에 알 수 있어.`, '조사한 전체 학생 수는 표의 합계를 보면 한눈에 알 수 있어요.'],
         [`그래프를 보니까 가장 많은 학생이 고른 ${Lr} 한눈에 알 수 있어.`, `그래프에서는 ○가 가장 높이 올라간 ${Lr} 찾으면 가장 많은 학생이 고른 ${Lr} 한눈에 알 수 있어요.`], [`그래프를 보니까 가장 적은 학생이 고른 ${Lr} 한눈에 알 수 있어.`, `그래프에서는 ○가 가장 적은 ${Lr} 찾으면 가장 적은 학생이 고른 ${Lr} 한눈에 알 수 있어요.`]];
       const FS = [[`그래프를 보니까 조사한 전체 학생 수도 한눈에 알 수 있어.`, '조사한 전체 학생 수를 한눈에 알 수 있는 것은 그래프가 아니라 표예요.'], [`표를 보니까 누가 어떤 ${Lr} 골랐는지 알 수 있어.`, `표로는 누가 어떤 ${Lr} 골랐는지 알 수 없어요.`], [`그래프를 보니까 누가 어떤 ${Lr} 골랐는지 알 수 있어.`, `그래프로는 누가 어떤 ${Lr} 골랐는지 알 수 없어요.`]];
       let say, ans, e;
       if (wantWrong) { const f = Math.random() < 0.6 ? FS[0] : pick(FS.slice(1)), ts = sample(TS, 3); say = shuffle([[f[0], true], ...ts.map(t => [t[0], false])]); ans = kids[say.findIndex(s => s[1])]; e = `${f[1]} 그래서 잘못 설명한 어린이는 ${Y(ans)}.`; }
       else { const t = TS[pick(tIdx)]; say = shuffle([[t[0], true], ...FS.map(f => [f[0], false])]); ans = kids[say.findIndex(s => s[1])]; e = `${t[1]} 그래프로는 전체 학생 수를 한눈에 알기 어렵고, 누가 무엇을 골랐는지는 표와 그래프로 알 수 없어요. 그래서 바르게 설명한 어린이는 ${Y(ans)}.`; }
-      return mk(`${ni(who)}네 모둠 학생들이 ${tp.t}${C.hasBat(tp.t) ? '을' : '를'} 조사하여 나타낸 표와 그래프예요.\n[표] ${tbl(cats, cnt, '명')}\n[그래프]\n${graph(cats, cnt, '○')}\n${say.map((s, i) => `${kids[i]}: "${s[0]}"`).join('\n')}\n표와 그래프를 보고 ${wantWrong ? '잘못' : '바르게'} 설명한 어린이는 누구일까요?`, ans, kids.slice(0, 4).filter(k => k !== ans), e); };
+      return mk(`${ni(who)}네 모둠 학생들이 ${tp.t}${C.hasBat(tp.t) ? '을' : '를'} 조사하여 나타낸 표와 그래프예요.\n${figs ? `${tb(`${tp.t}별 학생 수`, L, [...cats, '합계'], [SN, [...cnt, sum(cnt)]])}\n${fg('g225_vg', '', SC, L, cats.join('_'), cnt.join('_'), '○', 5)}` : `[표] ${tbl(cats, cnt, '명')}\n[그래프]\n${graph(cats, cnt, '○')}`}\n${say.map((s, i) => `${kids[i]}: "${s[0]}"`).join('\n')}\n표와 그래프를 보고 ${wantWrong ? '잘못' : '바르게'} 설명한 어린이는 누구일까요?`, ans, kids.slice(0, 4).filter(k => k !== ans), e); };
 
     const DRINK = ['콜라', '우유', '주스', '사이다', '코코아', '식혜', '요구르트'];
     const axis = (TP, id) => () => { const tp = pick(TP), cats = sample(tp.cats, 4), who = pick(STU), [x1, x2] = sample(tp.x || ['크기', '색깔', '무게', '가격'], 2), ok = `가로: ${tp.k}의 종류, 세로: ${tp.v}`;
@@ -6962,6 +6962,170 @@ body.touch .tutbar { top: 22%; }
         return mk(`${ni(who)}가 친구들이 좋아하는 음료수를 조사하여 나타낸 표와 그래프예요.\n[표] ${tbl(cats, cnt, '명')}\n[그래프]\n${graph(cats, cnt, '△')}\n조사한 학생은 모두 몇 명일까요?`, `${s}명`, [s - 1, s + 1, s - 2, s + 2, s - 3].filter(v => v > 0).map(v => `${v}명`), `전체 학생 수는 표의 합계를 보면 쉽게 알 수 있어요. 합계가 ${s}명이므로 조사한 학생은 모두 ${s}명이에요.`); },
       28: conv(true), 29: conv(false, [1, 2]), 30: conv(false, [0, 3])
     };
+    // ===== 그림으로 내는 유형 (원본 학습지처럼 조사 자료 카드·표·그래프를 그려서 보여 줘요. 그림 도구는 gen/fig.js, 이 단원만의 그림은 g225_ 로 시작해요) =====
+    // 표의 수와 그래프의 ○·×·△ 개수는 답을 계산한 자료(cnt) 그대로 그려요. 그림 인수에서 여러 값은 _ 로 이어요.
+    const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, txt, OL, f1 } = FIG.h;
+    const HD = '#dbe9fb', GL = '#51627a', TW = 220, us = s => String(s).split('_');
+    const rc = (x, y, w, h, fill = '#fff', sw = 1.2) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${fill}" stroke="${GL}" stroke-width="${sw}"/>`;
+    const ln = (d, col = OL, sw = 1.6, extra = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" ${extra}/>`;
+    const wlen = s => [...String(s)].reduce((n, ch) => n + (/[ -~]/.test(ch) ? 0.58 : 1), 0);   // 글자 너비 (한글 1, 숫자·기호 0.58)
+    // 칸 가운데에 글자 쓰기: 한 줄로 안 들어가면 띄어쓰기에서(없으면 가운데에서) 두 줄로 나눠요
+    const ct = (cx, cy, w, s, max = 11, fill = OL) => { s = String(s); if (!s) return ''; let L = [s], size = (w - 3) / wlen(s);
+      if (size < (s.includes(' ') ? Math.min(max, 10) : 8.5)) { const a = [...s], h = Math.ceil(a.length / 2); L = s.includes(' ') ? s.split(' ') : [a.slice(0, h).join(''), a.slice(h).join('')]; size = Math.min(10, (w - 3) / Math.max(...L.map(wlen))); }
+      size = f1(Math.min(max, size)); const lh = size * 1.12, y0 = cy + size * 0.36 - (L.length - 1) * lh / 2;
+      return L.map((t, i) => txt(cx, y0 + i * lh, t, size, fill)).join(''); };
+    const mkG = (ch, cx, cy, r) => ch === '○' ? `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="none" stroke="${OL}" stroke-width="1.6"/>`
+      : ch === '×' ? ln(`M${f1(cx - r)} ${f1(cy - r)} L${f1(cx + r)} ${f1(cy + r)} M${f1(cx + r)} ${f1(cy - r)} L${f1(cx - r)} ${f1(cy + r)}`)
+      : ch === '△' ? `<polygon points="${f1(cx)},${f1(cy - r)} ${f1(cx + r)},${f1(cy + r * 0.8)} ${f1(cx - r)},${f1(cy + r * 0.8)}" fill="none" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>` : '';
+    // 빗금 친 모서리 칸. up: 빗금이 왼쪽 아래→오른쪽 위 (a 왼쪽 위, b 오른쪽 아래), 아니면 왼쪽 위→오른쪽 아래 (a 오른쪽 위, b 왼쪽 아래). 글자는 | 로 줄을 나눠요
+    const corner = (x, y, w, h, a, b, up) => { const A = String(a).split('|'), B = String(b).split('|');
+      return rc(x, y, w, h, HD) + ln(up ? `M${f1(x)} ${f1(y + h)} L${f1(x + w)} ${f1(y)}` : `M${f1(x)} ${f1(y)} L${f1(x + w)} ${f1(y + h)}`, GL, 1)
+        + A.map((t, i) => up ? txt(x + 2, y + 9 + i * 8.5, t, 7, OL, 'start') : txt(x + w - 2, y + 9 + i * 8.5, t, 7, OL, 'end')).join('')
+        + B.map((t, i) => up ? txt(x + w - 2, y + h - 3 - (B.length - 1 - i) * 8.5, t, 7, OL, 'end') : txt(x + 2, y + h - 3 - (B.length - 1 - i) * 8.5, t, 7, OL, 'start')).join(''); };
+    // 표: 머리글 줄 + [줄 이름, 값들] 줄. 반환 [그림, 높이]
+    const table = (y0, head, cats, rows) => { const Cs = us(cats), n = Cs.length, lw = n >= 6 ? 44 : 50, cw = (TW - 2 - lw) / n, rh = 24; let b = rc(1, y0, lw, rh, HD) + ct(1 + lw / 2, y0 + rh / 2, lw, head);
+      Cs.forEach((c, i) => { b += rc(1 + lw + i * cw, y0, cw, rh, HD) + ct(1 + lw + (i + 0.5) * cw, y0 + rh / 2, cw, c); });
+      rows.forEach(([lab, vals], r) => { const y = y0 + (r + 1) * rh; b += rc(1, y, lw, rh, HD) + ct(1 + lw / 2, y + rh / 2, lw, lab);
+        us(vals).forEach((v, i) => { b += rc(1 + lw + i * cw, y, cw, rh) + ct(1 + lw + (i + 0.5) * cw, y + rh / 2, cw, v, 12); }); });
+      return [b, (rows.length + 1) * rh]; };
+    const titled = (title, f) => { const ty = title ? 19 : 2, [b, h] = f(ty); return svg(TW, ty + h + 2, (title ? txt(TW / 2, 13, title, wlen(title) > 17 ? 11 : 12) : '') + b, 'big'); };
+    FIG.add('g225_tbl', (title, head, cats, ...r) => { const rows = []; for (let i = 0; i + 1 < r.length; i += 2) rows.push([r[i], r[i + 1]]); return titled(title, y => table(y, head, cats, rows)); });
+    // 세로 모양 그래프: 아래에서 위로 cnt 개씩 표시해요. 가로 모양 그래프: 줄마다 칸 무늬(○ × · ?)를 그대로 그려요
+    const drawV = (x0, y0, W, lw, rh, lh, cats, cnts, mark, n, top, bot) => { const Cs = us(cats), N = us(cnts).map(Number), cw = (W - lw) / Cs.length; let b = '';
+      for (let r = 0; r < n; r++) { const v = n - r, y = y0 + r * rh; b += rc(x0, y, lw, rh, HD) + ct(x0 + lw / 2, y + rh / 2, lw, v, 10);
+        Cs.forEach((_, i) => { b += rc(x0 + lw + i * cw, y, cw, rh) + (N[i] >= v ? mkG(mark, x0 + lw + (i + 0.5) * cw, y + rh / 2, rh * 0.3) : ''); }); }
+      const y = y0 + n * rh; b += top === undefined ? rc(x0, y, lw, lh, HD) : corner(x0, y, lw, lh, top, bot, true);
+      Cs.forEach((c, i) => { b += rc(x0 + lw + i * cw, y, cw, lh, HD) + ct(x0 + lw + (i + 0.5) * cw, y + lh / 2, cw, c, 10); });
+      return [b, n * rh + lh]; };
+    const drawH = (x0, y0, W, lw, rh, lh, cats, pats, top, bot) => { const Cs = us(cats), Ps = us(pats).map(p => [...p]), cols = Math.max(...Ps.map(p => p.length)), cw = (W - lw) / cols; let b = '';
+      Cs.forEach((c, r) => { const y = y0 + r * rh, q = Ps[r][0] === '?'; b += rc(x0, y, lw, rh, HD) + ct(x0 + lw / 2, y + rh / 2, lw, c, 10);
+        for (let i = 0; i < cols; i++) b += rc(x0 + lw + i * cw, y, cw, rh, q ? '#fff3bf' : '#fff') + (q ? '' : mkG(Ps[r][i], x0 + lw + (i + 0.5) * cw, y + rh / 2, Math.min(rh, cw) * 0.3));
+        if (q) b += txt(x0 + lw + cols * cw / 2, y + rh / 2 + 5, '?', 15, '#c0262b'); });
+      const y = y0 + Cs.length * rh; b += top === undefined ? rc(x0, y, lw, lh, HD) : corner(x0, y, lw, lh, top, bot, true);
+      for (let i = 0; i < cols; i++) b += rc(x0 + lw + i * cw, y, cw, lh, HD) + ct(x0 + lw + (i + 0.5) * cw, y + lh / 2, cw, i + 1, 10);
+      return [b, Cs.length * rh + lh]; };
+    FIG.add('g225_vg', (title, top, bot, cats, cnts, mark, n) => titled(title, y => drawV(1, y, TW - 2, 50, +n > 6 ? 16 : 19, 30, cats, cnts, mark, +n, top, bot)));
+    FIG.add('g225_vgs', (cats, cnts, mark, n) => svg(134, +n * 15 + 26, drawV(1, 1, 132, 16, 15, 23, cats, cnts, mark, +n)[0], 'wide'));
+    FIG.add('g225_hg', (title, top, bot, cats, pats) => titled(title, y => drawH(1, y, TW - 2, 54, 22, 30, cats, pats, top, bot)));
+    FIG.add('g225_hgs', (cats, pats) => svg(152, us(cats).length * 20 + 20, drawH(1, 1, 150, 42, 20, 18, cats, pats)[0], 'wide'));
+    FIG.add('g225_strip', p => { const a = [...String(p)]; return svg(a.length * 24 + 2, 26, a.map((ch, i) => rc(1 + i * 24, 1, 24, 24) + mkG(ch, 13 + i * 24, 13, 7)).join(''), 'wide'); });
+    // 이름 줄 × 차례 칸에 ○·×를 적은 기록표 (승부차기 결과, 운동한 요일 …)
+    FIG.add('g225_grid', (title, a, b, heads, names, pats) => titled(title, y0 => { const Hs = us(heads), Ns = us(names), Ps = us(pats).map(p => [...p]), lw = 40, cw = (TW - 2 - lw) / Hs.length, rh = 24; let s = corner(1, y0, lw, rh, a, b, false);
+      Hs.forEach((h, i) => { s += rc(1 + lw + i * cw, y0, cw, rh, HD) + ct(1 + lw + (i + 0.5) * cw, y0 + rh / 2, cw, h, 10); });
+      Ns.forEach((nm, r) => { const y = y0 + (r + 1) * rh; s += rc(1, y, lw, rh, HD) + ct(1 + lw / 2, y + rh / 2, lw, nm);
+        Hs.forEach((_, i) => { s += rc(1 + lw + i * cw, y, cw, rh) + mkG(Ps[r][i], 1 + lw + (i + 0.5) * cw, y + rh / 2, Math.min(cw, rh) * 0.3); }); });
+      return [s, (Ns.length + 1) * rh]; }));
+    // 조사 자료 카드: 이름과 그림(이모지). 한 줄에 per 장
+    FIG.add('g225_cards', (per, items) => { per = +per; const It = us(items).map(t => t.split('.')), w = (TW - 2) / per, h = 40; let b = '';
+      It.forEach(([nm, e], k) => { const x = 1 + (k % per) * w, y = 1 + Math.floor(k / per) * h; b += `<rect x="${f1(x + 1.5)}" y="${f1(y + 1.5)}" width="${f1(w - 3)}" height="${h - 3}" rx="6" fill="#fffdf6" stroke="#d9cdb4" stroke-width="1.6"/>` + txt(x + w / 2, y + 22, e, 18) + txt(x + w / 2, y + 35, nm, 10); });
+      return svg(TW, Math.ceil(It.length / per) * h + 2, b, 'big'); });
+    // 시간표 (월~금 × 1~4교시). slots: 월요일 1~4교시, 화요일 1~4교시 …
+    FIG.add('g225_time', slots => titled('시간표', y0 => { const S = us(slots), lw = 26, cw = (TW - 2 - lw) / 5, hh = 22, rh = 30; let b = corner(1, y0, lw, hh, '요일', '교시', false);
+      ['월', '화', '수', '목', '금'].forEach((d, i) => { b += rc(1 + lw + i * cw, y0, cw, hh, HD) + ct(1 + lw + (i + 0.5) * cw, y0 + hh / 2, cw, d);
+        for (let p = 0; p < 4; p++) b += rc(1 + lw + i * cw, y0 + hh + p * rh, cw, rh) + ct(1 + lw + (i + 0.5) * cw, y0 + hh + (p + 0.5) * rh, cw, S[i * 4 + p], 10); });
+      for (let p = 0; p < 4; p++) b += rc(1, y0 + hh + p * rh, lw, rh, HD) + ct(1 + lw / 2, y0 + hh + (p + 0.5) * rh, lw, p + 1);
+      return [b, hh + 4 * rh]; }));
+    // 날씨: 0 맑음(해), 1 흐림(구름), 2 비(우산)
+    const wicon = (k, cx, cy) => +k === 0 ? `<g stroke="#e08a00" stroke-width="1.6" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(d => { const t = d * Math.PI / 180; return `<path d="M${f1(cx + 7.5 * Math.cos(t))} ${f1(cy + 7.5 * Math.sin(t))} L${f1(cx + 10.5 * Math.cos(t))} ${f1(cy + 10.5 * Math.sin(t))}"/>`; }).join('')}<circle cx="${f1(cx)}" cy="${f1(cy)}" r="5.5" fill="#ffc93c"/></g>`
+      : +k === 1 ? `<path d="M${f1(cx - 6)} ${f1(cy + 6)} a5 5 0 0 1 -1 -10 a7 7 0 0 1 13 -2 a6 6 0 0 1 1 12 Z" fill="#c3ccd6" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/>`
+      : `<path d="M${f1(cx - 10)} ${f1(cy)} a10 9 0 0 1 20 0 Z" fill="#3b8fd9" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/>` + ln(`M${f1(cx)} ${f1(cy)} V${f1(cy + 7)} a2.5 2.5 0 0 1 -5 0`, OL, 1.5);
+    FIG.add('g225_cal', codes => { const D = [...String(codes)], cw = (TW - 2) / 5; let b = '';
+      D.forEach((k, i) => { const x = 1 + (i % 5) * cw, y = 1 + Math.floor(i / 5) * 34; b += rc(x, y, cw, 15, HD) + ct(x + cw / 2, y + 7.5, cw, `${i + 1}일`, 10) + rc(x, y + 15, cw, 19) + ct(x + cw / 2, y + 24.5, cw, WEA[+k].n, 11); });
+      return svg(TW, Math.ceil(D.length / 5) * 34 + 2, b, 'big'); });
+    FIG.add('g225_wx', (codes, vals, total) => { const D = [...String(codes)], V = [...us(vals), total], cw = (TW - 2) / D.length, lw = 50, tw = (TW - 2 - lw) / 4; let b = txt(TW / 2, 13, '조사 자료', 12);
+      D.forEach((k, i) => { const x = 1 + i * cw; b += rc(x, 19, cw, 14, HD) + ct(x + cw / 2, 26, cw, i + 1, 10) + rc(x, 33, cw, 26) + `<g transform="translate(${f1(x + cw / 2)} 46) scale(0.82)">${wicon(k, 0, 0)}</g>`; });
+      b += txt(TW / 2, 77, '날씨별 날수', 12) + rc(1, 83, lw, 38, HD) + ct(1 + lw / 2, 102, lw, '날씨') + rc(1, 121, lw, 24, HD) + ct(1 + lw / 2, 133, lw, '날수(일)');
+      V.forEach((v, i) => { const x = 1 + lw + i * tw; b += rc(x, 83, tw, 38, HD) + (i < 3 ? wicon(i, x + tw / 2, 96) + txt(x + tw / 2, 117, WEA[i].n, 10) : ct(x + tw / 2, 102, tw, '합계')) + rc(x, 121, tw, 24) + ct(x + tw / 2, 133, tw, v, 12); });
+      return svg(TW, 147, b, 'big'); });
+    // 옷걸이에 걸린 옷. 옷 하나는 두 자리 수: 종류(0 티셔츠 1 바지 2 치마 3 점퍼 4 셔츠 5 반바지 6 스웨터 7 조끼) + 색(0 흰 1 빨강 2 노랑 3 파랑 4 초록)
+    const CHEX = ['#ffffff', '#e5484d', '#f7d038', '#2f7fe0', '#3fae5a'];
+    const TEE = [[8, 2], [18, 2], [25, 8], [21, 13], [19, 11], [19, 28], [7, 28], [7, 11], [5, 13], [1, 8]], LONG = [[8, 2], [18, 2], [25, 9], [25, 24], [21, 24], [20, 13], [19, 28], [7, 28], [6, 13], [5, 24], [1, 24], [1, 9]];
+    const CLO = [[TEE, 'M9 2 Q13 7 17 2'], [[[6, 2], [20, 2], [22, 29], [15, 29], [13, 11], [11, 29], [4, 29]], 'M6 5 H20'], [[[8, 4], [18, 4], [24, 25], [2, 25]], 'M8 7 H18'], [LONG, 'M13 2 V28'],
+      [TEE, 'M9 2 L13 7 L17 2 M13 7 V28'], [[[5, 5], [21, 5], [23, 20], [15, 20], [13, 12], [11, 20], [3, 20]], 'M5 8 H21'], [LONG, 'M9 2 Q13 7 17 2 M7 24 H19'], [[[7, 2], [10, 2], [13, 9], [16, 2], [19, 2], [21, 11], [20, 28], [6, 28], [5, 11]], 'M13 9 V28']];
+    FIG.add('g225_clo', items => { const It = us(items), per = Math.ceil(It.length / 2), w = (TW - 2) / per, s = Math.min(1.5, (w - 4) / 26), rh = 30 * s + 16; let b = '';
+      It.forEach((t, k) => { const r = Math.floor(k / per), n = r ? It.length - per : per, x = 1 + (TW - 2 - n * w) / 2 + (k % per) * w + (w - 26 * s) / 2, y = 6 + r * rh + 8, [pts, deco] = CLO[+t[0]];
+        b += ln(`M${f1(x + 13 * s)} ${f1(y - 8)} V${f1(y + 2 * s)}`, GL, 1.4) + `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s)})"><polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${CHEX[+t[1]]}" stroke="${OL}" stroke-width="1.5" stroke-linejoin="round"/><path d="${deco}" fill="none" stroke="${OL}" stroke-width="1.1"/></g>`; });
+      return svg(TW, 2 * rh + 8, `<rect x="1" y="1" width="${TW - 2}" height="${f1(2 * rh + 6)}" rx="8" fill="#eef3f8" stroke="#c7d6e4" stroke-width="1.5"/>` + ln(`M8 6 H${TW - 8} M8 ${f1(6 + rh)} H${TW - 8}`, '#8a6a45', 3) + b, 'big'); });
+
+    const tb = (title, head, cats, ...rows) => fg('g225_tbl', title, head, cats.join('_'), ...rows.flatMap(([l, v]) => [l, v.join('_')]));
+    const cards = who => fg('g225_cards', 4, who.map(w => `${w.n}.${(w.c || w.f).e}`).join('_'));
+    const SN = '학생 수(명)', SC = '학생 수|(명)', eul = t => `${t}${C.hasBat(t) ? '을' : '를'}`;
+    const oxGrid = (title, ks, pats, suf = '') => fg('g225_grid', title, '횟수', '이름', range(1, pats[0].length).map(v => v + suf).join('_'), ks.join('_'), pats.join('_'));
+    const hgraphF = kinds => () => { const tp = pick(HT), cats = sample(tp.cats, 3), cnt = sample(range(1, 6), 3), who = pick(STU), i0 = R(0, 2);
+      const g = f => fg('g225_hgs', cats.join('_'), cnt.map((n, i) => f(n, i)).join('_'));
+      const B = { shift: g(n => n < W ? '·' + bar('×', n) + bar('·', W - n - 1) : row(n)), single: g(n => bar('·', n - 1) + '×' + bar('·', W - n)),
+        pm: g((n, i) => row(i === i0 ? (n < W ? n + 1 : n - 1) : n)), rot: g((n, i) => row(cnt[(i + 1) % 3])), swap: g((n, i) => row(cnt[i === 0 ? 1 : i === 1 ? 0 : 2])), rot2: g((n, i) => row(cnt[(i + 2) % 3])) };
+      return mk(`${ni(who)}네 반 학생들이 ${eul(tp.t)} 조사하여 나타낸 표예요.\n${tb(`${tp.t}별 학생 수`, tp.t.split(' ').pop(), [...cats, '합계'], [SN, [...cnt, sum(cnt)]])}\n표를 보고 ×를 이용하여 그래프로 바르게 나타낸 것은 어느 것일까요?`,
+        g(row), [...kinds, 'pm', 'swap', 'rot', 'rot2', 'shift', 'single'].map(k => B[k]), `${tp.t}별 학생 수만큼 ×를 왼쪽에서부터 오른쪽으로 한 칸에 하나씩 빈칸 없이 그려요. ${list(cats, cnt, '명')}이에요.`); };
+    const lookupF = (TP, heads) => () => { const ti = R(0, TP.length - 1), tp = TP[ti], cats = sample(tp.cats, 4), cnt = sample(range(2, 10), 4), i = R(0, 3), who = pick(STU);
+      return mk(`${ni(who)}네 반 학생들이 ${eul(tp.t)} 조사하여 표로 정리한 것이에요.\n${tb(tp.t, heads[ti], [...cats, '합계'], [SN, [...cnt, sum(cnt)]])}\n${tp.ask(cats[i])}은 몇 명일까요?`,
+        `${cnt[i]}명`, shuffle([...cnt.filter((_, k) => k !== i), sum(cnt)]).map(v => `${v}명`), `표에서 ${tp.ask(cats[i])} 수는 모두 ${cnt[i]}명이에요.`); };
+    const axisF = TP => () => { const tp = pick(TP), cats = sample(tp.cats, 4), who = pick(STU), [x1, x2] = sample(tp.x || ['크기', '색깔', '무게', '가격'], 2), ok = `가로: ${tp.k}의 종류, 세로: ${tp.v}`;
+      return mk(`${tp.q(ni(who))}\n${tb(tp.t, tp.k, [...cats, '합계'], [tp.u === '개' ? '개수(개)' : SN, ['', '', '', '', '']])}\n${eul(tp.t)} ○를 이용하여 아래에서 위로 쌓아 올리는 그래프로 나타내려고 해요. 그래프의 가로와 세로에는 각각 무엇을 나타내면 좋을까요?`,
+        ok, [`가로: ${tp.k}의 ${x1}, 세로: ${tp.v}`, `가로: ${tp.k}의 종류, 세로: ${tp.k}의 ${x1}`, `가로: ${tp.k}의 ${x1}, 세로: ${tp.k}의 ${x2}`], `가로에는 ${tp.k}의 종류, 세로에는 ${J(tp.v, '을', '를')} 나타내요.`); };
+    const drinkQ = (mark, f) => () => { const cats = sample(DRINK, 5), who = pick(STU), cnt = f(cats);
+      const view = `${ni(who)}가 친구들이 좋아하는 음료수를 조사하여 나타낸 표와 그래프예요.\n${tb('좋아하는 음료수별 학생 수', '음료수', [...cats, '합계'], [SN, [...cnt, sum(cnt)]])}\n${fg('g225_vg', '', SC, '음료수', cats.join('_'), cnt.join('_'), mark, 4)}\n`;
+      return { cats, cnt, who, view }; };
+    Object.assign(T, {
+      1: () => { const fs = sample(FRUIT, 5), who = sample(STU, 12).map(n => ({ n, f: pick(fs) })), t = pick(who), lab = f => `${f.e} ${f.n}`;
+        return mk(`${ni(who[0].n)}네 반 학생들이 좋아하는 과일을 조사한 것이에요.\n${cards(who)}\n${ni(t.n)}가 좋아하는 과일은 어느 것일까요?`, lab(t.f), shuffle(fs.filter(f => f !== t.f)).map(lab), `자료를 보면 ${ni(t.n)}가 좋아하는 과일은 ${Y(t.f.n)}.`); },
+      2: () => { const fs = sample(FOOD, 4); let cnt; do { cnt = sample(range(1, 6), 4); } while (sum(cnt) < 11 || sum(cnt) > 16);
+        const who = survey(fs, cnt), mi = cnt.indexOf(Math.min(...cnt)), lab = f => `${f.e} ${f.n}`;
+        return mk(`${ni(who[0].n)}네 반 학생들이 좋아하는 음식을 조사했어요.\n${cards(who)}\n가장 적은 학생들이 좋아하는 음식은 무엇일까요?`, lab(fs[mi]), fs.filter((_, i) => i !== mi).map(lab), `${list(fs.map(f => f.n), cnt, '명')}이에요. 가장 적은 학생이 좋아하는 음식은 ${fs[mi].n}${C.hasBat(fs[mi].n) ? '으로' : '로'} ${cnt[mi]}명이 좋아해요.`); },
+      3: () => { const fs = sample(FRUIT, 4), cnt = shuffle([R(3, 5), R(2, 3), R(2, 3), R(2, 3)]), ti = cnt.findIndex(v => v >= 3), tf = fs[ti], who = survey(fs, cnt);
+        const yes = sample(who.filter(w => w.c === tf), 3), no = pick(who.filter(w => w.c !== tf));
+        return mk(`학생들이 좋아하는 과일을 조사한 자료예요.\n${cards(who)}\n${tf.n}(${tf.e})${C.hasBat(tf.n) ? '을' : '를'} 좋아한다고 답하지 않은 학생은 누구일까요?`, no.n, yes.map(w => w.n), `${yes.map(w => w.n).join(', ')}${C.hasBat(yes[2].n) ? '은' : '는'} ${J(tf.n, '을', '를')} 좋아해요. ${J(no.n, '은', '는')} ${J(no.c.n, '을', '를')} 좋아해요.`); },
+      4: () => { const a = R(2, 5), b = R(4, 7), cnt = shuffle([a, b]), mi = R(0, 2); cnt.splice(mi, 0, 20 - a - b);
+        const days = shuffle(WEA.flatMap((w, i) => Array(cnt[i]).fill(i))), m = R(3, 11);
+        return mk(`어느 해 ${m}월의 날씨를 조사하여 기록한 것이에요.\n${fg('g225_cal', days.join(''))}\n${tb(`${m}월의 날씨 조사`, '날씨', [...WEA.map(w => w.n), '합계'], ['날수(일)', ['', '', '', '']])}\n조사한 자료를 보고 표로 정리할 때, 날수가 가장 많은 날씨는 무엇일까요?`, WEA[mi].d, [...WEA.filter((_, i) => i !== mi).map(w => w.d), '눈 온 날'], `${list(WEA.map(w => w.n), cnt, '일')}이에요. 날수가 가장 많은 날씨는 ${Y(WEA[mi].d)}.`); },
+      5: () => { let cnt; do { cnt = [R(2, 6), R(2, 5), R(2, 5)]; } while (sum(cnt) !== 10); cnt = shuffle(cnt);
+        const days = shuffle(WEA.flatMap((w, i) => Array(cnt[i]).fill(i))), m = R(3, 11), f = c => `㉠ ${c[0]}, ㉡ ${c[1]}, ㉢ ${c[2]}`;
+        const ws = shuffle([[-1, 1, 0], [0, 1, -1], [1, 0, -1], [-1, 0, 1], [1, -1, 0], [0, -1, 1]]).map(d => cnt.map((v, i) => v + d[i])).filter(c => c.every(v => v >= 1));
+        return mk(`${m}월 1일부터 10일까지의 날씨를 조사했어요.\n${fg('g225_wx', days.join(''), '㉠_㉡_㉢', 10)}\n㉠, ㉡, ㉢을 알맞게 나타낸 것은 어느 것일까요?`, f(cnt), ws.map(f), `날씨별로 표시하며 세어 보면 ${list(WEA.map(w => w.n), cnt, '일')}이에요.`); },
+      6: () => { const COL = ['흰색', '빨간색', '노란색', '파란색', '초록색'], m = R(3, 4), mi = R(0, 4), cnt = COL.map((_, i) => i === mi ? m : R(1, m - 1));
+        const cl = shuffle(COL.flatMap((c, i) => sample(range(0, 7), cnt[i]).map(k => `${k}${i}`))), who = pick(STU);
+        return mk(`${ni(who)}의 옷걸이에 걸린 옷이에요.\n${fg('g225_clo', cl.join('_'))}\n${J(ni(who), '은', '는')} 어떤 색의 옷이 가장 많을까요?`, COL[mi], COL.filter((_, i) => i !== mi), `색깔별로 세어 보면 ${list(COL, cnt, '벌')}이에요. ${COL[mi]} 옷이 가장 많아요.`); },
+      7: () => { const g = pick(TRY), ks = sample(STU, 4), cnt = sample(range(3, 8), 4), bi = cnt.indexOf(Math.max(...cnt));
+        return mk(`${ni(ks[0])}가 친구들과 ${J(g[0], '을', '를')} 10번씩 하여 그 결과를 나타낸 것이에요. (○표: ${g[1]}, ×표: ${g[2]})\n${oxGrid(`${g[0]} 결과`, ks, cnt.map(n => marks(n, 10)))}\n네 사람 중 성적이 가장 좋은 사람은 누구일까요?`, ks[bi], ks.filter((_, i) => i !== bi), `○표의 수를 세어 보면 ${list(ks, cnt, '번')}이에요. 성적이 가장 좋은 사람은 ${Y(ks[bi])}.`); },
+      8: () => { const ks = sample(STU, 4), cnt = [R(1, 5), R(1, 5), R(1, 5), R(1, 5)], ti = R(0, 3), n = cnt[ti];
+        return mk(`가위바위보를 6번 하여 이기면 ○표, 지거나 비기면 ×표를 하여 나타낸 것이에요.\n${oxGrid('가위바위보 결과', ks, cnt.map(v => marks(v, 6)), '회')}\n${tb('학생별 가위바위보를 하여 이긴 횟수', '이름', [...ks, '합계'], ['횟수(번)', [...cnt.map((v, i) => i === ti ? '□' : v), sum(cnt)]])}\n${ni(ks[ti])}가 이긴 횟수는 몇 번일까요?`, `${n}번`, [6 - n, n + 1, n - 1, n + 2, n - 2].filter(v => v >= 0 && v <= 6).map(v => `${v}번`), `${ni(ks[ti])}의 ○표의 수를 세어 보면 ${n}번이에요.`); },
+      9: () => { const g = pick(TRY), ks = sample(STU, 3), cnt = sample(range(3, 8), 3), f = c => `㉠ ${c[0]}, ㉡ ${c[1]}, ㉢ ${c[2]}`;
+        const perms = shuffle([[0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]).map(p => p.map(i => cnt[i])), off = badCounts(cnt, 1, 10).filter(c => sum(c) !== sum(cnt));
+        return mk(`${ni(ks[0])}가 친구들과 ${J(g[0], '을', '를')} 10번씩 하여 그 결과를 나타낸 것이에요. (○표: ${g[1]}, ×표: ${g[2]})\n${oxGrid('', ks, cnt.map(n => marks(n, 10)))}\n${tb('', '이름', ks, [`${g[1]} 횟수(번)`, ['㉠', '㉡', '㉢']])}\n표를 완성할 때 ㉠, ㉡, ㉢에 알맞은 수를 구한 것은 어느 것일까요?`, f(cnt), [perms[0], off[0], perms[1], off[1], perms[2]].map(f), `○표를 빠뜨리지 않고 세어 보면 ${list(ks, cnt, '번')}이에요.`); },
+      10: () => { const SUB = ['국어', '수학', '바른 생활', '슬기로운 생활', '즐거운 생활', '창의적 체험활동', '재량활동'], k = R(3, 6), subs = sample(SUB, k), who = pick(STU);
+        const slots = shuffle([...subs, ...Array.from({ length: 20 - k }, () => pick(subs))]);
+        return mk(`${ni(who)}네 반 시간표예요.\n${fg('g225_time', slots.join('_'))}\n학교에서 배우는 과목은 모두 몇 가지일까요?`, `${k}가지`, [k + 1, k - 1, k + 2, k - 2, k + 3].filter(v => v >= 1).map(v => `${v}가지`), `같은 과목은 한 번만 세어요. ${SUB.filter(s => subs.includes(s)).join(', ')}의 ${k}가지예요.`); },
+      11: () => { const tp = pick([{ t: '충치 수', u: '개', q: '충치 수를' }, { t: '지난주에 읽은 책 수', h: '책 수', u: '권', q: '지난주에 읽은 책 수를' }, { t: '넣은 골 수', h: '골 수', u: '골', q: '체육 시간에 넣은 골 수를' }]), cats = range(0, 3).map(v => `${v}${tp.u}`), cnt = [R(1, 5), R(1, 5), R(1, 5), R(1, 5)], who = pick(STU), f = c => fg('g225_vgs', cats.join('_'), c.join('_'), '○', 5);
+        return mk(`${ni(who)}네 반 학생들의 ${tp.q} 조사하여 만든 표예요.\n${tb(`${tp.t}별 학생 수`, tp.h || tp.t, [...cats, '합계'], [SN, [...cnt, sum(cnt)]])}\n표를 보고 ○를 이용하여 그래프를 바르게 완성한 것은 어느 것일까요?`, f(cnt), badCounts(cnt, 1, 5).map(f), `표의 학생 수만큼 그래프에 ○를 아래에서부터 그려요. ${list(cats, cnt, '명')}이에요.`); },
+      12: () => { const DAYS = ['월', '화', '수', '목', '금', '토'], me = pick(STU), fam = [me, ...sample(['아버지', '어머니', '할머니', '할아버지', '언니', '오빠', '동생'], 2)], cnt = [R(2, 5), R(2, 5), R(2, 5)], f = c => fg('g225_vgs', fam.join('_'), c.join('_'), '○', 6);
+        const did = cnt.map(n => { const s = sample(range(0, 5), n); return DAYS.map((_, i) => s.includes(i) ? '○' : '·').join(''); });
+        return mk(`${ni(me)}네 가족이 아침 운동을 한 날에 ○표를 한 것이에요.\n${fg('g225_grid', '아침 운동을 한 날', '요일', '가족', DAYS.join('_'), fam.join('_'), did.join('_'))}\n아침 운동을 한 날수만큼 ○를 그려 그래프로 바르게 나타낸 것은 어느 것일까요?`, f(cnt), badCounts(cnt, 1, 6).map(f), `아침 운동을 한 날수를 세어 그래프에 ○표 하면 돼요. ${list(fam, cnt, '일')}이에요.`); },
+      13: axisF(AX1), 14: axisF(AX2),
+      15: () => { const B = [{ t: '새', cats: ['까치', '독수리', '참새', '앵무새', '비둘기', '제비'] }, { t: '곤충', cats: ['나비', '잠자리', '무당벌레', '사슴벌레', '매미', '개미'] }, { t: '꽃', cats: ['장미', '튤립', '국화', '백합', '무궁화', '해바라기'] }], tp = pick(B), cats = sample(tp.cats, 4), cnt = sample(range(1, 5), 4), ti = R(0, 3), who = pick(STU), st = v => fg('g225_strip', bar('○', v) + bar('·', 5 - v));
+        return mk(`${ni(who)}네 모둠 학생들이 좋아하는 ${J(tp.t, '을', '를')} 조사하여 표와 그래프로 나타냈어요.\n${tb(`좋아하는 ${tp.t}별 학생 수`, tp.t, [...cats, '합계'], [SN, [...cnt, sum(cnt)]])}\n${fg('g225_hg', '', tp.t, SC, cats.join('_'), cnt.map((n, i) => i === ti ? '?' : bar('○', n) + bar('·', 5 - n)).join('_'))}\n표를 보고 ○를 이용하여 그래프로 나타낼 때, ${cats[ti]} 줄(? 표시한 줄)을 바르게 표시한 것은 어느 것일까요?`, st(cnt[ti]), shuffle(range(1, 5).filter(v => v !== cnt[ti])).map(st), `${J(cats[ti], '을', '를')} 좋아하는 학생은 ${cnt[ti]}명이므로 ○를 왼쪽에서부터 ${cnt[ti]}개 그려요.`); },
+      16: hgraphF(['shift', 'single', 'pm']), 17: hgraphF(['rot', 'pm', 'shift']), 18: hgraphF(['single', 'swap', 'pm']),
+      19: () => { const fr = pick(['사과', '배', '감', '귤', '복숭아']); let v; do { v = sample(range(11, 39), 4).map(x => x * 10); } while (sum(v) > 1000);
+        const so = v.slice().sort((x, y) => x - y), d = so[3] - so[0], G = ['가', '나', '다', '라'];
+        return mk(`과수원별 ${fr} 수확량을 표로 나타낸 것이에요.\n${tb(`${fr} 수확량`, '과수원', [...G, '합계'], ['수(개)', [...v, sum(v)]])}\n가장 많이 수확한 과수원과 가장 적게 수확한 과수원의 ${fr} 수의 차는 몇 개일까요?`, `${d}개`, shuffle([so[3] - so[1], so[2] - so[0], d + 10, d - 10, d + 100, d - 100].filter(x => x > 0 && x <= 1000)).map(x => `${x}개`), `가장 많은 과수원은 ${G[v.indexOf(so[3])]}(${so[3]}개), 가장 적은 과수원은 ${G[v.indexOf(so[0])]}(${so[0]}개)예요. ${so[3]} − ${so[0]} = ${d}(개)`); },
+      20: lookupF(LK1, ['운동', '악기']), 21: lookupF(LK2, ['나라', '장소']),
+      22: () => { const SNK = ['새우 과자', '초코 과자', '감자 과자', '양파 과자', '옥수수 과자', '쌀과자', '젤리'], cats = sample(SNK, 5); let cnt; do { cnt = [R(8, 15), R(2, 9), R(2, 9), R(2, 9), R(2, 9)]; } while (sum(cnt) > 38);
+        cnt = shuffle(cnt); const s = sum(cnt), who = pick(STU);
+        return mk(`${ni(who)}네 반 학생들이 좋아하는 과자를 조사하여 나타낸 표예요.\n${tb('좋아하는 과자별 학생 수', '종류', cats.slice(0, 3), [SN, cnt.slice(0, 3)])}\n${tb('', '종류', [...cats.slice(3), '합계'], [SN, [...cnt.slice(3), s]])}\n${ni(who)}네 반 학생은 모두 몇 명일까요?`, `${s}명`, [s - 1, s + 1, s + 2, s - 2, Math.max(...cnt)].map(v => `${v}명`), `합계가 ${s}명이므로 ${ni(who)}네 반 학생은 모두 ${s}명이에요.`); },
+      23: () => { const SB = ['국어', '수학', '과학', '음악', '체육', '미술', '영어'], cats = sample(SB, 5); let cnt; do { cnt = [R(8, 14), R(3, 9), R(3, 9), R(3, 9), R(3, 9)]; } while (sum(cnt) > 38);
+        cnt = shuffle(cnt); const s = sum(cnt), who = pick(STU);
+        return mk(`${ni(who)}네 반 학생들이 좋아하는 과목을 조사하여 나타낸 표예요.\n${tb('좋아하는 과목별 학생 수', '과목', [...cats, '합계'], [SN, [...cnt, '□']])}\n${ni(who)}네 반 학생 수는 모두 몇 명일까요?`, `${s}명`, [s + 1, s - 1, s + 2, s - 2, s - cnt[4], s - 10].filter(v => v > 0).map(v => `${v}명`), `${cnt.join(' + ')} = ${s}(명)`); },
+      24: () => { const m = R(1, 2), mi = R(0, 4), { cats, view } = drinkQ('×', cs => cs.map((_, i) => i === mi ? m : R(m + 1, 4)))();
+        return mk(`${view}가장 적은 학생이 좋아하는 음료수는 무엇일까요?`, cats[mi], shuffle(cats.filter((_, i) => i !== mi)), `그래프에서 ×표가 가장 적은 음료수를 찾아요. ${J(cats[mi], '이', '가')} ${m}명으로 가장 적어요.`); },
+      25: () => { const ks = sample(STU, 5); let cnt; do { cnt = ks.map(() => R(1, 8)); } while (Math.max(...cnt) - Math.min(...cnt) < 2 || cnt.filter(v => v === Math.max(...cnt)).length > 1 || cnt.filter(v => v === Math.min(...cnt)).length > 1);
+        const mx = Math.max(...cnt), mn = Math.min(...cnt), d = mx - mn;
+        return mk(`고리 던지기를 하여 고리가 걸린 개수만큼 ○표를 하여 만든 그래프예요.\n${fg('g225_vg', '고리 던지기 성적', '개수|(개)', '이름', ks.join('_'), cnt.join('_'), '○', 8)}\n가장 많이 건 사람과 가장 적게 건 사람의 걸린 고리의 개수의 차는 얼마일까요?`, `${d}개`, [...near(d, 1, 8), mx, mn].map(v => `${v}개`), `가장 많이 건 사람: ${ks[cnt.indexOf(mx)]}(${mx}개), 가장 적게 건 사람: ${ks[cnt.indexOf(mn)]}(${mn}개) → ${mx} − ${mn} = ${d}(개)`); },
+      26: () => { const G = ['가', '나', '다', '라', '마'], sp = pick(['축구', '피구', '야구', '농구']), win = sample(range(2, 8), 5), lose = win.map(v => 10 - v);
+        const OK = ['팀별 이긴 횟수', '팀의 성적이 좋은 순서', '팀별 진 횟수', '팀의 성적이 나쁜 순서', '가장 많이 이긴 팀', '가장 많이 진 팀'], NO = [['성적이 가장 좋은 선수', '어떤 선수의 성적이 좋은지'], ['점수를 가장 많이 낸 선수', '어떤 선수가 점수를 많이 냈는지'], ['팀별 선수 수', '팀마다 선수가 몇 명인지'], ['경기를 한 날짜', '경기를 언제 했는지']], no = pick(NO);
+        return mk(`팀별 ${sp} 성적을 나타낸 표와 그래프예요.\n${tb(`팀별 ${sp} 성적`, '팀 이름', G, ['이긴 횟수', win], ['진 횟수', lose])}\n${fg('g225_vg', '', '이긴|횟수', '팀 이름', G.join('_'), win.join('_'), '○', Math.max(...win))}\n위의 표와 그래프를 보고 알 수 없는 것은 어느 것일까요?`, no[0], sample(OK, 3), `팀별 이긴 횟수와 진 횟수를 나타낸 것이므로 ${no[1]}는 알 수 없어요.`); },
+      27: () => { const { cnt, view } = drinkQ('△', cs => cs.map(() => R(1, 4)))(), s = sum(cnt);
+        return mk(`${view}조사한 학생은 모두 몇 명일까요?`, `${s}명`, [s - 1, s + 1, s - 2, s + 2, s - 3].filter(v => v > 0).map(v => `${v}명`), `전체 학생 수는 표의 합계를 보면 쉽게 알 수 있어요. 합계가 ${s}명이므로 조사한 학생은 모두 ${s}명이에요.`); },
+      28: conv(true, undefined, true), 29: conv(false, [1, 2], true), 30: conv(false, [0, 3], true)
+    });
     const A = '자료를 보고 표로 나타내기', B = '자료를 조사하여 표로 나타내기', V = '그래프로 나타내기_세로 모양 그래프', H = '그래프로 나타내기_가로 모양 그래프', P = '표의 내용 알아보기', Gn = '그래프의 내용 알아보기', K = '자료, 표, 그래프의 편리한 점 알아보기';
     const META = { 1: [A, 95], 2: [A, 85], 3: [A, 91], 4: [A, 88], 5: [A, 92], 6: [B, 90], 7: [B, 91], 8: [B, 92], 9: [B, 90], 10: [B, 88],
       11: [V, 86], 12: [V, 90], 13: [V, 74], 14: [V, 77], 15: [H, 89], 16: [H, 86], 17: [H, 83], 18: [H, 85], 19: [P, 72], 20: [P, 91],
@@ -8771,7 +8935,7 @@ body.touch .tutbar { top: 22%; }
   if (typeof module !== 'undefined' && module.exports) module.exports = GEN_3_2_4;
   // 스쿨 go 문제 생성기 — 초3 2학기 5단원 「들이와 무게」 (22개정)
   // 출처: 스쿨플랫 학습지 「초3 [3-2] 05. 들이와 무게」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-  // 그릇·저울 그림은 글과 🟦 칸으로 풀어 썼어요. 모든 수는 0~10000 안에서만 나와요 (음수·소수 없음).
+  // 그릇·저울 그림은 맨 아래 「그림으로 내는 유형」에서 그림으로 그려요. 모든 수는 0~10000 안에서만 나와요 (음수·소수 없음).
   const GEN_3_2_5 = (C => {
     const { R, pick, shuffle, sample, J, Y, NAMES, rep, mk } = C;
     const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -8889,6 +9053,77 @@ body.touch .tutbar { top: 22%; }
         return mk(`${J(crop, '을', '를')} ${J(n1, '은', '는')} ${kg(a, b * 100)}, ${J(n2, '은', '는')} ${kg(c, d * 100)} ${did}. ${J(n1, '이', '가')} ${adj} ${crop}의 무게는 ${J(n2, '이', '가')} ${adj} ${crop}의 무게보다 얼마나 더 무거울까요?`, kg(ra, rb), wr(ra, rb, kg),
           `(${J(n1, '이', '가')} ${adj} ${crop}의 무게) − (${J(n2, '이', '가')} ${adj} ${crop}의 무게) = ${kg(a, b * 100)} − ${kg(c, d * 100)} = ${kg(ra, rb)}이에요.`); }
     };
+    // ================= 그림으로 내는 유형 (원본 학습지가 그림 문제인 것) =================
+    const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, txt, OL, f1 } = FIG.h;
+    const WAT = '#8fd0f5', nums = s => String(s).split('_').map(Number);
+    const rc = (x, y, w, h, fill, sw = 2, rx = 0) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${rx}" fill="${fill}" stroke="${OL}" stroke-width="${sw}"/>`;
+    const ln = (d, col = OL, sw = 2, extra = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+    const lab = (x, y, s, size = 10) => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" font-family="Jua, 'Noto Sans KR', sans-serif" font-size="${size}" fill="${OL}" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${s}</text>`;
+    // 유리 그릇 한 개: 왼쪽 x, 바닥 yb, 너비 w, 높이 H, 물의 높이 lv(px)
+    const glass = (x, yb, w, H, lv) => `<path d="M${f1(x)} ${f1(yb - lv)} V${f1(yb - 5)} q0 5 5 5 H${f1(x + w - 5)} q5 0 5 -5 V${f1(yb - lv)} Z" fill="${WAT}"/>` + ln(`M${f1(x)} ${f1(yb - lv)} H${f1(x + w)}`, '#2f7fe0', 1.6)
+      + ln(`M${f1(x)} ${f1(yb - H)} V${f1(yb - 5)} q0 5 5 5 H${f1(x + w - 5)} q5 0 5 -5 V${f1(yb - H)}`, OL, 2.4);
+    // 모양과 크기가 같은 그릇 4개 (가~라)와 물의 높이. hs: '3_1_6_4' (한 칸 = 10)
+    FIG.add('g325_cups', hs => svg(260, 120, nums(hs).map((h, i) => glass(18 + i * 62, 94, 40, 80, h * 10) + txt(38 + i * 62, 114, GA[i], 15)).join(''), 'wide'));
+    // 병에 가득 채운 물을 같은 그릇에 옮겨 담기. ls: 이름 '가_나_다_라', hs: 물의 높이 '2_5_7_3' (병도 들이가 많을수록 크게 그려요)
+    FIG.add('g325_pour', (ls, hs) => { const L = String(ls).split('_'), b = nums(hs).map((h, i) => { const cx = 35 + i * 67, bh = 14 + h * 3, y0 = 76 - bh;
+      return txt(cx, 14, L[i], 13) + `<path d="M${cx - 4} ${y0 - 9} V${y0 - 3} L${cx - 11} ${y0 + 3} V74 q0 2 2 2 H${cx + 9} q2 0 2 -2 V${y0 + 3} L${cx + 4} ${y0 - 3} V${y0 - 9} Z" fill="#eef8fe" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>` + rc(cx - 5.5, y0 - 13, 11, 4.5, '#f59e2b', 1.6, 1.5)
+        + ln(`M${cx} 81 V92 M${cx - 5} 88 L${cx} 93 L${cx + 5} 88`, '#e5484d', 2.4) + glass(cx - 22, 172, 44, 74, h * 8); }).join('');
+      return svg(270, 178, b, 'wide'); });
+    // 겉에 들이가 적힌 통. k: 0 우유갑, 1 뚜껑 있는 통, 2 둥근 통, 3 손잡이 병
+    FIG.add('g325_tong', (k, v) => { const p = (d, fill) => `<path d="${d}" fill="${fill}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      const body = [p('M28 44 L50 14 H100 L122 44 V106 H28 Z', '#fff') + ln('M28 44 H122 M50 14 V8 H100 V14', OL, 2.2), rc(24, 34, 102, 74, '#fff7e0', 2.4, 8) + rc(46, 16, 58, 18, '#f59e2b', 2.4, 4),
+        p('M22 34 V96 A53 12 0 0 0 128 96 V34 Z', '#eaf7ee') + `<ellipse cx="75" cy="34" rx="53" ry="12" fill="#cfe9d6" stroke="${OL}" stroke-width="2.4"/>`,
+        p('M58 8 H88 V24 L122 42 V106 H26 V42 L58 24 Z', '#eef8fe') + rc(56, 4, 34, 8, '#2f7fe0', 2, 2)][+k % 4];
+      return svg(150, 118, body + txt(75, 84, `${v}mL`, 21), 'wide'); });
+    // 들이의 뺄셈 그림: 1L 띠(10칸) a개와 b mL 띠 − 1L 띠 c개와 d mL 띠
+    FIG.add('g325_lbar', (a, b, c, d) => { const strip = (x, y, w, k, s) => { let g = ''; for (let i = 1; i < 10; i++) g += `M${f1(x + i * w / 10)} ${y} v16 `;
+        return rc(x, y, w, 16, '#fff', 0, 0) + `<rect x="${f1(x)}" y="${y}" width="${f1(w * k / 10)}" height="16" fill="${WAT}"/>` + ln(g, '#5a93cf', 0.8) + `<rect x="${f1(x)}" y="${y}" width="${f1(w)}" height="16" fill="none" stroke="${OL}" stroke-width="1.6"/>` + lab(x + w / 2, y + 12, s, 10.5); };
+      const group = (y, n, m) => { const rows = Math.ceil(n / 3), h = rows * 21 + 9; let g = rc(4, y, 252, h, '#fffdf6', 1.6, 8);
+        for (let i = 0; i < n; i++) g += strip(12 + (i % 3) * 58, y + 7 + Math.floor(i / 3) * 21, 52, 10, '1L');
+        return [g + strip(190, y + 7, 58, m / 100, `${m}mL`), h]; };
+      const [g1, h1] = group(3, +a, +b), y2 = 3 + h1 + 24, [g2, h2] = group(y2, +c, +d);
+      return svg(260, y2 + h2 + 3, g1 + `<circle cx="130" cy="${y2 - 12}" r="8.500" fill="#fde2e2" stroke="${OL}" stroke-width="1.6"/>` + ln(`M125 ${y2 - 12} H135`, OL, 2.4) + g2, 'wide'); });
+    // 양팔저울: 왼쪽 물건 l, 오른쪽 물건 r, t: L(왼쪽이 내려감)·R(오른쪽이 내려감)
+    FIG.add('g325_bal', (l, r, t) => { const s = t === 'L' ? -1 : 1, cx = 130, py = 34, dx = 78, dy = 17 * s, col = ['#ffd9a8', '#c9ecc0'];
+      const pan = (x, y, name, c) => { const w = Math.max(44, [...name].length * 11 + 12), py2 = y + 50;
+        return ln(`M${x} ${y} L${x - 36} ${py2} M${x} ${y} L${x + 36} ${py2}`, OL, 1.6) + rc(x - w / 2, py2 - 25, w, 24, c, 2, 6) + txt(x, py2 - 8, name, 12)
+          + `<path d="M${x - 39} ${py2} H${x + 39} Q${x + 30} ${py2 + 11} ${x} ${py2 + 11} Q${x - 30} ${py2 + 11} ${x - 39} ${py2} Z" fill="#c9d0d6" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`; };
+      return svg(260, 166, `<path d="M${cx - 34} 160 H${cx + 34} L${cx + 22} 148 H${cx - 22} Z" fill="#b98f58" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>` + rc(cx - 4, py, 8, 114, '#d6b17c', 2.2)
+        + ln(`M${cx - dx} ${py - dy} L${cx + dx} ${py + dy}`, OL, 7) + ln(`M${cx - dx} ${py - dy} L${cx + dx} ${py + dy}`, '#e8cfa3', 3.4) + `<circle cx="${cx}" cy="${py}" r="6.500" fill="#f59e2b" stroke="${OL}" stroke-width="2"/>`
+        + pan(cx - dx, py - dy, l, col[0]) + pan(cx + dx, py + dy, r, col[1]), 'big'); });
+    // 눈금 저울: 한 바퀴 4kg, 큰 눈금 1kg(작은 눈금 10칸), 바늘은 k kg에서 작은 눈금 n칸 더 간 곳
+    FIG.add('g325_dial', (k, n, name) => { const cx = 110, cy = 116, r = 54, v = +k * 10 + +n, P = (deg, rr) => { const a = (deg - 90) * Math.PI / 180; return [f1(cx + rr * Math.cos(a)), f1(cy + rr * Math.sin(a))]; };
+      let t1 = '', t2 = ''; for (let i = 0; i < 40; i++) { const [x1, y1] = P(i * 9, r), [x2, y2] = P(i * 9, r - (i % 10 === 0 ? 12 : i % 5 === 0 ? 9 : 5)); if (i % 5 === 0) t1 += `M${x1} ${y1} L${x2} ${y2} `; else t2 += `M${x1} ${y1} L${x2} ${y2} `; }
+      const w = [...name].length * 12 + 16, [nx, ny] = P(v * 9, r - 3), [bx, by] = P(v * 9 + 180, 9);
+      return svg(220, 200, rc(110 - w / 2, 3, w, 22, '#ffd9a8', 2, 6) + txt(110, 19, name, 12) + rc(48, 25, 124, 7, '#c9d0d6', 2, 3) + rc(98, 32, 24, 12, '#c9d0d6', 2)
+        + `<circle cx="${cx}" cy="${cy}" r="80" fill="#f3b6cf" stroke="${OL}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${OL}" stroke-width="2"/>` + ln(t1, OL, 1.8) + ln(t2, OL, 1)
+        + txt(cx, cy - r - 7, '0', 13) + txt(cx + r + 14, cy + 4, '1kg', 11) + txt(cx, cy + r + 17, '2kg', 11) + txt(cx - r - 14, cy + 4, '3kg', 11)
+        + ln(`M${bx} ${by} L${nx} ${ny}`, '#e5484d', 2.6) + `<circle cx="${cx}" cy="${cy}" r="4.500" fill="${OL}"/>`, 'big'); });
+
+    const waterF = most => () => { const hs = sample(range(1, 7), 4), best = (most ? Math.max : Math.min)(...hs), ans = GA[hs.indexOf(best)], cup = pick(['그릇', '컵', '유리병', '물통']);
+      return mk(`모양과 크기가 같은 ${cup} 4개에 물을 담았어요.\n${fg('g325_cups', hs.join('_'))}\n물의 양이 가장 ${most ? '많은' : '적은'} ${J(cup, '은', '는')} 어느 것일까요?`, ans, GA.filter(v => v !== ans),
+        `${cup}의 모양과 크기가 같으므로 물의 높이가 ${most ? '높을' : '낮을'}수록 물의 양이 ${most ? '많아요' : '적어요'}. 물의 높이가 가장 ${most ? '높은' : '낮은'} 것은 ${Y(ans)}.`); };
+    Object.assign(T, {
+      1: waterF(false), 2: waterF(true),
+      3: () => { const hs = sample(range(2, 8), 4), best = Math.max(...hs), ans = `병 ${GA[hs.indexOf(best)]}`;
+        return mk(`병 가, 나, 다, 라에 물을 가득 채운 뒤, 모양과 크기가 같은 그릇에 각각 모두 옮겨 담았어요.\n${fg('g325_pour', GA.join('_'), hs.join('_'))}\n들이가 가장 많은 병은 어느 것일까요?`, ans, GA.map(g => `병 ${g}`),
+          `모양과 크기가 같은 그릇에 옮겨 담았으므로 물의 높이가 높을수록 들이가 많아요. 옮겨 담은 물의 높이가 가장 높은 ${ans}의 들이가 가장 많아요.`); },
+      4: () => { const cs = sample(['우유병', '주스병', '물병', '꿀병', '간장병', '식초병', '음료수병'], 4), hs = sample(range(2, 8), 4), best = Math.min(...hs), ans = cs[hs.indexOf(best)];
+        return mk(`${cs.slice(0, 3).join(', ')}, ${cs[3]}에 물을 가득 채운 뒤, 모양과 크기가 같은 그릇에 각각 모두 옮겨 담았어요.\n${fg('g325_pour', cs.join('_'), hs.join('_'))}\n들이가 가장 적은 것은 어느 것일까요?`, ans, cs,
+          `모양과 크기가 같은 그릇에 옮겨 담았으므로 물의 높이를 비교해요. 옮겨 담은 물의 높이가 가장 낮은 ${ans}의 들이가 가장 적어요.`); },
+      7: () => { const n = R(1, 5), ks = shuffle([0, 1, 2, 3]), ok = n * 1000;
+        const ws = sample([n * 100, n * 10, (n + 1) * 1000, n * 1000 + 500, n * 100 + 50, (n + 5) * 100], 3);
+        return mk(`여러 가지 통의 겉에 들이가 적혀 있어요. 다음 중 들이가 ${n}L인 것은 어느 것일까요?`, fg('g325_tong', ks[0], ok), ws.map((v, i) => fg('g325_tong', ks[i + 1], v)), `1L = 1000mL이므로 ${ok}mL는 ${n}L와 같아요. 들이가 ${n}L인 것은 ${ok}mL라고 적힌 통이에요.`); },
+      16: () => { const { a, b, c, d, ra, rb } = borrow(), f = (x, y) => `㉠ ${x}, ㉡ ${y}`;
+        return mk(`들이의 뺄셈을 하려고 해요. 그림을 보고 ㉠과 ㉡에 알맞은 수를 바르게 짝 지은 것은 어느 것일까요?\n${fg('g325_lbar', a, b, c, d)}\n   ${lm(a, b)}\n− ${lm(c, d)}\n= ㉠L ㉡mL`, f(ra, rb), wr(ra, rb, f, [[a - c, d - b], [a - c, rb], [ra, d - b]]),
+          `mL끼리 뺄 수 없으므로 1L를 1000mL로 받아내림해요. ${1000 + b}mL − ${d}mL = ${rb}mL, ${a - 1}L − ${c}L = ${ra}L이므로 ${Y(f(ra, rb))}.`); },
+      19: () => { const [x, y] = sample(['장난감 기차', '신발', '필통', '가위', '풀', '귤', '사과', '야구공', '인형', '물병', '동화책', '컵'], 2), hv = pick([x, y]), lt = hv === x ? y : x, askH = Math.random() < 0.7, ans = askH ? hv : lt;
+        return mk(`${J(x, '과', '와')} ${J(y, '을', '를')} 양팔저울의 양쪽 접시에 각각 1개씩 올려놓았어요.\n${fg('g325_bal', x, y, hv === x ? 'L' : 'R')}\n${J(x, '과', '와')} ${y} 중 더 ${askH ? '무거운' : '가벼운'} 것은 어느 것일까요?`, ans, [askH ? lt : hv, '두 물건의 무게가 같아요', '저울로는 알 수 없어요'],
+          `양팔저울은 무거운 쪽이 아래로 내려가요. ${hv} 쪽 접시가 내려갔으므로 ${askH ? `더 무거운 것은 ${Y(hv)}` : `${J(hv, '이', '가')} 더 무겁고, 더 가벼운 것은 ${Y(lt)}`}.`); },
+      23: () => { const k = R(1, 3), n = R(1, 9), th = pick(['책', '멜론', '호박', '가방', '사전']), f = (x, y) => `㉠ ${x}, ㉡ ${y}`;
+        return mk(`${J(th, '을', '를')} 저울에 올려 무게를 재었어요.\n${fg('g325_dial', k, n, th)}\n${th}의 무게: ㉠kg ㉡g\n㉠과 ㉡에 알맞은 수를 바르게 나열한 것은 어느 것일까요?`, f(k, n * 100), shuffle([f(k, n * 10), f(k * 10, n * 10), f(k * 10, n * 100), f(k * 100, n * 10), f(k, n)]),
+          `저울에서 1kg이 작은 눈금 10칸이므로 작은 눈금 한 칸은 100g이에요. 바늘이 ${k}kg에서 작은 눈금 ${n}칸을 더 간 곳을 가리키므로 ${kg(k, n * 100)}이에요.`); }
+    });
     const META = { 1: ['직접 들이 비교하기', 93], 2: ['직접 들이 비교하기', 95], 3: ['간접 들이 비교하기', 92], 4: ['간접 들이 비교하기', 87], 5: ['여러 가지 방법으로 들이 비교하기', 71], 6: ['들이의 단위', 93], 7: ['들이의 단위', 93], 8: ['몇 L 몇 mL 알아보기', 83], 9: ['몇 L 몇 mL 알아보기', 94], 10: ['들이 어림하기', 96],
       11: ['들이 어림하기', 94], 12: ['알맞은 들이 단위 사용하기', 80], 13: ['들이의 덧셈', 86], 14: ['들이의 덧셈의 실생활 문제 해결하기', 88], 15: ['들이의 뺄셈', 84], 16: ['들이의 뺄셈', 86], 17: ['들이의 덧셈과 뺄셈', 80], 18: ['직접 무게 비교하기', 86], 19: ['직접 무게 비교하기', 94], 20: ['여러 가지 방법으로 무게 비교하기', 92],
       21: ['무게의 단위', 88], 22: ['몇 kg 몇 g 알아보기', 84], 23: ['저울의 눈금 읽기', 83], 24: ['무게 어림하기', 94], 25: ['알맞은 무게 단위 사용하기', 77], 26: ['알맞은 무게 단위 사용하기', 79], 27: ['무게의 덧셈', 92], 28: ['무게의 덧셈', 84], 29: ['무게의 뺄셈', 94], 30: ['무게의 뺄셈의 실생활 문제 해결하기', 86] };
@@ -8897,7 +9132,7 @@ body.touch .tutbar { top: 22%; }
   if (typeof module !== 'undefined' && module.exports) module.exports = GEN_3_2_5;
   // 스쿨 go 문제 생성기 — 초3 2학기 6단원 「그림그래프」 (22개정)
   // 출처: 스쿨플랫 학습지 「초3 [3-2] 06. 그림그래프」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-  // 그림그래프는 글줄로 옮겼어요 (「1반: 📚📚📚📕📕」 + 「📚 = 10권, 📕 = 1권」). 표는 「딸기 53명 · … · 합계 200명」처럼 썼어요.
+  // 표·그림그래프·붙임딱지 판은 그림으로 그려요 (g326_ 그림: 큰 그림 = 10, 작은 그림 = 1 을 크기가 다른 그림으로, 범례 상자와 함께). 그림 수는 정답과 같은 자료에서 나와요.
   const GEN_3_2_6 = (C => {
     const { R, pick, shuffle, sample, J, Y, mk } = C;
     const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -8905,19 +9140,10 @@ body.touch .tutbar { top: 22%; }
     const STU = ['민수', '지아', '서준', '하윤', '도윤', '수아', '준호', '유진', '지호', '서연', '예린', '현우', '다은', '태윤', '소라', '은영', '미란', '성은', '지우', '도경', '명진', '시우', '가은', '승현'];
     const ni = n => C.hasBat(n) ? n + '이' : n;   // 민준이(네, 는) / 지아(네, 는)
     const ro = w => { const f = (String(w).charCodeAt(String(w).length - 1) - 0xAC00) % 28; return w + (f === 0 || f === 8 ? '로' : '으로'); };
-    const tbl = (cats, cnt, u, total) => cats.map((c, i) => `${c} ${cnt[i]}${u}`).join(' · ') + (total === undefined ? '' : ` · 합계 ${total}${u}`);
-    // 그림그래프: 큰 그림 b(= B), 작은 그림 s(= 1)
-    const pic = (n, [b, s], B = 10) => b.repeat(Math.floor(n / B)) + s.repeat(n % B);
-    const graph = (cats, cnt, p, B = 10) => cats.map((c, i) => `${c}: ${pic(cnt[i], p, B)}`).join('\n');
-    const leg = ([b, s], u, B = 10, S = 1) => `「${b} = ${B}${u}, ${s} = ${S}${u}」`;
     const say = (n, [b, s], B = 10) => [[b, Math.floor(n / B)], [s, n % B]].filter(x => x[1]).map(x => `${x[0]} ${x[1]}개`).join(', ');
     // ◎ 10 · △ 5 · ○ 1 로 나타내기
-    const U3 = ['◎', '△', '○'];
     const pic3 = n => '◎'.repeat(Math.floor(n / 10)) + (n % 10 >= 5 ? '△' : '') + '○'.repeat(n % 5);
     const say3 = n => [['◎', Math.floor(n / 10)], ['△', n % 10 >= 5 ? 1 : 0], ['○', n % 5]].filter(x => x[1]).map(x => `${x[0]} ${x[1]}개`).join(', ');
-    // 100 · 50 · 10 으로 나타내기
-    const picH = (n, [h, f, t]) => h.repeat(Math.floor(n / 100)) + (n % 100 >= 50 ? f : '') + t.repeat((n % 50) / 10);
-    const PAIRS = [['🔴', '🔸'], ['🔵', '🔹'], ['🟡', '🔸'], ['🟢', '🔹'], ['🟣', '🔹'], ['🟠', '🔹']];
     const swapd = n => (n % 10) * 10 + Math.floor(n / 10);
     const two = () => { const t = R(1, 5), o = pick(range(0, 9).filter(v => v !== t)); return t * 10 + o; };   // 십의 자리와 일의 자리 숫자가 다른 두 자리 수
     const distinct = (f, n) => { const s = new Set(); while (s.size < n) s.add(f()); return [...s]; };
@@ -8926,54 +9152,133 @@ body.touch .tutbar { top: 22%; }
     const FRUIT = ['딸기', '수박', '귤', '사과', '포도', '복숭아', '참외', '바나나'], SPORT = ['축구', '야구', '농구', '배구', '피구', '수영', '줄넘기'];
     const SUBJ = ['국어', '수학', '사회', '과학', '영어', '음악', '체육', '미술'];
 
+    // ===== 그림 (원본 학습지처럼 표·그림그래프·붙임딱지 판을 그려서 보여 줘요. 표시는 gen/fig.js 가 SVG 로 바꿔요) =====
+    const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, txt, OL, f1, P } = FIG.h;
+    const PAL = { red: '#f2726f', blue: '#5aa9ee', yellow: '#f9d04f', green: '#6cc878', purple: '#b08ae6', orange: '#f7a53a', pink: '#f59ab9', brown: '#cf9355' }, HD = '#dfe8f5', SD = '#f3f6fb', RED = '#c0262b';
+    const rc = (x, y, w, h, fill, sw = 1.3, rx = 0) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${rx}" fill="${fill}" stroke="${OL}" stroke-width="${sw}"/>`;
+    const tw = (s, z) => [...String(s)].reduce((a, ch) => a + (ch === ' ' ? 0.3 : ch.charCodeAt(0) < 128 ? 0.58 : 1), 0) * z;   // 글자 너비 어림
+    const fit = (x, y, s, w, z = 12, fill = OL) => txt(x, y, s, f1(Math.min(z, z * w / Math.max(1, tw(s, z)))), fill);   // 칸 너비에 맞춰 글자 크기를 줄여요
+    // 그림 한 개. kind: 모양-색 (face 얼굴, dot 동그라미, sq 네모, star 별, book 책, flower 꽃, pen 색연필, ring ◎△○), t: 몇 번째 크기(0이 가장 큰 그림)
+    const sym = (kind, t, nt, cx, cy, r) => { const [sh, co] = kind.split('-'), c = PAL[co] || '#fff', sw = f1(Math.max(0.9, r * 0.17)), st = `stroke="${OL}" stroke-width="${sw}" stroke-linejoin="round"`;
+      const ci = (x, y, q, fill, s = st) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(q)}" fill="${fill}" ${s}/>`, pg = (pts, fill) => `<polygon points="${P(pts)}" fill="${fill}" ${st}/>`;
+      if (sh === 'ring') { const k = nt === 3 ? t : t * 2; return k === 0 ? ci(cx, cy, r, '#fff') + ci(cx, cy, r * 0.5, 'none') : k === 1 ? pg([[cx, cy - r], [cx + r, cy + r * 0.8], [cx - r, cy + r * 0.8]], '#fff') : ci(cx, cy, r * 0.86, '#fff'); }
+      if (sh === 'face') return ci(cx, cy, r, c) + ci(cx - r * 0.36, cy - r * 0.2, r * 0.14, OL, '') + ci(cx + r * 0.36, cy - r * 0.2, r * 0.14, OL, '') + `<path d="M${f1(cx - r * 0.45)} ${f1(cy + r * 0.22)} Q${f1(cx)} ${f1(cy + r * 0.8)} ${f1(cx + r * 0.45)} ${f1(cy + r * 0.22)}" fill="none" stroke="${OL}" stroke-width="${sw}" stroke-linecap="round"/>`;
+      if (sh === 'sq') return rc(cx - r * 0.9, cy - r * 0.9, r * 1.8, r * 1.8, c, sw, f1(r * 0.25));
+      if (sh === 'star') return pg(Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.52 : r * 1.12; return [cx + q * Math.cos(a), cy + q * Math.sin(a) + r * 0.06]; }), c);
+      if (sh === 'book') return rc(cx - r, cy - r * 0.74, r * 2, r * 1.48, c, sw, f1(r * 0.15)) + `<path d="M${f1(cx)} ${f1(cy - r * 0.74)} V${f1(cy + r * 0.74)}" stroke="${OL}" stroke-width="${sw}"/>`;
+      if (sh === 'flower') return Array.from({ length: 5 }, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return ci(cx + r * 0.58 * Math.cos(a), cy + r * 0.58 * Math.sin(a), r * 0.45, c); }).join('') + ci(cx, cy, r * 0.36, '#fff3b0');
+      if (sh === 'pen') { const d = `M${f1(cx - r * 0.5)} ${f1(cy + r * 0.9)} L${f1(cx + r * 0.5)} ${f1(cy - r * 0.9)}`; return `<path d="${d}" stroke="${OL}" stroke-width="${f1(r * 0.62 + 1.8)}" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="${f1(r * 0.62)}" stroke-linecap="round"/>`; }
+      return ci(cx, cy, r, c) + (r > 5.5 ? `<path d="M${f1(cx - r * 0.5)} ${f1(cy - r * 0.3)} Q${f1(cx - r * 0.3)} ${f1(cy - r * 0.62)} ${f1(cx + r * 0.05)} ${f1(cy - r * 0.6)}" fill="none" stroke="#fff" stroke-width="${f1(r * 0.2)}" stroke-linecap="round"/>` : ''); };
+    // 그림의 크기(반지름). 큰 그림과 작은 그림이 한눈에 다르게 보이도록 해요
+    const RAD = (kind, nt, small) => kind.startsWith('ring') ? Array(nt).fill(small ? 5 : 5.8) : nt === 3 ? (small ? [8, 5.5, 3.5] : [9.6, 6.5, 3.9]) : (small ? [6.5, 4.2] : [8, 4.7]);
+    // 한 줄에 그림을 늘어놓아요 (같은 크기끼리 5개마다 조금 띄워요)
+    const rowW = (rs, cs) => { let w = 0, any = 0; cs.forEach((n, t) => { if (!n) return; w += (any ? 5 : 0) + n * (2 * rs[t] + 2) + Math.floor((n - 1) / 5) * 4; any = 1; }); return w; };
+    const rowG = (kind, cs, nt, rs, x, cy, k) => { let g = '', any = 0; cs.forEach((n, t) => { if (!n) return; if (any) x += 5 * k; any = 1; const r = rs[t] * k;
+      for (let i = 0; i < n; i++) { if (i && i % 5 === 0) x += 4 * k; g += sym(kind, t, nt, x + r + k, cy, r); x += 2 * r + 2 * k; } }); return g; };
+    const parse = spec => String(spec).split(';').map(s => { const [name, ...v] = s.split('|'); return { name, q: v[0] === '?', cs: v[0] === '?' ? [] : v.map(Number) }; });
+    const ntOf = rows => Math.max(2, ...rows.map(r => r.cs.length));
+    // 범례 상자 (오른쪽 끝 xr 에 맞춰요)
+    const legG = (kind, labs, xr, cy) => { const nt = labs.length, rs = RAD(kind, nt), ws = labs.map((l, t) => 2 * rs[t] + 4 + tw(l, 11.5) + 10), W = sum(ws) + 6; let x = xr - W + 8, g = rc(xr - W, cy - 12, W, 24, '#fffdf3', 1.2, 8);
+      labs.forEach((l, t) => { g += sym(kind, t, nt, x + rs[t], cy, rs[t]) + txt(x + 2 * rs[t] + 4, cy + 4.2, l, 11.5, OL, 'start'); x += ws[t]; }); return g; };
+    // 그림그래프: 제목 + (항목 | 그림) 표 + 범례. spec: 「항목|큰 그림 수|작은 그림 수」를 ; 로 이어요 (「항목|?」 = 물음표 칸, 「항목」 = 빈칸)
+    FIG.add('g326_pg', (title, h1, h2, kind, spec, legend) => { const rows = parse(spec), nt = ntOf(rows), rs = RAD(kind, nt), W = 300, LW = 66, RH = 24, HH = 18, y0 = title ? 20 : 3, GW = W - 6 - LW;
+      const k = Math.min(1, (GW - 12) / Math.max(1, ...rows.map(r => rowW(rs, r.cs)))); let b = title ? fit(W / 2, 14, title, W - 10, 13) : '';
+      b += rc(3, y0, LW, HH, HD) + rc(3 + LW, y0, GW, HH, HD) + fit(3 + LW / 2, y0 + 13, h1, LW - 6, 11.5) + txt(3 + LW + GW / 2, y0 + 13, h2, 11.5);
+      rows.forEach((r, i) => { const y = y0 + HH + i * RH; b += rc(3, y, LW, RH, SD) + rc(3 + LW, y, GW, RH, r.q ? '#fff6cc' : '#fff') + fit(3 + LW / 2, y + RH / 2 + 4.3, r.name, LW - 6, 12) + (r.q ? txt(3 + LW + GW / 2, y + RH / 2 + 5.5, '?', 16, RED) : rowG(kind, r.cs, nt, rs, 3 + LW + 6, y + RH / 2, k)); });
+      let H = y0 + HH + rows.length * RH; b += rc(3, y0, W - 6, H - y0, 'none', 2.2); H += 3;
+      if (legend) { b += legG(kind, legend.split('|'), W - 3, H + 14); H += 29; }
+      return svg(W, H, b, 'wide'); });
+    // 보기로 쓰는 작은 그림그래프: 항목마다 윗줄에 큰 그림, 아랫줄에 작은 그림
+    FIG.add('g326_pgc', (kind, spec) => { const rows = parse(spec), nt = ntOf(rows), rs = RAD(kind, nt, true), W = 150, LW = 36, RH = 34, up = cs => cs.map((n, t) => t < nt - 1 ? n : 0), dn = cs => cs.map((n, t) => t === nt - 1 ? n : 0);
+      const k = Math.min(1, (W - 4 - LW - 8) / Math.max(1, ...rows.map(r => Math.max(rowW(rs, up(r.cs)), rowW(rs, dn(r.cs)))))); let b = '';
+      rows.forEach((r, i) => { const y = 2 + i * RH; b += rc(2, y, LW, RH, SD) + rc(2 + LW, y, W - 4 - LW, RH, '#fff') + fit(2 + LW / 2, y + RH / 2 + 4.3, r.name, LW - 5, 12) + rowG(kind, up(r.cs), nt, rs, 2 + LW + 4, y + 10.5, k) + rowG(kind, dn(r.cs), nt, rs, 2 + LW + 4, y + 25.5, k); });
+      return svg(W, rows.length * RH + 4, b + rc(2, 2, W - 4, rows.length * RH, 'none', 2), 'wide'); });
+    // 보기로 쓰는 그림 한 묶음: 윗줄에 큰 그림, 아랫줄에 가장 작은 그림
+    FIG.add('g326_syms', (kind, ...v) => { const cs = v.map(Number), nt = Math.max(2, cs.length), rs = RAD(kind, nt, true), W = 150, up = cs.map((n, t) => t < nt - 1 ? n : 0), dn = cs.map((n, t) => t === nt - 1 ? n : 0);
+      const k = Math.min(1, (W - 12) / Math.max(1, rowW(rs, up), rowW(rs, dn)));
+      return svg(W, 40, rc(2, 2, W - 4, 36, '#fff', 1.2, 8) + rowG(kind, up, nt, rs, 6, 12, k) + rowG(kind, dn, nt, rs, 6, 29, k), 'wide'); });
+    // 범례만
+    FIG.add('g326_leg', (kind, legend) => { const labs = legend.split('|'), rs = RAD(kind, labs.length), w = sum(labs.map((l, t) => 2 * rs[t] + 4 + tw(l, 11.5) + 10)) + 6; return svg(300, 30, legG(kind, labs, 150 + w / 2, 15), 'wide'); });
+    // 표. spec: 칸은 | 로, 줄은 ; 로 이어요. hdr: 머리 줄 번호들(예: 0, 02), n 이면 머리 없는 칸 판. 「~」 칸은 그리지 않아요
+    FIG.add('g326_tbl', (title, spec, hdr = '0') => { const rows = String(spec).split(';').map(r => r.split('|')), nc = Math.max(...rows.map(r => r.length)), W = 300, grid = hdr === 'n', RH = 23, y0 = title ? 20 : 3;
+      const FW = grid ? (W - 6) / nc : Math.max(44, Math.min(84, Math.max(...rows.map(r => tw(r[0], 11.5))) + 10)), CW = grid ? FW : (W - 6 - FW) / (nc - 1); let b = title ? fit(W / 2, 14, title, W - 10, 13) : '';
+      rows.forEach((r, i) => r.forEach((s, j) => { if (s === '~') return; const x = 3 + (j ? FW + (j - 1) * CW : 0), w = j ? CW : FW, y = y0 + i * RH, h = !grid && String(hdr).includes(String(i));
+        b += rc(x, y, w, RH, h ? HD : j === 0 && !grid ? SD : '#fff') + fit(x + w / 2, y + RH / 2 + 4.4, s, w - 5, h || (!j && !grid) ? 11.5 : 12.5, /[㉮㉯□?]/.test(s) ? RED : OL); }));
+      return svg(W, y0 + rows.length * RH + 3, b, 'wide'); });
+    // 붙임딱지 판: 네 칸에 딱지가 흩어져 붙어 있어요. spec: 「이름|개수」 또는 「이름|남학생 수|여학생 수」(● 남학생, ▲ 여학생)
+    FIG.add('g326_board', (title, spec) => { const it = String(spec).split(';').map(s => s.split('|')), two = it[0].length > 2, W = 300, BW = 139, BH = 62; let seed = [...String(spec)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 2147483647, 7) || 1;
+      const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647, H = 30 + 2 * (BH + 6) + (two ? 20 : 0), tri = (x, y) => `<polygon points="${P([[x, y - 4.8], [x + 4.8, y + 3.8], [x - 4.8, y + 3.8]])}" fill="${PAL.red}" stroke="${OL}" stroke-width="1"/>`, dot = (x, y, c) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="4.3" fill="${c}" stroke="${OL}" stroke-width="1"/>`;
+      let b = rc(2, 2, W - 4, H - 4, '#fff6d6', 2, 10) + txt(W / 2, 20, title, 13);
+      it.forEach(([name, n1, n2], i) => { const x = 8 + (i % 2) * (BW + 6), y = 28 + Math.floor(i / 2) * (BH + 6), marks = [...Array(+n1).fill(0), ...Array(+(n2 || 0)).fill(1)], slots = range(0, 17);
+        for (let j = slots.length - 1; j > 0; j--) { const q = Math.floor(rnd() * (j + 1)); [slots[j], slots[q]] = [slots[q], slots[j]]; }
+        b += rc(x, y, BW, BH, '#fff', 1.4, 6) + rc(x + 5, y + 5, tw(name, 11.5) + 12, 17, '#dcecff', 1, 5) + txt(x + 11 + tw(name, 11.5) / 2, y + 17.5, name, 11.5);
+        marks.forEach((m, j) => { const s = slots[j], px = x + 12 + (s % 9) * 14.4 + (rnd() - 0.5) * 4.4, py = y + 33 + Math.floor(s / 9) * 16.5 + (rnd() - 0.5) * 4; b += m ? tri(px, py) : dot(px, py, two ? PAL.blue : PAL.orange); }); });
+      if (two) b += dot(W - 126, H - 15, PAL.blue) + txt(W - 118, H - 11, '남학생', 11.5, OL, 'start') + tri(W - 66, H - 15) + txt(W - 58, H - 11, '여학생', 11.5, OL, 'start');
+      return svg(W, H, b, 'wide'); });
+
+    const tb = (title, rows, hdr = '0') => fg('g326_tbl', title, rows.map(r => r.join('|')).join(';'), hdr);
+    const tc = (n, B = 10) => [Math.floor(n / B), n % B];                                   // 큰 그림 B, 작은 그림 1
+    const t3 = n => [Math.floor(n / 10), n % 10 >= 5 ? 1 : 0, n % 5];                       // 10 · 5 · 1
+    const tH = n => [Math.floor(n / 100), n % 100 >= 50 ? 1 : 0, (n % 50) / 10];            // 100 · 50 · 10
+    const rowsOf = (cats, ts) => cats.map((c, i) => [c].concat(ts[i]).join('|')).join(';');   // ts[i]: 그림 수 배열, '?'(물음표 칸), [](빈칸)
+    const graph = (title, h1, h2, kind, cats, ts, legend = '') => fg('g326_pg', title, h1, h2, kind, rowsOf(cats, ts), legend);
+    const lg = (u, B = 10, S = 1) => `${B}${u}|${S}${u}`;
+    const sy = (kind, t) => fg('g326_syms', kind, ...t);
+    const sayP = (n, B = 10) => [['큰 그림', Math.floor(n / B)], ['작은 그림', n % B]].filter(x => x[1]).map(x => `${x[0]} ${x[1]}개`).join(', ');
+    const FACES = ['face-red', 'face-blue', 'face-yellow', 'face-green', 'face-purple', 'face-orange'];
+
     // 01·02 합계를 알 때 빈칸 구하기
     const total = (t, cats0) => () => { const who = pick(STU), g = R(3, 6), cats = sample(cats0, 4), N = R(16, 24) * 10, i = R(0, 3); let v, x;
       do { v = [R(25, 70), R(25, 70), R(25, 70)]; x = N - sum(v); } while (x < 15 || x > 80);
       const cnt = v.slice(); cnt.splice(i, 0, '㉮'); const f = (a, b) => `㉮ ${a}, ㉯ ${b}`;
-      return mk(`${ni(who)}네 학교 ${g}학년 ${N}명의 학생들이 좋아하는 ${J(t, '을', '를')} 조사하여 표로 나타냈어요.\n좋아하는 ${t}별 학생 수: ${tbl(cats, cnt, '명', '㉯')}\n㉮, ㉯에 알맞은 수를 바르게 짝 지은 것은 어느 것일까요?`, f(x, N),
+      return mk(`${ni(who)}네 학교 ${g}학년 ${N}명의 학생들이 좋아하는 ${J(t, '을', '를')} 조사하여 표로 나타냈어요.\n${tb(`좋아하는 ${t}별 학생 수`, [[t, ...cats, '합계'], ['학생 수(명)', ...cnt, '㉯']])}\n㉮, ㉯에 알맞은 수를 바르게 짝 지은 것은 어느 것일까요?`, f(x, N),
         shuffle([f(x - 1, N), f(x + 1, N), f(x, N + 10), f(x - 2, N), f(x + 2, N + 10), f(x + 10, N), f(x - 10, N - 10)]), `전체 ${N}명을 조사했으므로 ㉯ = ${N}이에요. ㉮ = ${N} − ${v.join(' − ')} = ${x}`); };
 
     // 10·11·12 그림그래프를 보고 가장 많은 것으로 정하기
-    const best = (tp, B, lo, hi) => () => { const who = pick(STU), cats = sample(tp.cats, 4), p = pick(PAIRS); let cnt; do { cnt = distinct(() => R(lo, hi), 4); } while (cnt.some(v => v % B === 0 && v / B > 9));
+    const best = (tp, B, lo, hi) => () => { const who = pick(STU), cats = sample(tp.cats, 4), kind = pick(FACES), cnt = distinct(() => R(lo, hi), 4);
       const mi = cnt.indexOf(Math.max(...cnt));
-      return mk(`${tp.q(ni(who))}\n${graph(cats, cnt, p, B)}\n${leg(p, '명', B)}\n${tp.ask(ni(who))}`, cats[mi], cats.filter((_, i) => i !== mi),
-        `${cats.map((c, i) => `${c} ${cnt[i]}명`).join(', ')}이에요. 가장 많은 학생이 좋아하는 것은 ${cats[mi]}(${cnt[mi]}명)이므로 ${ro(cats[mi])} 정하는 것이 가장 좋아요.`); };
-    const B10 = { cats: ['빨간색', '노란색', '초록색', '보라색', '파란색', '분홍색', '주황색'], q: w => `${w}네 반 학생들이 좋아하는 색깔을 조사하여 나타낸 그림그래프예요.`, ask: w => `${w}네 반 학생들이 반 모자를 한 가지 색깔로 맞춘다면 어떤 색으로 하는 것이 가장 좋을까요?` };
-    const B11 = { cats: ['탕수육', '돈가스', '갈비탕', '마라탕', '비빔밥', '떡볶이', '카레'], q: w => `${w}네 학교 학생들이 좋아하는 급식 메뉴를 조사하여 나타낸 그림그래프예요.`, ask: w => `학교 축제 때 ${w}네 학교 학생들에게 줄 메뉴를 한 가지로 정한다면 어떤 음식으로 정하는 것이 가장 좋을까요?` };
-    const B12 = { cats: ['단팥빵', '소금빵', '피자빵', '곰보빵', '크림빵', '식빵', '꽈배기'], q: w => `${w}네 학교 3학년 학생들이 좋아하는 빵을 조사하여 나타낸 그림그래프예요.`, ask: w => `체육대회 때 ${w}네 학교 3학년 학생들에게 줄 빵을 한 가지로 정한다면 어떤 빵으로 정하는 것이 가장 좋을까요?` };
+      return mk(`${tp.q(ni(who))}\n${graph(tp.title, tp.h, '학생 수', kind, cats, cnt.map(v => tc(v, B)), lg('명', B))}\n${tp.ask(ni(who))}`, cats[mi], cats.filter((_, i) => i !== mi),
+        `큰 그림 1개는 ${B}명, 작은 그림 1개는 1명을 나타내요. ${cats.map((c, i) => `${c} ${cnt[i]}명`).join(', ')}이에요. 가장 많은 학생이 좋아하는 것은 ${cats[mi]}(${cnt[mi]}명)이므로 ${ro(cats[mi])} 정하는 것이 가장 좋아요.`); };
+    const B10 = { cats: ['빨간색', '노란색', '초록색', '보라색', '파란색', '분홍색', '주황색'], title: '좋아하는 색깔별 학생 수', h: '색깔', q: w => `${w}네 반 학생들이 좋아하는 색깔을 조사하여 나타낸 그림그래프예요.`, ask: w => `${w}네 반 학생들이 반 모자를 한 가지 색깔로 맞춘다면 어떤 색으로 하는 것이 가장 좋을까요?` };
+    const B11 = { cats: ['탕수육', '돈가스', '갈비탕', '마라탕', '비빔밥', '떡볶이', '카레'], title: '좋아하는 급식 메뉴별 학생 수', h: '급식 메뉴', q: w => `${w}네 학교 학생들이 좋아하는 급식 메뉴를 조사하여 나타낸 그림그래프예요.`, ask: w => `학교 축제 때 ${w}네 학교 학생들에게 줄 메뉴를 한 가지로 정한다면 어떤 음식으로 정하는 것이 가장 좋을까요?` };
+    const B12 = { cats: ['단팥빵', '소금빵', '피자빵', '곰보빵', '크림빵', '식빵', '꽈배기'], title: '좋아하는 빵별 학생 수', h: '빵', q: w => `${w}네 학교 3학년 학생들이 좋아하는 빵을 조사하여 나타낸 그림그래프예요.`, ask: w => `체육대회 때 ${w}네 학교 3학년 학생들에게 줄 빵을 한 가지로 정한다면 어떤 빵으로 정하는 것이 가장 좋을까요?` };
 
-    // 13·14 표 → 그림그래프 고르기
-    const toGraph = (t, cats0, round) => () => { const who = pick(STU), cats = sample(cats0, 3), p = pick(PAIRS); let cnt = distinct(two, 3);
+    // 13·14 표 → 그림그래프 고르기 (보기 4개가 작은 그림그래프예요. 보기 그림이 작아서 자리 숫자는 6까지만 써요)
+    const two6 = () => { const t = R(1, 5), o = pick(range(0, 6).filter(v => v !== t)); return t * 10 + o; };
+    const toGraph = (t, cats0, round) => () => { const who = pick(STU), cats = sample(cats0, 3), kind = pick(FACES); let cnt = distinct(two6, 3);
       if (round && !cnt.some(v => v % 10 === 0)) { const r = pick(range(2, 5).filter(v => !cnt.includes(v * 10))) * 10; cnt[R(0, 2)] = r; }
-      const line = c => cats.map((x, i) => `${x}: ${pic(c[i], p)}`).join('\n'), i = R(0, 2), k = R(0, 2);   // 보기 한 줄에 항목 하나
+      const line = c => fg('g326_pgc', kind, rowsOf(cats, c.map(v => tc(v)))), i = R(0, 2), k = R(0, 2);
       const ws = [cnt.map((v, j) => j === i ? swapd(v) : v), cnt.map(swapd), cnt.map((v, j) => j === k ? v + 1 : v), [cnt[1], cnt[2], cnt[0]], cnt.map((v, j) => j === k ? v + 10 : v), [cnt[2], cnt[0], cnt[1]]];
-      return mk(`${ni(who)}네 학교 3학년 학생들이 좋아하는 ${J(t, '을', '를')} 조사하여 나타낸 표예요.\n좋아하는 ${t}별 학생 수: ${tbl(cats, cnt, '명', sum(cnt))}\n${leg(p, '명')}\n표를 보고 그림그래프로 바르게 나타낸 것은 어느 것일까요?`, line(cnt), [ws[0], ...shuffle(ws.slice(1))].map(line),
-        `${p[0]} 1개는 10명, ${p[1]} 1개는 1명을 나타내요. ${cats.map((c, j) => `${c} ${cnt[j]}명 → ${say(cnt[j], p)}`).join(' / ')}`); };
+      return mk(`${ni(who)}네 학교 3학년 학생들이 좋아하는 ${J(t, '을', '를')} 조사하여 나타낸 표예요.\n${tb(`좋아하는 ${t}별 학생 수`, [[t, ...cats, '합계'], ['학생 수(명)', ...cnt, sum(cnt)]])}\n${fg('g326_leg', kind, lg('명'))}\n표를 보고 그림그래프로 바르게 나타낸 것은 어느 것일까요?`, line(cnt), [ws[0], ...shuffle(ws.slice(1))].map(line),
+        `큰 그림 1개는 10명, 작은 그림 1개는 1명을 나타내요. ${cats.map((c, j) => `${c} ${cnt[j]}명 → ${sayP(cnt[j])}`).join(' / ')}`); };
 
     // 17·18 그림그래프 → 표 고르기
-    const fromGraph = small => () => { const tp = pick(small ? FG2 : FG1), cats = tp.fixed || sample(tp.cats, 4), p = pick(PAIRS), u = tp.u;
+    const fromGraph = small => () => { const tp = pick(small ? FG2 : FG1), cats = tp.fixed || sample(tp.cats, 4), kind = tp.kind || pick(FACES), u = tp.u;
       const cnt = small ? shuffle([...sample(range(2, 9), 2), ...distinct(() => R(1, 4) * 10 + R(1, 9), 2)]) : distinct(() => R(1, 3) * 10 + R(1, 9), 4), s = sum(cnt);
       const f = (c, t) => `${cats.map((x, i) => `${x} ${c[i]}`).join(', ')}\n합계 ${t === undefined ? sum(c) : t}`, i = R(0, 3);
       const allTen = cnt.map(v => (Math.floor(v / 10) + v % 10) * 10), x10 = cnt.map(v => v * 10), sw = cnt.map(v => v < 10 ? v * 10 : swapd(v)), one = cnt.map((v, j) => j === i ? v + 1 : v);
       const ws = small ? [f(sw), f(allTen), f(cnt, s + 10), f(one), f(cnt, s - 1)] : [f(allTen), f(x10), f(sw), f(cnt, s + 10), f(one)];
-      return mk(`${tp.q}\n${graph(cats, cnt, p)}\n${leg(p, u)}\n그림그래프를 보고 표로 바르게 나타낸 것은 어느 것일까요? (단위: ${u})`, f(cnt), [ws[0], ws[1], ...shuffle(ws.slice(2))],
-        `${p[0]} 1개는 10${u}, ${p[1]} 1개는 1${u}${C.hasBat(u) ? '을' : '를'} 나타내요. ${cats.map((x, j) => `${x} ${cnt[j]}${u}`).join(', ')} → 합계: ${cnt.join(' + ')} = ${s}(${u})`); };
-    const FG1 = [{ q: '학교별 선생님 수를 조사하여 나타낸 그림그래프예요.', fixed: ['가', '나', '다', '라'], u: '명' }, { q: '마을별 학생 수를 조사하여 나타낸 그림그래프예요.', fixed: ['가', '나', '다', '라'], u: '명' }, { q: '모둠별 읽은 책 수를 조사하여 나타낸 그림그래프예요.', fixed: ['가', '나', '다', '라'], u: '권' }];
-    const FG2 = [{ q: '학생들이 좋아하는 채소를 조사하여 나타낸 그림그래프예요.', cats: ['오이', '가지', '양파', '피망', '당근', '호박'], u: '명' }, { q: '학생들이 좋아하는 간식을 조사하여 나타낸 그림그래프예요.', cats: ['떡볶이', '과자', '빵', '과일', '젤리', '만두'], u: '명' }, { q: '학생들이 좋아하는 꽃을 조사하여 나타낸 그림그래프예요.', cats: ['장미', '튤립', '국화', '백합', '무궁화', '해바라기'], u: '명' }];
+      return mk(`${tp.q}\n${graph(tp.title, tp.h[0], tp.h[1], kind, cats, cnt.map(v => tc(v)), lg(u))}\n그림그래프를 보고 표로 바르게 나타낸 것은 어느 것일까요? (단위: ${u})`, f(cnt), [ws[0], ws[1], ...shuffle(ws.slice(2))],
+        `큰 그림 1개는 10${u}, 작은 그림 1개는 1${u}${C.hasBat(u) ? '을' : '를'} 나타내요. ${cats.map((x, j) => `${x} ${cnt[j]}${u}`).join(', ')} → 합계: ${cnt.join(' + ')} = ${s}(${u})`); };
+    const GA4 = ['가', '나', '다', '라'];
+    const FG1 = [{ q: '학교별 선생님 수를 조사하여 나타낸 그림그래프예요.', title: '학교별 선생님 수', h: ['학교', '선생님 수'], fixed: GA4, u: '명' }, { q: '마을별 학생 수를 조사하여 나타낸 그림그래프예요.', title: '마을별 학생 수', h: ['마을', '학생 수'], fixed: GA4, u: '명' },
+      { q: '모둠별 읽은 책 수를 조사하여 나타낸 그림그래프예요.', title: '모둠별 읽은 책 수', h: ['모둠', '책 수'], fixed: GA4, u: '권', kind: 'book-green' }];
+    const FG2 = [{ q: '학생들이 좋아하는 채소를 조사하여 나타낸 그림그래프예요.', title: '좋아하는 채소별 학생 수', h: ['채소', '학생 수'], cats: ['오이', '가지', '양파', '피망', '당근', '호박'], u: '명' }, { q: '학생들이 좋아하는 간식을 조사하여 나타낸 그림그래프예요.', title: '좋아하는 간식별 학생 수', h: ['간식', '학생 수'], cats: ['떡볶이', '과자', '빵', '과일', '젤리', '만두'], u: '명' },
+      { q: '학생들이 좋아하는 꽃을 조사하여 나타낸 그림그래프예요.', title: '좋아하는 꽃별 학생 수', h: ['꽃', '학생 수'], cats: ['장미', '튤립', '국화', '백합', '무궁화', '해바라기'], u: '명' }];
 
     // 22·23 붙임딱지로 조사한 자료
     const BOARD = [{ t: '좋아하는 과일', k: '과일', cats: ['사과', '배', '귤', '자두', '포도', '딸기'] }, { t: '심고 싶은 나무', k: '나무', cats: ['소나무', '행복나무', '사과나무', '벚나무', '단풍나무', '은행나무'] },
       { t: '기르고 싶은 동물', k: '동물', cats: ['강아지', '고양이', '햄스터', '토끼', '거북', '앵무새'] }, { t: '좋아하는 꽃', k: '꽃', cats: ['장미', '튤립', '국화', '백합', '무궁화', '해바라기'] }];
-    const board = tp => { const cats = sample(tp.cats, 4), cnt = cats.map(() => R(3, 12)); return { cats, txt: `[${tp.t}]\n${cats.map((c, i) => `${c}: ${'●'.repeat(cnt[i])}`).join('\n')}` }; };
+    const board = tp => { const cats = sample(tp.cats, 4), cnt = cats.map(() => R(3, 12)); return { cats, txt: fg('g326_board', tp.t, cats.map((c, i) => `${c}|${cnt[i]}`).join(';')) }; };
 
     // 28·29·30 두 그림그래프 비교하기 (mode: top = 둘 다 가장 많은 항목, frac = 분수만큼, all = 항상 많음)
-    const cmp = (ctx, mode) => () => { const cats = ctx.fixed || sample(ctx.cats, 4), [g1, g2] = ctx.g, p = pick(PAIRS), k = R(0, 3), den = mode === 'frac' ? pick([2, 3]) : 0; let a, b;
+    const cmp = (ctx, mode) => () => { const cats = ctx.fixed || sample(ctx.cats, 4), [g1, g2] = ctx.g, kind = pick(FACES), k = R(0, 3), den = mode === 'frac' ? pick([2, 3]) : 0; let a, b;
       do { if (mode === 'top') { a = cats.map((_, i) => i === k ? R(30, 45) : R(5, 28)); b = cats.map((_, i) => i === k ? R(30, 45) : R(5, 28)); }
         else if (mode === 'frac') { b = cats.map(() => R(4, 25)); a = cats.map(() => R(4, 25)); b[k] = R(2, 7); a[k] = b[k] * den; }
         else { b = cats.map(() => R(5, 40)); a = b.map(v => v + R(1, 12)); } } while (!uniqMax(a) || !uniqMax(b));
-      const ta = sum(a), tb = sum(b), ga = J(g1, '이', '가'), gb = J(g2, '이', '가'), S = [];
+      const ta = sum(a), tb2 = sum(b), ga = J(g1, '이', '가'), gb = J(g2, '이', '가'), S = [];
       const add = (s, t) => S.push({ s, t });
-      add(`${J(ctx.tot(g1), '이', '가')} ${ctx.tot(g2)}보다 많아요`, ta > tb); add(`${J(ctx.tot(g2), '이', '가')} ${ctx.tot(g1)}보다 많아요`, tb > ta); add(`${J(ctx.tot(g1), '과', '와')} ${J(ctx.tot(g2), '은', '는')} 같아요`, ta === tb);
+      add(`${J(ctx.tot(g1), '이', '가')} ${ctx.tot(g2)}보다 많아요`, ta > tb2); add(`${J(ctx.tot(g2), '이', '가')} ${ctx.tot(g1)}보다 많아요`, tb2 > ta); add(`${J(ctx.tot(g1), '과', '와')} ${J(ctx.tot(g2), '은', '는')} 같아요`, ta === tb2);
       const fr = (i, d) => `${J(ctx.ph(cats[i]), '은', '는')} ${gb} ${g1}의 [1/${d}]이에요`, frR = (i, d) => `${J(ctx.ph(cats[i]), '은', '는')} ${ga} ${g2}의 [1/${d}]이에요`;
       range(0, 3).forEach(i => { [2, 3].forEach(d => { add(fr(i, d), b[i] * d === a[i]); add(frR(i, d), a[i] * d === b[i]); });
         const df = a[i] - b[i]; if (df) { add(`${J(ctx.ph(cats[i]), '은', '는')} ${df > 0 ? gb : ga} ${df > 0 ? g1 : g2}보다 ${Math.abs(df)}명 더 많아요`, false); }
@@ -8986,89 +9291,90 @@ body.touch .tutbar { top: 22%; }
       const e = mode === 'top' ? `${g1}에서는 ${J(cats[k], '이', '가')} ${a[k]}명, ${g2}에서도 ${J(cats[k], '이', '가')} ${b[k]}명으로 가장 많아요.`
         : mode === 'frac' ? `${J(ctx.ph(cats[k]), '은', '는')} ${g1} ${a[k]}명, ${g2} ${b[k]}명이에요. ${a[k]}명의 [1/${den}]은 ${b[k]}명이므로 ${gb} ${g1}의 [1/${den}]이에요.`
         : `${g1}, ${g2}의 차례로 ${cats.map((c, i) => `${c} ${a[i]}명, ${b[i]}명`).join(' / ')}이에요. 모두 ${g1} 쪽이 더 많아요.`;
-      return mk(`${J(g1, '과', '와')} ${g2}에서 ${J(ctx.title, '을', '를')} 조사하여 나타낸 그림그래프예요.\n[${g1}]\n${graph(cats, a, p)}\n[${g2}]\n${graph(cats, b, p)}\n${leg(p, '명')}\n바르게 설명한 것은 어느 것일까요?`, ans, shuffle(S.filter(x => !x.t).map(x => x.s)), e); };
-    const C28 = { g: ['5학년', '6학년'], cats: ['쌀국수', '피자', '치킨', '마라탕', '떡볶이', '김밥'], title: '먹고 싶은 메뉴별 학생 수', ph: x => `${J(x, '을', '를')} 먹고 싶은 학생 수`, tot: g => `${g} 학생 수`, top: x => `두 학년에서 모두 가장 인기 있는 메뉴는 ${Y(x)}`, each: '메뉴별 먹고 싶은 학생 수' };
-    const C29 = { g: ['1반', '2반'], cats: ['호주', '미국', '베트남', '스페인', '일본', '캐나다'], title: '가고 싶은 나라별 학생 수', ph: x => `${x}에 가고 싶은 학생 수`, tot: g => `${g} 학생 수`, top: x => `두 반에서 모두 가장 많은 학생이 가고 싶은 나라는 ${Y(x)}`, each: '나라별 가고 싶은 학생 수' };
-    const C30 = { g: ['가 마을', '나 마을'], fixed: ['20대', '30대', '40대', '50대'], title: '나이대별 차를 가진 사람 수', ph: x => `${x}에서 차를 가진 사람 수`, tot: g => `${g}에서 차를 가진 사람 수`, top: x => `두 마을에서 모두 차를 가진 사람이 가장 많은 나이대는 ${Y(x)}`, each: '각 나이대별 차를 가진 사람 수' };
+      const gr = (g, c, l) => graph(`${g}의 ${ctx.title}`, ctx.h[0], ctx.h[1], kind, cats, c.map(v => tc(v)), l);
+      return mk(`${J(g1, '과', '와')} ${g2}에서 ${J(ctx.title, '을', '를')} 조사하여 나타낸 그림그래프예요.\n${gr(g1, a, '')}\n${gr(g2, b, lg('명'))}\n바르게 설명한 것은 어느 것일까요?`, ans, shuffle(S.filter(x => !x.t).map(x => x.s)), e); };
+    const C28 = { g: ['5학년', '6학년'], cats: ['쌀국수', '피자', '치킨', '마라탕', '떡볶이', '김밥'], h: ['메뉴', '학생 수'], title: '먹고 싶은 메뉴별 학생 수', ph: x => `${J(x, '을', '를')} 먹고 싶은 학생 수`, tot: g => `${g} 학생 수`, top: x => `두 학년에서 모두 가장 인기 있는 메뉴는 ${Y(x)}`, each: '메뉴별 먹고 싶은 학생 수' };
+    const C29 = { g: ['1반', '2반'], cats: ['호주', '미국', '베트남', '스페인', '일본', '캐나다'], h: ['나라', '학생 수'], title: '가고 싶은 나라별 학생 수', ph: x => `${x}에 가고 싶은 학생 수`, tot: g => `${g} 학생 수`, top: x => `두 반에서 모두 가장 많은 학생이 가고 싶은 나라는 ${Y(x)}`, each: '나라별 가고 싶은 학생 수' };
+    const C30 = { g: ['가 마을', '나 마을'], fixed: ['20대', '30대', '40대', '50대'], h: ['나이대', '사람 수'], title: '나이대별 차를 가진 사람 수', ph: x => `${x}에서 차를 가진 사람 수`, tot: g => `${g}에서 차를 가진 사람 수`, top: x => `두 마을에서 모두 차를 가진 사람이 가장 많은 나이대는 ${Y(x)}`, each: '각 나이대별 차를 가진 사람 수' };
 
     const T = {
       1: total('과일', FRUIT), 2: total('운동', SPORT),
       3: () => { const ks = sample(STU, 4), bi = R(0, 3), ri = pick(range(0, 3).filter(i => i !== bi)); let rec, d, x;
         do { rec = sample(range(9, 17), 4); d = R(2, 5); x = rec[ri] - d; } while (x < 6 || rec.some((v, i) => i !== bi && v === x));
         rec[bi] = x; const mi = rec.indexOf(Math.min(...rec));
-        return mk(`${ni(ks[0])}네 모둠 학생들의 50m 달리기 기록을 조사하여 나타낸 표예요. ${J(ni(ks[bi]), '은', '는')} ${ks[ri]}보다 ${d}초 더 빨리 뛰었어요.\n학생별 50m 달리기 기록: ${ks.map((k, i) => `${k} ${i === bi ? '□' : rec[i]}초`).join(' · ')}\n기록이 가장 빠른 학생을 달리기 대회에 나갈 선수로 뽑는다면 누구를 뽑아야 할까요?`, ks[mi], ks.filter((_, i) => i !== mi),
+        return mk(`${ni(ks[0])}네 모둠 학생들의 50m 달리기 기록을 조사하여 나타낸 표예요. ${J(ni(ks[bi]), '은', '는')} ${ks[ri]}보다 ${d}초 더 빨리 뛰었어요.\n${tb('학생별 50m 달리기 기록', [['이름', ...ks], ['기록(초)', ...ks.map((_, i) => i === bi ? '□' : rec[i])]])}\n기록이 가장 빠른 학생을 달리기 대회에 나갈 선수로 뽑는다면 누구를 뽑아야 할까요?`, ks[mi], ks.filter((_, i) => i !== mi),
           `${ni(ks[ri])}의 기록이 ${rec[ri]}초이므로 ${ni(ks[bi])}의 기록은 ${rec[ri]} − ${d} = ${x}(초)예요. 달리기는 기록이 짧을수록 빠르므로 가장 빠른 학생은 ${ks[mi]}(${rec[mi]}초)${C.hasBat(ks[mi]) ? '이에요' : '예요'}.`); },
       4: () => { const [A, B] = sample(STU, 2).map(ni), subs = sample(SUBJ, 4), i = R(0, 3), a = subs.map(() => R(3, 9)); let b; do { b = subs.map(() => R(3, 9)); } while (b[i] === a[i]);
-        const tb = sum(b), d = Math.abs(a[i] - b[i]), win = b[i] > a[i] ? B : A, lose = b[i] > a[i] ? A : B, f = (w, n) => `${w}네 반, ${n}명`;
-        return mk(`${A}네 반 학생들과 ${B}네 반 학생들이 좋아하는 과목을 조사하여 나타낸 표예요.\n${A}네 반: ${tbl(subs, a, '명', '□')}\n${B}네 반: ${tbl(subs, b.map((v, k) => k === i ? '□' : v), '명', tb)}\n${J(subs[i], '을', '를')} 좋아하는 학생은 누구네 반 학생이 몇 명 더 많을까요?`, f(win, d),
+        const tb2 = sum(b), d = Math.abs(a[i] - b[i]), win = b[i] > a[i] ? B : A, lose = b[i] > a[i] ? A : B, f = (w, n) => `${w}네 반, ${n}명`;
+        return mk(`${A}네 반 학생들과 ${B}네 반 학생들이 좋아하는 과목을 조사하여 나타낸 표예요.\n${tb('좋아하는 과목별 학생 수 (단위: 명)', [['과목', ...subs, '합계'], [`${A}네 반`, ...a, ''], [`${B}네 반`, ...b.map((v, k) => k === i ? '□' : v), tb2]])}\n${J(subs[i], '을', '를')} 좋아하는 학생은 누구네 반 학생이 몇 명 더 많을까요?`, f(win, d),
           [f(lose, d), ...shuffle([f(win, d + 1), f(lose, d + 1), f(win, d + 2), f(lose, d + 2), ...(d > 1 ? [f(win, d - 1), f(lose, d - 1)] : [])])],
-          `(${B}네 반의 ${subs[i]}) = ${tb} − ${b.filter((_, k) => k !== i).join(' − ')} = ${b[i]}(명)이고 ${A}네 반은 ${a[i]}명이에요. ${win}네 반 학생이 ${Math.max(a[i], b[i])} − ${Math.min(a[i], b[i])} = ${d}(명) 더 많아요.`); },
-      5: () => { const who = ni(pick(STU)), tp = pick([{ t: '음식의 종류', cats: ['한식', '양식', '중식', '일식'] }, { t: '운동', cats: ['축구', '야구', '농구', '배구'] }, { t: '계절', cats: ['봄', '여름', '가을', '겨울'] }]), cats = tp.cats;
+          `(${B}네 반의 ${subs[i]}) = ${tb2} − ${b.filter((_, k) => k !== i).join(' − ')} = ${b[i]}(명)이고 ${A}네 반은 ${a[i]}명이에요. ${win}네 반 학생이 ${Math.max(a[i], b[i])} − ${Math.min(a[i], b[i])} = ${d}(명) 더 많아요.`); },
+      5: () => { const who = ni(pick(STU)), tp = pick([{ t: '음식의 종류', h: '음식', cats: ['한식', '양식', '중식', '일식'] }, { t: '운동', h: '운동', cats: ['축구', '야구', '농구', '배구'] }, { t: '계절', h: '계절', cats: ['봄', '여름', '가을', '겨울'] }]), cats = tp.cats;
         const m = cats.map(() => R(2, 8)), w = cats.map(() => R(2, 8)), lab = [...cats, '합계'], ok = [...m.map((v, i) => v + w[i]), sum(m) + sum(w)], bi = R(0, 4);
         const bad = pick((bi < 4 ? [m[bi], w[bi], ok[bi] + 1, ok[bi] - 1] : [sum(m), sum(w), ok[4] + 1, ok[4] - 1, ok[4] + 10]).filter(v => v !== ok[bi] && v > 0)), f = (i, v) => `${lab[i]} ${v}명`;
-        return mk(`${who}네 반 남학생과 여학생이 좋아하는 ${J(tp.t, '을', '를')} 조사하여 나타낸 표예요.\n남학생: ${tbl(cats, m, '명', sum(m))}\n여학생: ${tbl(cats, w, '명', sum(w))}\n${who}네 반 전체 학생이 좋아하는 ${J(tp.t, '을', '를')} 표 하나로 나타내려고 해요. 잘못 나타낸 것은 어느 것일까요?`, f(bi, bad), shuffle(range(0, 4).filter(i => i !== bi)).map(i => f(i, ok[i])),
+        return mk(`${who}네 반 남학생과 여학생이 좋아하는 ${J(tp.t, '을', '를')} 조사하여 나타낸 표예요.\n${tb(`좋아하는 ${tp.t}별 학생 수 (단위: 명)`, [[tp.h, ...cats, '합계'], ['남학생', ...m, sum(m)], ['여학생', ...w, sum(w)]])}\n${who}네 반 전체 학생이 좋아하는 ${J(tp.t, '을', '를')} 표 하나로 나타내려고 해요. 잘못 나타낸 것은 어느 것일까요?`, f(bi, bad), shuffle(range(0, 4).filter(i => i !== bi)).map(i => f(i, ok[i])),
           bi < 4 ? `(${J(cats[bi], '을', '를')} 좋아하는 학생 수) = ${m[bi]} + ${w[bi]} = ${ok[bi]}(명)이에요.` : `(전체 학생 수) = ${sum(m)} + ${sum(w)} = ${ok[4]}(명)이에요.`); },
       6: () => { const who = pick(STU), other = ni(pick(STU.filter(n => n !== who))); let cnt; do { cnt = range(1, 12).map(() => R(1, 7)); } while (!uniqMax(cnt));
         const N = sum(cnt), mx = cnt.indexOf(Math.max(...cnt)) + 1, m = R(1, 12); let a, b; do { [a, b] = sample(range(1, 12), 2); } while (cnt[a - 1] <= cnt[b - 1]);
         const OK = [`${mx}월에 태어난 학생이 가장 많아요`, '한 명도 태어나지 않은 달은 없어요', `조사한 학생은 모두 ${N}명이에요`, `${a}월에 태어난 학생은 ${b}월에 태어난 학생보다 ${cnt[a - 1] - cnt[b - 1]}명 더 많아요`, `${m}월에 태어난 학생은 ${cnt[m - 1]}명이에요`];
         const NO = pick([[`${m}월에는 남학생이 여학생보다 더 많이 태어났어요`, '남학생과 여학생 중 누가 더 많이 태어났는지는'], [`${J(other, '은', '는')} ${m}월에 태어났어요`, '누가 몇 월에 태어났는지는'], [`${m}월에 태어난 학생은 모두 여학생이에요`, '태어난 학생이 남학생인지 여학생인지는'], [`${m}월에 생일이 가장 빠른 학생은 ${Y(other)}`, '누구의 생일이 가장 빠른지는']]);
-        const row = (s, e) => range(s, e).map(i => `${i}월 ${cnt[i - 1]}명`).join(' · ');
-        return mk(`${ni(who)}네 반 학생들이 태어난 달을 조사하여 표로 나타냈어요.\n월별 태어난 학생 수:\n${row(1, 6)}\n${row(7, 12)} · 합계 ${N}명\n표를 보고 알 수 있는 사실이 아닌 것은 어느 것일까요?`, NO[0], sample(OK, 3), `표에는 월별로 태어난 학생 수만 나와 있어요. ${NO[1]} 알 수 없어요.`); },
-      7: () => { const who = ni(pick(STU)), g = R(3, 6), tp = pick([{ t: '학급문고 수', p: ['📚', '📕'], u: '권' }, { t: '모은 빈 병 수', p: ['🔵', '🔹'], u: '개' }, { t: '모은 칭찬 붙임딱지 수', p: ['🌟', '⭐'], u: '장' }, { t: '심은 꽃 수', p: ['🌻', '🌼'], u: '송이' }]);
+        const mon = (s, e) => range(s, e).map(i => `${i}월`), val = (s, e) => range(s, e).map(i => cnt[i - 1]);
+        return mk(`${ni(who)}네 반 학생들이 태어난 달을 조사하여 표로 나타냈어요.\n${tb('월별 태어난 학생 수', [['월', ...mon(1, 6), '~'], ['학생 수(명)', ...val(1, 6), '~'], ['월', ...mon(7, 12), '합계'], ['학생 수(명)', ...val(7, 12), N]], '02')}\n표를 보고 알 수 있는 사실이 아닌 것은 어느 것일까요?`, NO[0], sample(OK, 3), `표에는 월별로 태어난 학생 수만 나와 있어요. ${NO[1]} 알 수 없어요.`); },
+      7: () => { const who = ni(pick(STU)), g = R(3, 6), tp = pick([{ t: '학급문고 수', k: 'book-orange', u: '권' }, { t: '모은 빈 병 수', k: 'dot-blue', u: '개' }, { t: '모은 칭찬 붙임딱지 수', k: 'star-yellow', u: '장' }, { t: '심은 꽃 수', k: 'flower-pink', u: '송이' }]);
         const v = sample(range(31, 79).filter(x => x % 10), 3), [i, j] = sample(range(0, 3), 2).sort((x, y) => x - y), cnt = [], rest = [v[1], v[2]]; range(0, 3).forEach(k => cnt.push(k === i || k === j ? v[0] : rest.pop()));
         const cls = range(1, 4).map(n => `${n}반`), pairs = []; range(0, 3).forEach(x => range(x + 1, 3).forEach(y => pairs.push([x, y]))); const f = ([x, y]) => `${cls[x]}, ${cls[y]}`;
-        return mk(`${who}네 학교 ${g}학년의 반별 ${J(tp.t, '을', '를')} 조사하여 나타낸 그림그래프예요.\n${graph(cls, cnt, tp.p)}\n${leg(tp.p, tp.u)}\n${J(tp.t, '이', '가')} 같은 두 반을 바르게 쓴 것은 어느 것일까요?`, f([i, j]), shuffle(pairs.filter(q => q[0] !== i || q[1] !== j)).map(f),
+        return mk(`${who}네 학교 ${g}학년의 반별 ${J(tp.t, '을', '를')} 조사하여 나타낸 그림그래프예요.\n${graph(`반별 ${tp.t}`, '반', tp.t, tp.k, cls, cnt.map(n => tc(n)), lg(tp.u))}\n${J(tp.t, '이', '가')} 같은 두 반을 바르게 쓴 것은 어느 것일까요?`, f([i, j]), shuffle(pairs.filter(q => q[0] !== i || q[1] !== j)).map(f),
           `큰 그림의 수와 작은 그림의 수가 각각 같은 반은 ${J(cls[i], '과', '와')} ${cls[j]}이에요. 두 반 모두 ${v[0]}${tp.u}${C.hasBat(tp.u) ? '이에요' : '예요'}.`); },
-      8: () => { const tp = pick([{ t: '반별 학생 수', p: ['🍉', '🍏'], u: '명' }, { t: '반별 안경을 쓴 학생 수', p: ['🔴', '🔸'], u: '명' }, { t: '반별 모은 우유갑 수', p: ['🟢', '🔹'], u: '개' }]), cls = range(1, 4).map(n => `${n}반`), cnt = cls.map(() => R(11, 39));
-        return mk(`[${tp.t}]\n${graph(cls, cnt, tp.p)}\n${leg(tp.p, tp.u)}\n위와 같이 조사한 수를 그림으로 나타낸 그래프를 무엇이라고 할까요?`, '그림그래프', shuffle(['막대그래프', '표', '꺾은선그래프', '띠그래프', '원그래프']), '한눈에 쉽게 알아볼 수 있도록 조사한 수를 그림으로 나타낸 그래프를 그림그래프라고 해요.'); },
-      9: () => { const ks = sample(STU, 3), tp = pick([{ t: '색연필', p: ['🖍️', '✏️'], u: '자루' }, { t: '구슬', p: ['🔵', '🔹'], u: '개' }, { t: '딱지', p: ['🟠', '🔸'], u: '장' }, { t: '책', p: ['📚', '📕'], u: '권' }]), cnt = ks.map(() => R(8, 39));
-        return mk(`${ni(ks[0])}네 모둠 학생들이 가지고 있는 ${tp.t} 수를 조사하여 나타낸 그래프예요.\n[학생별 가지고 있는 ${tp.t} 수]\n${graph(ks, cnt, tp.p)}\n${leg(tp.p, tp.u)}\n위와 같은 그래프를 무엇이라고 할까요?`, '그림그래프', shuffle(['표', '막대그래프', '꺾은선그래프', '띠그래프', '원그래프']), '조사한 자료의 수를 그림으로 나타낸 그래프를 그림그래프라고 해요.'); },
+      8: () => { const tp = pick([{ t: '반별 학생 수', h: '학생 수', k: 'face-green', u: '명' }, { t: '반별 안경을 쓴 학생 수', h: '학생 수', k: 'face-red', u: '명' }, { t: '반별 모은 우유갑 수', h: '우유갑 수', k: 'sq-green', u: '개' }]), cls = range(1, 4).map(n => `${n}반`), cnt = cls.map(() => R(11, 39));
+        return mk(`${graph(tp.t, '반', tp.h, tp.k, cls, cnt.map(n => tc(n)), lg(tp.u))}\n위와 같이 조사한 수를 그림으로 나타낸 그래프를 무엇이라고 할까요?`, '그림그래프', shuffle(['막대그래프', '표', '꺾은선그래프', '띠그래프', '원그래프']), '한눈에 쉽게 알아볼 수 있도록 조사한 수를 그림으로 나타낸 그래프를 그림그래프라고 해요.'); },
+      9: () => { const ks = sample(STU, 3), tp = pick([{ t: '색연필', k: 'pen-red', u: '자루' }, { t: '구슬', k: 'dot-blue', u: '개' }, { t: '딱지', k: 'sq-orange', u: '장' }, { t: '책', k: 'book-green', u: '권' }]), cnt = ks.map(() => R(8, 39));
+        return mk(`${ni(ks[0])}네 모둠 학생들이 가지고 있는 ${tp.t} 수를 조사하여 나타낸 그래프예요.\n${graph(`학생별 가지고 있는 ${tp.t} 수`, '이름', `${tp.t} 수`, tp.k, ks, cnt.map(n => tc(n)), lg(tp.u))}\n위와 같은 그래프를 무엇이라고 할까요?`, '그림그래프', shuffle(['표', '막대그래프', '꺾은선그래프', '띠그래프', '원그래프']), '조사한 자료의 수를 그림으로 나타낸 그래프를 그림그래프라고 해요.'); },
       10: best(B10, 5, 3, 14), 11: best(B11, 5, 16, 39), 12: best(B12, 10, 25, 69),
       13: toGraph('운동', SPORT, false), 14: toGraph('과목', SUBJ, true),
-      15: () => { const G = ['가', '나', '다'], p = pick(PAIRS), cnt = distinct(two, 3), ti = R(0, 2); if (Math.random() < 0.5) cnt[ti] = pick(range(2, 5).filter(v => !cnt.includes(v * 10))) * 10;
+      15: () => { const G = ['가', '나', '다'], kind = pick(FACES), cnt = distinct(two, 3), ti = R(0, 2); if (Math.random() < 0.5) cnt[ti] = pick(range(2, 5).filter(v => !cnt.includes(v * 10))) * 10;
         const n = cnt[ti];
-        return mk(`마을별 학생 수를 조사하여 나타낸 표예요.\n마을별 학생 수: ${tbl(G, cnt, '명', sum(cnt))}\n[그림그래프]\n${G.map((g, i) => `${g}: ${i === ti ? '?' : pic(cnt[i], p)}`).join('\n')}\n${leg(p, '명')}\n표를 보고 그림그래프로 나타낼 때 ${G[ti]} 마을의 그림을 바르게 나타낸 것은 어느 것일까요?`, pic(n, p),
-          [pic(swapd(n), p), ...shuffle([n + 1, n - 1, n + 10, n - 10, n + 11].filter(v => v > 0).map(v => pic(v, p)))], `${G[ti]} 마을: ${n}명 → ${say(n, p)}로 나타내야 해요.`); },
+        return mk(`마을별 학생 수를 조사하여 나타낸 표예요.\n${tb('마을별 학생 수', [['마을', ...G, '합계'], ['학생 수(명)', ...cnt, sum(cnt)]])}\n${graph('마을별 학생 수', '마을', '학생 수', kind, G, cnt.map((v, i) => i === ti ? '?' : tc(v)), lg('명'))}\n표를 보고 그림그래프로 나타낼 때 ${G[ti]} 마을의 그림을 바르게 나타낸 것은 어느 것일까요?`, sy(kind, tc(n)),
+          [sy(kind, tc(swapd(n))), ...shuffle([n + 1, n - 1, n + 10, n - 10, n + 11].filter(v => v > 0).map(v => sy(kind, tc(v))))], `${G[ti]} 마을: ${n}명 → ${sayP(n)}로 나타내야 해요.`); },
       16: () => { const who = ni(pick(STU)), tp = pick([{ t: '별자리', cats: ['물병자리', '쌍둥이자리', '전갈자리', '사수자리', '사자자리', '처녀자리'] }, { t: '악기', cats: ['피아노', '바이올린', '기타', '드럼', '리코더', '첼로'] }, { t: '민속놀이', cats: ['윷놀이', '제기차기', '팽이치기', '연날리기', '투호', '널뛰기'] }]), cats = sample(tp.cats, 4);
         const m = cats.map(() => R(1, 7)), w = cats.map(() => R(1, 7)), n = m.map((v, i) => v + w[i]), bi = R(0, 3), p = ['◎', '○'];
         const bad = pick([n[bi] - 5, n[bi] + 5, m[bi], w[bi]].filter(v => v > 0 && v !== n[bi])), shown = n.map((v, i) => i === bi ? bad : v);
-        return mk(`${who}네 반 학생들이 좋아하는 ${J(tp.t, '을', '를')} 조사한 자료예요.\n${cats.map((c, i) => `${c}: 남학생 ${m[i]}명, 여학생 ${w[i]}명`).join('\n')}\n[그림그래프] 좋아하는 ${tp.t}별 학생 수\n${graph(cats, shown, p, 5)}\n${leg(p, '명', 5)}\n자료를 보고 그림그래프로 잘못 나타낸 ${J(tp.t, '은', '는')} 어느 것일까요?`, cats[bi], cats.filter((_, i) => i !== bi),
-          `${J(cats[bi], '을', '를')} 좋아하는 학생은 ${m[bi]} + ${w[bi]} = ${n[bi]}(명)이므로 ${say(n[bi], p, 5)}로 나타내야 해요.`); },
+        return mk(`${who}네 반 학생들이 좋아하는 ${J(tp.t, '을', '를')} 조사한 자료예요. 학생들이 좋아하는 칸에 붙임딱지를 하나씩 붙였어요. (● 남학생, ▲ 여학생)\n${fg('g326_board', `좋아하는 ${tp.t}`, cats.map((c, i) => `${c}|${m[i]}|${w[i]}`).join(';'))}\n${graph(`좋아하는 ${tp.t}별 학생 수`, tp.t, '학생 수', 'ring', cats, shown.map(v => tc(v, 5)), lg('명', 5))}\n자료를 보고 그림그래프로 잘못 나타낸 ${J(tp.t, '은', '는')} 어느 것일까요?`, cats[bi], cats.filter((_, i) => i !== bi),
+          `${J(cats[bi], '을', '를')} 좋아하는 학생은 남학생 ${m[bi]}명, 여학생 ${w[bi]}명으로 ${m[bi]} + ${w[bi]} = ${n[bi]}(명)이므로 ${say(n[bi], p, 5)}로 나타내야 해요.`); },
       17: fromGraph(false), 18: fromGraph(true),
-      19: () => { const tp = pick([{ n: '팥빙수', p: ['🍧', '🍨', '🍦'] }, { n: '과일', p: ['🍉', '🍎', '🍒'] }, { n: '공', p: ['🏀', '⚽', '🎾'] }, { n: '빵', p: ['🍞', '🥐', '🥨'] }]), who = ni(pick(STU)), G = ['가', '나', '다', '라'], p = tp.p;
+      19: () => { const tp = pick([{ n: '팥빙수', k: 'dot-pink' }, { n: '과일', k: 'dot-red' }, { n: '공', k: 'dot-orange' }, { n: '빵', k: 'dot-brown' }]), who = ni(pick(STU)), G = GA4, kind = tp.k;
         const [a, b, c, d] = distinct(() => R(11, 39) * 10, 4), N = a + b + c + d;
-        return mk(`${who}네 동네 상점에서 지난주에 판매한 ${tp.n}의 수를 조사한 것이에요.\n${tp.n} 판매량: 가 ${a}개 · 나 □개 · 다 □개 · 라 ${d}개 · 합계 ${N}개\n[그림그래프] 다 상점: ${picH(c, p)}\n「${p[0]} = 100개, ${p[1]} = 50개, ${p[2]} = 10개」\n나 상점에 알맞은 그림은 어느 것일까요?`, picH(b, p),
-          shuffle([b + c, b + 10, b - 10, b + 50, b - 50, b + 100, b - 100].filter(v => v > 0).map(v => picH(v, p))), `그림그래프에서 다 상점의 판매량은 ${c}개예요. 나 상점의 판매량은 ${N} − ${a} − ${c} − ${d} = ${b}(개)예요.`); },
+        return mk(`${who}네 동네 상점에서 지난주에 판매한 ${tp.n}의 수를 조사하여 표와 그림그래프로 나타내고 있어요.\n${tb(`${tp.n} 판매량`, [['상점', ...G, '합계'], ['판매량(개)', a, '', '', d, N]])}\n${graph(`${tp.n} 판매량`, '상점', '판매량', kind, G, [[], '?', tH(c), []], '100개|50개|10개')}\n나 상점에 알맞은 그림은 어느 것일까요?`, sy(kind, tH(b)),
+          shuffle([b + c, b + 10, b - 10, b + 50, b - 50, b + 100, b - 100].filter(v => v >= 100 && v < 600).map(v => sy(kind, tH(v)))), `그림그래프에서 다 상점의 판매량은 ${c}개예요. 나 상점의 판매량은 ${N} − ${a} − ${c} − ${d} = ${b}(개)예요. ${b}개는 ${[['가장 큰 그림', Math.floor(b / 100)], ['중간 그림', b % 100 >= 50 ? 1 : 0], ['가장 작은 그림', (b % 50) / 10]].filter(x => x[1]).map(x => `${x[0]} ${x[1]}개`).join(', ')}로 나타내요.`); },
       20: () => { const who = ni(pick(STU)), tp = pick([{ t: '여름 방학에 가고 싶어 하는 장소', cats: ['강릉', '부산', '경주', '제주', '여수', '속초'], ask: c => `${c}에 가고 싶어 하는 학생 수` }, { t: '체험 학습으로 가고 싶어 하는 장소', cats: ['동물원', '박물관', '놀이공원', '과학관', '수목원', '미술관'], ask: c => `${c}에 가고 싶어 하는 학생 수` }]), cats = sample(tp.cats, 4);
         const cnt = distinct(() => R(1, 4) * 10 + R(2, 9), 4), ti = R(0, 3); if (cnt[ti] % 10 < 5) cnt[ti] = Math.floor(cnt[ti] / 10) * 10 + R(5, 9); const n = cnt[ti], p = ['◎', '○'];
-        return mk(`${who}네 학교 3학년 학생들이 ${J(tp.t, '을', '를')} 조사하여 나타낸 그림그래프예요.\n${graph(cats, cnt, p)}\n${leg(p, '명')}\n◎는 10명, △는 5명, ○는 1명으로 하여 단위를 바꾸어 나타낼 때 ${J(tp.ask(cats[ti]), '을', '를')} 바르게 나타낸 것은 어느 것일까요?`, pic3(n),
+        return mk(`${who}네 학교 3학년 학생들이 ${J(tp.t, '을', '를')} 조사하여 나타낸 그림그래프예요.\n${graph(`${tp.t}별 학생 수`, '장소', '학생 수', 'ring', cats, cnt.map(v => tc(v)), lg('명'))}\n◎는 10명, △는 5명, ○는 1명으로 하여 단위를 바꾸어 나타낼 때 ${J(tp.ask(cats[ti]), '을', '를')} 바르게 나타낸 것은 어느 것일까요?`, pic3(n),
           shuffle([n + 1, n - 1, n + 5, n - 5, n + 10, n + 6].map(pic3)), `${J(cats[ti], '은', '는')} ${say(n, p)}이므로 ${n}명이에요. ${n}명은 ${say3(n)}로 바꾸어 나타낼 수 있어요.`); },
       21: () => { const FOOD = [{ n: '햄버거', e: '🍔' }, { n: '자장면', e: '🍜' }, { n: '김밥', e: '🍙' }, { n: '피자', e: '🍕' }, { n: '치킨', e: '🍗' }, { n: '만두', e: '🥟' }], fs = sample(FOOD, 4), N = pick([16, 20]); let cnt; do { cnt = fs.map(() => R(2, 8)); } while (sum(cnt) !== N);
-        const names = sample(STU, N), who = shuffle(fs.flatMap((f, i) => Array(cnt[i]).fill(f.e))).map((e, i) => `${names[i]} ${e}`), rows = []; for (let i = 0; i < N; i += 4) rows.push(who.slice(i, i + 4).join('   '));
+        const names = sample(STU, N), who = shuffle(fs.flatMap((f, i) => Array(cnt[i]).fill(f.e))).map((e, i) => `${names[i]} ${e}`), rows = []; for (let i = 0; i < N; i += 4) rows.push(who.slice(i, i + 4));
         const f = c => `${fs.map((x, i) => `${x.e} ${c[i]}`).join(', ')}\n합계 ${sum(c)}`, ws = []; range(0, 3).forEach(i => range(0, 3).forEach(j => { if (i !== j && cnt[j] > 1) ws.push(cnt.map((v, k) => k === i ? v + 1 : k === j ? v - 1 : v)); }));
-        return mk(`${ni(names[0])}네 반 학생들이 좋아하는 음식을 조사했어요. (${fs.map(x => `${x.e} ${x.n}`).join(', ')})\n${rows.join('\n')}\n음식별 좋아하는 학생 수를 표로 나타낼 때, 빈칸에 알맞은 수를 차례로 쓴 것은 어느 것일까요? (단위: 명)`, f(cnt), shuffle(ws).map(f), `빠뜨리지 않도록 한 명씩 표시하면서 세어 보면 ${fs.map((x, i) => `${x.n} ${cnt[i]}명`).join(', ')}이고 합계는 ${N}명이에요.`); },
+        return mk(`${ni(names[0])}네 반 학생들이 좋아하는 음식을 조사했어요. (${fs.map(x => `${x.e} ${x.n}`).join(', ')})\n${tb('', rows, 'n')}\n음식별 좋아하는 학생 수를 표로 나타낼 때, 빈칸에 알맞은 수를 차례로 쓴 것은 어느 것일까요? (단위: 명)\n${tb('음식별 좋아하는 학생 수', [['음식', ...fs.map(x => x.e), '합계'], ['학생 수(명)', '', '', '', '', '']])}`, f(cnt), shuffle(ws).map(f), `빠뜨리지 않도록 한 명씩 표시하면서 세어 보면 ${fs.map((x, i) => `${x.n} ${cnt[i]}명`).join(', ')}이고 합계는 ${N}명이에요.`); },
       22: () => { const tp = pick(BOARD), who = ni(pick(STU)), b = board(tp);
-        return mk(`${who}네 학교 3학년 학생들이 ${J(tp.t, '을', '를')} 조사한 자료예요. 게시판의 칸마다 동그란 딱지(●)가 붙어 있어요.\n${b.txt}\n자료를 수집하기 위해 사용한 방법은 어느 것일까요?`, '붙임딱지 붙이기', shuffle(['직접 손 들기', '온라인 투표하기', '직접 물어보기', '전화로 물어보기', '쪽지에 써서 내기']), `학생들이 ${tp.t} 칸에 딱지를 하나씩 붙였어요. 붙임딱지 붙이기를 하여 자료를 수집했어요.`); },
+        return mk(`${who}네 학교 3학년 학생들이 ${J(tp.t, '을', '를')} 조사한 자료예요. 게시판의 칸마다 동그란 딱지가 붙어 있어요.\n${b.txt}\n자료를 수집하기 위해 사용한 방법은 어느 것일까요?`, '붙임딱지 붙이기', shuffle(['직접 손 들기', '온라인 투표하기', '직접 물어보기', '전화로 물어보기', '쪽지에 써서 내기']), `학생들이 ${tp.t} 칸에 딱지를 하나씩 붙였어요. 붙임딱지 붙이기를 하여 자료를 수집했어요.`); },
       23: () => { const tp = pick(BOARD), who = ni(pick(STU)), b = board(tp), k = tp.k;
-        return mk(`${who}네 반 학생들을 대상으로 조사한 자료예요. 학생들이 칸마다 붙임딱지(●)를 하나씩 붙였어요.\n${b.txt}\n무엇을 조사한 것일까요?`, `${who}네 반 학생들이 ${tp.t} 종류별 학생 수`, [`${b.cats[0]}의 수`, `${who}네 반 전체 학생 수`, `종류별 ${k} 수`, `학교에 있는 ${k}의 수`], `조사한 것은 ${who}네 반 학생들이 ${J(tp.t, '이', '가')} 무엇인지, 곧 ${tp.t} 종류별 학생 수예요.`); },
-      24: () => { const tp = pick([{ n: '햄버거', p: ['🍔', '🔸'], u: '개' }, { n: '아이스크림', p: ['🍨', '🔹'], u: '개' }, { n: '공책', p: ['📘', '🔹'], u: '권' }, { n: '우산', p: ['☂️', '🔸'], u: '개' }]), m0 = R(3, 10), ms = [m0, m0 + 1, m0 + 2].map(m => `${m}월`), v = distinct(() => R(21, 60) * 10, 3), N = sum(v), ti = R(0, 2), x = v[ti], rest = v.filter((_, i) => i !== ti), u = tp.u;
-        return mk(`어느 가게에서 3개월 동안 팔린 ${tp.n}의 수를 조사하여 나타낸 그림그래프예요.\n${ms.map((m, i) => `${m}: ${i === ti ? '?' : pic(v[i] / 10, tp.p)}`).join('\n')}\n「${tp.p[0]} = 100${u}, ${tp.p[1]} = 10${u}」\n3개월 동안 팔린 ${tp.n}의 수가 모두 ${N}${u}일 때, ${ms[ti]}에 팔린 ${tp.n}의 수는 얼마일까요?`, `${x}${u}`,
-          shuffle([x + 10, x - 10, x + 20, x - 20, x + 100, x - 100, N - rest[0]]).map(w => `${w}${u}`), `${ms.filter((_, i) => i !== ti).map((m, i) => `${m}에 팔린 ${J(tp.n, '은', '는')} ${rest[i]}${u}`).join(', ')}${C.hasBat(u) ? '이에요' : '예요'}. ${ms[ti]}에 팔린 ${J(tp.n, '은', '는')} ${N} − ${rest[0]} − ${rest[1]} = ${x}(${u})${C.hasBat(u) ? '이에요' : '예요'}.`); },
+        return mk(`${who}네 반 학생들을 대상으로 조사한 자료예요. 학생들이 칸마다 붙임딱지를 하나씩 붙였어요.\n${b.txt}\n무엇을 조사한 것일까요?`, `${who}네 반 학생들이 ${tp.t} 종류별 학생 수`, [`${b.cats[0]}의 수`, `${who}네 반 전체 학생 수`, `종류별 ${k} 수`, `학교에 있는 ${k}의 수`], `조사한 것은 ${who}네 반 학생들이 ${J(tp.t, '이', '가')} 무엇인지, 곧 ${tp.t} 종류별 학생 수예요.`); },
+      24: () => { const tp = pick([{ n: '햄버거', k: 'dot-brown', u: '개' }, { n: '아이스크림', k: 'dot-pink', u: '개' }, { n: '공책', k: 'book-blue', u: '권' }, { n: '우산', k: 'dot-purple', u: '개' }]), m0 = R(3, 10), ms = [m0, m0 + 1, m0 + 2].map(m => `${m}월`), v = distinct(() => R(21, 60) * 10, 3), N = sum(v), ti = R(0, 2), x = v[ti], rest = v.filter((_, i) => i !== ti), u = tp.u;
+        return mk(`어느 가게에서 3개월 동안 팔린 ${tp.n}의 수를 조사하여 나타낸 그림그래프예요.\n${graph(`월별 팔린 ${tp.n}의 수`, '월', '판매량', tp.k, ms, v.map((n, i) => i === ti ? '?' : tc(n / 10)), `100${u}|10${u}`)}\n3개월 동안 팔린 ${tp.n}의 수가 모두 ${N}${u}일 때, ${ms[ti]}에 팔린 ${tp.n}의 수는 얼마일까요?`, `${x}${u}`,
+          shuffle([x + 10, x - 10, x + 20, x - 20, x + 100, x - 100, N - rest[0]]).map(w => `${w}${u}`), `큰 그림 1개는 100${u}, 작은 그림 1개는 10${u}${C.hasBat(u) ? '을' : '를'} 나타내요. ${ms.filter((_, i) => i !== ti).map((m, i) => `${m}에 팔린 ${J(tp.n, '은', '는')} ${rest[i]}${u}`).join(', ')}${C.hasBat(u) ? '이에요' : '예요'}. ${ms[ti]}에 팔린 ${J(tp.n, '은', '는')} ${N} − ${rest[0]} − ${rest[1]} = ${x}(${u})${C.hasBat(u) ? '이에요' : '예요'}.`); },
       25: () => { const who = ni(pick(STU)), BT = ['A형', 'B형', 'O형'], cnt = distinct(() => R(14, 38), 3), ri = R(0, 2); let d, more, n; do { d = R(4, 13); more = Math.random() < 0.3; n = cnt[ri] + (more ? d : -d); } while (n < 6 || n > 45 || cnt.includes(n));
-        return mk(`${who}네 학교 3학년 학생들의 혈액형을 조사하여 나타낸 그림그래프예요. AB형은 ${BT[ri]}보다 ${d}명 더 ${more ? '많아요' : '적어요'}.\n${BT.map((t, i) => `${t}: ${pic3(cnt[i])}`).join('\n')}\nAB형: ?\n「◎ = 10명, △ = 5명, ○ = 1명」\nAB형의 빈칸에 들어갈 그림은 어느 것일까요?`, pic3(n),
+        return mk(`${who}네 학교 3학년 학생들의 혈액형을 조사하여 나타낸 그림그래프예요. AB형은 ${BT[ri]}보다 ${d}명 더 ${more ? '많아요' : '적어요'}.\n${graph('혈액형별 학생 수', '혈액형', '학생 수', 'ring', [...BT, 'AB형'], [...cnt.map(t3), '?'], '10명|5명|1명')}\nAB형의 빈칸에 들어갈 그림은 어느 것일까요?`, pic3(n),
           shuffle([n + 1, n - 1, n + 5, n - 5, n + 2, n + 10].filter(v => v > 0).map(pic3)), `${BT[ri]}이 ${cnt[ri]}명이므로 AB형은 ${cnt[ri]} ${more ? '+' : '−'} ${d} = ${n}(명)이에요. ${n}명은 ${say3(n)}로 나타내요.`); },
-      26: () => { const tp = pick([{ t: '자전거', p: ['🚲', '🔹'], u: '대' }, { t: '자동차', p: ['🚗', '🔸'], u: '대' }, { t: '유모차', p: ['🟣', '🔹'], u: '대' }]), D = [101, 102, 103].map(v => `${v}동`), cnt = distinct(() => R(2, 5) * 10 + R(1, 9), 3), ri = R(0, 2); let d, more, n; do { d = R(3, 9); more = Math.random() < 0.6; n = cnt[ri] + (more ? d : -d); } while (n < 12 || cnt.includes(n));
-        return mk(`아파트 동별 ${tp.t} 수를 조사하여 나타낸 그림그래프예요. 104동의 ${J(tp.t, '이', '가')} ${D[ri]}보다 ${d}${tp.u} 더 ${more ? '많다고' : '적다고'} 해요.\n${graph(D, cnt, tp.p)}\n104동: ?\n${leg(tp.p, tp.u)}\n104동에 알맞은 그림은 어느 것일까요?`, pic(n, tp.p),
-          shuffle([n + 1, n - 1, n + 10, n - 10, cnt[ri] + (more ? -d : d), n + 2].filter(v => v > 0).map(v => pic(v, tp.p))), `${D[ri]}의 ${J(tp.t, '이', '가')} ${cnt[ri]}${tp.u}이므로 104동의 ${tp.t} 수는 ${cnt[ri]} ${more ? '+' : '−'} ${d} = ${n}(${tp.u})예요. ${n}${tp.u}는 ${say(n, tp.p)}로 나타내요.`); },
-      27: () => { const tp = pick([{ t: '젖소', p: ['🐄', '🐮'] }, { t: '돼지', p: ['🐖', '🐷'] }, { t: '닭', p: ['🐓', '🐤'] }]), p = tp.p, CAND = [[5, 1], [5, 2], [10, 1], [10, 2], [10, 5]], F = sample(['튼튼', '초록', '하늘', '별빛', '최고', '푸른', '햇살'], 4), val = (c, [B, S]) => c[0] * B + c[1] * S;
+      26: () => { const tp = pick([{ t: '자전거', k: 'dot-blue', u: '대' }, { t: '자동차', k: 'sq-red', u: '대' }, { t: '유모차', k: 'dot-purple', u: '대' }]), D = [101, 102, 103].map(v => `${v}동`), cnt = distinct(() => R(2, 5) * 10 + R(1, 9), 3), ri = R(0, 2); let d, more, n; do { d = R(3, 9); more = Math.random() < 0.6; n = cnt[ri] + (more ? d : -d); } while (n < 12 || cnt.includes(n));
+        return mk(`아파트 동별 ${tp.t} 수를 조사하여 나타낸 그림그래프예요. 104동의 ${J(tp.t, '이', '가')} ${D[ri]}보다 ${d}${tp.u} 더 ${more ? '많다고' : '적다고'} 해요.\n${graph(`아파트 동별 ${tp.t} 수`, '동', `${tp.t} 수`, tp.k, [...D, '104동'], [...cnt.map(v => tc(v)), '?'], lg(tp.u))}\n104동에 알맞은 그림은 어느 것일까요?`, sy(tp.k, tc(n)),
+          shuffle([n + 1, n - 1, n + 10, n - 10, cnt[ri] + (more ? -d : d), n + 2].filter(v => v > 0).map(v => sy(tp.k, tc(v)))), `${D[ri]}의 ${J(tp.t, '이', '가')} ${cnt[ri]}${tp.u}이므로 104동의 ${tp.t} 수는 ${cnt[ri]} ${more ? '+' : '−'} ${d} = ${n}(${tp.u})예요. ${n}${tp.u}는 ${sayP(n)}로 나타내요.`); },
+      27: () => { const tp = pick([{ t: '젖소', k: 'dot-blue' }, { t: '돼지', k: 'dot-pink' }, { t: '닭', k: 'dot-yellow' }]), CAND = [[5, 1], [5, 2], [10, 1], [10, 2], [10, 5]], F = sample(['튼튼', '초록', '하늘', '별빛', '최고', '푸른', '햇살'], 4), val = (c, [B, S]) => c[0] * B + c[1] * S;
         let tr = CAND[1], cs = [[8, 2], [6, 1], [5, 4], [7, 0]], q1 = [0, 3], q2 = [1, 3];
         for (let i = 0; i < 300; i++) { const t = pick(CAND), c = F.map(() => [R(3, 8), R(0, 4)]), a = sample(range(0, 3), 2), b = sample(range(0, 3), 2);
           if (a.slice().sort().join() === b.slice().sort().join()) continue;
-          const d = (x, k) => Math.abs(val(c[x[0]], k) - val(c[x[1]], k)), fit = CAND.filter(k => d(a, k) === d(a, t) && d(b, k) === d(b, t));
-          if (fit.length === 1 && d(a, t) > 0 && d(b, t) > 0 && c[a[0]].join() !== c[a[1]].join() && c[b[0]].join() !== c[b[1]].join()) { tr = t; cs = c; q1 = a; q2 = b; break; } }
-        const v = cs.map(c => val(c, tr)), d1 = Math.abs(v[q1[0]] - v[q1[1]]), d2 = Math.abs(v[q2[0]] - v[q2[1]]), f = k => `${p[0]} ${k[0]}마리, ${p[1]} ${k[1]}마리`, nm = i => `${F[i]} 목장`;
-        return mk(`목장별로 키우는 ${tp.t}의 수를 조사하여 나타낸 그림그래프예요.\n${F.map((x, i) => `${x} 목장: ${p[0].repeat(cs[i][0])}${p[1].repeat(cs[i][1])}`).join('\n')}\n${J(nm(q1[0]), '과', '와')} ${nm(q1[1])}에서 키우는 ${tp.t}의 수의 차가 ${d1}마리이고, ${J(nm(q2[0]), '과', '와')} ${nm(q2[1])}에서 키우는 ${tp.t}의 수의 차가 ${d2}마리예요. 큰 그림(${p[0]})과 작은 그림(${p[1]})이 나타내는 ${tp.t}의 수는 각각 몇 마리일까요?`, f(tr), shuffle(CAND.filter(k => k !== tr)).map(f),
-          `${p[0]} 1개가 ${tr[0]}마리, ${p[1]} 1개가 ${tr[1]}마리이면 ${nm(q1[0])} ${v[q1[0]]}마리와 ${nm(q1[1])} ${v[q1[1]]}마리의 차가 ${d1}마리, ${nm(q2[0])} ${v[q2[0]]}마리와 ${nm(q2[1])} ${v[q2[1]]}마리의 차가 ${d2}마리가 되어 조건에 맞아요.`); },
+          const d = (x, k) => Math.abs(val(c[x[0]], k) - val(c[x[1]], k)), fit2 = CAND.filter(k => d(a, k) === d(a, t) && d(b, k) === d(b, t));
+          if (fit2.length === 1 && d(a, t) > 0 && d(b, t) > 0 && c[a[0]].join() !== c[a[1]].join() && c[b[0]].join() !== c[b[1]].join()) { tr = t; cs = c; q1 = a; q2 = b; break; } }
+        const v = cs.map(c => val(c, tr)), d1 = Math.abs(v[q1[0]] - v[q1[1]]), d2 = Math.abs(v[q2[0]] - v[q2[1]]), f = k => `큰 그림 ${k[0]}마리, 작은 그림 ${k[1]}마리`, nm = i => `${F[i]} 목장`;
+        return mk(`목장별로 키우는 ${tp.t}의 수를 조사하여 나타낸 그림그래프예요.\n${graph(`목장별 키우는 ${tp.t}의 수`, '목장', `${tp.t}의 수`, tp.k, F.map((_, i) => nm(i)), cs, '')}\n${J(nm(q1[0]), '과', '와')} ${nm(q1[1])}에서 키우는 ${tp.t}의 수의 차가 ${d1}마리이고, ${J(nm(q2[0]), '과', '와')} ${nm(q2[1])}에서 키우는 ${tp.t}의 수의 차가 ${d2}마리예요. 큰 그림 1개와 작은 그림 1개가 나타내는 ${tp.t}의 수는 각각 몇 마리일까요?`, f(tr), shuffle(CAND.filter(k => k !== tr)).map(f),
+          `큰 그림 1개가 ${tr[0]}마리, 작은 그림 1개가 ${tr[1]}마리이면 ${nm(q1[0])} ${v[q1[0]]}마리와 ${nm(q1[1])} ${v[q1[1]]}마리의 차가 ${d1}마리, ${nm(q2[0])} ${v[q2[0]]}마리와 ${nm(q2[1])} ${v[q2[1]]}마리의 차가 ${d2}마리가 되어 조건에 맞아요.`); },
       28: cmp(C28, 'top'), 29: cmp(C29, 'frac'), 30: cmp(C30, 'all')
     };
     const A = '표 알아보기', B = '표를 다른 방법으로 나타내기', K = '그림그래프 알아보기', H = '그림그래프 해석하기', N = '그림그래프로 나타내기', W = '표와 그림그래프 완성하기', D = '자료를 조사하여 표로 나타내기', M = '모르는 항목의 수량 구하기', V = '두 그림그래프를 비교하기';
