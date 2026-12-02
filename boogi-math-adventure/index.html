@@ -298,7 +298,7 @@ body.story-on { overflow: hidden; }
 .storyfs[data-page="1"] { background: linear-gradient(180deg, #3a2f6b 0%, #6a4fa0 55%, #c7a9e6 100%); }
 .sf-art .crew span { position: relative; overflow: visible; } .sf-art .crew span b { position: absolute; left: 0; right: 0; bottom: -30px; text-align: center; font-family: var(--display); font-weight: 400; font-size: clamp(.85rem, 1.8vw, 1.1rem); color: #16305c; white-space: nowrap; }
 .sf-art .sf-off .vg-house:not(.lit) .vg-b, .sf-art .sf-off .lm-w { filter: grayscale(.85) brightness(.82); }
-.sf-blds { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 2vw, 22px); max-width: 960px; } .sf-blds span { display: flex; flex-direction: column; align-items: center; gap: 6px; } .sf-blds svg { width: clamp(70px, 12vw, 130px); height: clamp(70px, 12vw, 130px); overflow: visible; filter: drop-shadow(0 5px 0 rgba(0,58,92,.15)); } .sf-blds b { font-family: var(--display); font-weight: 400; font-size: clamp(.8rem, 1.6vw, 1rem); color: #16305c; }
+.sf-blds { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 2vw, 22px); max-width: 960px; } .sf-blds span { display: flex; flex-direction: column; align-items: center; gap: 6px; } .sf-blds { align-items: flex-end; flex-wrap: nowrap !important; gap: clamp(4px, 1.2vw, 16px) !important; max-width: 96vw !important; } .sf-blds b { white-space: nowrap; font-size: clamp(.62rem, 1.25vw, .95rem) !important; } .sf-blds img { height: min(clamp(60px, 11.5vw, 150px), 17vh); width: auto; display: block; filter: drop-shadow(0 6px 0 rgba(0,58,92,.14)); animation: vgbob 2.8s ease-in-out infinite; } .sf-blds span:nth-child(2n) img { animation-delay: -1.4s; } .sf-blds b { font-family: var(--display); font-weight: 400; font-size: clamp(.8rem, 1.6vw, 1rem); color: #16305c; }
 .storyfs[data-page="3"] { background: linear-gradient(180deg, #9fdcff 0%, #e6f7ff 55%, #c6ecaa 100%); }
 .storyfs[data-page="2"] { background: linear-gradient(180deg, #9fdcff 0%, #e6f7ff 55%, #c6ecaa 100%); }
 .sf-sky { position: absolute; inset: 0; pointer-events: none; }
@@ -1093,7 +1093,6 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 @media (prefers-reduced-motion: reduce) { .pc-rig, .pc-rig img, .pcs-rig, .pcs-rig image, .qm-bub, .qm-fx { animation: none !important; } }
 .homefs.is-night .isle .vg-house:not(.lit) .vg-b, .homefs.is-night .isle .lm-w:not(.lit) { filter: brightness(.66) saturate(.75); } .homefs.is-dusk .isle .vg-house:not(.lit) .vg-b { filter: brightness(.88); }
 .homefs.is-night .isle .vg-house.lit .vg-halo { animation-name: vghaloN; } @keyframes vghaloN { from { opacity: .55; } to { opacity: 1; } }
-.isle .vg-bimg { transform-box: fill-box; transform-origin: 50% 100%; } .isle .vg-house.lit .vg-bimg { animation: pcBreath 3.2s ease-in-out infinite; }
 .isle .wire-flow { animation: wireflow var(--wd, 1.6s) linear infinite; } @keyframes wireflow { to { stroke-dashoffset: -48; } }
 .isle .lm-water { stroke-dasharray: 14 10; animation: wireflow .8s linear infinite; }
 .isle .vg-halo { animation: vghalo 2.4s ease-in-out infinite alternate; } @keyframes vghalo { from { opacity: .18; } to { opacity: .7; } }
@@ -1118,7 +1117,7 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 #homeModal .home-box .home-acts { width: auto; flex: none; } #homeModal .home-box .home-start { height: 44px; min-height: 0; padding: 0 20px; border-radius: 999px; font-size: 1.15rem; white-space: nowrap; box-shadow: 0 3px 0 var(--deep); }
 @media (max-height: 500px) { #homeModal .home-box { height: 46px; padding: 4px 5px 4px 9px; gap: 6px; } #homeModal .home-box .cur-unit { height: 34px; font-size: .9rem; padding: 0 10px; max-width: 190px; } #homeModal .home-box .home-start { height: 36px; font-size: 1rem; padding: 0 14px; } #homeModal .home-box .chap-gsel select { font-size: .88rem; padding: 4px 6px; } #homeModal .home-box .chap-units { max-height: 62vh; overflow-y: auto; padding: 8px; } #homeModal .home-box .chap-units .chap-u { min-height: 32px; font-size: .84rem; } .gtoast { top: 56px; font-size: .95rem; } }
 @media (max-width: 860px) and (orientation: portrait) { #homeModal .home-box { height: auto; flex-wrap: wrap; justify-content: center; border-radius: 24px; padding: 8px 10px; } #homeModal .home-box .cb-top { flex-wrap: wrap; justify-content: center; } #homeModal .home-box .home-acts { width: 100%; } #homeModal .home-box .home-start { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .daysky .gp, .isle .lm-spin, .isle .lm-float, .isle .wire-flow, .isle .lm-water, .isle .vg-bimg, .isle .vg-halo, .isle .lm-beam, .isle .lm-twinkle, .isle .lm-pop, .gwind i { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .daysky .gp, .isle .lm-spin, .isle .lm-float, .isle .wire-flow, .isle .lm-water, .isle .vg-halo, .isle .lm-beam, .isle .lm-twinkle, .isle .lm-pop, .gwind i { animation: none !important; } }
 /* 하단 바 삭제 → 로고 아래 미니 컨트롤, 왼쪽 층수 바, 시작 태그 */
 #homeModal .home-box { position: absolute; left: 50%; top: calc(12px + clamp(40px, 7vh, 62px)); transform: translateX(-50%); z-index: 5; width: auto; height: auto; padding: 0; gap: 6px; background: none; border: 0; box-shadow: none; backdrop-filter: none; }
 #homeModal .home-box .chap-gsel, #homeModal .home-box .home-acts { display: none; }
@@ -14430,7 +14429,7 @@ body.touch .tutbar { top: 22%; }
     const BN = ['모닥불 화로', '물레방아', '풍차', '태엽 톱니바퀴', '태양광 집열탑', '메인 코어 발전소'];
     $('storyArt').innerHTML = storyI === 0 ? `<div class="sf-isl isle">${isl(6)}</div>`
       : storyI === 1 ? `<div class="sf-broken"><div class="sf-isl isle zoom sf-off">${isl(0).replace('viewBox="0 0 1000 600"', 'viewBox="90 300 320 341"')}</div><div class="sf-isl isle zoom sf-off">${isl(0).replace('viewBox="0 0 1000 600"', 'viewBox="690 130 300 320"')}</div></div>`
-      : storyI === 2 ? `<div class="sf-blds">${(ISLE.b5 || []).slice(0, unitsOf(M.sel.gs).length).map((B, k) => { const [body, hw, top] = B(true); return `<span><svg viewBox="${-hw - 6} ${-top - 8} ${2 * hw + 12} ${top + 22}" aria-hidden="true">${body}</svg><b>${k + 1}. ${BN[k]}</b></span>`; }).join('')}</div>`
+      : storyI === 2 ? `<div class="sf-blds">${BN.slice(0, unitsOf(M.sel.gs).length).map((nm, k) => `<span><img src="images/map/b${k + 1}.webp" alt=""><b>${k + 1}. ${nm}</b></span>`).join('')}</div>`
       : `<div class="crew">${CHARS.map(c => `<span style="background:${CHAR_BG[c.art]}">${pcArt(c.art)}<b>${CHAR_NAMES[c.art]}</b></span>`).join('')}</div>`;
     $('storyNext').textContent = storyI < storyPages().length - 1 ? '다음 ▶' : '모험 시작!';
   }
@@ -14653,7 +14652,7 @@ body.touch .tutbar { top: 22%; }
     new MutationObserver(() => { const c = $('cheer'), g = +M.sel.gs[0]; if (!c || c.querySelector('.cheer-next') || g >= 6) return; if (unitsOf(M.sel.gs).every((_, i) => piecesOf(ukey(M.sel.gs, i)) >= NSTG)) c.querySelector('.cheer-ok').insertAdjacentHTML('afterend', '<button type="button" class="btn cheer-next">🚀 다음 학년 섬으로 올라가기</button>'); }).observe(host, { childList: true });
   } catch (e) { console.error(e); } }, 0);
   // ---------- 새 섬 지도: 모닥불 → 텐트 → 집 → 좋은 집 → 더 좋은 집 → 시계탑으로 이어지는 지그재그 길, 섬 안 상점, 밤 불빛 ----------
-  const ISLE = { path: 'M60 330 C40 200 150 95 330 85 C480 60 640 70 780 95 C900 110 975 220 962 340 C955 470 860 560 700 568 C540 590 380 580 240 560 C120 545 70 440 60 330 Z', H: [[190, 448], [296, 244], [384, 496], [530, 248], [620, 498]], T: [888, 318], sc: [1, 1, 1, 1, 1], S: [62, 540], side: [1, 1, 1, 1, 1], H6: [[190, 448], [296, 244], [384, 496], [530, 248], [620, 498], [806, 524]], sc6: [1, 1, 1, 1, 1, 1], B6: [0, 1, 2, 3, 5, 4], side6: [1, 1, 1, 1, -1, 1], BR: [705, 346] };
+  const ISLE = { path: 'M60 330 C40 200 150 95 330 85 C480 60 640 70 780 95 C900 110 975 220 962 340 C955 470 860 560 700 568 C540 590 380 580 240 560 C120 545 70 440 60 330 Z', H: [[190, 448], [296, 244], [384, 496], [530, 248], [620, 498]], T: [888, 318], sc: [1.3, 1.32, 1.28, 1.14, 1], S: [62, 540], side: [1, 1, 1, 1, 1], H6: [[190, 448], [296, 244], [384, 496], [530, 248], [620, 498], [806, 524]], sc6: [1.3, 1.32, 1.28, 1.14, 1, 1.3], B6: [0, 1, 2, 3, 5, 4], side6: [1, 1, 1, 1, -1, 1], BR: [705, 346] };
   function isleSVG(gs, story) {
     const OL = '#2b3a55', names = unitsOf(gs), pcs = names.map((_, u) => story ? (u < story.n ? NSTG : 0) : piecesOf(ukey(gs, u))), lit = pcs.map(v => v >= NSTG), nR = lit.filter(Boolean).length, tot = unitTot(gs), n = n5of(nR, tot);
     const won0 = M.won || {}, fresh = lit.map((v, u) => !story && v && !won0[ukey(gs, u)]);
@@ -14675,11 +14674,67 @@ body.touch .tutbar { top: 22%; }
     // 거점 6단계 〈시계탑 수리 공방 & 에너지원〉: 1 모닥불 화로 → 2 물레방아 → 3 풍차 → 4 태엽 톱니바퀴 → 5 태양광 집열탑 → 6 메인 코어 발전소
     // 땅(0,0) 기준으로 그려요. on: 단원을 마치면 바퀴·날개가 돌아가요. [그림, 반폭, 높이, 불빛]
     const BR = '#4A3728', SB = `stroke="${BR}" stroke-width="2.4" stroke-linejoin="round"`, gear = (...a) => IGEAR(BR, ...a), ln = (d, c, w) => `<path d="${d}" fill="none" stroke="${BR}" stroke-width="${w + 3}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    // 거점 그림은 images/map/b1~b6.webp (흰 테두리 스티커 그림, 투명 배경). [그림, 반폭, 높이, 불빛]
-    const BIMG = [[239, 273], [213, 208], [195, 252], [199, 246], [161, 255], [227, 215]], BU = 0.74;
-    const B5 = BIMG.map(([pw, ph], k) => on => { const w = +(pw * BU).toFixed(1), h = +(ph * BU).toFixed(1);
-      return [`<image class="vg-bimg" href="images/map/b${k + 1}.webp" x="${-w / 2}" y="${(10 - h).toFixed(1)}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`, w / 2, h - 10, [[0, -h * 0.36, 44]]]; });
-
+    const B5 = [
+      on => [`<ellipse cx="0" cy="3" rx="62" ry="10" fill="#d9c9a3" opacity=".8"/>
+        <g><rect x="-70" y="-22" width="34" height="18" rx="9" fill="#a8743c" ${SB}/><ellipse cx="-36" cy="-13" rx="5" ry="9" fill="#e6bd84" ${SB}/><ellipse cx="-36" cy="-13" rx="2" ry="4" fill="none" stroke="#a8743c" stroke-width="1.3"/><path d="M-62 -16 h14 M-64 -10 h10" stroke="#7a4d2b" stroke-width="1.5" stroke-linecap="round"/></g>
+        <g fill="#c08a4e" ${SB}><circle cx="56" cy="-8" r="7.500"/><circle cx="69" cy="-8" r="7.500"/><circle cx="62.500" cy="-20" r="7.500"/></g><g fill="none" stroke="#8a5a33" stroke-width="1.3"><circle cx="56" cy="-8" r="3"/><circle cx="69" cy="-8" r="3"/><circle cx="62.500" cy="-20" r="3"/></g>
+        <g><rect x="34" y="-32" width="18" height="28" rx="5" fill="#3f8f6c" ${SB}/><rect x="36" y="-38" width="14" height="7" rx="2.500" fill="#c9413a" ${SB}/><rect x="38" y="-22" width="10" height="9" rx="2" fill="#57b88c" stroke="${BR}" stroke-width="1.5"/></g>
+        <rect x="-15" y="-100" width="30" height="44" fill="#c9694a" ${SB}/><path d="M-15 -88 h30 M-15 -76 h30 M-15 -64 h30 M0 -100 v12 M-7 -88 v12 M8 -88 v12 M0 -76 v12" stroke="#9a4630" stroke-width="1.3"/><rect x="-19" y="-106" width="38" height="9" rx="2.500" fill="#8a4a3a" ${SB}/>
+        <rect x="-36" y="-52" width="72" height="52" rx="3" fill="#c9694a" ${SB}/><path d="M-36 -40 h72 M-36 -28 h72 M-36 -16 h72 M-22 -52 v12 M0 -52 v12 M22 -52 v12 M-30 -40 v12 M30 -40 v12 M-28 -28 v12 M28 -28 v12 M-30 -16 v16 M30 -16 v16" stroke="#9a4630" stroke-width="1.3"/>
+        <rect x="-42" y="-62" width="84" height="12" rx="3.500" fill="#8a4a3a" ${SB}/><path d="M-36 -58 h30" stroke="#b06a56" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M-20 0 V-20 a20 20 0 0 1 40 0 V0 Z" fill="#3a2418" stroke="${BR}" stroke-width="9" stroke-linejoin="round"/><path d="M-20 0 V-20 a20 20 0 0 1 40 0 V0 Z" fill="#3a2418" stroke="#e6a070" stroke-width="5.500" stroke-linejoin="round"/><path class="nl" d="M-17 0 V-20 a17 17 0 0 1 34 0 V0 Z" fill="#ff9d3d" opacity=".45"/>
+        <g ${SB}><rect x="-17" y="-8" width="34" height="7" rx="3.500" fill="#8a5a33" transform="rotate(-12)"/><rect x="-17" y="-8" width="34" height="7" rx="3.500" fill="#a8743c" transform="rotate(12)"/></g>
+        <g class="${on ? 'vg-fire' : ''}" transform="translate(0,-3) scale(.78)"${on ? '' : ' opacity=".55"'}><path d="M0 -40 C10 -30 15 -22 12 -12 C10 -4 -10 -4 -12 -12 C-14 -20 -6 -24 -7 -32 C-3 -30 -1 -34 0 -40 Z" fill="#ff8a3d" ${SB}/><path d="M0 -27 C6 -21 8 -16 6 -11 C4 -7 -5 -7 -6 -12 C-7 -17 -2 -20 0 -27 Z" fill="#ffd34d"/><path d="M0 -18 C3 -15 3 -12 2 -10 C0 -8 -3 -9 -3 -12 C-3 -14 -1 -15 0 -18 Z" fill="#fff6c2"/></g>
+        <g fill="#b9bfc8" stroke="${BR}" stroke-width="2"><ellipse cx="-26" cy="3" rx="8" ry="5.500"/><ellipse cx="-10" cy="6" rx="8" ry="5.500"/><ellipse cx="8" cy="6" rx="8" ry="5.500"/><ellipse cx="25" cy="3" rx="8" ry="5.500"/></g>
+        ${on ? `<g class="vg-smoke" fill="#fff" opacity=".8"><circle cx="0" cy="-114" r="5"/><circle cx="5" cy="-124" r="4"/><circle cx="1" cy="-133" r="3"/></g>` : ''}`, 74, 108, [[0, -16, 46]]],
+      on => [`<ellipse cx="-30" cy="2" rx="48" ry="10" fill="#8fd3f4" stroke="#5aaedb" stroke-width="2"/><path d="M-58 0 q8 -5 16 0 M-36 4 q8 -5 16 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M-2 4 C6 -22 42 -32 64 -8 C70 -1 68 3 62 5 Z" fill="#6cbf6a" stroke="#3f8a4a" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 -10 q12 -12 30 -6" stroke="#8fd68a" stroke-width="3" fill="none" stroke-linecap="round"/>${[[22, -4], [36, -14], [50, -6], [44, 0], [12, 0]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.800" fill="#ff9fc0"/><circle cx="${x}" cy="${y}" r="1" fill="#fff3a8"/>`).join('')}
+        ${ln('M34 0 V-84 M-22 0 V-30', '#8a5a33', 5)}<rect x="-34" y="-98" width="74" height="10" rx="2" fill="#b5793f" ${SB}/><path d="M-32 -96 h70" stroke="#8fd3f4" stroke-width="4" stroke-linecap="round"/><path d="M-18 -88 v-10 M4 -88 v-10 M26 -88 v-10" stroke="${BR}" stroke-width="1.5" opacity=".6"/>
+        <g transform="translate(6,-44)">${ISPIN(`<circle r="37" fill="#c08a4e" ${SB}/><circle r="28" fill="#f0d9a8" ${SB}/>${[0, 1, 2, 3].map(k => `<path d="M0 -28 V28" stroke="#8a5a33" stroke-width="4.500" transform="rotate(${k * 45})"/>`).join('')}${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<rect x="-6" y="-44" width="12" height="9" rx="1.500" fill="#8a5a33" stroke="${BR}" stroke-width="1.8" transform="rotate(${k * 45})"/>`).join('')}<circle r="8" fill="#8a5a33" ${SB}/><circle r="3" fill="#f2c94c"/>`, 16, on)}</g>
+        <path d="M-40 -94 C-50 -70 -48 -30 -46 2 H-24 C-28 -30 -24 -66 -28 -94 Z" fill="#8fd3f4" stroke="#5aaedb" stroke-width="1.8" opacity=".92"/><path d="M-38 -80 C-42 -56 -40 -30 -39 -6 M-31 -84 C-33 -56 -31 -30 -31 -8" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round" opacity=".85"/>
+        <g fill="#fff"><circle cx="-44" cy="0" r="5"/><circle cx="-34" cy="2" r="6"/><circle cx="-24" cy="0" r="4.500"/></g>
+        <g fill="#ffb3cf" opacity=".9"><ellipse cx="-62" cy="-70" rx="3" ry="5" transform="rotate(-20 -62 -70)"/><ellipse cx="62" cy="-78" rx="3" ry="5" transform="rotate(25 62 -78)"/><ellipse cx="70" cy="-44" rx="2.600" ry="4.400" transform="rotate(-15 70 -44)"/></g>`, 72, 100, []],
+      on => [`<ellipse cx="0" cy="3" rx="48" ry="8" fill="#2f7d3c" opacity=".2"/>
+        ${[[-44, .9], [44, .8]].map(([x, s]) => `<g transform="translate(${x},0) scale(${s})"><rect x="-3" y="-8" width="6" height="8" fill="#7a4d2b"/><path d="M0 -44 L13 -20 L8 -21 L18 -4 H-18 L-8 -21 L-13 -20 Z" fill="#3a9a66" stroke="#24704a" stroke-width="2" stroke-linejoin="round"/></g>`).join('')}
+        <path d="M-27 0 L-17 -68 H17 L27 0 Z" fill="#b98554" ${SB}/><path d="M-9 -68 L-14 0 M0 -68 V0 M9 -68 L14 0" stroke="#8f6238" stroke-width="1.5"/><path d="M-22 -34 H22" stroke="#8f6238" stroke-width="3.500"/><path d="M-19 -52 H19" stroke="#8f6238" stroke-width="1.5"/>
+        <path d="M-23 -66 Q0 -102 23 -66 Z" fill="#8a5a33" ${SB}/><path d="M-13 -76 Q0 -92 13 -76" stroke="#6f4526" stroke-width="1.5" fill="none"/>
+        <path d="M-9 0 V-18 a9 9 0 0 1 18 0 V0 Z" fill="#6f4526" ${SB}/><path d="M-9 -12 h18" stroke="${BR}" stroke-width="1.3"/><circle cx="5" cy="-8" r="1.600" fill="#ffd34d"/>
+        <path d="M-5 -42 v-8 a5 5 0 0 1 10 0 v8 z" fill="#3a2418" stroke="${BR}" stroke-width="1.8"/><path class="nl" d="M-3.500 -43 v-7 a3.500 3.500 0 0 1 7 0 v7 z" fill="#ffd86b"/>
+        <path d="M24 2 q2 -10 -2 -14 M30 2 q0 -12 3 -16 M36 2 q-1 -8 4 -11" stroke="#c9a04a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <g transform="translate(0,-72)">${ISPIN([0, 1, 2, 3].map(k => `<g transform="rotate(${45 + k * 90})"><path d="M0 0 V-54" stroke="${BR}" stroke-width="4.500" stroke-linecap="round"/><path d="M0 0 V-54" stroke="#8a5a33" stroke-width="2" stroke-linecap="round"/><rect x="2" y="-54" width="17" height="40" rx="1.500" fill="#f6e7c4" ${SB}/><path d="M2 -44 h17 M2 -34 h17 M2 -24 h17 M10.500 -54 v40" stroke="#b98554" stroke-width="1.5"/></g>`).join(''), 12, on)}<circle r="6.500" fill="#8a5a33" ${SB}/><circle r="2.600" fill="#f2c94c"/></g>`, 56, 128, [[0, -46, 12]]],
+      on => [`<ellipse cx="0" cy="3" rx="64" ry="9" fill="#2f7d3c" opacity=".2"/>
+        ${gear(-42, -36, 25, 10, '#b98a3c', on, 22)}${gear(42, -62, 15, 8, '#c9a04a', on, 12, true)}${gear(46, -30, 11, 8, '#a8802e', on, 9)}
+        <rect x="-46" y="-13" width="92" height="13" rx="3" fill="#8d877c" ${SB}/><path d="M-24 -13 v13 M0 -13 v13 M24 -13 v13" stroke="#6b665d" stroke-width="1.4"/>
+        <rect x="-31" y="-86" width="62" height="74" rx="3" fill="#6b6f7a" ${SB}/><rect x="-25" y="-80" width="50" height="62" rx="2" fill="#f6e3b0" stroke="${BR}" stroke-width="1.8"/><rect class="nl" x="-24" y="-79" width="48" height="60" rx="2" fill="#ffd86b" opacity=".5"/>
+        ${gear(-8, -60, 12, 8, '#d9a93c', on, 8)}${gear(11, -42, 10, 8, '#b98a3c', on, 7, true)}${gear(-9, -31, 8, 6, '#e0b95a', on, 6)}
+        <path d="M-31 -49 h62" stroke="#6b6f7a" stroke-width="5"/><path d="M-31 -51.500 h62 M-31 -46.500 h62" stroke="${BR}" stroke-width="1.2"/>
+        <g fill="#c9d0d6" stroke="${BR}" stroke-width="1"><circle cx="-27" cy="-82" r="2"/><circle cx="27" cy="-82" r="2"/><circle cx="-27" cy="-16" r="2"/><circle cx="27" cy="-16" r="2"/></g>
+        <rect x="-35" y="-93" width="70" height="9" rx="2.500" fill="#8d877c" ${SB}/>
+        ${gear(0, -116, 21, 12, '#c9a04a', false)}<circle cx="0" cy="-116" r="16" fill="#fff7e0" ${SB}/><path d="M0 -130 v3 M0 -105 v3 M-14 -116 h3 M11 -116 h3" stroke="${BR}" stroke-width="1.8" stroke-linecap="round"/><path d="M0 -116 V-127 M0 -116 L7 -112" stroke="${BR}" stroke-width="2.4" stroke-linecap="round"/><circle cx="0" cy="-116" r="2.200" fill="#c9413a"/>`, 68, 140, [[0, -49, 30]]],
+      on => [`<ellipse cx="0" cy="3" rx="60" ry="9" fill="#2f7d3c" opacity=".2"/>
+        <g><path d="M-44 0 v-10" stroke="${BR}" stroke-width="3" stroke-linecap="round"/><g transform="translate(-46,-22) skewX(-14)"><rect x="-19" y="-13" width="38" height="24" rx="2" fill="#3f7fd0" ${SB}/><path d="M-19 -5 h38 M-19 3 h38 M-6.500 -13 v24 M6.500 -13 v24" stroke="#bfe0ff" stroke-width="1.3"/></g></g>
+        ${ln('M22 -6 h16 v-24 h-10', '#c9a04a', 4)}<rect x="30" y="-12" width="14" height="12" rx="2" fill="#b9955a" ${SB}/>
+        <path d="M-25 0 L-12 -94 H12 L25 0 Z" fill="#d9cdb4" ${SB}/><path d="M-23 -16 H23 M-20 -36 H20 M-17 -76 H17 M-8 -16 v-20 M9 0 v-16 M6 -94 v18 M-10 -76 v-14" stroke="#b3a68c" stroke-width="1.4"/>
+        <path d="M-8 0 V-16 a8 8 0 0 1 16 0 V0 Z" fill="#3a2e24" ${SB}/><path class="nl" d="M-6 0 V-16 a6 6 0 0 1 12 0 V0 Z" fill="#ffd86b" opacity=".8"/>
+        <path d="M-13 -74 h-17 M13 -74 h17" stroke="${BR}" stroke-width="3" stroke-linecap="round"/>
+        <g><circle cx="-34" cy="-74" r="7.500" fill="#bfe6ff" ${SB}/><circle cx="-34" cy="-74" r="3" fill="#fff"/><circle cx="34" cy="-74" r="7.500" fill="#fff2a8" ${SB}/><circle cx="34" cy="-74" r="3" fill="#fff"/></g>
+        <circle cx="0" cy="-56" r="9" fill="#ffb52e" ${SB}/><circle cx="0" cy="-56" r="4.500" fill="#fff2a8"/>
+        <path class="nl" d="M0 -96 V-126" stroke="#c7a6ff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+        ${[[-15, -18], [15, 18]].map(([x, r]) => `<g transform="translate(${x},-106) rotate(${r})"><rect x="-13" y="-10" width="26" height="20" rx="1.500" fill="#3f7fd0" ${SB}/><path d="M-13 -3.500 h26 M-13 3.500 h26 M-4.500 -10 v20 M4.500 -10 v20" stroke="#bfe0ff" stroke-width="1.2"/></g>`).join('')}
+        <g transform="translate(0,-142)">${ISPIN([0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M0 -25 L5.500 -15 H-5.500 Z" fill="#ffb52e" stroke="${BR}" stroke-width="1.8" stroke-linejoin="round" transform="rotate(${k * 45})"/>`).join(''), 20, on)}<circle r="14" fill="#ffd34d" ${SB}/><path d="M-8 -3 a9 9 0 0 1 8 -7" stroke="#fff6c2" stroke-width="2.600" fill="none" stroke-linecap="round"/></g>`, 66, 168, [[0, -142, 34], [0, -56, 18]]],
+      on => [`<ellipse cx="0" cy="4" rx="68" ry="10" fill="#2f7d3c" opacity=".2"/>
+        ${ln('M34 -18 C54 -18 50 -62 64 -88', '#5a3d8a', 3.500)}<rect x="59" y="-98" width="10" height="12" rx="2.500" fill="#8d95a1" ${SB}/>
+        ${ln('M-46 -34 C-74 -38 -76 -10 -68 2', '#5aa0e0', 7)}<path d="M-64 -28 l-4 6 M-72 -14 h7" stroke="${BR}" stroke-width="1.6"/>
+        <rect x="-52" y="-27" width="88" height="27" rx="5" fill="#3f8f8a" ${SB}/><path d="M-52 -16 h88" stroke="#2c6f6a" stroke-width="1.5"/><circle cx="-36" cy="-9" r="5.500" fill="#ff7a8a" ${SB}/><circle cx="-36" cy="-9" r="2" fill="#fff"/><path d="M-22 -9 h14 M-22 -5 h14" stroke="#bfeee8" stroke-width="2" stroke-linecap="round"/>
+        <rect x="6" y="-23" width="22" height="18" rx="3" fill="#ffd34d" ${SB}/><path d="M19 -21 l-6 8 h4 l-2 7 l7 -9 h-4 z" fill="${BR}"/>
+        <rect x="-45" y="-86" width="30" height="60" rx="6" fill="#bff1f8" ${SB}/><rect x="-42" y="-62" width="24" height="33" rx="4" fill="#5cc8e8"/><rect class="nl" x="-42" y="-62" width="24" height="33" rx="4" fill="#9ff3ff" opacity=".7"/><path d="M-38 -80 v44" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><g fill="#fff" opacity=".9"><circle cx="-27" cy="-52" r="2.400"/><circle cx="-32" cy="-42" r="1.800"/><circle cx="-24" cy="-36" r="1.500"/></g>
+        <rect x="-49" y="-95" width="38" height="12" rx="4.500" fill="#8a63d2" ${SB}/><rect x="-49" y="-33" width="38" height="8" rx="3" fill="#8a63d2" ${SB}/>
+        <rect x="-10" y="-60" width="19" height="34" rx="4" fill="#bff1f8" ${SB}/><path d="M2 -55 l-6 9 h4.500 l-2.500 8 l7.500 -10 h-4.500 z" fill="#ffd34d" stroke="${BR}" stroke-width="1.2" stroke-linejoin="round"/><rect x="-12" y="-66" width="23" height="8" rx="3" fill="#6b4fb8" ${SB}/>
+        <g class="nl" fill="#c7a6ff" opacity=".85"><circle cx="-1" cy="-76" r="4"/><circle cx="4" cy="-86" r="2.800"/><circle cx="-5" cy="-92" r="2"/></g>
+        <rect x="21" y="-70" width="6" height="44" fill="#c9d6e2" stroke="${BR}" stroke-width="1.6"/>${[0, 1, 2, 3, 4, 5].map(k => `<ellipse cx="24" cy="${-34 - k * 6}" rx="11" ry="4" fill="none" stroke="${BR}" stroke-width="5.600"/><ellipse cx="24" cy="${-34 - k * 6}" rx="11" ry="4" fill="none" stroke="#3f6fd8" stroke-width="3.200"/>`).join('')}<rect x="14" y="-78" width="20" height="8" rx="3" fill="#3f8f8a" ${SB}/>
+        <g class="${on ? 'vg-spark' : ''}"${on ? '' : ' opacity=".45"'}><path d="M38 -112 l-9 14 h7 l-4 12 l11 -16 h-7 z" fill="#ffd34d" ${SB}/></g>
+        ${ln('M-12 6 q4 -15 8 0 q4 -15 8 0 q4 -15 8 0 q4 -15 8 0 q4 -15 8 0', '#e06ad0', 3.600)}`, 74, 114, [[-30, -56, 26], [0, -44, 16]]]
+    ];
     const lock = p => `<g><circle r="13" fill="#fff" stroke="${OL}" stroke-width="2.2"/><path d="M-4.5 -2 v-4 a4.5 4.5 0 0 1 9 0 v4" stroke="#7c8794" stroke-width="2.6" fill="none"/><rect x="-7" y="-3" width="14" height="11" rx="2.5" fill="#f2c94c" stroke="${OL}" stroke-width="1.6"/><circle cy="2" r="1.6" fill="${OL}"/><rect x="15" y="-8" width="46" height="16" rx="8" fill="${OL}" stroke="#fff" stroke-width="1.5"/><text x="38" y="4" text-anchor="middle" font-family="Jua" font-size="11" fill="#fff"><tspan fill="#ffd34d">★</tspan>${p}/${NSTG * 3}</text></g>`;
     const six = names.length > 5, { T, S } = ISLE, H = six ? ISLE.H6 : ISLE.H, side = six ? ISLE.side6 : ISLE.side, sc = six ? ISLE.sc6 : ISLE.sc, pts = [...H.map(([x, y]) => [x, y + 16]), [T[0], T[1] + 36]];
     // 흙길: 화로에서 갈림길로, 톱니바퀴를 한 바퀴 도는 길과 아래쪽 고리(8자), 다리를 건너 랜드마크까지
@@ -14693,7 +14748,7 @@ body.touch .tutbar { top: 22%; }
         for (let t = 16, k = 0; t < L - 12; t += 30, k++) { const a = pe.getPointAtLength(t), b2 = pe.getPointAtLength(t + 2), dx = b2.x - a.x, dy = b2.y - a.y, m = Math.hypot(dx, dy) || 1, sg = (k + ri) % 2 ? 1 : -1, r = (k * 7 + ri * 3) % 5;
           if (r === 4) continue; rstones += stone(+(a.x - dy / m * 15 * sg).toFixed(1), +(a.y + dx / m * 15 * sg).toFixed(1), +(0.7 + r * 0.1).toFixed(2)); } }); } catch (_) {}
     // 전선: 마지막 거점(발전소)에서 랜드마크로. 마친 단원 수만큼 전기 빛줄기가 굵고 빠르게 흘러요
-    const li = H.length - 1, lk = sc[li], w0 = six ? [H[li][0] + 72 * lk, H[li][1] - 116 * lk] : [H[li][0] + 34 * lk, H[li][1] - 110 * lk], w1 = [T[0] + 46, T[1] + 40], frac = tot ? Math.min(1, nR / tot) : 0;
+    const li = H.length - 1, lk = sc[li], w0 = six ? [H[li][0] + 64 * lk, H[li][1] - 92 * lk] : [H[li][0] + 34 * lk, H[li][1] - 74 * lk], w1 = [T[0] + 46, T[1] + 40], frac = tot ? Math.min(1, nR / tot) : 0;
     const wd = `M${w0[0].toFixed(1)} ${w0[1].toFixed(1)} C${(w0[0] + 40).toFixed(1)} ${(w0[1] - 44).toFixed(1)} ${w1[0] + 70} ${w1[1] + 46} ${w1[0]} ${w1[1]}`, wa = 'fill="none" stroke-linecap="round"';
     const wire = `<g pointer-events="none"><path d="${wd}" ${wa} stroke="#2b2350" stroke-width="5.500"/><path d="${wd}" ${wa} stroke="#7a68b8" stroke-width="2.200"/>${frac > 0 ? `<path d="${wd}" ${wa} stroke="#bfeaff" stroke-width="${(1 + 1.5 * frac).toFixed(1)}" opacity="${(0.25 + 0.5 * frac).toFixed(2)}"/>
       <path class="wire-flow" d="${wd}" ${wa} stroke="#58c8ff" stroke-width="${(2.4 + 2.6 * frac).toFixed(1)}" stroke-dasharray="${(8 + 10 * frac).toFixed(0)} ${(40 - 10 * frac).toFixed(0)}" opacity="${(0.55 + 0.45 * frac).toFixed(2)}" style="--wd:${(2.6 - 1.7 * frac).toFixed(2)}s"/>
@@ -14706,7 +14761,7 @@ body.touch .tutbar { top: 22%; }
     ISLE.b5 = B5;
     const BNAME = ['모닥불 화로', '물레방아', '풍차', '태엽 톱니바퀴', '태양광 집열탑', '메인 코어 발전소'];
     const houses = H.map(([x, y], i) => {
-      const nxt = lit.indexOf(false), G = hostOf(i), on = lit[i], cur = i === nxt, met = true, actv = story ? on : on || stars[i] > 0, [body, hw0, top0, lights] = B5[i](story ? on : true), sd = side[i], hl = [[0, -38, 50], [6, -58, 52], [0, -96, 46], [0, -72, 50], [0, -148, 44], [-12, -72, 48]][i], k = sc[i], hw = hw0 * k, top = top0 * k;
+      const nxt = lit.indexOf(false), G = hostOf(i), on = lit[i], cur = i === nxt, met = true, actv = story ? on : on || stars[i] > 0, [body, hw0, top0, lights] = B5[i](story ? on : true), sd = side[i], hl = [[0, -18, 46], [6, -44, 48], [0, -72, 42], [0, -49, 46], [0, -142, 42], [-30, -56, 42]][i], k = sc[i], hw = hw0 * k, top = top0 * k;
       return `<g class="vg-house${actv ? ' lit' : ''}" data-house="${i}" role="button" tabindex="0" aria-label="${i + 1}단원 ${esc(names[i])}, 퍼즐 ${pcs[i]}/${NSTG}${on ? ', 완료' : ''}" style="cursor:pointer">
         ${cur ? `<ellipse class="vg-cur" cx="${x}" cy="${y + 4}" rx="${hw + 22}" ry="22" fill="#ffd34d" fill-opacity=".28" stroke="#ffd34d" stroke-width="5"/>` : ''}
         <ellipse cx="${x}" cy="${y + 3}" rx="${hw + 8}" ry="9" fill="#2f7d3c" opacity=".22"/>
@@ -14773,7 +14828,7 @@ body.touch .tutbar { top: 22%; }
       ${wire}
       <g transform="translate(${T[0] - 450},${T[1] - 268})"><g class="lm-w${lmDone ? ' lit' : ''}${lmFresh ? ' lm-pop' : ''}">${isleLM(gs, n, tower, glow, nR, tot)}</g></g>
       ${houses}
-      ${story ? '' : pcSVG(H[pcU][0] + 78 * sc[pcU], H[pcU][1] + 12, 62, 'idle', 'id="islePc"')}
+      ${story ? '' : pcSVG(H[pcU][0] + 60 * sc[pcU], H[pcU][1] + 12, 62, 'idle', 'id="islePc"')}
       <g id="isTagSlot"></g>
     </svg>`;
   }
@@ -15757,7 +15812,7 @@ body.touch .tutbar { top: 22%; }
   });
   $('homeStart').addEventListener('click', () => { if (!$('homeStart').disabled) openMap(); });
   // 주인공이 흙길을 따라 다른 거점으로 걸어가요
-  const isleSpot = i => { const R = ISLE.rt; return [R.H[i][0] + 78 * R.sc[i], R.H[i][1] + 12]; };
+  const isleSpot = i => { const R = ISLE.rt; return [R.H[i][0] + 60 * R.sc[i], R.H[i][1] + 12]; };
   function isleRoute(a, b) {
     const R = ISLE.rt;
     if (!R.nodes) { const pe = document.createElementNS('http://www.w3.org/2000/svg', 'path'), N = [];
