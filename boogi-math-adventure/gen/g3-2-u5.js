@@ -1,6 +1,6 @@
 // 스쿨 go 문제 생성기 — 초3 2학기 5단원 「들이와 무게」 (22개정)
 // 출처: 스쿨플랫 학습지 「초3 [3-2] 05. 들이와 무게」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-// 그릇·저울 그림은 글과 🟦 칸으로 풀어 썼어요. 모든 수는 0~10000 안에서만 나와요 (음수·소수 없음).
+// 그릇·저울 그림은 맨 아래 「그림으로 내는 유형」에서 그림으로 그려요. 모든 수는 0~10000 안에서만 나와요 (음수·소수 없음).
 const GEN_3_2_5 = (C => {
   const { R, pick, shuffle, sample, J, Y, NAMES, rep, mk } = C;
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -118,6 +118,77 @@ const GEN_3_2_5 = (C => {
       return mk(`${J(crop, '을', '를')} ${J(n1, '은', '는')} ${kg(a, b * 100)}, ${J(n2, '은', '는')} ${kg(c, d * 100)} ${did}. ${J(n1, '이', '가')} ${adj} ${crop}의 무게는 ${J(n2, '이', '가')} ${adj} ${crop}의 무게보다 얼마나 더 무거울까요?`, kg(ra, rb), wr(ra, rb, kg),
         `(${J(n1, '이', '가')} ${adj} ${crop}의 무게) − (${J(n2, '이', '가')} ${adj} ${crop}의 무게) = ${kg(a, b * 100)} − ${kg(c, d * 100)} = ${kg(ra, rb)}이에요.`); }
   };
+  // ================= 그림으로 내는 유형 (원본 학습지가 그림 문제인 것) =================
+  const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, txt, OL, f1 } = FIG.h;
+  const WAT = '#8fd0f5', nums = s => String(s).split('_').map(Number);
+  const rc = (x, y, w, h, fill, sw = 2, rx = 0) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${rx}" fill="${fill}" stroke="${OL}" stroke-width="${sw}"/>`;
+  const ln = (d, col = OL, sw = 2, extra = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  const lab = (x, y, s, size = 10) => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" font-family="Jua, 'Noto Sans KR', sans-serif" font-size="${size}" fill="${OL}" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${s}</text>`;
+  // 유리 그릇 한 개: 왼쪽 x, 바닥 yb, 너비 w, 높이 H, 물의 높이 lv(px)
+  const glass = (x, yb, w, H, lv) => `<path d="M${f1(x)} ${f1(yb - lv)} V${f1(yb - 5)} q0 5 5 5 H${f1(x + w - 5)} q5 0 5 -5 V${f1(yb - lv)} Z" fill="${WAT}"/>` + ln(`M${f1(x)} ${f1(yb - lv)} H${f1(x + w)}`, '#2f7fe0', 1.6)
+    + ln(`M${f1(x)} ${f1(yb - H)} V${f1(yb - 5)} q0 5 5 5 H${f1(x + w - 5)} q5 0 5 -5 V${f1(yb - H)}`, OL, 2.4);
+  // 모양과 크기가 같은 그릇 4개 (가~라)와 물의 높이. hs: '3_1_6_4' (한 칸 = 10)
+  FIG.add('g325_cups', hs => svg(260, 120, nums(hs).map((h, i) => glass(18 + i * 62, 94, 40, 80, h * 10) + txt(38 + i * 62, 114, GA[i], 15)).join(''), 'wide'));
+  // 병에 가득 채운 물을 같은 그릇에 옮겨 담기. ls: 이름 '가_나_다_라', hs: 물의 높이 '2_5_7_3' (병도 들이가 많을수록 크게 그려요)
+  FIG.add('g325_pour', (ls, hs) => { const L = String(ls).split('_'), b = nums(hs).map((h, i) => { const cx = 35 + i * 67, bh = 14 + h * 3, y0 = 76 - bh;
+    return txt(cx, 14, L[i], 13) + `<path d="M${cx - 4} ${y0 - 9} V${y0 - 3} L${cx - 11} ${y0 + 3} V74 q0 2 2 2 H${cx + 9} q2 0 2 -2 V${y0 + 3} L${cx + 4} ${y0 - 3} V${y0 - 9} Z" fill="#eef8fe" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>` + rc(cx - 5.5, y0 - 13, 11, 4.5, '#f59e2b', 1.6, 1.5)
+      + ln(`M${cx} 81 V92 M${cx - 5} 88 L${cx} 93 L${cx + 5} 88`, '#e5484d', 2.4) + glass(cx - 22, 172, 44, 74, h * 8); }).join('');
+    return svg(270, 178, b, 'wide'); });
+  // 겉에 들이가 적힌 통. k: 0 우유갑, 1 뚜껑 있는 통, 2 둥근 통, 3 손잡이 병
+  FIG.add('g325_tong', (k, v) => { const p = (d, fill) => `<path d="${d}" fill="${fill}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    const body = [p('M28 44 L50 14 H100 L122 44 V106 H28 Z', '#fff') + ln('M28 44 H122 M50 14 V8 H100 V14', OL, 2.2), rc(24, 34, 102, 74, '#fff7e0', 2.4, 8) + rc(46, 16, 58, 18, '#f59e2b', 2.4, 4),
+      p('M22 34 V96 A53 12 0 0 0 128 96 V34 Z', '#eaf7ee') + `<ellipse cx="75" cy="34" rx="53" ry="12" fill="#cfe9d6" stroke="${OL}" stroke-width="2.4"/>`,
+      p('M58 8 H88 V24 L122 42 V106 H26 V42 L58 24 Z', '#eef8fe') + rc(56, 4, 34, 8, '#2f7fe0', 2, 2)][+k % 4];
+    return svg(150, 118, body + txt(75, 84, `${v}mL`, 21), 'wide'); });
+  // 들이의 뺄셈 그림: 1L 띠(10칸) a개와 b mL 띠 − 1L 띠 c개와 d mL 띠
+  FIG.add('g325_lbar', (a, b, c, d) => { const strip = (x, y, w, k, s) => { let g = ''; for (let i = 1; i < 10; i++) g += `M${f1(x + i * w / 10)} ${y} v16 `;
+      return rc(x, y, w, 16, '#fff', 0, 0) + `<rect x="${f1(x)}" y="${y}" width="${f1(w * k / 10)}" height="16" fill="${WAT}"/>` + ln(g, '#5a93cf', 0.8) + `<rect x="${f1(x)}" y="${y}" width="${f1(w)}" height="16" fill="none" stroke="${OL}" stroke-width="1.6"/>` + lab(x + w / 2, y + 12, s, 10.5); };
+    const group = (y, n, m) => { const rows = Math.ceil(n / 3), h = rows * 21 + 9; let g = rc(4, y, 252, h, '#fffdf6', 1.6, 8);
+      for (let i = 0; i < n; i++) g += strip(12 + (i % 3) * 58, y + 7 + Math.floor(i / 3) * 21, 52, 10, '1L');
+      return [g + strip(190, y + 7, 58, m / 100, `${m}mL`), h]; };
+    const [g1, h1] = group(3, +a, +b), y2 = 3 + h1 + 24, [g2, h2] = group(y2, +c, +d);
+    return svg(260, y2 + h2 + 3, g1 + `<circle cx="130" cy="${y2 - 12}" r="8.500" fill="#fde2e2" stroke="${OL}" stroke-width="1.6"/>` + ln(`M125 ${y2 - 12} H135`, OL, 2.4) + g2, 'wide'); });
+  // 양팔저울: 왼쪽 물건 l, 오른쪽 물건 r, t: L(왼쪽이 내려감)·R(오른쪽이 내려감)
+  FIG.add('g325_bal', (l, r, t) => { const s = t === 'L' ? -1 : 1, cx = 130, py = 34, dx = 78, dy = 17 * s, col = ['#ffd9a8', '#c9ecc0'];
+    const pan = (x, y, name, c) => { const w = Math.max(44, [...name].length * 11 + 12), py2 = y + 50;
+      return ln(`M${x} ${y} L${x - 36} ${py2} M${x} ${y} L${x + 36} ${py2}`, OL, 1.6) + rc(x - w / 2, py2 - 25, w, 24, c, 2, 6) + txt(x, py2 - 8, name, 12)
+        + `<path d="M${x - 39} ${py2} H${x + 39} Q${x + 30} ${py2 + 11} ${x} ${py2 + 11} Q${x - 30} ${py2 + 11} ${x - 39} ${py2} Z" fill="#c9d0d6" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`; };
+    return svg(260, 166, `<path d="M${cx - 34} 160 H${cx + 34} L${cx + 22} 148 H${cx - 22} Z" fill="#b98f58" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>` + rc(cx - 4, py, 8, 114, '#d6b17c', 2.2)
+      + ln(`M${cx - dx} ${py - dy} L${cx + dx} ${py + dy}`, OL, 7) + ln(`M${cx - dx} ${py - dy} L${cx + dx} ${py + dy}`, '#e8cfa3', 3.4) + `<circle cx="${cx}" cy="${py}" r="6.500" fill="#f59e2b" stroke="${OL}" stroke-width="2"/>`
+      + pan(cx - dx, py - dy, l, col[0]) + pan(cx + dx, py + dy, r, col[1]), 'big'); });
+  // 눈금 저울: 한 바퀴 4kg, 큰 눈금 1kg(작은 눈금 10칸), 바늘은 k kg에서 작은 눈금 n칸 더 간 곳
+  FIG.add('g325_dial', (k, n, name) => { const cx = 110, cy = 116, r = 54, v = +k * 10 + +n, P = (deg, rr) => { const a = (deg - 90) * Math.PI / 180; return [f1(cx + rr * Math.cos(a)), f1(cy + rr * Math.sin(a))]; };
+    let t1 = '', t2 = ''; for (let i = 0; i < 40; i++) { const [x1, y1] = P(i * 9, r), [x2, y2] = P(i * 9, r - (i % 10 === 0 ? 12 : i % 5 === 0 ? 9 : 5)); if (i % 5 === 0) t1 += `M${x1} ${y1} L${x2} ${y2} `; else t2 += `M${x1} ${y1} L${x2} ${y2} `; }
+    const w = [...name].length * 12 + 16, [nx, ny] = P(v * 9, r - 3), [bx, by] = P(v * 9 + 180, 9);
+    return svg(220, 200, rc(110 - w / 2, 3, w, 22, '#ffd9a8', 2, 6) + txt(110, 19, name, 12) + rc(48, 25, 124, 7, '#c9d0d6', 2, 3) + rc(98, 32, 24, 12, '#c9d0d6', 2)
+      + `<circle cx="${cx}" cy="${cy}" r="80" fill="#f3b6cf" stroke="${OL}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${OL}" stroke-width="2"/>` + ln(t1, OL, 1.8) + ln(t2, OL, 1)
+      + txt(cx, cy - r - 7, '0', 13) + txt(cx + r + 14, cy + 4, '1kg', 11) + txt(cx, cy + r + 17, '2kg', 11) + txt(cx - r - 14, cy + 4, '3kg', 11)
+      + ln(`M${bx} ${by} L${nx} ${ny}`, '#e5484d', 2.6) + `<circle cx="${cx}" cy="${cy}" r="4.500" fill="${OL}"/>`, 'big'); });
+
+  const waterF = most => () => { const hs = sample(range(1, 7), 4), best = (most ? Math.max : Math.min)(...hs), ans = GA[hs.indexOf(best)], cup = pick(['그릇', '컵', '유리병', '물통']);
+    return mk(`모양과 크기가 같은 ${cup} 4개에 물을 담았어요.\n${fg('g325_cups', hs.join('_'))}\n물의 양이 가장 ${most ? '많은' : '적은'} ${J(cup, '은', '는')} 어느 것일까요?`, ans, GA.filter(v => v !== ans),
+      `${cup}의 모양과 크기가 같으므로 물의 높이가 ${most ? '높을' : '낮을'}수록 물의 양이 ${most ? '많아요' : '적어요'}. 물의 높이가 가장 ${most ? '높은' : '낮은'} 것은 ${Y(ans)}.`); };
+  Object.assign(T, {
+    1: waterF(false), 2: waterF(true),
+    3: () => { const hs = sample(range(2, 8), 4), best = Math.max(...hs), ans = `병 ${GA[hs.indexOf(best)]}`;
+      return mk(`병 가, 나, 다, 라에 물을 가득 채운 뒤, 모양과 크기가 같은 그릇에 각각 모두 옮겨 담았어요.\n${fg('g325_pour', GA.join('_'), hs.join('_'))}\n들이가 가장 많은 병은 어느 것일까요?`, ans, GA.map(g => `병 ${g}`),
+        `모양과 크기가 같은 그릇에 옮겨 담았으므로 물의 높이가 높을수록 들이가 많아요. 옮겨 담은 물의 높이가 가장 높은 ${ans}의 들이가 가장 많아요.`); },
+    4: () => { const cs = sample(['우유병', '주스병', '물병', '꿀병', '간장병', '식초병', '음료수병'], 4), hs = sample(range(2, 8), 4), best = Math.min(...hs), ans = cs[hs.indexOf(best)];
+      return mk(`${cs.slice(0, 3).join(', ')}, ${cs[3]}에 물을 가득 채운 뒤, 모양과 크기가 같은 그릇에 각각 모두 옮겨 담았어요.\n${fg('g325_pour', cs.join('_'), hs.join('_'))}\n들이가 가장 적은 것은 어느 것일까요?`, ans, cs,
+        `모양과 크기가 같은 그릇에 옮겨 담았으므로 물의 높이를 비교해요. 옮겨 담은 물의 높이가 가장 낮은 ${ans}의 들이가 가장 적어요.`); },
+    7: () => { const n = R(1, 5), ks = shuffle([0, 1, 2, 3]), ok = n * 1000;
+      const ws = sample([n * 100, n * 10, (n + 1) * 1000, n * 1000 + 500, n * 100 + 50, (n + 5) * 100], 3);
+      return mk(`여러 가지 통의 겉에 들이가 적혀 있어요. 다음 중 들이가 ${n}L인 것은 어느 것일까요?`, fg('g325_tong', ks[0], ok), ws.map((v, i) => fg('g325_tong', ks[i + 1], v)), `1L = 1000mL이므로 ${ok}mL는 ${n}L와 같아요. 들이가 ${n}L인 것은 ${ok}mL라고 적힌 통이에요.`); },
+    16: () => { const { a, b, c, d, ra, rb } = borrow(), f = (x, y) => `㉠ ${x}, ㉡ ${y}`;
+      return mk(`들이의 뺄셈을 하려고 해요. 그림을 보고 ㉠과 ㉡에 알맞은 수를 바르게 짝 지은 것은 어느 것일까요?\n${fg('g325_lbar', a, b, c, d)}\n   ${lm(a, b)}\n− ${lm(c, d)}\n= ㉠L ㉡mL`, f(ra, rb), wr(ra, rb, f, [[a - c, d - b], [a - c, rb], [ra, d - b]]),
+        `mL끼리 뺄 수 없으므로 1L를 1000mL로 받아내림해요. ${1000 + b}mL − ${d}mL = ${rb}mL, ${a - 1}L − ${c}L = ${ra}L이므로 ${Y(f(ra, rb))}.`); },
+    19: () => { const [x, y] = sample(['장난감 기차', '신발', '필통', '가위', '풀', '귤', '사과', '야구공', '인형', '물병', '동화책', '컵'], 2), hv = pick([x, y]), lt = hv === x ? y : x, askH = Math.random() < 0.7, ans = askH ? hv : lt;
+      return mk(`${J(x, '과', '와')} ${J(y, '을', '를')} 양팔저울의 양쪽 접시에 각각 1개씩 올려놓았어요.\n${fg('g325_bal', x, y, hv === x ? 'L' : 'R')}\n${J(x, '과', '와')} ${y} 중 더 ${askH ? '무거운' : '가벼운'} 것은 어느 것일까요?`, ans, [askH ? lt : hv, '두 물건의 무게가 같아요', '저울로는 알 수 없어요'],
+        `양팔저울은 무거운 쪽이 아래로 내려가요. ${hv} 쪽 접시가 내려갔으므로 ${askH ? `더 무거운 것은 ${Y(hv)}` : `${J(hv, '이', '가')} 더 무겁고, 더 가벼운 것은 ${Y(lt)}`}.`); },
+    23: () => { const k = R(1, 3), n = R(1, 9), th = pick(['책', '멜론', '호박', '가방', '사전']), f = (x, y) => `㉠ ${x}, ㉡ ${y}`;
+      return mk(`${J(th, '을', '를')} 저울에 올려 무게를 재었어요.\n${fg('g325_dial', k, n, th)}\n${th}의 무게: ㉠kg ㉡g\n㉠과 ㉡에 알맞은 수를 바르게 나열한 것은 어느 것일까요?`, f(k, n * 100), shuffle([f(k, n * 10), f(k * 10, n * 10), f(k * 10, n * 100), f(k * 100, n * 10), f(k, n)]),
+        `저울에서 1kg이 작은 눈금 10칸이므로 작은 눈금 한 칸은 100g이에요. 바늘이 ${k}kg에서 작은 눈금 ${n}칸을 더 간 곳을 가리키므로 ${kg(k, n * 100)}이에요.`); }
+  });
   const META = { 1: ['직접 들이 비교하기', 93], 2: ['직접 들이 비교하기', 95], 3: ['간접 들이 비교하기', 92], 4: ['간접 들이 비교하기', 87], 5: ['여러 가지 방법으로 들이 비교하기', 71], 6: ['들이의 단위', 93], 7: ['들이의 단위', 93], 8: ['몇 L 몇 mL 알아보기', 83], 9: ['몇 L 몇 mL 알아보기', 94], 10: ['들이 어림하기', 96],
     11: ['들이 어림하기', 94], 12: ['알맞은 들이 단위 사용하기', 80], 13: ['들이의 덧셈', 86], 14: ['들이의 덧셈의 실생활 문제 해결하기', 88], 15: ['들이의 뺄셈', 84], 16: ['들이의 뺄셈', 86], 17: ['들이의 덧셈과 뺄셈', 80], 18: ['직접 무게 비교하기', 86], 19: ['직접 무게 비교하기', 94], 20: ['여러 가지 방법으로 무게 비교하기', 92],
     21: ['무게의 단위', 88], 22: ['몇 kg 몇 g 알아보기', 84], 23: ['저울의 눈금 읽기', 83], 24: ['무게 어림하기', 94], 25: ['알맞은 무게 단위 사용하기', 77], 26: ['알맞은 무게 단위 사용하기', 79], 27: ['무게의 덧셈', 92], 28: ['무게의 덧셈', 84], 29: ['무게의 뺄셈', 94], 30: ['무게의 뺄셈의 실생활 문제 해결하기', 86] };
