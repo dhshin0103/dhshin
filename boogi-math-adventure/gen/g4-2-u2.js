@@ -144,13 +144,15 @@ const GEN_4_2_2 = (C => {
   const triDraw = (A, rot, S, o = {}) => { const P = triGeo(A, rot, S), fs = o.fs || 13, thr = o.thr === undefined ? 38 : o.thr, L = []; let b = poly(P, o.fill || '#f6fbff', 2.4);
     P.forEach((p, i) => { const u1 = un(p, P[(i + 1) % 3]), u2 = un(p, P[(i + 2) % 3]), m = un([0, 0], [u1[0] + u2[0], u1[1] + u2[1]]), lb = (o.al || [])[i] || '', nm = (o.vn || [])[i] || ''; let out = 3;
       if (lb === 'r') b += pa(`M${P2(ad(p, u1, 9))} L${P2(ad(ad(p, u1, 9), u2, 9))} L${P2(ad(p, u2, 9))}`, RED, 1.8);
-      else if (lb) { const r = A[i] < 35 ? 19 : A[i] > 100 ? 10 : 13, hw = tw(lb, fs) / 2, hh = fs * 0.5;
+      else if (lb) { const r = o.r || (A[i] < 35 ? 19 : A[i] > 100 ? 10 : 13), hw = tw(lb, fs) / 2, hh = fs * 0.5;
         b += pa(`M${P2(ad(p, u1, r))} A${r} ${r} 0 0 ${u1[0] * u2[1] - u1[1] * u2[0] > 0 ? 1 : 0} ${P2(ad(p, u2, r))}`, RED, 1.8);
-        if (lb !== 'a') { if (A[i] >= thr) L.push([ad(p, m, Math.max(r + 3 + hh, (hw * 0.85 + 2) / Math.sin(rad(A[i] / 2)))), lb, fs, DRED]);
+        if (lb !== 'a') { if (A[i] >= thr) L.push([ad(p, m, Math.max(r + 5 + hh, hh + (hw + 2) / Math.tan(rad(A[i] / 2)))), lb, fs, DRED]);
           else { const dd = 4 + Math.abs(m[0]) * hw + Math.abs(m[1]) * hh; L.push([ad(p, m, -dd), lb, fs, DRED]); out = 2 * dd; } } }
       if (nm) { const hw = tw(nm, 15) / 2; L.push([ad(p, m, -(out + 2 + Math.abs(m[0]) * hw + Math.abs(m[1]) * 7.5)), nm, 15, OL]); } });
     [0, 1, 2].forEach(k => { const p = P[k], q = P[(k + 1) % 3], t = P[(k + 2) % 3], mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], u = un(p, q); let n = [-u[1], u[0]]; if (n[0] * (t[0] - mid[0]) + n[1] * (t[1] - mid[1]) > 0) n = [-n[0], -n[1]];
       const s = (o.sl || [])[k] || ''; if (s) { const hw = tw(s, fs) / 2, hh = fs * 0.5; L.push([ad(mid, n, 4 + Math.abs(n[0]) * hw + Math.abs(n[1]) * hh), s, fs, BLUE]); } });
+    // 안쪽에 쓴 글자끼리 겹치면 각의 글자를 모두 꼭짓점 바깥에 써요
+    if (thr < 900 && L.some((x, i) => L.some((y, j) => j > i && Math.abs(x[0][0] - y[0][0]) < (tw(x[1], x[2]) + tw(y[1], y[2])) / 2 + 3 && Math.abs(x[0][1] - y[0][1]) < (x[2] + y[2]) / 2 + 2))) return triDraw(A, rot, S, { ...o, thr: 999 });
     const xs = P.map(p => p[0]), ys = P.map(p => p[1]), box = [Math.min(...xs) - 2, Math.min(...ys) - 2, Math.max(...xs) + 2, Math.max(...ys) + 2];
     L.forEach(([p, s, z, c]) => { const hw = tw(s, z) / 2, hh = z * 0.55; box[0] = Math.min(box[0], p[0] - hw); box[1] = Math.min(box[1], p[1] - hh); box[2] = Math.max(box[2], p[0] + hw); box[3] = Math.max(box[3], p[1] + hh); b += lab(p, s, z, c); });
     return { b, box }; };
@@ -165,7 +167,7 @@ const GEN_4_2_2 = (C => {
   // 삼각형 여러 개를 칸에 나누어 그려요. mode n: 세 각의 크기를 모두 적어요(가, 나, 다 …), m: 직각 표시만 해요(㉠, ㉡, ㉢)
   FIG.add('g422_set', (mode, ...a) => { const n = a.length / 2, cols = 3, cw = mode === 'n' ? 124 : 110, ch = mode === 'n' ? 126 : 112, rows = Math.ceil(n / cols); let b = '';
     for (let i = 0; i < n; i++) { const A = nums(a[2 * i]), x0 = (i % cols) * cw, y0 = Math.floor(i / cols) * ch; if (A.length !== 3 || A[0] + A[1] + A[2] !== 180) return '';
-      b += lab([x0 + 13, y0 + 12], (mode === 'n' ? GA : CIRC)[i], 15, OL) + triFit(A, +a[2 * i + 1], mode === 'n' ? { al: A.map(v => `${v}°`), thr: 999, fs: 12 } : { al: A.map(v => v === 90 ? 'r' : '') }, x0 + 2, y0 + 18, cw - 4, ch - 20); }
+      b += lab([x0 + 13, y0 + 12], (mode === 'n' ? GA : CIRC)[i], 15, OL) + triFit(A, +a[2 * i + 1], mode === 'n' ? { al: A.map(v => `${v}°`), thr: 999, fs: 13, r: 8 } : { al: A.map(v => v === 90 ? 'r' : '') }, x0 + 2, y0 + 18, cw - 4, ch - 20); }
     return svg(cols * cw, rows * ch, b, 'big'); });
   // 점 종이. 위에서 둘째 줄의 A번째 점과 B번째 점을 이은 선분, h줄 아래의 점 4개(cs)에 ㉠~㉣
   FIG.add('g422_dot', (A, B, h, cs) => { A = +A; B = +B; h = +h; const s = 20, x0 = 20, y0 = 16, X = c => x0 + (c - 1) * s, ys = y0 + s, yc = ys + h * s, H = yc + 30;
