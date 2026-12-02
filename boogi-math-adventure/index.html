@@ -737,7 +737,7 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 .me-tabs button[aria-selected="true"] { background: #fff; color: var(--deep); box-shadow: 0 2px 0 rgba(0,58,92,.2); }
 .me2-top { display: flex; align-items: center; gap: 18px; padding: 16px; border-radius: 20px; background: linear-gradient(90deg, #f5efff, #fff); border: 2px solid #e2d6ff; }
 .me2-avw { position: relative; flex: none; }
-.me-tabs:has(> :nth-child(4)) { display: grid !important; grid-template-columns: 1fr 1.15fr 1fr 1.3fr; gap: 4px; } .me-tabs:has(> :nth-child(4)) button { font-size: clamp(.78rem, 1.5vw, .95rem); padding-left: 2px; padding-right: 2px; white-space: nowrap; min-width: 0; } .me-shopcoin { display: flex; justify-content: flex-end; margin: 8px 0 0; } .me-shop .sh-chars { margin-top: 8px; }
+.me-tabs:has(> :nth-child(3)) { display: grid !important; grid-template-columns: 1fr 1.2fr 1.1fr; gap: 4px; } .me-charh { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; } .me-tabs:has(> :nth-child(3)) button { font-size: clamp(.78rem, 1.5vw, .95rem); padding-left: 2px; padding-right: 2px; white-space: nowrap; min-width: 0; } .me-shopcoin { display: flex; justify-content: flex-end; margin: 8px 0 0; } .me-shop .sh-chars { margin-top: 8px; }
 .homefs .wallet #coinOpen, #mapCoin { cursor: default; }
 .me2-edit { position: absolute; right: -8px; bottom: -4px; border: 2px solid var(--deep); background: #fff; color: var(--deep); border-radius: 999px; font-family: var(--display); font-size: .82rem; padding: 3px 10px; cursor: pointer; box-shadow: 0 2px 0 var(--deep); white-space: nowrap; }
 .me2-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
@@ -16706,7 +16706,7 @@ body.touch .tutbar { top: 22%; }
   setTimeout(() => { try { const host = $('homeModal'), ch = $('homeChap'), box = host.querySelector('.home-box');
     host.insertAdjacentHTML('beforeend', `<div class="gfloor" role="group" aria-label="학년 층 이동"><button type="button" class="gf-ar" data-gd="1" aria-label="위 학년으로">▲</button>${[[6, '☁️'], [5, '❄️'], [4, '🍁'], [3, '🌲'], [2, '🌿'], [1, '🌸']].map(([g, ic]) => `<button type="button" data-g="${g}" aria-label="${g}학년 ${GRADE_THEMES[g].name}">${g}학년</button>`).join('')}<button type="button" class="gf-ar" data-gd="-1" aria-label="아래 학년으로">▼</button></div>`);
     host.addEventListener('click', e => { const b = e.target.closest('.gfloor button, .gstep'); if (!b) return; const g0 = +M.sel.gs[0], g1 = b.dataset.g ? +b.dataset.g : g0 + +b.dataset.gd, s = $('chapGrade'); if (!s || g1 < 1 || g1 > 6 || g1 === g0) return; s.value = g1; s.dispatchEvent(new Event('change', { bubbles: true })); });
-    host.addEventListener('click', e => { const du = e.target.closest('.chap-units [data-unit]'); if (!du) return; e.stopPropagation(); box.classList.remove('pop'); pickHouse(+du.dataset.unit); }, true);
+    host.addEventListener('click', e => { const du = e.target.closest('.chap-units [data-unit]'); if (!du) return; e.stopPropagation(); box.classList.remove('pop'); goHouse(+du.dataset.unit, true); }, true);
     new MutationObserver(barDeco).observe(ch, { childList: true }); barDeco();
     host.addEventListener('change', e => { if (e.target.id !== 'chapGrade') return; const o = $('homeMap').querySelector('.isle'), g0 = +M.sel.gs[0], g1 = +e.target.value; if (!o || g0 === g1) return;
       const r = o.getBoundingClientRect(), gh = o.cloneNode(true); gh.classList.add('isle-ghost'); Object.assign(gh.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', zIndex: 2, pointerEvents: 'none' }); host.appendChild(gh); setTimeout(() => gradeFly(gh, g1 > g0, g1), 30); }, true);
@@ -17450,7 +17450,7 @@ body.touch .tutbar { top: 22%; }
   document.body.appendChild(hubShop); document.body.appendChild(hubPopEl);
   function hubPop(html) { if (!html) { hubPopEl.hidden = true; hubPopEl.innerHTML = ''; return; } hubPopEl.innerHTML = `<div class="card hub-popcard">${html}</div>`; hubPopEl.hidden = false; const f = hubPopEl.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
   function openModal(kind, opts = {}) {
-    if (kind === 'shop') { kind = 'profile'; opts = { tab: opts.tab === 'items' ? 'items' : 'character' }; HUB.msg = ''; HUB.pv = HUB.pv || { art: PROFILE.art }; }
+    if (kind === 'shop') { kind = 'profile'; modalState.toChars = opts.tab !== 'items'; opts = { tab: opts.tab === 'items' ? 'items' : 'info' }; HUB.msg = ''; HUB.pv = HUB.pv || { art: PROFILE.art }; }
     $('meModal').hidden = true; hubShop.hidden = true; hubPop(null);
     modalState.activeModal = kind || null; modalState.activeTab = opts.tab || (kind === 'shop' ? 'character' : 'info');
     modalState.previewItemId = opts.previewItemId || null; modalState.highlightBadgeId = opts.highlightBadgeId || null;
@@ -17473,9 +17473,11 @@ body.touch .tutbar { top: 22%; }
   function drawProfile() {
     try { checkBadges(); } catch (_) {}
     const tab = modalState.activeTab, got = M.badges.length;
-    const tabs = `<div class="me-tabs" role="tablist"><button type="button" role="tab" data-pt="info" aria-selected="${tab === 'info'}">내 정보</button><button type="button" role="tab" data-pt="badges" aria-selected="${tab === 'badges'}">배지 (${got}/${BADGES.length})${tab !== 'badges' && notifications.hasNewBadge ? hubDot : ''}</button><button type="button" role="tab" data-pt="character" aria-selected="${tab === 'character'}">캐릭터</button><button type="button" role="tab" data-pt="items" aria-selected="${tab === 'items'}">게임 아이템</button></div>`;
-    const inShop = tab === 'character' || tab === 'items';
-    $('meBody').innerHTML = tabs + (inShop ? `<div class="me-shop"><p class="me-shopcoin"><span class="chip">${COIN_IMG}${(+M.coins).toLocaleString('en-US')}</span></p>${shopBody(tab)}<p class="note hs-msg" role="status">${esc(HUB.msg || '')}</p></div>` : tab === 'badges' ? profileBadges() : profileInfo());
+    const tabs = `<div class="me-tabs" role="tablist"><button type="button" role="tab" data-pt="info" aria-selected="${tab === 'info'}">내 정보</button><button type="button" role="tab" data-pt="items" aria-selected="${tab === 'items'}">게임 아이템</button><button type="button" role="tab" data-pt="badges" aria-selected="${tab === 'badges'}">배지 (${got}/${BADGES.length})${tab !== 'badges' && notifications.hasNewBadge ? hubDot : ''}</button></div>`;
+    if (tab === 'character') modalState.activeTab = 'info';
+    const inShop = tab === 'items';
+    $('meBody').innerHTML = tabs + (inShop ? `<div class="me-shop"><p class="me-shopcoin"><span class="chip">${COIN_IMG}${(+M.coins).toLocaleString('en-US')}</span></p>${shopBody(tab)}<p class="note hs-msg" role="status">${esc(HUB.msg || '')}</p></div>` : tab === 'badges' ? profileBadges() : profileInfo() + `<h3 class="set-sec me-charh" id="meChars">캐릭터 선택 <span class="chip">${COIN_IMG}${(+M.coins).toLocaleString('en-US')}</span></h3>${shopBody('character')}<p class="note hs-msg" role="status">${esc(HUB.msg || '')}</p>`);
+    if (modalState.toChars) { modalState.toChars = false; const c = $('meChars'); if (c) setTimeout(() => { try { c.scrollIntoView({ block: 'start' }); } catch (_) {} }, 30); }
     if (tab === 'badges') {
       M.seenB = M.badges.slice(); saveM();
       const id = modalState.highlightBadgeId; modalState.highlightBadgeId = null;
@@ -17909,14 +17911,15 @@ body.touch .tutbar { top: 22%; }
     requestAnimationFrame(tick);
   }
   let pcBusy = false;
-  function goHouse(u) {
+  function goHouse(u, stay) {
     if (pcBusy) return;
+    if (stay && !isleLocked(u) && (!ISLE.rt || ISLE.rt.gs !== M.sel.gs || ISLE.rt.at === u || !$('homeMap').querySelector('#islePc'))) { M.pcAt = { gs: M.sel.gs, u }; M.sel.u = u; saveM(); renderHome(); return; }   // 고르기만 (지도에 머묾)
     const el = $('homeMap').querySelector('#islePc'), R = ISLE.rt;
     if (!el || !R || R.gs !== M.sel.gs || isleLocked(u) || R.at === u || !R.H[u]) { if (R && R.H[u] && !isleLocked(u)) { M.pcAt = { gs: M.sel.gs, u }; } pickHouse(u); return; }
     let pts; try { pts = isleRoute(isleSpot(R.at), isleSpot(u)); } catch (_) { pts = [isleSpot(R.at), isleSpot(u)]; }
     let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
     pcBusy = true;
-    pcWalk(el, pts, 500 + Math.min(250, L * 0.45), 7, () => { pcBusy = false; R.at = u; M.pcAt = { gs: M.sel.gs, u }; M.sel.u = u; M.news = { good: false, text: unitGoal(unitName(M.sel.gs, u)) }; saveM(); renderHome(); });
+    pcWalk(el, pts, 900 + Math.min(1500, L * 2.4), 7, () => { pcBusy = false; R.at = u; M.pcAt = { gs: M.sel.gs, u }; M.sel.u = u; M.news = { good: false, text: unitGoal(unitName(M.sel.gs, u)) }; saveM(); renderHome(); });
   }
   // 탐험 지도: 곡선 길을 따라 다른 단계로
   function goStage(i) {
