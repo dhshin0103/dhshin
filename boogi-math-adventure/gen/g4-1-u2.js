@@ -154,7 +154,7 @@ const GEN_4_1_2 = (C => {
   const mark = (V, t1, t2, lb, r = 13, fs = 13) => { if (!lb) return ''; const deg = t2 - t1;
     if (lb === 'r') return pa(`M${P2(ad(V, dv(t1), 10))} L${P2(ad(ad(V, dv(t1), 10), dv(t2), 10))} L${P2(ad(V, dv(t2), 10))}`, RED, 1.8);
     let b = pa(`M${P2(ad(V, dv(t1), r))} A${r} ${r} 0 ${deg > 180 ? 1 : 0} 0 ${P2(ad(V, dv(t2), r))}`, RED, 1.8); if (lb === 'a') return b;
-    const s = /^\d+$/.test(lb) ? `${lb}°` : lb, hw = Math.max(s.length * fs * 0.29, fs * 0.5) + 2, dist = Math.max(r + fs * 0.8, hw / Math.sin(Math.min(deg, 180) / 2 * Math.PI / 180));
+    const s = /^\d+$/.test(lb) ? `${lb}°` : lb, hw = Math.max(s.length * fs * 0.29, fs * 0.5) + 2, dist = Math.max(r + 4 + hw * 0.8, (hw + 2) / Math.sin(Math.min(deg, 180) / 2 * Math.PI / 180));
     return b + lab(ad(V, dv((t1 + t2) / 2), dist), s, fs); };
   // 꼭짓점에서 나가는 방향들이 W×H 칸에 꼭 맞게 들어가는 꼭짓점 자리와 변의 길이
   const fit = (ds, W, H, pad, maxL, k = 1) => { const xs = [0, ...ds.map(v => v[0])], ys = [0, ...ds.map(v => v[1])], x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -200,20 +200,27 @@ const GEN_4_1_2 = (C => {
   FIG.add('g412_clock', h => svg(110, 110, clockBody(55, 55, 50, +h), 'wide'));
   FIG.add('g412_clk4', (...hs) => svg(308, 98, hs.map((h, i) => lab([39 + i * 77, 10], '가나다라'[i], 15, OL) + clockBody(39 + i * 77, 60, 35, +h)).join(''), 'big'));
   // 각의 크기가 angs(시계 반대 방향 차례)인 다각형의 꼭짓점. 변의 길이는 가장 고르게 되는 것으로 골라요
-  const build = (angs, rot) => { const n = angs.length, hd = []; let h = rot, best = null; angs.forEach((a, i) => { if (i) h += 180 - a; hd.push(h); });
-    const U = hd.map(dv), CA = [0.5, 0.65, 0.8, 1, 1.25, 1.55, 2], A = U[n - 2], B = U[n - 1], det = A[0] * B[1] - A[1] * B[0];
+  const build1 = (angs, rot) => { const n = angs.length, hd = []; let h = rot, best = null; angs.forEach((a, i) => { if (i) h += 180 - a; hd.push(h); });
+    const U = hd.map(dv), CA = [0.35, 0.5, 0.65, 0.8, 1, 1.25, 1.55, 2, 2.8], A = U[n - 2], B = U[n - 1], det = A[0] * B[1] - A[1] * B[0];
     const tryL = fr => { const S = fr.reduce((s, l, i) => [s[0] + l * U[i][0], s[1] + l * U[i][1]], [0, 0]), x = (-S[0] * B[1] + S[1] * B[0]) / det, y = (-A[0] * S[1] + A[1] * S[0]) / det; if (!(x > 0.2 && y > 0.2)) return;
       const ls = [...fr, x, y], sc = Math.min(...ls) / Math.max(...ls); if (!best || sc > best.sc) best = { sc, ls }; };
     if (Math.abs(det) < 1e-6) return null;
     if (n === 3) tryL([1]); else if (n === 4) CA.forEach(c => tryL([1, c])); else CA.forEach(c => CA.forEach(e => tryL([1, c, e])));
-    if (!best) return null; const pts = [[0, 0]]; for (let i = 0; i < n - 1; i++) pts.push(ad(pts[i], U[i], best.ls[i])); return { pts, hd }; };
+    if (!best) return null; const pts = [[0, 0]]; for (let i = 0; i < n - 1; i++) pts.push(ad(pts[i], U[i], best.ls[i])); return { pts, hd, sc: best.sc }; };
+  // 어느 두 변을 맞출지 바꿔 가며(꼭짓점을 돌려 가며) 가장 고른 모양을 골라요
+  const build = (angs, rot) => { const n = angs.length; let best = null;
+    for (let k = 0; k < n; k++) { let r = rot; for (let i = 1; i <= k; i++) r += 180 - angs[i]; const g = build1([...angs.slice(k), ...angs.slice(0, k)], r); if (g && (!best || g.sc > best.sc + 1e-9)) best = { sc: g.sc, pts: [...g.pts.slice(n - k), ...g.pts.slice(0, n - k)], hd: [...g.hd.slice(n - k), ...g.hd.slice(0, n - k)] }; }
+    return best; };
   // 다각형을 (x0, y0)에서 시작하는 w×h 칸에 맞춰 그리고 각 표시를 붙여요
-  const polyBody = (angs, labs, rot, x0, y0, w, h, fs = 13, pad = 9) => { const g = build(angs, rot); if (!g) return ''; const xs = g.pts.map(p => p[0]), ys = g.pts.map(p => p[1]), mx = Math.min(...xs), my = Math.min(...ys), bw = Math.max(...xs) - mx, bh = Math.max(...ys) - my;
+  const polyBody = (angs, labs, rot, x0, y0, w, h, fs = 13, pad = 9, auto = 0) => { let g = build(angs, rot); if (!g) return '';
+    if (auto) { const sOf = q => { const X = q.pts.map(p => p[0]), Y = q.pts.map(p => p[1]); return Math.min((w - 2 * pad) / (Math.max(...X) - Math.min(...X)), (h - 2 * pad) / (Math.max(...Y) - Math.min(...Y))); };   // 보기용 작은 그림은 가장 크게 들어가는 방향으로 놓아요
+      for (let k = 1; k < 6; k++) { const q = build(angs, rot + k * 30); if (q && sOf(q) > sOf(g) + 1e-6) g = q; } }
+    const xs = g.pts.map(p => p[0]), ys = g.pts.map(p => p[1]), mx = Math.min(...xs), my = Math.min(...ys), bw = Math.max(...xs) - mx, bh = Math.max(...ys) - my;
     const s = Math.min((w - 2 * pad) / bw, (h - 2 * pad) / bh), pts = g.pts.map(p => [x0 + w / 2 + (p[0] - mx - bw / 2) * s, y0 + h / 2 + (p[1] - my - bh / 2) * s]);
     return poly(pts, '#f6fbff', 2.4) + pts.map((p, i) => mark(p, g.hd[i], g.hd[i] + angs[i], labs[i] || '', 13, fs)).join(''); };
   const nums = s => String(s).split('_').map(Number), strs = s => String(s === undefined ? '' : s).split('_');
   // 도형 한 개. angs: '70_60_50', labs: '70_□_r' (각 표시), rot: 돌린 각도, sz: w·b
-  FIG.add('g412_poly', (angs, labs, rot = 0, sz = 'w') => { const [W, H, cls] = SZ[sz] || SZ.w, b = polyBody(nums(angs), strs(labs), +rot, 0, 0, W, H, sz === 'b' ? 14 : 13); return b ? svg(W, H, b, cls) : ''; });
+  FIG.add('g412_poly', (angs, labs, rot = 0, sz = 'w') => { const [W, H, cls] = SZ[sz] || SZ.w, b = polyBody(nums(angs), strs(labs), +rot, 0, 0, W, H, sz === 'b' ? 14 : 13, 9, sz === 'b' ? 0 : 1); return b ? svg(W, H, b, cls) : ''; });
   // 도형 두 개 (각에 ㉠부터 차례로 글자를 붙여요)
   FIG.add('g412_two', (a1, a2, r1, r2) => { const A = nums(a1), B = nums(a2), x = polyBody(A, CIRC.slice(0, A.length), +r1, 0, 0, 124, 128), y = polyBody(B, CIRC.slice(A.length, A.length + B.length), +r2, 124, 0, 124, 128); return x && y ? svg(248, 128, x + y, 'big') : ''; });
 
@@ -230,7 +237,7 @@ const GEN_4_1_2 = (C => {
         `가장 작은 각 한 개의 크기가 같으므로 작은 각의 개수가 ${big ? '많을수록 더 크게' : '적을수록 더 작게'} 벌어져요. 부채마다 작은 각을 세어 보면 ${ns.join('개, ')}개이고, 작은 각이 ${best}개인 부채가 가장 ${big ? '크게' : '작게'} 벌어졌어요.`); },
     6: () => { const x = pick(range(2, 16).filter(v => v !== 9)) * 10, s = pick(['in', 'out']), nm = s === 'in' ? '안쪽' : '바깥쪽';
       return mk(`각의 꼭짓점에 각도기의 중심을 맞추고 각도를 재었어요. 각도를 바르게 읽은 것은 어느 것일까요?\n${fg('g412_pro', x, s)}`, d(x), [180 - x, ...shuffle([x + 10, x - 10, 190 - x, 170 - x].filter(v => v > 0 && v < 180))].map(d),
-        `각의 한 변이 각도기의 밑금에 맞춰져 있을 때, 그 변이 가리키는 0에서 시작하는 쪽의 눈금을 읽어요. 한 변이 ${nm} 눈금 0을 가리키므로 ${nm} 눈금을 읽으면 ${d(x)}예요. 다른 쪽 눈금 ${180 - x}${J(180 - x, '을', '를').slice(-1)} 읽으면 안 돼요.`); },
+        `각의 한 변이 각도기의 밑금에 맞춰져 있을 때, 그 변이 가리키는 0에서 시작하는 쪽의 눈금을 읽어요. 한 변이 ${nm} 눈금 0을 가리키므로 ${nm} 눈금을 읽으면 ${d(x)}예요. 다른 쪽 눈금 ${J(180 - x, '을', '를')} 읽으면 안 돼요.`); },
     7: () => { const ds = sample(range(4, 13), 4).map(v => v * 10), ms = ['ok', ...sample(['off', 'tilt', 'up', 'both'], 3)], f = i => fg('g412_prs', ms[i], ds[i], R(0, 1));
       return mk('각도기로 각도를 재고 있어요. 각도를 바르게 잰 것은 어느 것일까요? (빨간 점은 각의 꼭짓점이에요.)', f(0), [1, 2, 3].map(f),
         '각도를 잴 때에는 각의 꼭짓점에 각도기의 중심을 맞추고, 각의 한 변에 각도기의 밑금을 맞춰요. 꼭짓점이 중심에서 벗어나 있거나 변이 밑금과 어긋나 있으면 바르게 잴 수 없어요.'); },
@@ -258,7 +265,7 @@ const GEN_4_1_2 = (C => {
         `직각(90°)보다 크고 180°보다 작은 각이 둔각이에요. 이 ${POLY[n]}의 각은 ${list(a)}이고, 그중 둔각은 ${list(ob)}로 모두 ${cnt}개예요.`); },
     14: () => { const a = R(11, 14) * 5, b = R(11, 14) * 5, ok = shuffle([a, b, 180 - a - b]), x = R(6, 12) * 5, o = R(22, 26) * 5, p = R(4, (180 - o) / 5 - 4) * 5, q = R(22, 26) * 5, rs = rots(4);
       const w = sample([[[90, 90, 90, 90], '네 각이 모두 직각인 사각형'], [shuffle([90, x, 90 - x]), '직각이 있는 삼각형'], [shuffle([o, p, 180 - o - p]), '둔각이 있는 삼각형'], [[108, 108, 108, 108, 108], '다섯 각이 모두 둔각인 오각형'], [[q, 180 - q, q, 180 - q], '둔각이 2개 있는 사각형'], [[90, 90, q, 180 - q], '직각과 둔각이 있는 사각형']], 3);
-      return mk(`예각으로만 이루어져 있는 도형은 어느 것일까요?${SQNOTE}`, plain(ok, rs[0]), w.map((v, i) => plain(v[0], rs[i + 1])), `0°보다 크고 직각(90°)보다 작은 각이 예각이에요. 세 각이 ${list(ok)}인 삼각형은 모든 각이 90°보다 작아요. 나머지 도형은 ${w.map(v => v[1]).join(', ')}이에요.`); },
+      return mk(`예각으로만 이루어져 있는 도형은 어느 것일까요?${w.some(v => v[0].includes(90)) ? SQNOTE : ''}`, plain(ok, rs[0]), w.map((v, i) => plain(v[0], rs[i + 1])), `0°보다 크고 직각(90°)보다 작은 각이 예각이에요. 세 각이 ${list(ok)}인 삼각형은 모든 각이 90°보다 작아요. 나머지 도형은 ${w.map(v => v[1]).join(', ')}이에요.`); },
     15: () => { const ref = pick([30, 45, 60, 90]), small = Math.random() < 0.5, ans = small ? ref - 5 : ref + 5;
       const w = small ? [ref + 5, ref + 10, ref + 20, ref + 30] : [ref - 5, ref - 10, ref - 20, ref - 25];
       return mk(`삼각자의 ${d(ref)}인 각을 주어진 각에 겹쳐 보았어요. 주어진 각을 가장 잘 어림한 것은 어느 것일까요?\n${fg('g412_tsq', ref, small ? -5 : 5)}`, `약 ${d(ans)}`, sample(w, 3).map(v => `약 ${d(v)}`),
@@ -291,13 +298,13 @@ const GEN_4_1_2 = (C => {
       return mk(`${fg('g412_two', X.join('_'), Y.join('_'), R(0, 11) * 30, R(0, 11) * 30)}\n「(${ex(X, 0)}) ○ (${ex(Y, X.length)})」\n○ 안에 알맞은 기호는 어느 것일까요?`, ans, ['>', '=', '<', '도형을 직접 재어 보기 전에는 알 수 없어요'], `왼쪽 도형은 ${POLY[X.length]}, 오른쪽 도형은 ${POLY[Y.length]}이에요. ${e}`); },
     28: () => { const mkS = n => n === 3 ? angles(3, 180, 40, 100) : angles(4, 360, 60, 130), ns = shuffle([3, 3, 4, 4]), good = ns.slice(0, 3).map(mkS), real = mkS(ns[3]), b = [...real], i = R(0, b.length - 1), rs = rots(4); b[i] += pick(ns[3] === 3 ? [-10, 10, -5, 5] : [-10, -20, -5]);
       const S = b.length === 3 ? 180 : 360, f = (re, sh, rot) => fg('g412_poly', re.join('_'), sh.map((v, j) => v === 90 && re[j] === 90 ? 'r' : v).join('_'), rot, 'w');
-      return mk(`삼각형과 사각형의 각의 크기를 잘못 나타낸 것은 어느 것일까요?${SQNOTE}`, f(real, b, rs[0]), good.map((g, j) => f(g, g, rs[j + 1])), `삼각형의 세 각의 크기의 합은 180°, 사각형의 네 각의 크기의 합은 360°예요. ${plus(b)} = ${d(sum(b))}로 ${d(S)}가 아니므로 잘못 나타냈어요.`); },
+      return mk(`삼각형과 사각형의 각의 크기를 잘못 나타낸 것은 어느 것일까요?${good.some(g => g.includes(90)) || real.some((v, j) => v === 90 && b[j] === 90) ? SQNOTE : ''}`, f(real, b, rs[0]), good.map((g, j) => f(g, g, rs[j + 1])), `삼각형의 세 각의 크기의 합은 180°, 사각형의 네 각의 크기의 합은 360°예요. ${plus(b)} = ${d(sum(b))}로 ${d(S)}가 아니므로 잘못 나타냈어요.`); },
     29: () => { const xs = sample(range(11, 20), 4).map(v => v * 5), ns = shuffle([3, 3, 4, 4]), big = Math.max(...xs), rs = rots(4);
       const S = xs.map((x, i) => { const n = ns[i], tot = (n === 3 ? 180 : 360) - x; let rest;
         if (n === 3) { const p = R(8, tot / 5 - 8) * 5; rest = [p, tot - p]; } else rest = Math.random() < 0.4 ? [90, 90, tot - 180] : angles(3, tot, 60, 140);
-        return { x, fig: pfig(shuffle([...rest.map(v => [v, LB(v)]), [x, '㉠']]), 'w', rs[i]), calc: `${n === 3 ? 180 : 360}° - ${rest.map(d).join(' - ')} = ${d(x)}` }; });
+        return { x, sq: rest.includes(90), fig: pfig(shuffle([...rest.map(v => [v, LB(v)]), [x, '㉠']]), 'w', rs[i]), calc: `${n === 3 ? 180 : 360}° - ${rest.map(d).join(' - ')} = ${d(x)}` }; });
       const A = S.find(o => o.x === big), others = S.filter(o => o !== A);
-      return mk(`다음 도형 중 ㉠의 각도가 가장 큰 것은 어느 것일까요?${SQNOTE}`, A.fig, others.map(o => o.fig), `삼각형은 180°, 사각형은 360°에서 나머지 각을 빼요. ㉠이 가장 큰 도형은 ${A.calc}예요. 나머지 도형의 ㉠은 ${list(others.map(o => o.x))}예요.`); },
+      return mk(`다음 도형 중 ㉠의 각도가 가장 큰 것은 어느 것일까요?${S.some(o => o.sq) ? SQNOTE : ''}`, A.fig, others.map(o => o.fig), `삼각형은 180°, 사각형은 360°에서 나머지 각을 빼요. ㉠이 가장 큰 도형은 ${A.calc}예요. 나머지 도형의 ㉠은 ${list(others.map(o => o.x))}예요.`); },
     30: () => { let F = [90, 90, 90, 90]; for (let t = 0; t < 50; t++) { F = Math.random() < 0.5 ? [90, ...angles(3, 270, 60, 130)] : angles(4, 360, 60, 130); if (F[0] !== F[1]) break; }
       const [b, a, p, q] = F, ans = p + q;
       return mk(`${pfig(shuffle([[a, LB(a)], [b, LB(b)], [p, '㉠'], [q, '㉡']]))}\n사각형에서 ㉠과 ㉡의 각도의 합은 몇 도일까요?${a === 90 || b === 90 ? SQNOTE : ''}`, d(ans), shuffle([a + b, 360 - a, 360 - b, 180, ans + 10, ans - 10, 180 - a, ans - 20].filter(v => v > 0 && v <= 360)).map(d),
