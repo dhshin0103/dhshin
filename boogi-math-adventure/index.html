@@ -870,6 +870,7 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 .homefs .profile .pf2-r1 { justify-content: center; gap: 5px; }
 .homefs .profile .pf2 .pf-lv { font-size: .68rem; padding: 1px 6px; line-height: 1.3; white-space: nowrap; }
 .homefs .profile .pf2 .pf-nm { font-size: .98rem; line-height: 1; white-space: nowrap; }
+.homefs .profile { width: 106px !important; } .homefs .profile .pf2-r1 { gap: 4px; min-width: 0; padding: 0 3px; } .homefs .profile .pf2 .pf-nm.long { font-size: .8rem; letter-spacing: -.03em; } .homefs .profile .pf2 .pf-lv { flex: none; }
 .homefs .profile .pf2-r2 { width: 100%; } .homefs .profile .pf2-bar { flex: 1; width: auto; height: 4px; border-color: #edd38a; }
 .homefs .profile .hub-dot { top: -10px; left: -10px; right: auto; }
 @media (max-width: 860px) { .homefs .att { margin-top: 6px; } }
@@ -15563,7 +15564,7 @@ body.touch .tutbar { top: 22%; }
   function hubDecoProfile() {
     const pf = $('homeProfile'); if (!pf || pf.querySelector('.pf2')) return;
     const lv = levelInfo(M.log.solved), nb = notifications.hasNewBadge;
-    pf.innerHTML = `<span class="pf-avw"><span class="pf-av" style="background:${CHAR_BG[PROFILE.art]}"><img class="pf-avimg" src="${PC_BASE}avatar/${pcId()}.webp" alt=""></span>${repBadgeMini()}</span><span class="pf-tx pf2"><span class="pf2-r1"><span class="pf-lv">Lv.${lv.L}</span><span class="pf-nm">${PROFILE.name}</span></span><span class="pf2-r2"><span class="pf2-bar"><i style="width:${Math.round(lv.into / lv.need * 100)}%"></i></span></span></span><i class="pf2-go" aria-hidden="true">›</i>${nb ? hubDot : ''}`;
+    pf.innerHTML = `<span class="pf-avw"><span class="pf-av" style="background:${CHAR_BG[PROFILE.art]}"><img class="pf-avimg" src="${PC_BASE}avatar/${pcId()}.webp" alt=""></span>${repBadgeMini()}</span><span class="pf-tx pf2"><span class="pf2-r1"><span class="pf-lv">Lv.${lv.L}</span><span class="pf-nm${String(PROFILE.name).length >= 4 ? ' long' : ''}">${PROFILE.name}</span></span><span class="pf2-r2"><span class="pf2-bar"><i style="width:${Math.round(lv.into / lv.need * 100)}%"></i></span></span></span><i class="pf2-go" aria-hidden="true">›</i>${nb ? hubDot : ''}`;
     pf.setAttribute('aria-label', `내 정보 보기. 레벨 ${lv.L} ${PROFILE.name}, 배지 ${M.badges.length}개${nb ? ', 새 배지 있음' : ''}`);
   }
   function hubDecoBar2() {
