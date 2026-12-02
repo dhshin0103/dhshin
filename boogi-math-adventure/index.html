@@ -1073,6 +1073,7 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 .homefs .profile .pf-av { display: block; padding: 0; } .homefs .profile .pf-av img.pf-avimg { border-radius: 13px; }
 .pcart { display: block; width: 100%; height: 100%; }
 /* 퀴즈 응원 메이트 */
+body.pad-on .qmate { bottom: 64px; }   /* 화면 버튼(1~4) 위로 올려 겹치지 않게 */
 .qmate { position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: 8px; z-index: 6; --pch: 92px; pointer-events: none; display: flex; align-items: flex-end; gap: 4px; }
 .qmate .qm-bub { position: absolute; left: 6px; bottom: calc(var(--pch) + 8px); background: #fff; border: 2.5px solid var(--deep, #2b3a55); border-radius: 14px; padding: 6px 11px; font-family: var(--display, 'Jua', sans-serif); font-size: .95rem; line-height: 1.2; color: var(--deep, #2b3a55); white-space: nowrap; box-shadow: 0 3px 0 rgba(0, 0, 0, .12); animation: qmBub 1.4s ease forwards; }
 @keyframes qmBub { 0% { opacity: 0; transform: translateY(8px) scale(.8); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
