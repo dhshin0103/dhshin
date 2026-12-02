@@ -1,6 +1,6 @@
 // 스쿨 go 문제 생성기 — 초2 2학기 4단원 「시각과 시간」 (22개정)
 // 출처: 스쿨플랫 학습지 「초2 [2-2] 04. 시각과 시간」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-// 시계 그림은 「짧은바늘이 3과 4 사이, 긴바늘이 7」처럼 바늘 위치를 글로 풀어 썼어요. 모든 수는 0~180 안에서만 나와요.
+// 시계·거울에 비친 시계·달력은 그림으로 보여 줘요(맨 아래 「그림으로 내는 유형」). 글로 낸 유형은 「짧은바늘이 3과 4 사이, 긴바늘이 7」처럼 바늘 위치를 풀어 썼어요. 모든 수는 0~180 안에서만 나와요.
 const GEN_2_2_4 = (C => {
   const { R, pick, shuffle, sample, J, Y, NAMES, ORD, mk } = C;
   const uniq = arr => [...new Set(arr)];
@@ -118,6 +118,66 @@ const GEN_2_2_4 = (C => {
       return mk('날수가 같은 월끼리 짝 지은 것은 어느 것일까요?', f(ok), ws, `1월, 3월, 5월, 7월, 8월, 10월, 12월은 31일, 4월, 6월, 9월, 11월은 30일, 2월은 28일(29일)까지 있어요. ${f(ok)}은 날수가 ${DAYS[ok[0]]}일로 같아요.`); },
     29: nthDay, 30: nthDay
   };
+  // ===== 그림으로 내는 유형 (원본 학습지처럼 시계·거울에 비친 시계·달력 그림을 보여 줘요. 그림 도구는 gen/fig.js, 이 단원만의 그림은 g22_ 로 시작해요) =====
+  const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, txt, OL, f1 } = FIG.h;
+  // 시계 판: 숫자 1~12, 1분 눈금 60개, 짧은바늘(빨강)은 분만큼 조금씩 더 가요. mir: 거울에 비친 모습(좌우로 뒤집힘)
+  const face = (h, m, cx, cy, r, mir) => { h = +h; m = +m; const at = (deg, L) => [f1(cx + L * Math.sin(deg * Math.PI / 180)), f1(cy - L * Math.cos(deg * Math.PI / 180))];
+    const ln = (a, b, sw, col) => `<path d="M${a[0]} ${a[1]} L${b[0]} ${b[1]}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    let b = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f5c542" stroke="${OL}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="${f1(r * 0.9)}" fill="#fff" stroke="${OL}" stroke-width="1.4"/>`;
+    for (let i = 0; i < 60; i++) b += ln(at(i * 6, r * 0.9), at(i * 6, r * (i % 5 ? 0.84 : 0.79)), i % 5 ? 1 : 2, OL);
+        const hd = (h % 12) * 30 + m / 2, md = m * 6;
+    b += ln(at(hd + 180, r * 0.08), at(hd, r * 0.44), f1(Math.max(3.4, r * 0.075)), '#e5484d') + ln(at(md + 180, r * 0.1), at(md, r * 0.8), f1(Math.max(2, r * 0.04)), '#1d5fbf') + `<circle cx="${cx}" cy="${cy}" r="${f1(Math.max(2.6, r * 0.05))}" fill="${OL}"/>`;
+    let nums = ''; for (let n = 1; n <= 12; n++) { const p = at(n * 30, r * 0.64), fs = f1(r * 0.2); nums += txt(+p[0], +p[1] + fs * 0.36, n, fs); }
+    b += `<g stroke="#fff" stroke-width="${f1(r * 0.05)}" paint-order="stroke" stroke-linejoin="round">${nums}</g>`;   // 숫자는 바늘 위에 흰 테두리와 함께 그려 가려지지 않게 해요
+    return +mir ? `<g transform="translate(${2 * cx} 0) scale(-1 1)">${b}</g>` : b; };
+  // 시계 한 개. size b: 문제 글에 넣는 큰 시계, 그 밖: 보기에 넣는 시계
+  FIG.add('g22_clock', (h, m, size, mir) => size === 'b' ? svg(200, 200, face(h, m, 100, 100, 94, mir), 'big') : svg(130, 130, face(h, m, 65, 65, 61, mir), 'wide'));
+  // 이름표가 붙은 시계 1개 또는 2개(화살표로 이음)
+  const tagc = (x, s) => `<rect x="${x - 50}" y="4" width="100" height="24" rx="8" fill="#e6f5fd" stroke="#8fc6ea" stroke-width="1.6"/>` + txt(x, 21, s, 13.5);
+  FIG.add('g22_clocks', (l1, h1, m1, l2, h2, m2) => l2 === undefined ? svg(200, 172, tagc(100, l1) + face(h1, m1, 100, 102, 64), 'big')
+    : svg(304, 172, tagc(70, l1) + face(h1, m1, 70, 102, 64) + tagc(234, l2) + face(h2, m2, 234, 102, 64) + '<path d="M142 102 H158 M153 95 L161 102 L153 109" fill="none" stroke="#d6336c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>', 'big'));
+  // 달력: M월, 1일의 요일(0 일요일 ~ 6 토요일), 날수, 표시할 날짜
+  FIG.add('g22_cal', (M, first, days, D) => { first = +first; days = +days; D = +D; const cw = 34, ch = 23, x0 = 7, y0 = 28, rows = Math.ceil((first + days) / 7), W = 2 * x0 + 7 * cw, H = y0 + (rows + 1) * ch + 7, col = i => i === 0 ? '#d92d20' : i === 6 ? '#1d5fbf' : OL;
+    let b = `<rect x="${x0}" y="${y0}" width="${7 * cw}" height="${(rows + 1) * ch}" fill="#fff"/><rect x="${x0}" y="${y0}" width="${7 * cw}" height="${ch}" fill="#e6eef6"/>` + txt(W / 2, 20, M + '월', 16), g = '';
+    for (let i = 0; i <= 7; i++) g += `M${x0 + i * cw} ${y0} V${y0 + (rows + 1) * ch} `; for (let j = 0; j <= rows + 1; j++) g += `M${x0} ${y0 + j * ch} H${x0 + 7 * cw} `;
+    b += `<path d="${g}" fill="none" stroke="${OL}" stroke-width="1.2"/>`;
+    [...WD].forEach((w, i) => { b += txt(x0 + (i + 0.5) * cw, y0 + ch / 2 + 4.6, w, 13, col(i)); });
+    for (let d = 1; d <= days; d++) { const k = first + d - 1, x = x0 + (k % 7 + 0.5) * cw, y = y0 + (Math.floor(k / 7) + 1.5) * ch;
+      if (d === D) b += `<circle cx="${x}" cy="${y}" r="10" fill="#ffe08a" stroke="#e5484d" stroke-width="1.8"/>`;
+      b += txt(x, y + 4.6, d, 13, col(k % 7)); }
+    return svg(W, H, b, 'big'); });
+  const ck = (h, m) => fg('g22_clock', h, m, 'w'), CK = (h, m, mir = 0) => fg('g22_clock', h, m, 'b', mir);
+  const read1F = () => { const h = R(1, 12), m = pick(MIN1), k = Math.floor(m / 5), r = m % 5;
+    return who(CK(h, m), h, m, misread(h, m), `짧은바늘이 ${J(h, '과', '와')} ${nx(h)} 사이를 가리키므로 ${h}시이고, 긴바늘은 ${k}(${k * 5}분)에서 작은 눈금으로 ${r}칸 더 간 곳을 가리키므로 ${m}분이에요.`); };
+  const modelF = () => { const h = R(1, 11), m = pick([1, 2, 3, 4, 6, 7, 8, 9, 11, 12]), k = Math.floor(m / 5), r = m % 5;
+    return mk(`${J(fmt(h, m), '을', '를')} 모형 시계에 바르게 나타낸 것은 어느 것일까요?`, ck(h, m), [ck(h, 5 * m % 60), ck(m, 5 * h), ck(h, m + 5), ck(pv(h), m), ck(nx(h), m)],
+      `${J(fmt(h, m), '은', '는')} 짧은바늘이 ${J(h, '과', '와')} ${nx(h)} 사이에 있고, 긴바늘이 ${k || 12}에서 작은 눈금으로 ${r}칸 더 간 곳을 가리켜야 해요.`); };
+  const hour1F = halfOK => () => { const s = halfOK ? R(4, 19) : 2 * R(2, 9), nm = pick(NAMES), [a, did] = pick(ACT), c = v => ck(...hv(v));
+    return mk(`${J(nm, '은', '는')} 60분 동안 ${did}. ${J(a, '을', '를')} 시작한 시각을 보고 끝난 시각을 바르게 나타낸 시계는 어느 것일까요?\n${fg('g22_clocks', '시작한 시각', ...hv(s))}`, c(s + 2), [c(s), ...shuffle([c(s + 1), c(s + 3), c(s - 2), c(s + 4)])],
+      `60분은 1시간이에요. 시작한 시각은 ${fmt(...hv(s))}이고, ${fmt(...hv(s))}에서 긴바늘을 1바퀴 돌리면 ${Y(fmt(...hv(s + 2)))}.`); };
+  Object.assign(T, {
+    1: () => { const h = R(1, 11), k = R(1, 11), nm = pick(NAMES), alt = k === 11 ? 50 : 5 * k + 5, K = J(k, '은', '는'), gap = `짧은바늘이 ${J(h, '과', '와')} ${h + 1} 사이를 가리키므로 ${h + 1}시라고 읽어야 해요.`;
+      return mk(`${CK(h, 5 * k)}\n${J(nm, '은', '는')} 시계를 보고 「${h}시 ${k}분」이라고 잘못 읽었어요. 잘못 읽은 까닭과 바르게 읽은 시각으로 옳은 것은 어느 것일까요?`, `긴바늘이 가리키는 ${K} ${5 * k}분이라고 읽어야 해요. → ${h}시 ${5 * k}분`,
+        [`${gap} → ${h + 1}시 ${k}분`, `긴바늘이 가리키는 ${K} ${alt}분이라고 읽어야 해요. → ${h}시 ${alt}분`, `${gap} → ${h + 1}시 ${5 * k}분`], `시계의 짧은바늘은 ${J(h, '과', '와')} ${h + 1} 사이를, 긴바늘은 ${J(k, '을', '를')} 가리켜요. 긴바늘이 가리키는 숫자가 1씩 커지면 나타내는 시각은 5분씩 커져요. 긴바늘이 ${J(k, '을', '를')} 가리키면 ${5 * k}분이므로 ${h}시 ${5 * k}분이에요.`); },
+    3: read1F, 4: read1F, 7: modelF, 8: modelF, 9: hour1F(false), 10: hour1F(true),
+    12: () => { const h = R(1, 11), k1 = R(0, 7), k2 = R(k1 + 3, 11), d = 5 * (k2 - k1), nm = pick(NAMES), [a] = pick(ACT.slice(1, 5));
+      return mk(`${J(nm, '이', '가')} ${J(a, '을', '를')} 시작한 시각과 끝낸 시각이에요. ${J(a, '을', '를')} 한 시간은 몇 분일까요?\n${fg('g22_clocks', '시작한 시각', h, 5 * k1, '끝낸 시각', h, 5 * k2)}`, `${d}분`, [k2 - k1, ...shuffle([d - 5, d + 5, d + 10, d - 10])].map(v => `${v}분`), `시작한 시각은 ${fmt(h, 5 * k1)}이고 끝낸 시각은 ${h}시 ${5 * k2}분이므로 ${J(a, '을', '를')} 한 시간은 ${d}분이에요.`); },
+    13: () => { const h = R(1, 12), m = pick([5, 10, 15, 20]), b = pick([15, 20, 25, 30].filter(v => v > m)), ph = pv(h), pm = 60 + m - b;
+      return mk(`${CK(h, m)}\n이 시계가 나타내는 시각에서 ${b}분 전의 시각은 몇 시 몇 분일까요?`, fmt(ph, pm), [fmt(h, pm), fmt(h, m + b), fmt(h, b - m), fmt(h, 0), fmt(ph, m)], `시계가 나타내는 시각은 ${h}시 ${m}분이에요. ${m}분 전은 ${h}시이고, 거기서 ${b - m}분 더 전은 ${ph}시 ${pm}분이에요.`); },
+    15: () => { const d = R(4, 11), s = R(2, 25 - d), ev = pick(['야구 경기', '축구 경기', '음악회', '운동회', '연극 공연', '체험 학습']), lab = v => `${Math.floor(v / 2)}바퀴${v % 2 ? ' 반' : ''}`, dur = `${Math.floor(d / 2)}시간${d % 2 ? ' 30분' : ''}`;
+      return mk(`${J(ev, '을', '를')} 시작한 시각과 끝난 시각이에요. ${J(ev, '을', '를')} 하는 동안 시계의 긴바늘은 몇 바퀴를 돌았을까요?\n${fg('g22_clocks', '시작한 시각', ...hv(s), '끝난 시각', ...hv(s + d))}`, lab(d), shuffle([d - 1, d + 1, d - 2, d + 2]).map(lab),
+        `긴바늘은 1시간에 한 바퀴, 30분에 반 바퀴 돌아요. ${fmt(...hv(s))}부터 ${fmt(...hv(s + d))}까지는 ${dur}이므로 긴바늘은 ${J(lab(d), '을', '를')} 돌았어요.`); },
+    16: () => { const h = R(1, 10), k = pick([1, 2, 3, 4, 5, 7, 8, 9, 10, 11]);
+      return mk(`거울에 비친 시계예요. 이 시계가 나타내는 시각은 몇 시 몇 분일까요?\n${CK(h, 5 * k, 1)}`, fmt(h, 5 * k), [fmt(h, k), fmt(h, 60 - 5 * k), fmt(pv(h), 5 * k), fmt(mh(h), 60 - 5 * k), fmt(pv(h), k)], `거울에 비쳐도 바늘이 가리키는 숫자는 그대로예요. 짧은바늘: 숫자 ${J(h, '과', '와')} ${h + 1} 사이 → ${h}시, 긴바늘: 숫자 ${k} → ${5 * k}분. 그래서 ${h}시 ${5 * k}분이에요.`); },
+    17: () => { const h = R(1, 10), m = pick(MIN1), k = Math.floor(m / 5), r = m % 5;
+      return who(`거울에 비친 시계를 보고 시각을 말했어요.\n${CK(h, m, 1)}`, h, m, uniq([fmt(mh(h), 60 - m), fmt(h, 60 - m), ...misread(h, m)]).filter(s => s !== fmt(h, m)),
+        `거울에 비쳐도 바늘이 가리키는 숫자는 그대로예요. 짧은바늘: ${J(h, '과', '와')} ${h + 1} 사이 → ${h}시, 긴바늘: ${k}(${5 * k}분)에서 작은 눈금 ${r}칸 더 간 곳 → ${m}분. 시계가 나타내는 시각은 ${h}시 ${m}분이에요.`); },
+    24: () => { const HOL = [[3, 1, '삼일절'], [5, 5, '어린이날'], [6, 6, '현충일'], [8, 15, '광복절'], [10, 3, '개천절'], [10, 9, '한글날'], [12, 25, '성탄절']]; let M, D, ev;
+      if (Math.random() < 0.5) [M, D, ev] = pick(HOL); else { M = R(1, 12); D = R(1, DAYS[M]); ev = `${pick(NAMES)}의 생일`; }
+      const dm = DAYS[M], opts = [1, 2, 3].flatMap(k => [[k, -1], [k, 1]]).filter(([k, s]) => D + 7 * k * s >= 1 && D + 7 * k * s <= dm), [k, s] = pick(opts), ans = D + 7 * k * s, wi = R(0, 6), wd = WD[wi], dir = s < 0 ? '전' : '후', dirT = s < 0 ? '전은' : '후는';
+      return mk(`어느 해의 ${M}월 달력이에요. ${M}월 ${D}일 ${ev}부터 ${k}주일 ${dirT} 며칠일까요?\n${fg('g22_cal', M, ((wi - (D - 1)) % 7 + 7) % 7, dm, D)}`, `${ans}일`, shuffle(uniq([D + 7 * (k - 1) * s, D + 7 * (k + 1) * s, D + k * s, ans + 1, ans - 1, D - 7 * k * s, ans + 3, ans - 3]).filter(v => v >= 1 && v <= dm && v !== D)).map(v => `${v}일`),
+        `${M}월 ${D}일은 ${wd}요일이에요. 1주일은 7일이므로 ${k}주일 ${dirT} ${k > 1 ? `${Array(k).fill(7).join(' + ')} = ${7 * k}(일)` : '7일'} ${dir}이에요. ${D} ${s < 0 ? '−' : '+'} ${7 * k} = ${ans}(일)이에요. 달력에서 ${D}일의 ${k}칸 ${s < 0 ? '위' : '아래'}에 있는 날이고, ${ans}일도 ${wd}요일이에요.`); }
+  });
   const META = { 1: ['5분 단위로 시각 읽기', 87], 2: ['5분 단위로 시각 읽기', 91], 3: ['1분 단위로 시각 읽기', 92], 4: ['1분 단위로 시각 읽기', 87], 5: ['몇 시 몇 분 전으로 시각 읽기', 78], 6: ['몇 시 몇 분 전으로 시각 읽기', 80], 7: ['시각을 시계에 나타내기', 88], 8: ['시각을 시계에 나타내기', 91], 9: ['1시간 알아보기', 85], 10: ['1시간 알아보기', 84],
     11: ['시간과 분 사이의 관계', 88], 12: ['걸린 시간 구하기', 84], 13: ['▲분 전의 시각 구하기', 79], 14: ['■시간 ▲분 전(후)의 시각 구하기', 87], 15: ['긴 바늘이 도는 횟수와 시간 사이의 관계', 70], 16: ['거울에 비친 시각 알아보기', 88], 17: ['거울에 비친 시각 알아보기', 86], 18: ['하루의 시간 알아보기', 72], 19: ['하루의 시간 알아보기', 79], 20: ['오전과 오후 알아보기', 78],
     21: ['오전과 오후 알아보기', 70], 22: ['오전과 오후에 걸쳐 걸린 시간 구하기', 69], 23: ['1주일 알아보기', 74], 24: ['달력 알아보기', 73], 25: ['1년 알아보기', 75], 26: ['1년 알아보기', 85], 27: ['각 달의 날수 알아보기', 76], 28: ['각 달의 날수 알아보기', 72], 29: ['조건에 맞는 날짜와 요일 구하기', 72], 30: ['조건에 맞는 날짜와 요일 구하기', 73] };
