@@ -2997,7 +2997,7 @@ body.touch .tutbar { top: 22%; }
   const PC_RIG = { explorer: { cut: .8, split: .52, arm: [.787, .541], tail: [.242, .283] }, dino: { cut: .78, split: .51, arm: [.213, .399], tail: [.778, .703] },
     hero: { cut: .8, split: .52, arm: [.375, .527], cape: [.652, .542] }, wizard: { cut: .86, split: .58, arm: [.285, .494], fx: [.157, .191] } };
   // 걷기 스프라이트(가로로 n프레임, 오른쪽을 보는 그림)가 있는 캐릭터: 대기 = 첫 프레임 + 숨쉬기, 걷기 = 프레임 반복, 점프 = 기존 점프 그림
-  const PC_WALK = { dino: { src: 'dino_walk.webp', n: 5, dur: 0.45 } }, PCWALKIMG = {};
+  const PC_WALK = { hero: { src: 'hero_walk.webp', n: 5, dur: 0.45 }, explorer: { src: 'explorer_walk.webp', n: 5, dur: 0.45 }, dino: { src: 'dino_walk.webp', n: 5, dur: 0.45 }, wizard: { src: 'wizard_walk.webp', n: 5, dur: 0.45 } }, PCWALKIMG = {};
   function pcWalkImg(id) { const W = PC_WALK[id]; if (!W) return null; if (!PCWALKIMG[id]) { const im = new Image(); im.src = PC_BASE + W.src; PCWALKIMG[id] = im; } const im = PCWALKIMG[id]; return im.complete && im.naturalWidth ? im : null; }
   const PCPART = {};
   function pcParts(id) { if (!PCPART[id]) { PCPART[id] = {}; PC_INFO[id].parts.forEach(q => { const im = new Image(); im.src = `${PC_BASE}${id}_anim/${q}.webp`; PCPART[id][q] = im; }); }
