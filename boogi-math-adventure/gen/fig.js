@@ -98,6 +98,8 @@ const GENFIG = (() => {
   const expand = html => String(html).replace(RE, (_, n, a) => render(n, a));
   const strip = s => String(s).replace(RE, ' ');   // 검사·글자 수 세기용: 그림 표시를 뺀 글
   const f = (name, ...args) => `[[fig:${name}:${args.join(',')}]]`;
-  return { render, expand, strip, f, RE, names: Object.keys(F) };
+  // 단원 파일이 자기 그림을 더할 때 써요: GENFIG.add('g21_tangram', (a, b) => GENFIG.h.svg(120, 100, …)). 이름은 단원 접두사(g21_ 등)로 시작해 겹치지 않게 해요
+  const add = (name, fn) => { F[name] = fn; };
+  return { render, expand, strip, f, add, RE, h: { svg, poly, reg, txt, P, f1, OL, dotGrid, ptsOf }, has: n => !!F[n] };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GENFIG;
