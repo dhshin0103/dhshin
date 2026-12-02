@@ -14768,7 +14768,7 @@ body.touch .tutbar { top: 22%; }
     ISLE.b5 = B5;
     const BNAME = ['모닥불 화로', '물레방아', '풍차', '태엽 톱니바퀴', '태양광 집열탑', '메인 코어 발전소'];
     const houses = H.map(([x, y], i) => {
-      const nxt = lit.indexOf(false), G = hostOf(i), on = lit[i], cur = i === nxt, met = true, actv = story ? on : on || stars[i] > 0, [body, hw0, top0, lights] = B5[i](story ? on : true), sd = side[i], hl = [[0, -18, 46], [6, -44, 48], [0, -72, 42], [0, -49, 46], [0, -142, 42], [-30, -56, 42]][i], k = sc[i], hw = hw0 * k, top = top0 * k;
+      const nxt = lit.indexOf(false), G = hostOf(i), on = lit[i], cur = i === nxt, met = true, actv = on, [body, hw0, top0, lights] = B5[i](on), sd = side[i], hl = [[0, -18, 46], [6, -44, 48], [0, -72, 42], [0, -49, 46], [0, -142, 42], [-30, -56, 42]][i], k = sc[i], hw = hw0 * k, top = top0 * k;
       return `<g class="vg-house${actv ? ' lit' : ''}" data-house="${i}" role="button" tabindex="0" aria-label="${i + 1}단원 ${esc(names[i])}, 퍼즐 ${pcs[i]}/${NSTG}${on ? ', 완료' : ''}" style="cursor:pointer">
         ${cur ? `<ellipse class="vg-cur" cx="${x}" cy="${y + 4}" rx="${hw + 22}" ry="22" fill="#ffd34d" fill-opacity=".28" stroke="#ffd34d" stroke-width="5"/>` : ''}
         <ellipse cx="${x}" cy="${y + 3}" rx="${hw + 8}" ry="9" fill="#2f7d3c" opacity=".22"/>
