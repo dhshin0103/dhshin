@@ -32,7 +32,7 @@ const GEN_2_2_5 = (C => {
   const HT = [{ t: '좋아하는 과일', cats: ['사과', '포도', '참외', '키위', '귤', '배'] }, { t: '좋아하는 동물', cats: ['기린', '코끼리', '원숭이', '펭귄', '토끼', '사자'] }, { t: '좋아하는 색깔', cats: ['노랑', '빨강', '파랑', '초록', '보라', '분홍'] },
     { t: '좋아하는 간식', cats: ['떡볶이', '과자', '빵', '과일', '젤리', '만두'] }, { t: '좋아하는 계절', cats: ['봄', '여름', '가을', '겨울'] }];
   const hgraph = kinds => () => { const tp = pick(HT), cats = sample(tp.cats, 3), cnt = sample(range(1, 6), 3), who = pick(STU);
-    const line = f => cats.map((c, i) => `${c} ${f(cnt[i], i)}`).join(' / '), i0 = R(0, 2);
+    const line = f => cats.map((c, i) => `${c} ${f(cnt[i], i)}`).join('\n'), i0 = R(0, 2);
     const B = { shift: line(n => n < W ? '·' + bar('×', n) + bar('·', W - n - 1) : row(n)), single: line(n => bar('·', n - 1) + '×' + bar('·', W - n)),
       pm: line((n, i) => row(i === i0 ? (n < W ? n + 1 : n - 1) : n)), rot: line((n, i) => row(cnt[(i + 1) % 3])), swap: line((n, i) => row(cnt[i === 0 ? 1 : i === 1 ? 0 : 2])), rot2: line((n, i) => row(cnt[(i + 2) % 3])) };
     return mk(`${ni(who)}네 반 학생들이 ${tp.t}${C.hasBat(tp.t) ? '을' : '를'} 조사하여 나타낸 표예요.\n${tp.t}별 학생 수: ${tbl(cats, cnt, '명')}\n표를 보고 ×를 이용하여 그래프로 바르게 나타낸 것은 어느 것일까요? (· 은 빈칸이에요.)`,

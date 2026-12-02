@@ -48,7 +48,7 @@ const GEN_3_2_6 = (C => {
   // 13·14 표 → 그림그래프 고르기
   const toGraph = (t, cats0, round) => () => { const who = pick(STU), cats = sample(cats0, 3), p = pick(PAIRS); let cnt = distinct(two, 3);
     if (round && !cnt.some(v => v % 10 === 0)) { const r = pick(range(2, 5).filter(v => !cnt.includes(v * 10))) * 10; cnt[R(0, 2)] = r; }
-    const line = c => cats.map((x, i) => `${x}: ${pic(c[i], p)}`).join(' / '), i = R(0, 2), k = R(0, 2);
+    const line = c => cats.map((x, i) => `${x}: ${pic(c[i], p)}`).join('\n'), i = R(0, 2), k = R(0, 2);   // 보기 한 줄에 항목 하나
     const ws = [cnt.map((v, j) => j === i ? swapd(v) : v), cnt.map(swapd), cnt.map((v, j) => j === k ? v + 1 : v), [cnt[1], cnt[2], cnt[0]], cnt.map((v, j) => j === k ? v + 10 : v), [cnt[2], cnt[0], cnt[1]]];
     return mk(`${ni(who)}네 학교 3학년 학생들이 좋아하는 ${J(t, '을', '를')} 조사하여 나타낸 표예요.\n좋아하는 ${t}별 학생 수: ${tbl(cats, cnt, '명', sum(cnt))}\n${leg(p, '명')}\n표를 보고 그림그래프로 바르게 나타낸 것은 어느 것일까요?`, line(cnt), [ws[0], ...shuffle(ws.slice(1))].map(line),
       `${p[0]} 1개는 10명, ${p[1]} 1개는 1명을 나타내요. ${cats.map((c, j) => `${c} ${cnt[j]}명 → ${say(cnt[j], p)}`).join(' / ')}`); };
@@ -56,7 +56,7 @@ const GEN_3_2_6 = (C => {
   // 17·18 그림그래프 → 표 고르기
   const fromGraph = small => () => { const tp = pick(small ? FG2 : FG1), cats = tp.fixed || sample(tp.cats, 4), p = pick(PAIRS), u = tp.u;
     const cnt = small ? shuffle([...sample(range(2, 9), 2), ...distinct(() => R(1, 4) * 10 + R(1, 9), 2)]) : distinct(() => R(1, 3) * 10 + R(1, 9), 4), s = sum(cnt);
-    const f = (c, t) => `${cats.map((x, i) => `${x} ${c[i]}`).join(', ')}, 합계 ${t === undefined ? sum(c) : t}`, i = R(0, 3);
+    const f = (c, t) => `${cats.map((x, i) => `${x} ${c[i]}`).join(', ')}\n합계 ${t === undefined ? sum(c) : t}`, i = R(0, 3);
     const allTen = cnt.map(v => (Math.floor(v / 10) + v % 10) * 10), x10 = cnt.map(v => v * 10), sw = cnt.map(v => v < 10 ? v * 10 : swapd(v)), one = cnt.map((v, j) => j === i ? v + 1 : v);
     const ws = small ? [f(sw), f(allTen), f(cnt, s + 10), f(one), f(cnt, s - 1)] : [f(allTen), f(x10), f(sw), f(cnt, s + 10), f(one)];
     return mk(`${tp.q}\n${graph(cats, cnt, p)}\n${leg(p, u)}\n그림그래프를 보고 표로 바르게 나타낸 것은 어느 것일까요? (단위: ${u})`, f(cnt), [ws[0], ws[1], ...shuffle(ws.slice(2))],
@@ -148,7 +148,7 @@ const GEN_3_2_6 = (C => {
         shuffle([n + 1, n - 1, n + 5, n - 5, n + 10, n + 6].map(pic3)), `${J(cats[ti], '은', '는')} ${say(n, p)}이므로 ${n}명이에요. ${n}명은 ${say3(n)}로 바꾸어 나타낼 수 있어요.`); },
     21: () => { const FOOD = [{ n: '햄버거', e: '🍔' }, { n: '자장면', e: '🍜' }, { n: '김밥', e: '🍙' }, { n: '피자', e: '🍕' }, { n: '치킨', e: '🍗' }, { n: '만두', e: '🥟' }], fs = sample(FOOD, 4), N = pick([16, 20]); let cnt; do { cnt = fs.map(() => R(2, 8)); } while (sum(cnt) !== N);
       const names = sample(STU, N), who = shuffle(fs.flatMap((f, i) => Array(cnt[i]).fill(f.e))).map((e, i) => `${names[i]} ${e}`), rows = []; for (let i = 0; i < N; i += 4) rows.push(who.slice(i, i + 4).join('   '));
-      const f = c => `${fs.map((x, i) => `${x.e} ${c[i]}`).join(', ')}, 합계 ${sum(c)}`, ws = []; range(0, 3).forEach(i => range(0, 3).forEach(j => { if (i !== j && cnt[j] > 1) ws.push(cnt.map((v, k) => k === i ? v + 1 : k === j ? v - 1 : v)); }));
+      const f = c => `${fs.map((x, i) => `${x.e} ${c[i]}`).join(', ')}\n합계 ${sum(c)}`, ws = []; range(0, 3).forEach(i => range(0, 3).forEach(j => { if (i !== j && cnt[j] > 1) ws.push(cnt.map((v, k) => k === i ? v + 1 : k === j ? v - 1 : v)); }));
       return mk(`${ni(names[0])}네 반 학생들이 좋아하는 음식을 조사했어요. (${fs.map(x => `${x.e} ${x.n}`).join(', ')})\n${rows.join('\n')}\n음식별 좋아하는 학생 수를 표로 나타낼 때, 빈칸에 알맞은 수를 차례로 쓴 것은 어느 것일까요? (단위: 명)`, f(cnt), shuffle(ws).map(f), `빠뜨리지 않도록 한 명씩 표시하면서 세어 보면 ${fs.map((x, i) => `${x.n} ${cnt[i]}명`).join(', ')}이고 합계는 ${N}명이에요.`); },
     22: () => { const tp = pick(BOARD), who = ni(pick(STU)), b = board(tp);
       return mk(`${who}네 학교 3학년 학생들이 ${J(tp.t, '을', '를')} 조사한 자료예요. 게시판의 칸마다 동그란 딱지(●)가 붙어 있어요.\n${b.txt}\n자료를 수집하기 위해 사용한 방법은 어느 것일까요?`, '붙임딱지 붙이기', shuffle(['직접 손 들기', '온라인 투표하기', '직접 물어보기', '전화로 물어보기', '쪽지에 써서 내기']), `학생들이 ${tp.t} 칸에 딱지를 하나씩 붙였어요. 붙임딱지 붙이기를 하여 자료를 수집했어요.`); },

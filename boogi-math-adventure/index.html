@@ -1084,6 +1084,9 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 .sh-btn { width: 100%; justify-content: center; margin-top: 4px; white-space: nowrap; font-size: .8rem; padding-left: 4px; padding-right: 4px; gap: 3px; } .sh-char { min-width: 0; } .sh-state.on { display: block; width: 100%; margin-top: 4px; padding: 8px 0; border-radius: 12px; background: var(--deep, #2b3a55); color: #fff; font-family: var(--display, 'Jua', sans-serif); font-size: .95rem; }
 .ui-bolt { width: 1.3em; height: 1.3em; vertical-align: -0.28em; margin-right: 4px; }
 @media (max-width: 620px) { .sh-chars { grid-template-columns: repeat(2, 1fr); } }
+.mline { display: block; text-align: left; font-family: var(--body); font-weight: 700; font-size: clamp(.82rem, 1.5vw, 1rem); line-height: 1.55; } .mline.tight { font-size: clamp(.74rem, 1.25vw, .88rem); letter-spacing: -1.5px; }
+.mline.two { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; } .ml-k { white-space: nowrap; color: #33485e; } .ml-v { white-space: normal; word-break: break-all; letter-spacing: -.5px; line-height: 1.25; padding: 2px 0; } .ml-row { display: block; } .ml-it { white-space: nowrap; }
+.mline .ml-row:last-child:not(:first-child) { margin-top: 2px; padding-top: 2px; border-top: 1.5px dashed #c5d3e0; }
 .grps { display: flex; flex-wrap: wrap; gap: 5px 6px; align-items: center; font-size: 1.02rem; line-height: 1.15; } .grps.sm { font-size: .8rem; gap: 4px; }
 .grp { display: inline-block; white-space: nowrap; padding: 3px 5px; border: 2.5px solid #5b8fd6; border-radius: 11px; background: #eef6ff; letter-spacing: -1px; } .grp:nth-child(2n) { border-color: #e08a3c; background: #fff4e6; }
 .grp-n { display: block; margin-top: 3px; font-family: var(--body); font-size: .74rem; font-weight: 700; color: #5b6b7d; display: none; }
@@ -2028,6 +2031,10 @@ body.touch .tutbar { top: 22%; }
   const choiceHTML = txt => { const parts = String(txt).split(/\s{2,}/);
     if (parts.length >= 2 && parts.every(q => /^[\p{Extended_Pictographic}\uFE0F\u200D]+$/u.test(q))) { const n = [...parts[0].replace(/[\uFE0F\u200D]/g, '')].length;
       return `<span class="grps${n > 6 ? ' sm' : ''}">${parts.map(q => `<span class="grp">${esc(q)}</span>`).join('')}</span><small class="grp-n">${n}개씩 ${parts.length}묶음</small>`; }
+    // 여러 줄 보기(그림그래프·표): 줄마다 '이름 | 내용' 두 칸으로 맞춰 보여 줘요
+    if (String(txt).includes('\n')) { const lines = String(txt).split('\n'), ms = lines.map(l => l.match(/^([^\s:,]+:?)\s+([^,]*)$/)), two = ms.every(Boolean);
+      const len = Math.max(...lines.map(l => [...l.replace(/[\uFE0F\u200D]/g, '')].length));
+      return `<span class="mline${two && len > 12 ? ' tight' : ''}${two ? ' two' : ''}">${two ? ms.map(m => `<span class="ml-k">${esc(m[1])}</span><span class="ml-v">${fmt(m[2])}</span>`).join('') : lines.map(l => `<span class="ml-row">${l.split(', ').map(it => `<span class="ml-it">${fmt(it)}</span>`).join(', ')}</span>`).join('')}</span>`; }
     return fmt(txt); };
   try { window.__choiceHTML = choiceHTML; } catch (_) {}
   const fmt = s => esc(s).replace(/\[(\d+)\/(\d+)\]/g, '<span class="fr" aria-label="$2분의 $1"><span>$1</span><span>$2</span></span>');
@@ -6031,7 +6038,7 @@ body.touch .tutbar { top: 22%; }
     const HT = [{ t: '좋아하는 과일', cats: ['사과', '포도', '참외', '키위', '귤', '배'] }, { t: '좋아하는 동물', cats: ['기린', '코끼리', '원숭이', '펭귄', '토끼', '사자'] }, { t: '좋아하는 색깔', cats: ['노랑', '빨강', '파랑', '초록', '보라', '분홍'] },
       { t: '좋아하는 간식', cats: ['떡볶이', '과자', '빵', '과일', '젤리', '만두'] }, { t: '좋아하는 계절', cats: ['봄', '여름', '가을', '겨울'] }];
     const hgraph = kinds => () => { const tp = pick(HT), cats = sample(tp.cats, 3), cnt = sample(range(1, 6), 3), who = pick(STU);
-      const line = f => cats.map((c, i) => `${c} ${f(cnt[i], i)}`).join(' / '), i0 = R(0, 2);
+      const line = f => cats.map((c, i) => `${c} ${f(cnt[i], i)}`).join('\n'), i0 = R(0, 2);
       const B = { shift: line(n => n < W ? '·' + bar('×', n) + bar('·', W - n - 1) : row(n)), single: line(n => bar('·', n - 1) + '×' + bar('·', W - n)),
         pm: line((n, i) => row(i === i0 ? (n < W ? n + 1 : n - 1) : n)), rot: line((n, i) => row(cnt[(i + 1) % 3])), swap: line((n, i) => row(cnt[i === 0 ? 1 : i === 1 ? 0 : 2])), rot2: line((n, i) => row(cnt[(i + 2) % 3])) };
       return mk(`${ni(who)}네 반 학생들이 ${tp.t}${C.hasBat(tp.t) ? '을' : '를'} 조사하여 나타낸 표예요.\n${tp.t}별 학생 수: ${tbl(cats, cnt, '명')}\n표를 보고 ×를 이용하여 그래프로 바르게 나타낸 것은 어느 것일까요? (· 은 빈칸이에요.)`,
@@ -7736,7 +7743,7 @@ body.touch .tutbar { top: 22%; }
     // 13·14 표 → 그림그래프 고르기
     const toGraph = (t, cats0, round) => () => { const who = pick(STU), cats = sample(cats0, 3), p = pick(PAIRS); let cnt = distinct(two, 3);
       if (round && !cnt.some(v => v % 10 === 0)) { const r = pick(range(2, 5).filter(v => !cnt.includes(v * 10))) * 10; cnt[R(0, 2)] = r; }
-      const line = c => cats.map((x, i) => `${x}: ${pic(c[i], p)}`).join(' / '), i = R(0, 2), k = R(0, 2);
+      const line = c => cats.map((x, i) => `${x}: ${pic(c[i], p)}`).join('\n'), i = R(0, 2), k = R(0, 2);   // 보기 한 줄에 항목 하나
       const ws = [cnt.map((v, j) => j === i ? swapd(v) : v), cnt.map(swapd), cnt.map((v, j) => j === k ? v + 1 : v), [cnt[1], cnt[2], cnt[0]], cnt.map((v, j) => j === k ? v + 10 : v), [cnt[2], cnt[0], cnt[1]]];
       return mk(`${ni(who)}네 학교 3학년 학생들이 좋아하는 ${J(t, '을', '를')} 조사하여 나타낸 표예요.\n좋아하는 ${t}별 학생 수: ${tbl(cats, cnt, '명', sum(cnt))}\n${leg(p, '명')}\n표를 보고 그림그래프로 바르게 나타낸 것은 어느 것일까요?`, line(cnt), [ws[0], ...shuffle(ws.slice(1))].map(line),
         `${p[0]} 1개는 10명, ${p[1]} 1개는 1명을 나타내요. ${cats.map((c, j) => `${c} ${cnt[j]}명 → ${say(cnt[j], p)}`).join(' / ')}`); };
@@ -7744,7 +7751,7 @@ body.touch .tutbar { top: 22%; }
     // 17·18 그림그래프 → 표 고르기
     const fromGraph = small => () => { const tp = pick(small ? FG2 : FG1), cats = tp.fixed || sample(tp.cats, 4), p = pick(PAIRS), u = tp.u;
       const cnt = small ? shuffle([...sample(range(2, 9), 2), ...distinct(() => R(1, 4) * 10 + R(1, 9), 2)]) : distinct(() => R(1, 3) * 10 + R(1, 9), 4), s = sum(cnt);
-      const f = (c, t) => `${cats.map((x, i) => `${x} ${c[i]}`).join(', ')}, 합계 ${t === undefined ? sum(c) : t}`, i = R(0, 3);
+      const f = (c, t) => `${cats.map((x, i) => `${x} ${c[i]}`).join(', ')}\n합계 ${t === undefined ? sum(c) : t}`, i = R(0, 3);
       const allTen = cnt.map(v => (Math.floor(v / 10) + v % 10) * 10), x10 = cnt.map(v => v * 10), sw = cnt.map(v => v < 10 ? v * 10 : swapd(v)), one = cnt.map((v, j) => j === i ? v + 1 : v);
       const ws = small ? [f(sw), f(allTen), f(cnt, s + 10), f(one), f(cnt, s - 1)] : [f(allTen), f(x10), f(sw), f(cnt, s + 10), f(one)];
       return mk(`${tp.q}\n${graph(cats, cnt, p)}\n${leg(p, u)}\n그림그래프를 보고 표로 바르게 나타낸 것은 어느 것일까요? (단위: ${u})`, f(cnt), [ws[0], ws[1], ...shuffle(ws.slice(2))],
@@ -7836,7 +7843,7 @@ body.touch .tutbar { top: 22%; }
           shuffle([n + 1, n - 1, n + 5, n - 5, n + 10, n + 6].map(pic3)), `${J(cats[ti], '은', '는')} ${say(n, p)}이므로 ${n}명이에요. ${n}명은 ${say3(n)}로 바꾸어 나타낼 수 있어요.`); },
       21: () => { const FOOD = [{ n: '햄버거', e: '🍔' }, { n: '자장면', e: '🍜' }, { n: '김밥', e: '🍙' }, { n: '피자', e: '🍕' }, { n: '치킨', e: '🍗' }, { n: '만두', e: '🥟' }], fs = sample(FOOD, 4), N = pick([16, 20]); let cnt; do { cnt = fs.map(() => R(2, 8)); } while (sum(cnt) !== N);
         const names = sample(STU, N), who = shuffle(fs.flatMap((f, i) => Array(cnt[i]).fill(f.e))).map((e, i) => `${names[i]} ${e}`), rows = []; for (let i = 0; i < N; i += 4) rows.push(who.slice(i, i + 4).join('   '));
-        const f = c => `${fs.map((x, i) => `${x.e} ${c[i]}`).join(', ')}, 합계 ${sum(c)}`, ws = []; range(0, 3).forEach(i => range(0, 3).forEach(j => { if (i !== j && cnt[j] > 1) ws.push(cnt.map((v, k) => k === i ? v + 1 : k === j ? v - 1 : v)); }));
+        const f = c => `${fs.map((x, i) => `${x.e} ${c[i]}`).join(', ')}\n합계 ${sum(c)}`, ws = []; range(0, 3).forEach(i => range(0, 3).forEach(j => { if (i !== j && cnt[j] > 1) ws.push(cnt.map((v, k) => k === i ? v + 1 : k === j ? v - 1 : v)); }));
         return mk(`${ni(names[0])}네 반 학생들이 좋아하는 음식을 조사했어요. (${fs.map(x => `${x.e} ${x.n}`).join(', ')})\n${rows.join('\n')}\n음식별 좋아하는 학생 수를 표로 나타낼 때, 빈칸에 알맞은 수를 차례로 쓴 것은 어느 것일까요? (단위: 명)`, f(cnt), shuffle(ws).map(f), `빠뜨리지 않도록 한 명씩 표시하면서 세어 보면 ${fs.map((x, i) => `${x.n} ${cnt[i]}명`).join(', ')}이고 합계는 ${N}명이에요.`); },
       22: () => { const tp = pick(BOARD), who = ni(pick(STU)), b = board(tp);
         return mk(`${who}네 학교 3학년 학생들이 ${J(tp.t, '을', '를')} 조사한 자료예요. 게시판의 칸마다 동그란 딱지(●)가 붙어 있어요.\n${b.txt}\n자료를 수집하기 위해 사용한 방법은 어느 것일까요?`, '붙임딱지 붙이기', shuffle(['직접 손 들기', '온라인 투표하기', '직접 물어보기', '전화로 물어보기', '쪽지에 써서 내기']), `학생들이 ${tp.t} 칸에 딱지를 하나씩 붙였어요. 붙임딱지 붙이기를 하여 자료를 수집했어요.`); },
