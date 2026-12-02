@@ -2,7 +2,7 @@
 //             node gen/check.js gen/g2-1-u3.js   (파일 하나만)
 // 유형마다 2000번 만들어 규칙을 확인해요.
 const fs = require('fs'), path = require('path');
-const C = require('./core.js');
+const C = require('./core.js'), FIG = require('./fig.js');
 const files = process.argv.slice(2).length ? process.argv.slice(2).map(f => path.resolve(f)) : fs.readdirSync(__dirname).filter(f => /^g\d.*\.js$/.test(f)).sort().map(f => path.join(__dirname, f));
 files.forEach(f => require(f));
 const want = process.argv.slice(2).length ? new Set(files.flatMap(f => { const m = require(f); return m.units ? m.units.map(u => u.key) : [m.key]; })) : null;
@@ -20,7 +20,8 @@ for (const G of UNITS) {
       if (new Set(p.c).size !== 4) { fail('보기 중복'); break; }
       if (!(p.a >= 0 && p.a < 4)) { fail('정답 번호'); break; }
       if (!['하', '중'].includes(p.diff) || !p.e || !p.q) { fail('필드 누락'); break; }
-      const txt = [p.q, p.e, ...p.c].join(' ');
+      const txt = [p.q, p.e, ...p.c].join(' ').replace(/\[\[fig:[^\]]*\]\]/g, ' ');   // 그림 표시는 글 검사에서 빼요
+      if (/\[\[fig:/.test(p.q + p.c.join('')) && [p.q, ...p.c].some(t => (t.match(/\[\[fig:(\w+):?([^\]]*)\]\]/g) || []).some(m => { const r = /\[\[fig:(\w+):?([^\]]*)\]\]/.exec(m); return !FIG.render(r[1], r[2]); }))) { fail('그림 오류'); break; }
       if (/undefined|NaN|null|\[object|\(으\)|와\(과\)|이\(가\)|은\(는\)|을\(를\)/.test(txt)) { fail('빈 값·조사'); break; }
       if (!G.allowDecimal && /\d\.\d/.test(txt)) { fail('소수'); break; }
       if (/(^|[^\d\]])-\d/.test(txt.replace(/ - /g, ' ').replace(/\d-(?=\d)/g, ' '))) { fail('음수'); break; }
