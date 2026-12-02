@@ -113,7 +113,7 @@ const GEN_2_2_3 = (C => {
     const tick = x => `<path d="M${f1(x)} ${y - 7} V${y + 7}" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/>`, arc = (a, b, up, h) => dash(`M${f1(a)} ${y + up * 10} Q${f1((a + b) / 2)} ${y + up * h} ${f1(b)} ${y + up * 10}`);
     const kx = +left ? (x0 + xs) / 2 : (xs + x1) / 2, ux = +left ? (xs + x1) / 2 : (x0 + xs) / 2;
     return svg(240, 124, arc(x0, x1, -1, 62) + arc(x0, xs, 1, 34) + arc(xs, x1, 1, 34) + `<path d="M${x0} ${y} H${x1}" stroke="#1d5fbf" stroke-width="3"/>` + tick(x0) + tick(xs) + tick(x1)
-      + halo(120, 26, cmL(tot), 14) + halo(kx, 106, cmL(kn), 13) + halo(ux, 106, '□m □cm', 13), 'big'); });
+      + halo(120, 26, cmL(tot), 14) + halo(kx, 106, cmL(kn), 13) + [0, 31].map((d, i) => `<rect x="${f1(ux - 30 + d)}" y="95" width="13" height="13" fill="#fff" stroke="${OL}" stroke-width="1.6"/>` + txt(ux - 30 + d + 15, 106, i ? 'cm' : 'm', 13, OL, 'start')).join(''), 'big'); });
   // 색 테이프 2개 (길이 cm, 색 번호). 위에 길이를 적어요
   const TAPE = { 빨간: '#f6a5a5', 파란: '#9fd6f7', 노란: '#ffe27a', 초록: '#a9e08f', 분홍: '#f9bcd6', 보라: '#cdb8f2' }, TAPEK = Object.keys(TAPE);
   FIG.add('g223_join', (a, b, c1, c2) => { const mx = Math.max(+a, +b), one = (v, y, ci) => { const w = Math.max(76, 196 * +v / mx), x = (230 - w) / 2;
@@ -129,7 +129,7 @@ const GEN_2_2_3 = (C => {
     1: writeQ(n => `「${n}m」를 바르게 쓴 것은 어느 것일까요?`, 2, ['mbig', 'dsm', 'dsmb', 'h']),
     2: writeQ(n => `「${n} 미터」를 바르게 쓴 것은 어느 것일까요?`, 1, ['mbig', 'dsm', 'n', 'pre', 'h']),
     24: () => { const v = subN(), [n1, n2] = sample(NAMES, 2), sw = R(0, 1), x = v.a * 100 + v.b, y = v.c * 100 + v.d, [p, q] = sw ? [x, y] : [y, x];
-      return mk(`${J(n1, '이와', '와')}${J(n2, '이', '가')} 가지고 있는 색 테이프예요.\n${fg('g223_tapes', n1, p, n2, q)}\n두 사람이 가지고 있는 색 테이프의 길이의 차는 몇 m 몇 cm일까요?`, L(v.m, v.s), offs(v.m, v.s, L), `${n1}의 색 테이프는 ${cmL(p)}, ${n2}의 색 테이프는 ${cmL(q)}예요. 긴 길이에서 짧은 길이를 빼요. ${L(v.a, v.b)} − ${L(v.c, v.d)} = ${L(v.m, v.s)}예요.`); },
+      return mk(`${J(n1, '이와', '와')} ${J(n2, '이', '가')} 가지고 있는 색 테이프예요.\n${fg('g223_tapes', n1, p, n2, q)}\n두 사람이 가지고 있는 색 테이프의 길이의 차는 몇 m 몇 cm일까요?`, L(v.m, v.s), offs(v.m, v.s, L), `${n1}의 색 테이프는 ${cmL(p)}, ${n2}의 색 테이프는 ${cmL(q)}예요. 긴 길이에서 짧은 길이를 빼요. ${L(v.a, v.b)} − ${L(v.c, v.d)} = ${L(v.m, v.s)}예요.`); },
     25: lineFig, 26: lineFig,
     27: () => { const v = addN(false), [c1, c2] = sample(TAPEK, 2);
       return mk(`${fg('g223_join', v.a * 100 + v.b, v.c * 100 + v.d, TAPEK.indexOf(c1), TAPEK.indexOf(c2))}\n위의 두 색 테이프를 겹치지 않게 이으면 길이는 얼마일까요?`, L(v.m, v.s), offs(v.m, v.s, L), `${c1}색 테이프는 ${L(v.a, v.b)}, ${c2}색 테이프는 ${L(v.c, v.d)}예요. 두 길이를 더해요. ${L(v.a, v.b)} + ${L(v.c, v.d)} = ${L(v.m, v.s)}예요.`); }

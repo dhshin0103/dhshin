@@ -1,6 +1,6 @@
 // 스쿨 go 문제 생성기 — 초3 1학기 5단원 「길이와 시간」 (22개정)
 // 출처: 스쿨플랫 학습지 「초3 [3-1] 05. 길이와 시간」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-// 자·시계 그림은 글로 풀어 썼어요. 모든 수는 0~10000 안에서만 나와요 (음수·소수 없음).
+// 자·시계 그림 문제는 맨 아래 「그림으로 내는 유형」에서 그림으로 내요. 모든 수는 0~10000 안에서만 나와요 (음수·소수 없음).
 const GEN_3_1_5 = (C => {
   const { R, pick, shuffle, sample, SINO, NATIVE, J, Y, NAMES, mk } = C;
   const uniq = arr => [...new Set(arr)];
@@ -122,6 +122,65 @@ const GEN_3_1_5 = (C => {
       const cand = [[rh, rm + 1, rs], [rh + 1, rm, rs], [rh + 1, rm + 1, rs], [rh, rm - 10, rs], [rh, rm + 10, rs], [rh + 1, m, s]].filter(x => ok60(x[1]) && ok60(x[2])).map(x => hms(...x));
       return mk(`   ${H}시간\n− ${hms(h, m, s)}\n위 뺄셈을 바르게 계산한 것은 어느 것일까요?`, hms(rh, rm, rs), shuffle(cand), `${H}시간을 ${H - 1}시간 59분 60초로 바꾸어 계산해요. 60초 − ${s}초 = ${rs}초, 59분 − ${m}분 = ${rm}분, ${H - 1}시간 − ${h}시간 = ${rh}시간이므로 ${hms(rh, rm, rs)}예요.`); }
   };
+  // ===== 그림으로 내는 유형 (원본 학습지처럼 자로 잰 물건·초바늘이 있는 시계·계산 상자 그림을 보여 줘요. 그림 도구는 gen/fig.js, 이 단원만의 그림은 g315_ 로 시작해요) =====
+  const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, txt, OL, f1, poly } = FIG.h;
+  // 자와 물건: 물건의 왼쪽 끝은 눈금 0, 오른쪽 끝은 정확히 mm 눈금(1mm = 3.4)에 닿아요. 자는 0~8cm
+  const RS = 3.4, RX = 16, RY = 80;
+  const THING = { note: (x, w) => { const y = RY - 62; return `<rect x="${x}" y="${y}" width="${w}" height="62" rx="4" fill="#6fb1b5" stroke="${OL}" stroke-width="2.2"/><rect x="${f1(x + w * 0.72)}" y="${y + 1}" width="9" height="60" fill="#f5d547"/><rect x="${f1(x + w * 0.2)}" y="${y + 18}" width="${f1(w * 0.36)}" height="24" rx="3" fill="#eef7f8" stroke="${OL}" stroke-width="1.2"/>`; },
+    eraser: (x, w) => { const y = RY - 40; return `<rect x="${x}" y="${y}" width="${w}" height="40" rx="5" fill="#fbd0df" stroke="${OL}" stroke-width="2.2"/><rect x="${f1(x + w * 0.3)}" y="${y}" width="${f1(w * 0.48)}" height="40" fill="#5a93cf" stroke="${OL}" stroke-width="2"/>`; },
+    card: (x, w) => { const y = RY - 58; return `<rect x="${x}" y="${y}" width="${w}" height="58" rx="3" fill="#fffdf6" stroke="${OL}" stroke-width="2.2"/><circle cx="${x + 22}" cy="${y + 22}" r="10" fill="#ffd28a" stroke="${OL}" stroke-width="1.4"/><path d="M${x + 42} ${y + 17} H${f1(x + w - 14)} M${x + 42} ${y + 28} H${f1(x + w - 26)} M${x + 12} ${y + 44} H${f1(x + w - 14)}" stroke="#9aa7b8" stroke-width="2.4" stroke-linecap="round"/>`; },
+    crayon: (x, w) => { const y = RY - 24, e = x + w; return poly([[e - 26, y + 3], [e - 6, y + 8], [e, y + 9], [e, y + 15], [e - 6, y + 16], [e - 26, y + 21]], '#e5484d', 2) + `<rect x="${x}" y="${y}" width="${f1(w - 26)}" height="24" rx="2" fill="#e5484d" stroke="${OL}" stroke-width="2.2"/><rect x="${x + 12}" y="${y}" width="${f1(w - 52)}" height="24" fill="#fff3d6" stroke="${OL}" stroke-width="1.6"/>`; },
+    pencil: (x, w) => { const y = RY - 18, e = x + w; return poly([[e - 24, y], [e, y + 9], [e - 24, y + 18]], '#f3d9b1', 2) + poly([[e - 8, y + 6], [e, y + 9], [e - 8, y + 12]], OL, 1) + `<rect x="${x + 14}" y="${y}" width="${f1(w - 38)}" height="18" fill="#f5c542" stroke="${OL}" stroke-width="2.2"/><rect x="${x}" y="${y}" width="14" height="18" rx="3" fill="#f7a8c4" stroke="${OL}" stroke-width="2.2"/>`; },
+    stick: (x, w) => { const y = RY - 20; return `<rect x="${x}" y="${y}" width="${w}" height="20" fill="#d6b17c" stroke="${OL}" stroke-width="2.2"/><path d="M${x + 10} ${y + 7} H${f1(x + w - 16)} M${x + 22} ${y + 13} H${f1(x + w - 8)}" stroke="#b98f58" stroke-width="1.4"/>`; } };
+  FIG.add('g315_ruler', (kind, mm) => { mm = +mm; const w = f1(mm * RS), x1 = f1(RX + mm * RS); let t = '', n = '';
+    for (let i = 0; i <= 80; i++) { const x = f1(RX + i * RS); t += `M${x} ${RY} V${RY + (i % 10 === 0 ? 16 : i % 5 === 0 ? 12 : 7)} `; if (i % 10 === 0) n += txt(x, RY + 31, i / 10, 13); }
+    const guide = x => `<path d="M${x} 6 V${RY + 16}" stroke="#e5484d" stroke-width="1.1" stroke-dasharray="3 3" fill="none"/>`;
+    return svg(304, 134, `<rect x="6" y="${RY}" width="292" height="46" rx="3" fill="#fff6c9" stroke="${OL}" stroke-width="2.2"/><path d="${t}" stroke="${OL}" stroke-width="1" fill="none"/>${n}${(THING[kind] || THING.stick)(RX, w)}${guide(RX)}${guide(x1)}`, 'big'); });
+  // 시계 판: 숫자 1~12, 1분(1초) 눈금 60개. 바늘은 주어진 시각에 정확히 맞춰 놓아요(짧은바늘·긴바늘도 분·초만큼 조금씩 더 가요)
+  const CLK = (cx, cy, r) => { const at = (deg, L) => [f1(cx + L * Math.sin(deg * Math.PI / 180)), f1(cy - L * Math.cos(deg * Math.PI / 180))];
+    const ln = (a, b, sw, col) => `<path d="M${a[0]} ${a[1]} L${b[0]} ${b[1]}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    let dial = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#8fc6ea" stroke="${OL}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="${f1(r * 0.9)}" fill="#fff" stroke="${OL}" stroke-width="1.4"/>`;
+    for (let i = 0; i < 60; i++) dial += ln(at(i * 6, r * 0.9), at(i * 6, r * (i % 5 ? 0.84 : 0.79)), i % 5 ? 1 : 2, OL);
+    let nums = ''; for (let k = 1; k <= 12; k++) { const p = at(k * 30, r * 0.64), fs = f1(r * 0.2); nums += txt(+p[0], +p[1] + fs * 0.36, k, fs); }
+    nums = `<g stroke="#fff" stroke-width="${f1(r * 0.05)}" paint-order="stroke" stroke-linejoin="round">${nums}</g>`;   // 숫자는 바늘 위에 흰 테두리와 함께 그려요
+    return { at, ln, dial, nums, dot: `<circle cx="${cx}" cy="${cy}" r="${f1(Math.max(2.6, r * 0.045))}" fill="${OL}"/>` }; };
+  // 시:분:초 시계. 짧은바늘 빨강, 긴바늘 파랑, 초바늘 가느다란 초록
+  FIG.add('g315_clock', (h, m, s) => { h = +h; m = +m; s = +s; const cx = 100, cy = 100, r = 94, K = CLK(cx, cy, r), hd = (h % 12) * 30 + m / 2 + s / 120, md = m * 6 + s / 10, sd = s * 6;
+    return svg(200, 200, K.dial + K.ln(K.at(hd + 180, r * 0.08), K.at(hd, r * 0.44), 7, '#e5484d') + K.ln(K.at(md + 180, r * 0.1), K.at(md, r * 0.76), 4, '#1d5fbf') + K.nums + K.ln(K.at(sd + 180, r * 0.2), K.at(sd, r * 0.84), 1.8, '#0b8a4a') + K.dot, 'big'); });
+  // 초바늘만 있는 시계: 처음 자리(연한 색) s1 → 나중 자리(진한 색) s2
+  FIG.add('g315_sweep', (s1, s2) => { s1 = +s1; s2 = +s2; const cx = 100, cy = 100, r = 94, K = CLK(cx, cy, r), n = (s2 - s1 + 60) % 60; let arc = '';
+    if (n >= 3) { const ra = r * 0.4, a = K.at(s1 * 6, ra), b = K.at(s2 * 6, ra), A = s2 * 6 * Math.PI / 180, tx = Math.cos(A), ty = Math.sin(A), nx = Math.sin(A), ny = -Math.cos(A), q = (u, v) => `${f1(+b[0] - tx * u + nx * v)} ${f1(+b[1] - ty * u + ny * v)}`;
+      arc = `<path d="M${a[0]} ${a[1]} A${f1(ra)} ${f1(ra)} 0 ${n > 30 ? 1 : 0} 1 ${b[0]} ${b[1]} M${q(8, 5)} L${b[0]} ${b[1]} L${q(8, -5)}" fill="none" stroke="#d6336c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`; }
+    return svg(200, 200, K.dial + K.ln([cx, cy], K.at(s1 * 6, r * 0.82), 3, '#b9c3d0') + K.nums + arc + K.ln([cx, cy], K.at(s2 * 6, r * 0.82), 3, '#e5484d') + K.dot, 'big'); });
+  // 계산 상자: [a] ─(op)→ [ ? ]
+  FIG.add('g315_flow', (a, op) => { const bx = (x, y, w, s, fill, st) => `<rect x="${x}" y="${y}" width="${w}" height="36" rx="6" fill="${fill}" stroke="${st}" stroke-width="2.2"/>` + (s ? txt(x + w / 2, y + 23, s, 14) : '');
+    return svg(274, 116, bx(8, 70, 124, a, '#fde7d3', OL) + bx(142, 70, 124, '', '#fff', '#f08a3c') + txt(204, 95, '?', 18, '#f08a3c')
+      + `<path d="M70 66 Q70 26 80 26 M194 26 Q204 26 204 62 M198 55 L204 64 L210 55" fill="none" stroke="${OL}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` + bx(75, 8, 124, op, '#fde7d3', OL), 'big'); });
+  const angGap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+  // 바늘끼리 겹치지 않는 시각만 써요
+  const clear = (h, m, s) => { const hd = (h % 12) * 30 + m / 2 + s / 120, md = m * 6 + s / 10, sd = s * 6; return angGap(hd, md) >= 20 && angGap(sd, md) >= 14 && angGap(sd, hd) >= 14; };
+  const HANDS = '(짧은바늘은 빨간색, 긴바늘은 파란색, 가느다란 초록색 바늘은 초바늘이에요.)';
+  const rulerQ = () => { const c = R(3, 7), m = pick(range(1, 9).filter(v => v !== c)); return { c, m, mm: c * 10 + m }; };
+  const sideL = side => side === '길이' ? '길이를' : `${side}의 길이를`;
+  Object.assign(T, {
+    4: () => { const [thing, side, k] = pick([['수첩', '긴 변', 'note'], ['지우개', '긴 변', 'eraser'], ['명함', '긴 변', 'card'], ['카드', '긴 변', 'card'], ['크레파스', '길이', 'crayon'], ['연필', '길이', 'pencil']]), { c, m, mm } = rulerQ();
+      return mk(`${thing}의 ${sideL(side)} 자로 재었어요. ${thing}의 ${J(side, '은', '는')} 몇 cm 몇 mm일까요?\n${fg('g315_ruler', k, mm)}`, cmmm(c, m), [cmmm(m, c), ...shuffle([cmmm(c + 1, m), cmmm(c - 1, m), m < 9 ? cmmm(c, m + 1) : cmmm(c, m - 2), m > 1 ? cmmm(c, m - 1) : cmmm(c, m + 2)])], `${thing}의 한쪽 끝이 자의 눈금 0에, 다른 쪽 끝이 ${c}cm 눈금에서 작은 눈금 ${m}칸을 더 간 곳에 있어요. ${c}cm보다 ${m}mm 더 길므로 ${cmmm(c, m)}예요.`); },
+    6: () => { const [thing, side, k] = pick([['나무 막대', '길이', 'stick'], ['색연필', '길이', 'pencil'], ['크레파스', '길이', 'crayon'], ['지우개', '긴 변', 'eraser'], ['수첩', '긴 변', 'note']]), { c, m, mm } = rulerQ(), f = (a, b, n) => `${a}, ${b}, ${n}`;
+      return mk(`${thing}의 ${sideL(side)} 자로 재었어요.\n${fg('g315_ruler', k, mm)}\n${thing}의 ${side}: □cm □mm = □mm\n□ 안에 알맞은 수를 차례대로 쓴 것은 어느 것일까요?`, f(c, m, mm), shuffle([f(c, m, c + m), f(m, c, m * 10 + c), f(c, m, c * 100 + m), f(c + 1, m, (c + 1) * 10 + m), f(c - 1, m, (c - 1) * 10 + m)]), `${thing}의 한쪽 끝이 자의 눈금 0에, 다른 쪽 끝이 ${c}cm 눈금에서 작은 눈금 ${m}칸을 더 간 곳에 있어요. ${c}cm보다 ${m}mm 더 길므로 ${cmmm(c, m)}예요. ${cmmm(c, m)} = ${c * 10}mm + ${m}mm = ${mm}mm`); },
+    19: () => { const v = R(0, 3), lead = '초바늘만 그린 시계예요. 초바늘이 연한 색 자리에서 진한 색 자리까지 움직였어요.';
+      if (v === 1) return mk('시계의 초바늘이 시계를 한 바퀴 도는 데 걸리는 시간은 얼마일까요?', '60초', shuffle(['1초', '5초', '12초', '30초', '1시간', '60분']), '초바늘이 시계를 한 바퀴 도는 데 걸리는 시간은 60초예요. 60초는 1분이에요.');
+      if (v === 0) { const s1 = R(0, 59); return mk(`${lead}\n${fg('g315_sweep', s1, (s1 + 1) % 60)}\n초바늘이 작은 눈금 한 칸을 가는 동안 걸리는 시간은 얼마일까요?`, '1초', shuffle(['1분', '5초', '10초', '1시간', '60초']), '초바늘이 작은 눈금 한 칸을 가는 동안 걸리는 시간을 1초라고 해요.'); }
+      if (v === 2) { const n = R(2, 9), s1 = R(0, 11) * 5; return mk(`${lead}\n${fg('g315_sweep', s1, (s1 + n) % 60)}\n초바늘이 움직이는 데 걸린 시간은 얼마일까요?`, `${n}초`, shuffle([`${n}분`, `${n}시간`, `${n * 5}초`, `${n * 10}초`, `${n * 5}분`]), `초바늘이 숫자 ${s1 / 5 || 12}에서 작은 눈금 ${n}칸을 갔어요. 초바늘이 작은 눈금 한 칸을 가는 데 1초가 걸리므로 ${n}칸을 가는 데는 ${n}초가 걸려요.`); }
+      const k = R(2, 11); return mk(`${lead}\n${fg('g315_sweep', 0, k * 5)}\n초바늘이 움직이는 데 걸린 시간은 얼마일까요?`, `${k * 5}초`, shuffle([`${k}초`, `${k}분`, `${k * 5}분`, `${k * 10}초`, `${k * 5 + 5}초`]), `초바늘이 숫자 12에서 숫자 ${k}까지 갔어요. 숫자 12에서 숫자 ${k}까지는 작은 눈금 ${k * 5}칸이에요. 초바늘이 작은 눈금 한 칸을 가는 데 1초가 걸리므로 ${k * 5}초가 걸려요.`); },
+    22: () => { let h, m, s; do { h = R(1, 11); m = R(1, 59); s = R(1, 7) * 5; } while (new Set([h, m, s, s / 5]).size < 4 || !clear(h, m, s));
+      const f = (a, b, c) => `가: ${a}, 나: ${b}, 다: ${c}`;
+      return mk(`${fg('g315_clock', h, m, s)}\n${HANDS}\n시계가 가리키는 시각은 「가 시 나 분 다 초」예요. 가, 나, 다에 알맞은 수를 바르게 연결한 것은 어느 것일까요?`, f(h, m, s), shuffle([f(m, h, s), f(h, s, m), f(s, m, h), f(s, h, m), f(h, m, s / 5)]), `짧은바늘이 ${J(h, '과', '와')} ${h + 1} 사이에 있으므로 ${h}시, 긴바늘이 ${hand(m)}을 조금 지났으므로 ${m}분, 초바늘이 ${handO(s)} 가리키므로 ${s}초예요. 시계는 ${h}시 ${m}분 ${s}초를 가리키므로 ${Y(f(h, m, s))}.`); },
+    23: () => { let h, m, s; do { h = R(1, 11); m = R(1, 11) * 5; s = pick(range(6, 34).filter(v => v % 5)); } while (!clear(h, m, s));
+      const f = (a, b, c) => `${a}시 ${b}분 ${c}초`;
+      return mk(`${fg('g315_clock', h, m, s)}\n${HANDS}\n시계가 가리키는 시각을 바르게 읽은 것은 어느 것일까요?`, f(h, m, s), shuffle([f(h, s, m), f(h, m, s + 1), f(h, m, s - 1), f(h + 1, m, s), f(h, m / 5, s), ...(Math.floor(s / 5) * 10 + s % 5 < 60 ? [f(h, m, Math.floor(s / 5) * 10 + s % 5)] : [])]), `짧은바늘이 ${J(h, '과', '와')} ${h + 1} 사이에 있으므로 ${h}시, 긴바늘이 숫자 ${J(m / 5, '을', '를')} 조금 지났으므로 ${m}분, 초바늘이 숫자 ${Math.floor(s / 5)}에서 작은 눈금 ${s % 5}칸 더 간 곳을 가리키므로 ${s}초예요. 즉 ${f(h, m, s)}예요.`); },
+    28: () => { const h1 = R(1, 4), h2 = R(1, 4), m1 = R(2, 40), m2 = R(2, 57 - m1), s1 = R(2, 40), s2 = R(2, 57 - s1), h = h1 + h2, m = m1 + m2, s = s1 + s2, d = v => v + 10 <= 59 ? v + 10 : v - 10;
+      return mk(`${fg('g315_flow', hms(h1, m1, s1), `+${hms(h2, m2, s2)}`)}\n? 에 알맞은 시간은 어느 것일까요?`, hms(h, m, s), shuffle([hms(h, m, d(s)), hms(h, d(m), s), hms(h, d(m), d(s)), hms(h + 1, m, s), hms(h + 1, d(m), s)]), `${hms(h1, m1, s1)}에 ${hms(h2, m2, s2)}를 더해요. 시는 시끼리, 분은 분끼리, 초는 초끼리 더해요. ${s1}초 + ${s2}초 = ${s}초, ${m1}분 + ${m2}분 = ${m}분, ${h1}시간 + ${h2}시간 = ${h}시간이므로 ${hms(h, m, s)}예요.`); }
+  });
   const META = { 1: ['1 mm 알아보기', 90], 2: ['1 mm 알아보기', 93], 3: ['몇 cm 몇 mm', 93], 4: ['몇 cm 몇 mm', 71], 5: ['cm와 mm 단위 사이의 관계', 88], 6: ['cm와 mm 단위 사이의 관계', 69], 7: ['1 km 알아보기', 91], 8: ['1 km 알아보기', 92], 9: ['몇 km 몇 m', 84], 10: ['몇 km 몇 m', 90],
     11: ['km와 m 단위 사이의 관계', 79], 12: ['km와 m 단위 사이의 관계', 81], 13: ['km와 m 단위 사이의 관계_실생활 문제 해결하기', 87], 14: ['km와 m 단위 사이의 관계_실생활 문제 해결하기', 81], 15: ['단위가 다른 길이의 비교(km, m)', 79], 16: ['단위가 다른 길이의 비교(km, m)', 77], 17: ['알맞은 길이 단위 사용하기', 71], 18: ['알맞은 길이 단위 사용하기', 75], 19: ['1초, 60초', 91], 20: ['1초, 60초', 91],
     21: ['알맞은 시간 단위 사용하기', 88], 22: ['초 단위 시각 읽기', 88], 23: ['초 단위 시각 읽기', 83], 24: ['분과 초 사이의 관계', 80], 25: ['분과 초 사이의 관계', 84], 26: ['단위가 다른 시간의 비교', 79], 27: ['단위가 다른 시간의 비교', 71], 28: ['시간의 덧셈', 85], 29: ['시간의 덧셈', 74], 30: ['시간의 뺄셈', 66] };
