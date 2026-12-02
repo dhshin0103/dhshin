@@ -1084,6 +1084,9 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 .sh-btn { width: 100%; justify-content: center; margin-top: 4px; white-space: nowrap; font-size: .8rem; padding-left: 4px; padding-right: 4px; gap: 3px; } .sh-char { min-width: 0; } .sh-state.on { display: block; width: 100%; margin-top: 4px; padding: 8px 0; border-radius: 12px; background: var(--deep, #2b3a55); color: #fff; font-family: var(--display, 'Jua', sans-serif); font-size: .95rem; }
 .ui-bolt { width: 1.3em; height: 1.3em; vertical-align: -0.28em; margin-right: 4px; }
 @media (max-width: 620px) { .sh-chars { grid-template-columns: repeat(2, 1fr); } }
+.grps { display: flex; flex-wrap: wrap; gap: 5px 6px; align-items: center; font-size: 1.02rem; line-height: 1.15; } .grps.sm { font-size: .8rem; gap: 4px; }
+.grp { display: inline-block; white-space: nowrap; padding: 3px 5px; border: 2.5px solid #5b8fd6; border-radius: 11px; background: #eef6ff; letter-spacing: -1px; } .grp:nth-child(2n) { border-color: #e08a3c; background: #fff4e6; }
+.grp-n { display: block; margin-top: 3px; font-family: var(--body); font-size: .74rem; font-weight: 700; color: #5b6b7d; display: none; }
 .done-pc { display: flex; justify-content: center; --pch: 112px; margin: 2px 0 4px; } .ui-star { width: 1.25em; height: 1.25em; vertical-align: -0.2em; } .ui-star.off { filter: grayscale(1); opacity: .35; } .ui-coin { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
 .cheer-char .pc { --pch: 104px; }
 @media (max-height: 500px) { .done-pc { --pch: 72px; } }
@@ -2021,6 +2024,12 @@ body.touch .tutbar { top: 22%; }
   const bookLabel = gs => +gs[0] <= 2 ? '국정' : (M.set.book || '선택 안 함');
 
   const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  // 그림 묶음 보기(예: 🍎🍎🍎  🍎🍎🍎)는 묶음마다 테두리 상자로 보여 줘서 줄이 바뀌어도 묶음이 분명해요
+  const choiceHTML = txt => { const parts = String(txt).split(/\s{2,}/);
+    if (parts.length >= 2 && parts.every(q => /^[\p{Extended_Pictographic}\uFE0F\u200D]+$/u.test(q))) { const n = [...parts[0].replace(/[\uFE0F\u200D]/g, '')].length;
+      return `<span class="grps${n > 6 ? ' sm' : ''}">${parts.map(q => `<span class="grp">${esc(q)}</span>`).join('')}</span><small class="grp-n">${n}개씩 ${parts.length}묶음</small>`; }
+    return fmt(txt); };
+  try { window.__choiceHTML = choiceHTML; } catch (_) {}
   const fmt = s => esc(s).replace(/\[(\d+)\/(\d+)\]/g, '<span class="fr" aria-label="$2분의 $1"><span>$1</span><span>$2</span></span>');
 
   // ---------- 월드 ----------
@@ -2266,7 +2275,7 @@ body.touch .tutbar { top: 22%; }
       const b = document.createElement('button');
       b.type = 'button';
       b.id = 'choice-' + idx;
-      b.innerHTML = '<span class="no">' + (idx + 1) + '</span><span>' + fmt(txt) + '</span>';
+      b.innerHTML = '<span class="no">' + (idx + 1) + '</span><span>' + choiceHTML(txt) + '</span>';
       b.addEventListener('click', () => answer(idx));
       box.appendChild(b);
     });
