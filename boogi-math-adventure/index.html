@@ -737,6 +737,8 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 .me-tabs button[aria-selected="true"] { background: #fff; color: var(--deep); box-shadow: 0 2px 0 rgba(0,58,92,.2); }
 .me2-top { display: flex; align-items: center; gap: 18px; padding: 16px; border-radius: 20px; background: linear-gradient(90deg, #f5efff, #fff); border: 2px solid #e2d6ff; }
 .me2-avw { position: relative; flex: none; }
+.me-tabs:has(> :nth-child(4)) { display: grid !important; grid-template-columns: 1fr 1.15fr 1fr 1.3fr; gap: 4px; } .me-tabs:has(> :nth-child(4)) button { font-size: clamp(.78rem, 1.5vw, .95rem); padding-left: 2px; padding-right: 2px; white-space: nowrap; min-width: 0; } .me-shopcoin { display: flex; justify-content: flex-end; margin: 8px 0 0; } .me-shop .sh-chars { margin-top: 8px; }
+.homefs .wallet #coinOpen, #mapCoin { cursor: default; }
 .me2-edit { position: absolute; right: -8px; bottom: -4px; border: 2px solid var(--deep); background: #fff; color: var(--deep); border-radius: 999px; font-family: var(--display); font-size: .82rem; padding: 3px 10px; cursor: pointer; box-shadow: 0 2px 0 var(--deep); white-space: nowrap; }
 .me2-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .me2-lv { font-family: var(--display); font-size: .95rem; color: var(--deep); background: var(--sun); border-radius: 999px; padding: 2px 12px; white-space: nowrap; }
@@ -2674,8 +2676,7 @@ body.touch .tutbar { top: 22%; }
 
     // 코인
     for (const c of coins) {
-      if (!c.got && Math.abs(p.x + p.w / 2 - c.x) < 32 && c.y > p.y - 135 && c.y < p.y + p.h + 14) {   // 머리 위 코인도 지나가며 닿으면 먹어요
-        c.got = true; addCoins(1); coinBurst(c.x, c.y); tone([988, 1319], 0.05, 'square', 0.035); }
+      if (!c.got && Math.abs(p.x + p.w / 2 - c.x) < 26 && Math.abs(p.y + p.h / 2 - c.y) < 34) { c.got = true; addCoins(1); coinBurst(c.x, c.y); tone([988, 1319], 0.05, 'square', 0.035); }
     }
 
     // 헷갈이
@@ -16659,9 +16660,9 @@ body.touch .tutbar { top: 22%; }
     return `${art}${g === 5 || g === 4 ? '' : glow(450, 200, 44)}<g><rect x="356" y="310" width="188" height="30" rx="15" fill="${done ? '#b07800' : OL}" stroke="#fff" stroke-width="2"/><text x="450" y="331" text-anchor="middle" font-family="Jua" font-size="16" fill="#fff">${lb}</text></g>`;
   }
   function isleTheme(s, gs) {
-    const g = +gs[0], th = GRADE_THEMES[g] || GRADE_THEMES[3], host = $('homeModal'), nx = isleNext(gs), u = nx < 0 ? 0 : nx, [hx, hy] = ISLE.H[u] || ISLE.H[0];
+    const g = +gs[0], th = GRADE_THEMES[g] || GRADE_THEMES[3], host = $('homeModal'), nx = isleNext(gs), HH = unitsOf(gs).length > 5 ? ISLE.H6 : ISLE.H, u = M.sel.gs === gs && HH[M.sel.u] ? M.sel.u : nx < 0 ? 0 : nx, [hx, hy] = HH[u] || HH[0];
     const nm = `▶ ${u + 1}. ${unitName(gs, u)}`, w = 30 + nm.length * 14.500, tx = Math.min(Math.max(hx + (u === 0 ? 44 : 0), w / 2 + 8), 992 - w / 2);
-    s = s.replace('<g id="isTagSlot"></g>', `<g pointer-events="none" class="start-tag"${nx < 0 ? ' display="none"' : ''}><rect x="${tx - w / 2}" y="${hy + 57}" width="${w}" height="30" rx="15" fill="#ffd34d" stroke="#2b3a55" stroke-width="2.5"/><text x="${tx}" y="${hy + 78}" text-anchor="middle" font-family="Jua" font-size="16" fill="#2b3a55">${esc(nm)}</text></g>`);
+    s = s.replace('<g id="isTagSlot"></g>', `<g class="start-tag" data-enter="${u}" role="button" tabindex="0" aria-label="${u + 1}단원 ${esc(unitName(gs, u))} 시작하기" style="cursor:pointer"><rect x="${tx - w / 2}" y="${hy + 57}" width="${w}" height="30" rx="15" fill="#ffd34d" stroke="#2b3a55" stroke-width="2.5"/><text x="${tx}" y="${hy + 78}" text-anchor="middle" font-family="Jua" font-size="16" fill="#2b3a55">${esc(nm)}</text></g>`);
     host.dataset.gt = g; let sky = host.querySelector(':scope > .daysky'); if (sky && !sky.querySelector('.gp')) sky.insertAdjacentHTML('beforeend', Array.from({ length: 8 }, (_, k) => `<i class="gp" style="left:${(k * 13 + 6) % 100}%;animation-delay:${-k * 1.7}s"></i>`).join(''));
     setTimeout(skyTick, 0);
     if (!th.sea) return s;
@@ -16980,7 +16981,7 @@ body.touch .tutbar { top: 22%; }
     const tools = mm.querySelector('.tools'); if (tools && !tools.querySelector('.tools-tg')) tools.insertAdjacentHTML('afterbegin', '<button type="button" class="tools-tg" aria-expanded="false">🛠 테스트</button>');
   }
   setTimeout(() => { try { new MutationObserver(() => { const h = $('mapTitle'); if (h && !h.querySelector('.zone')) delete h.dataset.deco; mapDeco(); }).observe($('homeBody'), { childList: true });
-    $('mapModal').addEventListener('click', e => { if (e.target.closest('#mapCoin')) openModal('shop', { tab: 'character' }); const tg = e.target.closest('.tools-tg'); if (tg) { const o = tg.parentNode.classList.toggle('open'); tg.setAttribute('aria-expanded', o); } }); mapDeco(); } catch (e) { console.error(e); } }, 0);
+    $('mapModal').addEventListener('click', e => { const tg = e.target.closest('.tools-tg'); if (tg) { const o = tg.parentNode.classList.toggle('open'); tg.setAttribute('aria-expanded', o); } }); mapDeco(); } catch (e) { console.error(e); } }, 0);
   // 테스트용 코인 20,000개 (한 번만 채워요) + 코인 표시 천 단위 쉼표
   function testCoins() { if (M.t20k) return false; M.coins = 20000; M.t20k = 1; try { saveM(); } catch (_) {} return true; }
   function coinFmt() { const c = $('homeWallet').querySelector('#coinOpen, span.chip'); if (!c) return; [...c.childNodes].forEach(n => { if (n.nodeType === 3 && /\d{4,}/.test(n.textContent)) n.textContent = n.textContent.replace(/\d{4,}/, m => (+m).toLocaleString('en-US')); }); }
@@ -17449,6 +17450,7 @@ body.touch .tutbar { top: 22%; }
   document.body.appendChild(hubShop); document.body.appendChild(hubPopEl);
   function hubPop(html) { if (!html) { hubPopEl.hidden = true; hubPopEl.innerHTML = ''; return; } hubPopEl.innerHTML = `<div class="card hub-popcard">${html}</div>`; hubPopEl.hidden = false; const f = hubPopEl.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
   function openModal(kind, opts = {}) {
+    if (kind === 'shop') { kind = 'profile'; opts = { tab: opts.tab === 'items' ? 'items' : 'character' }; HUB.msg = ''; HUB.pv = HUB.pv || { art: PROFILE.art }; }
     $('meModal').hidden = true; hubShop.hidden = true; hubPop(null);
     modalState.activeModal = kind || null; modalState.activeTab = opts.tab || (kind === 'shop' ? 'character' : 'info');
     modalState.previewItemId = opts.previewItemId || null; modalState.highlightBadgeId = opts.highlightBadgeId || null;
@@ -17471,8 +17473,9 @@ body.touch .tutbar { top: 22%; }
   function drawProfile() {
     try { checkBadges(); } catch (_) {}
     const tab = modalState.activeTab, got = M.badges.length;
-    const tabs = `<div class="me-tabs" role="tablist"><button type="button" role="tab" data-pt="info" aria-selected="${tab === 'info'}">내 정보</button><button type="button" role="tab" data-pt="badges" aria-selected="${tab === 'badges'}">배지 도감 (${got}/${BADGES.length})${tab !== 'badges' && notifications.hasNewBadge ? hubDot : ''}</button></div>`;
-    $('meBody').innerHTML = tabs + (tab === 'badges' ? profileBadges() : profileInfo());
+    const tabs = `<div class="me-tabs" role="tablist"><button type="button" role="tab" data-pt="info" aria-selected="${tab === 'info'}">내 정보</button><button type="button" role="tab" data-pt="badges" aria-selected="${tab === 'badges'}">배지 (${got}/${BADGES.length})${tab !== 'badges' && notifications.hasNewBadge ? hubDot : ''}</button><button type="button" role="tab" data-pt="character" aria-selected="${tab === 'character'}">캐릭터</button><button type="button" role="tab" data-pt="items" aria-selected="${tab === 'items'}">게임 아이템</button></div>`;
+    const inShop = tab === 'character' || tab === 'items';
+    $('meBody').innerHTML = tabs + (inShop ? `<div class="me-shop"><p class="me-shopcoin"><span class="chip">${COIN_IMG}${(+M.coins).toLocaleString('en-US')}</span></p>${shopBody(tab)}<p class="note hs-msg" role="status">${esc(HUB.msg || '')}</p></div>` : tab === 'badges' ? profileBadges() : profileInfo());
     if (tab === 'badges') {
       M.seenB = M.badges.slice(); saveM();
       const id = modalState.highlightBadgeId; modalState.highlightBadgeId = null;
@@ -17491,7 +17494,7 @@ body.touch .tutbar { top: 22%; }
       <div class="me2-head"><h3>오늘의 기록</h3><button type="button" class="me2-more" data-more="1">학습 기록 더보기 ›</button></div>
       <div class="me2-stats"><div class="me2-stat"><span class="ic" aria-hidden="true">🔥</span><span class="v">${st.cur}<small>일</small></span><span class="lb">연속 공부</span></div>
         <div class="me2-stat"><span class="ic" aria-hidden="true">📖</span><span class="v">${L.solved}<small>문제</small></span><span class="lb">푼 문제</span></div>
-        <button type="button" class="me2-stat tap" data-go="shop:closet" aria-label="코인 ${M.coins}개. 꾸미기 상점 열기"><span class="ic">${COIN_SVG}</span><span class="v">${M.coins}</span><span class="lb">코인 ›</span></button></div>
+        <div class="me2-stat" aria-label="코인 ${M.coins}개"><span class="ic">${COIN_SVG}</span><span class="v">${M.coins}</span><span class="lb">코인</span></div></div>
       <div class="me2-head"><h3><label class="me2-gsel"><span class="vh">학년 선택</span><select data-pgrade="1">${[1, 2, 3, 4, 5, 6].map(x => `<option value="${x}"${x === g ? ' selected' : ''}>${x}학년</option>`).join('')}</select></label> 탐험 현황</h3><span class="me2-seg">${['1', '2'].map(sm => `<button type="button" data-psem="${sm}" aria-pressed="${sm === HUB.sem}">${sm}학기</button>`).join('')}</span></div>
       <div class="me2-houses">${houses}</div><p class="me2-count">정복한 단원 <b>${lit}</b> / ${us.length}</p>`;
   }
@@ -17552,11 +17555,7 @@ body.touch .tutbar { top: 22%; }
   // 프로필 탐험 현황용 작은 거점 그림 (1 모닥불 화로 ~ 6 메인 코어 발전소). 시작 전은 흐리게, 정복하면 별
   const bMini = (u, pc) => { const B = ISLE.b5 && ISLE.b5[u]; if (!B) return `<i style="--p:${Math.round(pc / NSTG * 100)}%">${pc >= NSTG ? '★' : ''}</i>`;
     const [body, hw, top] = B(false); return `<span class="me2-bld${pc >= NSTG ? ' on' : pc ? ' mid' : ''}"><svg viewBox="${-hw - 6} ${-top - 8} ${2 * hw + 12} ${top + 22}" aria-hidden="true">${body}</svg>${pc >= NSTG ? `<img class="me2-star" src="${UI_BASE}star.webp" alt="">` : ''}</span>`; };
-  function drawShop() {
-    if (modalState.activeTab !== 'items') modalState.activeTab = 'character';
-    const tab = modalState.activeTab;
-    // 탭 목록만 늘리면 프로필 테두리·칭호 탭을 덧붙일 수 있어요
-    const tabs = `<div class="me-tabs" role="tablist">${[['character', '캐릭터'], ['items', '게임 아이템']].map(([k, lb]) => `<button type="button" role="tab" data-hs="tab:${k}" aria-selected="${tab === k}">${lb}</button>`).join('')}</div>`;
+  function shopBody(tab) {
     let body;
     if (tab === 'character') {
       body = `<div class="sh-chars">${CHARS.map(c => { const a = c.art, own = ownsChar(a), on = a === PROFILE.art;
@@ -17568,6 +17567,12 @@ body.touch .tutbar { top: 22%; }
         <div class="shop-grid">${ITEMS.filter(it => it.id !== 'hint').map(it => `<div class="item">${itemIcon(it)}<div><b>${it.name}</b><p>${it.desc.split('. ')[0].replace(/\.$/, '')}.</p>
           <div class="row"><small>가진 개수 ${M.items[it.id] || 0}</small><button type="button" class="buy" data-hs="buyitem:${it.id}" ${M.coins < it.price ? 'disabled' : ''}>${COIN_IMG} ${it.price}</button></div></div></div>`).join('')}</div>`;
     }
+    return body;
+  }
+  function drawShop() {
+    if (modalState.activeTab !== 'items') modalState.activeTab = 'character';
+    const tab = modalState.activeTab, body = shopBody(tab);
+    const tabs = `<div class="me-tabs" role="tablist">${[['character', '캐릭터'], ['items', '게임 아이템']].map(([k, lb]) => `<button type="button" role="tab" data-hs="tab:${k}" aria-selected="${tab === k}">${lb}</button>`).join('')}</div>`;
     hubShop.innerHTML = `<div class="card me-card hs-card"><div class="tagrow"><h2 id="hsTitle" class="sum-h"><span aria-hidden="true">⛵</span> 보물선 상점</h2><span class="chip hs-coin" aria-label="내 코인 ${M.coins}개">${COIN_IMG}${M.coins}</span><button type="button" class="xbtn" data-hs="close">닫기 ✕</button></div>
       ${tabs}${body}<p class="note hs-msg" role="status">${esc(HUB.msg)}</p></div>`;
   }
@@ -17595,11 +17600,13 @@ body.touch .tutbar { top: 22%; }
     else if (cmd === 'buyitem') { const it = ITEMS.find(x => x.id === id); if (!it) return;
       if (M.coins < it.price) HUB.msg = '코인이 모자라요. 게임에서 코인을 더 모아 볼까요?';
       else { M.coins -= it.price; M.items[it.id] = (M.items[it.id] || 0) + 1; saveM(); HUB.msg = `${it.name}을(를) 샀어요! (가진 개수 ${M.items[it.id]})`; } }
+    if (modalState.activeModal === 'profile') { drawProfile(); try { renderBar(); } catch (_) {} return; }
     const card = hubShop.querySelector('.hs-card'), sc = card ? card.scrollTop : 0;
     drawShop(); try { renderBar(); } catch (_) {}
     const nc = hubShop.querySelector('.hs-card'); if (nc) nc.scrollTop = sc;
     const f = hubShop.querySelector(`[data-hs="${cmd}:${id}"]`) || hubShop.querySelector('.hs-buy:not(:disabled)') || hubShop.querySelector('[data-hs="close"]'); if (f) f.focus({ preventScroll: true });
   }
+  $('meBody').addEventListener('click', e => { const t = e.target.closest('[data-hs]'); if (!t || t.disabled) return; const k = t.dataset.hs, i = k.indexOf(':'); hubShopAct(i < 0 ? k : k.slice(0, i), i < 0 ? '' : k.slice(i + 1)); });
   hubShop.addEventListener('click', e => { if (e.target === hubShop) { closeHub(); return; } const t = e.target.closest('[data-hs]'); if (!t || t.disabled) return; const k = t.dataset.hs, i = k.indexOf(':'); hubShopAct(i < 0 ? k : k.slice(0, i), i < 0 ? '' : k.slice(i + 1)); });
   hubShop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeHub(); } });
 
@@ -17633,14 +17640,12 @@ body.touch .tutbar { top: 22%; }
   function hubDecoBar() {
     const w = $('homeWallet'), bd = w.querySelector('#badgeOpen'), coin = w.querySelector('span.chip');
     if (bd && notifications.hasNewBadge && !bd.querySelector('.hub-dot')) bd.insertAdjacentHTML('beforeend', hubDot);
-    if (coin && !coin.dataset.hub) { coin.dataset.hub = '1'; coin.id = 'coinOpen'; coin.classList.add('chip-btn'); coin.setAttribute('role', 'button'); coin.setAttribute('tabindex', '0'); coin.setAttribute('aria-label', `코인 ${M.coins}개. 꾸미기 상점 열기`); coin.removeAttribute('title'); }
+    if (coin && !coin.dataset.hub) { coin.dataset.hub = '1'; coin.id = 'coinOpen'; coin.setAttribute('aria-label', `코인 ${M.coins}개`); coin.removeAttribute('title'); }
   }
   new MutationObserver(hubDecoMap).observe($('homeMap'), { childList: true });
   new MutationObserver(hubDecoBar).observe($('homeWallet'), { childList: true });
   $('homeMap').addEventListener('click', e => { if (e.target.closest('[data-shopbtn]')) openModal('shop', { tab: 'character' }); });
   $('homeMap').addEventListener('keydown', e => { if (e.target.closest('[data-shopbtn]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal('shop', { tab: 'character' }); } });
-  $('homeWallet').addEventListener('click', e => { if (e.target.closest('#coinOpen')) openModal('shop', { tab: 'character' }); });
-  $('homeWallet').addEventListener('keydown', e => { if (e.target.closest('#coinOpen') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal('shop', { tab: 'character' }); } });
   // ---------- 홈 상단 바 v2: 프로필 카드(레벨 · 닉네임 / 경험치 바 · 배지 수), 우측은 [코인 숫자] [⚙️]만 ----------
   function hubDecoProfile() {
     const pf = $('homeProfile'); if (!pf || pf.querySelector('.pf2')) return;
@@ -17911,7 +17916,7 @@ body.touch .tutbar { top: 22%; }
     let pts; try { pts = isleRoute(isleSpot(R.at), isleSpot(u)); } catch (_) { pts = [isleSpot(R.at), isleSpot(u)]; }
     let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
     pcBusy = true;
-    pcWalk(el, pts, 500 + Math.min(250, L * 0.45), 7, () => { pcBusy = false; R.at = u; M.pcAt = { gs: M.sel.gs, u }; saveM(); pickHouse(u); });
+    pcWalk(el, pts, 500 + Math.min(250, L * 0.45), 7, () => { pcBusy = false; R.at = u; M.pcAt = { gs: M.sel.gs, u }; M.sel.u = u; M.news = { good: false, text: unitGoal(unitName(M.sel.gs, u)) }; saveM(); renderHome(); });
   }
   // 탐험 지도: 곡선 길을 따라 다른 단계로
   function goStage(i) {
@@ -17932,6 +17937,8 @@ body.touch .tutbar { top: 22%; }
   // 게임 화면 왼쪽 위 로고는 지도(홈)의 로고 그림을 그대로 써요
   setTimeout(() => { try { const h = document.querySelector('.top h1'), src = $('homeTitle').querySelector('.px-logo'); if (h && src) { h.innerHTML = src.outerHTML; h.classList.add('top-logo'); h.setAttribute('aria-label', '스쿨 go'); } } catch (_) {} }, 600);
   const pickHouse = u => { if (isleLocked(u)) { isleNope(u); return; } const was = true; M.sel.u = u; M.news = { good: false, text: unitGoal(unitName(M.sel.gs, u)) }; renderHome(); if (was && hasContent(ukey(M.sel.gs, u))) { openMap(); return; } const h = $('homeMap').querySelector(`[data-house="${u}"]`); if (h) h.focus({ preventScroll: true }); };
+  $('homeMap').addEventListener('click', e => { const en = e.target.closest('[data-enter]'); if (en) { e.stopPropagation(); pickHouse(+en.dataset.enter); } }, true);
+  $('homeMap').addEventListener('keydown', e => { const en = e.target.closest('[data-enter]'); if (en && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); pickHouse(+en.dataset.enter); } }, true);
   $('homeMap').addEventListener('click', e => { if (e.target.closest('[data-cmp]')) { cmpBack = 'home'; openCompass(); return; } const h = e.target.closest('[data-house]'); if (h) goHouse(+h.dataset.house); });
   $('homeMap').addEventListener('keydown', e => { if (e.target.closest('[data-cmp]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); cmpBack = 'home'; openCompass(); return; } const h = e.target.closest('[data-house]'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goHouse(+h.dataset.house); } });
   $('homeShop').addEventListener('click', () => openShop('homeModal'));
