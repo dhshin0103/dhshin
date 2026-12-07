@@ -192,7 +192,7 @@ const GEN_5_2_3 = (C => {
       else if (k === 'C') circs.push({ c: [num(a[0]), num(a[1])], r: num(a[2]) });
       else if (k === 'G') grid = a.map(num); });
     if (!okn || (!polys.length && !grid && !circs.length) || polys.some(o => o.pts.length < 3) || (grid && grid.length !== 4)) return '';
-    const draw = s => { const X = p => [p[0] * s, p[1] * s], segs = [], Ls = []; let b = '', box = [1e9, 1e9, -1e9, -1e9];
+    const draw = (s, PL = polys) => { const X = p => [p[0] * s, p[1] * s], segs = [], Ls = [], lsegs = lines.map(l => [X(l.p), X(l.q)]); let b = '', box = [1e9, 1e9, -1e9, -1e9];
       const ext = (x, y) => { box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)]; };
       const put = (c, str, size, col) => Ls.push({ c, str, size, col, hw: tw(str, size) / 2, hh: size * 0.5 });
       // 선·글자와 겹치지 않는 방향을 골라 글자를 놓아요
@@ -203,26 +203,32 @@ const GEN_5_2_3 = (C => {
         put(best[0], str, size, col); };
       if (grid) { const [x0, y0, x1, y1] = grid; let d = ''; for (let x = x0; x <= x1; x++) d += `M${f1(x * s)} ${f1(y0 * s)} V${f1(y1 * s)} `; for (let y = y0; y <= y1; y++) d += `M${f1(x0 * s)} ${f1(y * s)} H${f1(x1 * s)} `;
         b += `<rect x="${f1(x0 * s)}" y="${f1(y0 * s)}" width="${f1((x1 - x0) * s)}" height="${f1((y1 - y0) * s)}" fill="#f4fbff"/><path d="${d}" stroke="${GRID}" stroke-width="1" fill="none"/>`; ext(x0 * s, y0 * s); ext(x1 * s, y1 * s); }
-      polys.forEach(o => { o.px = o.pts.map(X); o.px.forEach((p, i) => { segs.push([p, o.px[(i + 1) % o.px.length]]); ext(p[0], p[1]); }); b += poly(o.px, grid ? '#bfe0fb' : '#f6fbff', sz === 'w' || sz === 's' ? 2.2 : 2.4, grid ? 'fill-opacity="0.55"' : ''); });
+      PL.forEach(o => { o.px = o.pts.map(X); o.px.forEach((p, i) => { segs.push([p, o.px[(i + 1) % o.px.length]]); ext(p[0], p[1]); }); b += poly(o.px, grid ? '#bfe0fb' : '#f6fbff', sz === 'w' || sz === 's' ? 2.2 : 2.4, grid ? 'fill-opacity="0.55"' : ''); });
       circs.forEach(c => { const q = X(c.c), r = c.r * s; b += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(r)}" fill="#f6fbff" stroke="${OL}" stroke-width="2.4"/>`; ext(q[0] - r, q[1] - r); ext(q[0] + r, q[1] + r); });
       lines.forEach(l => { const p = X(l.p), q = X(l.q); segs.push([p, q]); ext(p[0], p[1]); ext(q[0], q[1]);
         b += `<path d="M${f1(p[0])} ${f1(p[1])} L${f1(q[0])} ${f1(q[1])}" fill="none" stroke="${l.k === 'L' ? RED : OL}" stroke-width="${l.k === 'L' ? 1.9 : 1.5}" ${l.k === 'l' ? '' : `stroke-dasharray="${l.k === 'L' ? '7 4' : '4 3.500'}"`} stroke-linecap="round"/>`; });
-      polys.forEach(o => { const P = o.px, n = P.length;
+      PL.forEach(o => { const P = o.px, n = P.length;
         P.forEach((p, i) => { const lb = o.al[i]; if (!lb) return; const u1 = un(p, P[(i + 1) % n]), u2 = un(p, P[(i + n - 1) % n]), m = un([0, 0], [u1[0] + u2[0], u1[1] + u2[1]]), A = Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1]))), r = A < rad(35) ? 19 : A > rad(100) ? 10 : 13, hw = tw(lb, fs) / 2, hh = fs * 0.5;
           b += `<path d="M${f1(p[0] + u1[0] * r)} ${f1(p[1] + u1[1] * r)} A${r} ${r} 0 0 ${u1[0] * u2[1] - u1[1] * u2[0] > 0 ? 1 : 0} ${f1(p[0] + u2[0] * r)} ${f1(p[1] + u2[1] * r)}" fill="none" stroke="${RED}" stroke-width="1.8"/>`;
-          put(ad(p, m, Math.max(r + 5 + hh, hh + (hw + 2) / Math.tan(A / 2))), lb, fs, DRED); });
-        P.forEach((p, i) => { const lb = o.sl[i]; if (!lb) return; const q = P[(i + 1) % n], mid = [p[0] + (q[0] - p[0]) * o.sf, p[1] + (q[1] - p[1]) * o.sf], u = un(p, q); let nv = [-u[1], u[0]]; if (inside(ad(mid, nv, 2), P)) nv = [u[1], -u[0]];
-          const hw = tw(lb, fs) / 2, hh = fs * 0.5; put(ad(mid, nv, 4 + Math.abs(nv[0]) * hw + Math.abs(nv[1]) * hh), lb, fs, BLUE); }); });
+          put(A < rad(38) ? ad(p, m, -(5 + Math.abs(m[0]) * hw + Math.abs(m[1]) * hh)) : ad(p, m, Math.max(r + 5 + hh, hh + (hw + 2) / Math.tan(A / 2))), lb, fs, DRED); });
+        P.forEach((p, i) => { const lb = o.sl[i]; if (!lb) return; const q = P[(i + 1) % n], u = un(p, q), hw = tw(lb, fs) / 2, hh = fs * 0.5; let nv = [-u[1], u[0]], best = null; if (inside(ad([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], nv, 2), P)) nv = [u[1], -u[0]];
+          for (const fr of [o.sf, 0.3, 0.7, 0.2, 0.8]) { const c = ad([p[0] + (q[0] - p[0]) * fr, p[1] + (q[1] - p[1]) * fr], nv, 4 + Math.abs(nv[0]) * hw + Math.abs(nv[1]) * hh), sc = Math.min(99, ...lsegs.map(([a, e]) => dseg(c, a, e) - hw * 0.8), ...Ls.map(m => Math.max(Math.abs(c[0] - m.c[0]) - hw - m.hw, Math.abs(c[1] - m.c[1]) - hh - m.hh)));
+            if (sc >= 2) { best = [c, sc]; break; } if (!best || sc > best[1]) best = [c, sc]; }
+          put(best[0], lb, fs, BLUE); }); });
       lines.forEach(l => { if (!l.lab) return; const p = X(l.p), q = X(l.q), u = un(p, q), hw = tw(l.lab, fs) / 2, hh = fs * 0.5; let nv = [-u[1], u[0]]; if (nv[1] > 0) nv = [-nv[0], -nv[1]]; put(ad([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], nv, 4 + Math.abs(nv[0]) * hw + Math.abs(nv[1]) * hh), l.lab, fs, BLUE); });
-      polys.forEach(o => { const P = o.px, n = P.length;
+      PL.forEach(o => { const P = o.px, n = P.length;
         P.forEach((p, i) => { const nm = o.names[i]; if (!nm || nm === '.') return; const u1 = un(p, P[(i + 1) % n]), u2 = un(p, P[(i + n - 1) % n]); let m = [u1[0] + u2[0], u1[1] + u2[1]];
           m = Math.hypot(m[0], m[1]) < 0.05 ? [-u1[1], u1[0]] : un([0, 0], m); if (inside(ad(p, m, 2), P)) m = [-m[0], -m[1]];
           place(p, m, nm, 15, OL, 5); }); });
+      const geo = box.slice();
       dots.forEach(d => { const p = X(d.p); b += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${sz === 'b' || sz === 'p' ? 3 : 3.4}" fill="${d.col === 'r' ? RED : d.col === 'b' ? BLUE : OL}"/>`; ext(p[0] - 4, p[1] - 4); ext(p[0] + 4, p[1] + 4);
         if (d.name) place(p, [0.707, -0.707], d.name, d.name.length > 1 || /[가-힣]/.test(d.name) ? 14 : 15, d.col === 'r' ? DRED : d.col === 'b' ? BLUE : OL, 5); });
       Ls.forEach(m => { b += txt(m.c[0], m.c[1] + m.size * 0.36, m.str, m.size, m.col); ext(m.c[0] - m.hw, m.c[1] - m.hh * 1.1); ext(m.c[0] + m.hw, m.c[1] + m.hh * 1.1); });
-      return { b, box }; };
-    let g = draw(1); let s = Math.min((W - 6) / Math.max(1e-6, g.box[2] - g.box[0]), (H - 6) / Math.max(1e-6, g.box[3] - g.box[1]));
+      return { b, box, geo }; };
+    if (sz === 'p' && polys.length === 2) { const two = s => { const a = draw(s, [polys[0]]), b = draw(s, [polys[1]]), wa = a.box[2] - a.box[0]; return { a, b, wa, w: wa + 14 + b.box[2] - b.box[0], h: Math.max(a.box[3] - a.box[1], b.box[3] - b.box[1]), gw: a.geo[2] - a.geo[0] + b.geo[2] - b.geo[0], gh: Math.max(a.geo[3] - a.geo[1], b.geo[3] - b.geo[1]) }; };
+      let r = two(1), s = Math.min((W - 20) / r.gw, (H - 6) / r.gh); for (let t = 0; t < 16; t++) { r = two(s); const k = Math.min((W - 6) / r.w, (H - 6) / r.h); if (k >= 1) break; s *= k * 0.985; }
+      const x0 = (W - r.w) / 2, gp = (o, x) => `<g transform="translate(${f1(x - o.box[0])} ${f1(H / 2 - (o.box[1] + o.box[3]) / 2)})">${o.b}</g>`; return svg(W, H, gp(r.a, x0) + gp(r.b, x0 + r.wa + 14), cls); }
+    let g = draw(1), s = Math.min((W - 6) / Math.max(1e-6, g.geo[2] - g.geo[0]), (H - 6) / Math.max(1e-6, g.geo[3] - g.geo[1]));
     for (let t = 0; t < 16; t++) { g = draw(s); const k = Math.min((W - 6) / (g.box[2] - g.box[0]), (H - 6) / (g.box[3] - g.box[1])); if (k >= 1) break; s *= k * 0.985; }
     return svg(W, H, `<g transform="translate(${f1(W / 2 - (g.box[0] + g.box[2]) / 2)} ${f1(H / 2 - (g.box[1] + g.box[3]) / 2)})">${g.b}</g>`, cls); });
 
@@ -237,9 +243,9 @@ const GEN_5_2_3 = (C => {
 
   // ---- 글자 모양 (획으로 그려서 대칭이 정확해요). 알파벳은 4×6 칸, 한글은 6×8 칸
   const ABC = { A: 'M0 6 L2 0 L4 6 M0.67 4 H3.33', M: 'M0 6 V0 L2 3.4 L4 0 V6', T: 'M0 0 H4 M2 0 V6', U: 'M0 0 V4 A2 2 0 0 0 4 4 V0', V: 'M0 0 L2 6 L4 0', W: 'M0 0 L1 6 L2 2 L3 6 L4 0', Y: 'M0 0 L2 3 L4 0 M2 3 V6',
-    F: 'M4 0 H0 V6 M0 3 H3', G: 'M4 0 H0 V6 H4 V3.2 H2.2', J: 'M1 0 H4 M3 0 V4.5 A1.5 1.5 0 0 1 0 4.5', L: 'M0 0 V6 H4', N: 'M0 6 V0 L4 6 V0', P: 'M0 6 V0 H2.5 A1.5 1.5 0 0 1 2.5 3 H0', R: 'M0 6 V0 H2.5 A1.5 1.5 0 0 1 2.5 3 H0 M2 3 L4 6',
-    S: 'M4 0 H0 V3 H4 V6 H0', Z: 'M0 0 H4 L0 6 H4', H: 'M0 0 V6 M4 0 V6 M0 3 H4', I: 'M2 0 V6 M0.8 0 H3.2 M0.8 6 H3.2', O: 'M2 0 A2 3 0 1 0 2 6 A2 3 0 1 0 2 0', X: 'M0 0 L4 6 M4 0 L0 6',
-    B: 'M0 0 V6 H2.5 A1.5 1.5 0 0 0 2.5 3 H0 M2.5 3 A1.5 1.5 0 0 0 2.5 0 H0', C: 'M4 0 H0 V6 H4', D: 'M0 0 V6 H1 A3 3 0 0 0 1 0 H0', E: 'M4 0 H0 V6 H4 M0 3 H3', K: 'M0 0 V6 M4 0 L0 3 L4 6' };
+    F: 'M4 0 H0 V6 M0 3 H3', G: 'M4 1.2 A2.2 3 0 1 0 4 4.8 V3.3 H2.4', J: 'M1 0 H4 M3 0 V4.5 A1.5 1.5 0 0 1 0 4.5', L: 'M0 0 V6 H4', N: 'M0 6 V0 L4 6 V0', P: 'M0 6 V0 H2.5 A1.5 1.5 0 0 1 2.5 3 H0', R: 'M0 6 V0 H2.5 A1.5 1.5 0 0 1 2.5 3 H0 M2 3 L4 6',
+    S: 'M3.8 1.1 C3.2 -0.3 0.2 -0.2 0.3 1.6 C0.4 3.2 3.6 2.8 3.7 4.4 C3.8 6.2 0.8 6.3 0.2 4.9', Z: 'M0 0 H4 L0 6 H4', H: 'M0 0 V6 M4 0 V6 M0 3 H4', I: 'M2 0 V6 M0.8 0 H3.2 M0.8 6 H3.2', O: 'M2 0 A2 3 0 1 0 2 6 A2 3 0 1 0 2 0', X: 'M0 0 L4 6 M4 0 L0 6',
+    B: 'M0 0 V6 H2.5 A1.5 1.5 0 0 0 2.5 3 H0 M2.5 3 A1.5 1.5 0 0 0 2.5 0 H0', C: 'M4 1.2 A2.2 3 0 1 0 4 4.8', D: 'M0 0 V6 H1 A3 3 0 0 0 1 0 H0', E: 'M4 0 H0 V6 H4 M0 3 H3', K: 'M0 0 V6 M4 0 L0 3 L4 6' };
   const SYL = { 응: 'ㅇㅡㅇ', 를: 'ㄹㅡㄹ', 근: 'ㄱㅡㄴ', 늑: 'ㄴㅡㄱ', 믐: 'ㅁㅡㅁ', 놈: 'ㄴㅗㅁ', 을: 'ㅇㅡㄹ', 극: 'ㄱㅡㄱ', 곰: 'ㄱㅗㅁ', 는: 'ㄴㅡㄴ', 논: 'ㄴㅗㄴ', 음: 'ㅇㅡㅁ', 문: 'ㅁㅜㄴ', 른: 'ㄹㅡㄴ' };
   const jamo = (j, y) => ({ ㄱ: `M1 ${y} H5 V${y + 2.6}`, ㄴ: `M1 ${y} V${y + 2.6} H5`, ㄹ: `M1 ${y} H5 V${y + 1.3} H1 V${y + 2.6} H5`, ㅁ: `M1 ${y} H5 V${y + 2.6} H1 Z`, ㅇ: `M3 ${y} A1.7 1.3 0 1 0 3 ${y + 2.6} A1.7 1.3 0 1 0 3 ${y}` })[j] || '';
   FIG.add('g523_ch', ch => { const kor = SYL[ch], d = kor ? `${jamo(kor[0], 0)} M0 4 H6 ${kor[1] === 'ㅗ' ? 'M3 4 V3.1' : kor[1] === 'ㅜ' ? 'M3 4 V4.9' : ''} ${jamo(kor[2], 5.4)}` : ABC[ch]; if (!d) return '';
@@ -342,10 +348,10 @@ const GEN_5_2_3 = (C => {
       return mk('다음 알파벳 대문자 모양 중에서 선대칭도형인 것은 어느 것일까요?', fg('g523_ch', ok), w.map(v => fg('g523_ch', v)), `${EN(ok)} 가운데에 세로로 그은 직선을 따라 접으면 완전히 겹치므로 선대칭도형이에요. 나머지 글자 ${w.join(', ')}${J(w[2], '은', '는').slice(-1)} 어떤 직선으로 접어도 완전히 겹치지 않아요.`); },
     10: () => { const ok = pick(['tri', 'r3', 'rect', 'rhom', 'sq', 'r5', 'r6', 'circle', 'trap', 'kite', 'arrow', 'heart', 'semi', 'star']), w = sample(['sca', 'rt', 'par', 'rtz', 'quad', 'lsh', 'zed'], 3);
       return mk('다음 중 선대칭도형은 어느 것일까요?', sh(ok), w.map(sh), `한 직선을 따라 접었을 때 완전히 겹치는 도형이 선대칭도형이에요. ${J(KN[ok], '은', '는')} 반으로 접으면 완전히 겹쳐요. 나머지 도형은 어떻게 접어도 완전히 겹치지 않아요.`); },
-    11: () => { const V = 'ㄱㄴㄷ', M = 'ㄹㅁㅂ', p = R(0, 2), a = R(5, 12), b = pick(range(3, 20).filter(v => v < 1.7 * a && (v <= 0.75 * a || v >= 1.3 * a))), h = Math.sqrt(a * a - b * b / 4), L = [0, 1, 2].map(i => md(i + 1, 3) === p || i === p ? a : b);
+    11: () => { const V = 'ㄱㄴㄷ', M = 'ㄹㅁㅂ', p = R(0, 2), a = R(5, 12), b = pick(range(3, 20).filter(v => (v >= 0.5 * a && v <= 0.75 * a) || (v >= 1.3 * a && v <= 1.6 * a))), h = Math.sqrt(a * a - b * b / 4), L = [0, 1, 2].map(i => md(i + 1, 3) === p || i === p ? a : b);
       const C = rot([[0, -h], [-b / 2, 0], [b / 2, 0]], pick([0, 0, 90, 180, 270]), 0), P = [0, 1, 2].map(i => C[md(i - p, 3)]), mp = [0, 1, 2].map(i => mid(P[i], P[(i + 1) % 3])), med = i => `직선 ${V[i]}${M[md(i + 1, 3)]}`;
-      const tok = ['P' + enc(P), 'N' + V, 'F0.24', 'S' + L.map((l, i) => `${i}_${cm(l)}`).join('_'), ...[0, 1, 2].map(i => { const q = mp[(i + 1) % 3]; return 'M' + enc([ad(P[i], [P[i][0] - q[0], P[i][1] - q[1]], 0.1), ad(q, [q[0] - P[i][0], q[1] - P[i][1]], 0.1)]); }), ...mp.map((q, i) => `D${enc([q])}_${M[i]}`)];
-      return mk(`삼각형 ${V}은 선대칭도형이에요. 점 ㄹ, ㅁ, ㅂ은 각 변의 한가운데 점이에요. 이 도형의 대칭축은 어느 것일까요?\n${fg('g523_f', 'b', ...tok)}`, med(p),
+      const tok = ['P' + enc(P), 'N' + V, ...[0, 1, 2].map(i => { const q = mp[(i + 1) % 3]; return 'M' + enc([ad(P[i], [P[i][0] - q[0], P[i][1] - q[1]], 0.1), ad(q, [q[0] - P[i][0], q[1] - P[i][1]], 0.1)]); }), ...mp.map((q, i) => `D${enc([q])}_${M[i]}`)];
+      return mk(`삼각형 ${V}은 변 ${side(V, p)}과 변 ${side(V, p + 2)}의 길이가 ${cm(a)}, 변 ${side(V, p + 1)}의 길이가 ${cm(b)}인 선대칭도형이에요. 점 ㄹ, ㅁ, ㅂ은 각 변의 한가운데 점이에요. 이 도형의 대칭축은 어느 것일까요?\n${fg('g523_f', 'b', ...tok)}`, med(p),
         [med(md(p + 1, 3)), med(md(p + 2, 3)), `직선 ${side(V, p + 1)}`, `직선 ${side(V, p)}`],
         `변 ${side(V, p)}과 변 ${side(V, p + 2)}의 길이가 ${cm(a)}로 같아요. 길이가 같은 두 변이 만나는 점 ${V[p]}과 마주 보는 변의 한가운데 점 ${M[md(p + 1, 3)]}을 지나는 직선으로 접으면 완전히 겹쳐요. 그래서 대칭축은 ${med(p)}이에요.`); },
     12: () => { const s = R(0, 2), V = LET.slice(s, s + 4), M = LET.slice(s + 4, s + 8), ln = x => `직선 ${x}`, rc = Math.random() < 0.5;
@@ -371,7 +377,7 @@ const GEN_5_2_3 = (C => {
       return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 변 ${side(V, i)}과 길이가 같은 변은 어느 것일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, C, half.map((s, k) => [s, cm(L[k])])))}`, `변 ${side(V, j)}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== j)).map(k => `변 ${side(V, k)}`),
         `선대칭도형에서 대응변의 길이는 서로 같아요. 변 ${side(V, i)}의 대응변은 변 ${side(V, j)}이므로 두 변의 길이는 ${cm(L[t])}로 같아요.`); },
     16: () => { const { V, p, n } = lineSym(5), { L, C } = symL(5, 4, 15), k = R(0, 1), i = md(p - 1 - k, n), j = md(p + k, n);
-      return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 변 ${side(V, i)}의 길이는 몇 cm일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, C, [0, 1, 2].map(x => [p + x, cm(L[x])]), 0.3))}`, cm(L[k]),
+      return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 변 ${side(V, i)}의 길이는 몇 cm일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, C, [0, 1, 2].map(x => [p + x, cm(L[x])])))}`, cm(L[k]),
         [L[1 - k], L[2], L[k] + 1, L[k] - 1, L[k] * 2].map(cm), `선대칭도형에서 대응변의 길이는 서로 같아요. 변 ${side(V, i)}의 대응변은 변 ${side(V, j)}이므로 (변 ${side(V, i)}) = (변 ${side(V, j)}) = ${cm(L[k])}`); },
     17: () => { const { V, p, f, n } = lineSym(pick([6, 8])), i = pick(range(0, n - 1).filter(k => k !== p && k !== md(p + n / 2, n))), ans = ang(V, i, f);
       return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 각 ${ang(V, i)}과 크기가 같은 대응각은 어느 것일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, symL(n, 4, 12).C))}`, `각 ${ans}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== f(i))).map(k => `각 ${ang(V, k)}`),

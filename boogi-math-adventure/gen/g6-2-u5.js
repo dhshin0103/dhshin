@@ -1,6 +1,6 @@
 // 스쿨 go 문제 생성기 — 초6 2학기 5단원 「원의 둘레와 넓이」 (22개정)
 // 출처: 스쿨플랫 학습지 「초6 [6-2] 05. 원의 둘레와 넓이」 30문제를 유형별 틀로 바꿨어요. 유형 번호는 원본 문제 번호예요.
-// 원본의 원 그림은 지름·반지름의 길이와 선분·곡선의 설명을 적은 말로 풀어 썼어요.
+// 원본의 원 그림은 맨 아래 「그림으로 내는 유형」에서 그림으로 그려요 (위쪽의 글 유형을 덮어써요).
 // 원주율은 문제마다 3, 3.1, 3.14 중 하나를 골라 문제 글에 적어요. 소수는 100배 한 정수로 계산한 다음 글자로 만들어요.
 // 「cm」「cm²」는 읽으면 받침이 없어서 조사를 직접 붙였어요 (예: 25.12 cm예요).
 const GEN_6_2_5 = (C => {
@@ -128,6 +128,100 @@ const GEN_6_2_5 = (C => {
     30: () => { const d = 2 * R(2, 12), obj = pick(THING.slice(1));
       return areaD(`길이가 ${d} cm인 ${obj}의 길이를 지름으로 하는 원을 그렸어요. 그린 원의 넓이는 몇 cm²일까요?`, d, PI(), '반지름의 길이는'); }
   };
+  // ===== 그림으로 내는 유형 (원본 학습지처럼 원·지름·반지름·정사각형·자른 원 그림을 보여 줘요. 그림 도구는 gen/fig.js, 이 단원만의 그림은 g625_ 로 시작해요) =====
+  const FIG = typeof GENFIG !== 'undefined' ? GENFIG : require('./fig.js'), fg = FIG.f, { svg, txt, OL, f1, poly } = FIG.h;
+  const RED = '#e5484d', BLUE = '#1d5fbf', GRAY = '#6b7890', DEG = Math.PI / 180;
+  const ci = (x, y, r, fill = 'none', sw = 2.4, col = OL) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${fill}" stroke="${col}" stroke-width="${sw}"/>`;
+  const sg = (a, b, sw = 2.2, col = OL, dash = '') => `<path d="M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+  const pt = (p, r = 3.2, fill = OL) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${fill}"/>`;
+  const pol = (c, r, deg) => [c[0] + r * Math.cos(deg * DEG), c[1] + r * Math.sin(deg * DEG)];
+  const lab = (p, s, size = 15, fill = OL) => txt(p[0], p[1] + size * 0.36, s, size, fill);
+  // 흰 바탕을 깐 글자 (선 위에 겹쳐 쓸 때)
+  const tag = (p, s, size = 15, fill = OL) => `<rect x="${f1(p[0] - s.length * size * 0.3 - 3)}" y="${f1(p[1] - size * 0.62)}" width="${f1(s.length * size * 0.6 + 6)}" height="${f1(size * 1.24)}" rx="4" fill="#fff" fill-opacity="0.92"/>` + lab(p, s, size, fill);
+  // 화살표 (a에서 b로)
+  const arrow = (a, b, col = GRAY) => { const t = Math.atan2(b[1] - a[1], b[0] - a[0]), h = 8, w = 25 * DEG, q = k => [b[0] - h * Math.cos(t + k * w), b[1] - h * Math.sin(t + k * w)];
+    return sg(a, [b[0] - 4 * Math.cos(t), b[1] - 4 * Math.sin(t)], 1.8, col) + `<polygon points="${f1(b[0])},${f1(b[1])} ${q(1).map(f1).join(',')} ${q(-1).map(f1).join(',')}" fill="${col}"/>`; };
+  // 두 점 사이의 길이를 나타내는 점선 활 (가운데에 글자). bend: 휘는 쪽과 정도
+  const span = (a, b, bend, s, size = 14, fill = OL) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d], k = [m[0] + n[0] * bend * 2, m[1] + n[1] * bend * 2];
+    return `<path d="M${f1(a[0])} ${f1(a[1])} Q${f1(k[0])} ${f1(k[1])} ${f1(b[0])} ${f1(b[1])}" fill="none" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="4 3"/>` + tag([m[0] + n[0] * bend, m[1] + n[1] * bend], s, size, fill); };
+  const FILLS = { w: '#fff', y: '#f7e08a', o: '#fbdcb6', b: '#b9def5', p: '#f9c0c4', v: '#cfcdf7', g: '#c9ecc0' };
+
+  // 원의 부분에 기호 붙이기. ord: 지름·원의 중심·반지름·원주에 붙일 기호 번호 4개(예: 2031), rot: 돌린 각도
+  FIG.add('g625_parts', (ord, rot) => { const c = [110, 96], r = 58, t = +rot, L = [...String(ord)].map(k => LB[+k]), A = pol(c, r, t + 180), B = pol(c, r, t), E = pol(c, r, t + 90);
+    let b = ci(c[0], c[1], r, '#fff') + sg(A, B) + sg(c, E) + pt(c, 3.6);
+    b += span(B, A, 17, L[0], 15, BLUE);                                                       // 지름
+    b += span(E, c, 14, L[2], 15, BLUE);                                                       // 반지름
+    b += arrow(pol(c, 40, t + 42), pol(c, 6, t + 42)) + lab(pol(c, 50, t + 42), L[1], 15, BLUE);       // 원의 중심
+    b += arrow(pol(c, r + 24, t - 132), pol(c, r + 2, t - 132)) + lab(pol(c, r + 33, t - 132), L[3], 15, BLUE);   // 원주
+    return svg(220, 192, b, 'big'); });
+  // 지름(mode d) 또는 반지름(mode r)의 길이를 적은 원. R0: 그릴 반지름, fill: 색, deg: 선분의 방향
+  FIG.add('g625_circ', (mode, s, R0, fill, deg) => { R0 = +R0; deg = +deg || 0; const c = [110, 88], B = pol(c, R0, deg), A = mode === 'd' ? pol(c, R0, deg + 180) : c, m = mode === 'd' ? c : [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+    const up = Math.cos(deg * DEG) >= 0 ? deg - 90 : deg + 90, off = (mode === 'd' ? 13 : 11) + Math.abs(Math.sin(deg * DEG)) * 14;
+    return svg(220, 176, ci(c[0], c[1], R0, FILLS[fill] || '#fff') + sg(A, B) + pt(c, 3.6) + (mode === 'r' ? pt(B, 2.6) : '') + lab(pol(m, off, up), s, 15), 'big'); });
+  // 원 안팎의 정사각형. kind a: 한 그림에 겹쳐 그리고 반지름 두 개에 길이를 적음, kind b: 원 안의 정사각형과 원 밖의 정사각형을 따로 그리고 길이를 적음
+  FIG.add('g625_est', (kind, s, fill) => { const F = FILLS[fill] || FILLS.v, dia = (c, R0, fl) => poly([[c[0], c[1] - R0], [c[0] + R0, c[1]], [c[0], c[1] + R0], [c[0] - R0, c[1]]], fl, 2), sqr = (c, R0, fl) => poly([[c[0] - R0, c[1] - R0], [c[0] + R0, c[1] - R0], [c[0] + R0, c[1] + R0], [c[0] - R0, c[1] + R0]], fl, 2.2);
+    const cross = (c, R0) => sg([c[0] - R0, c[1]], [c[0] + R0, c[1]], 1.6) + sg([c[0], c[1] - R0], [c[0], c[1] + R0], 1.6);
+    if (kind === 'a') { const c = [110, 84], R0 = 72;
+      return svg(220, 168, sqr(c, R0, '#fff') + ci(c[0], c[1], R0, F, 2.4) + dia(c, R0, 'none') + cross(c, R0) + `<path d="M${c[0] - 9} ${c[1]} v9 h9" fill="none" stroke="${RED}" stroke-width="1.6"/>` + lab([c[0] + 38, c[1] - 11], s, 14) + txt(c[0] - 6, c[1] - 14, s, 14, OL, 'end'), 'big'); }
+    const R0 = 46, c1 = [62, 54], c2 = [178, 54], dim = c => sg([c[0] - R0, 108], [c[0] - R0, 118], 1.4, GRAY) + sg([c[0] + R0, 108], [c[0] + R0, 118], 1.4, GRAY) + sg([c[0] - R0, 113], [c[0] + R0, 113], 1.4, GRAY, '4 3') + tag([c[0], 113], s, 14);
+    return svg(240, 132, ci(c1[0], c1[1], R0, '#fff', 2.4) + dia(c1, R0, F) + cross(c1, R0) + dim(c1) + sqr(c2, R0, F) + ci(c2[0], c2[1], R0, '#fff', 2.4) + cross(c2, R0) + dim(c2), 'big'); });
+  // 원을 n조각으로 잘라 이어 붙인 직사각형 모양. v: 세로에 적을 글자, h: 가로에 적을 글자 (없으면 안 적음)
+  FIG.add('g625_cut', (n, v, h, fill) => { n = +n; const F = FILLS[fill] || FILLS.o, R0 = 29, c = [35, 46], w = 2 * Math.PI * R0 / n, x0 = 94, y1 = c[1] - R0 / 2, y2 = c[1] + R0 / 2, W = n / 2 * w; let b = ci(c[0], c[1], R0, F, 2.2), z = '';
+    for (let k = 0; k < n / 2; k++) b += sg(pol(c, R0, k * 360 / n), pol(c, R0, k * 360 / n + 180), 1, OL);
+    b += arrow([69, c[1]], [88, c[1]], RED);
+    for (let k = 0; k <= n / 2; k++) z += `${k ? 'L' : 'M'}${f1(x0 + k * w)} ${y2} L${f1(x0 + k * w + w / 2)} ${y1} `;
+    b += poly([[x0, y2], [x0 + W, y2], [x0 + W + w / 2, y1], [x0 + w / 2, y1]], F, 2.2) + `<path d="${z}" fill="none" stroke="${OL}" stroke-width="1" stroke-linejoin="round"/>`;
+    if (v) { const x = x0 + W + w / 2 + 6; b += sg([x, y1], [x + 6, y1], 1.4, GRAY) + sg([x, y2], [x + 6, y2], 1.4, GRAY) + sg([x + 3, y1], [x + 3, y2], 1.4, GRAY, '3 2') + txt(x + 9, c[1] + 5, v, 13, OL, 'start'); }
+    if (h) b += sg([x0, y2 + 6], [x0, y2 + 14], 1.4, GRAY) + sg([x0 + W, y2 + 6], [x0 + W, y2 + 14], 1.4, GRAY) + sg([x0, y2 + 10], [x0 + W, y2 + 10], 1.4, GRAY, '4 3') + tag([x0 + W / 2, y2 + 11], h, 13);
+    return svg(240, h ? 92 : 84, b, 'big'); });
+  // 길이를 적은 끈·막대. len: 그릴 길이, s: 글자, fill: 색
+  FIG.add('g625_bar', (len, s, fill) => { len = +len; const x = 115 - len / 2, C2 = { y: '#f5a623', o: '#d6a15c', b: '#5aa7e8', p: '#ef7f95', g: '#7cc36a', v: '#9d8be8' }[fill] || '#f5a623';
+    return svg(230, 62, `<rect x="${f1(x)}" y="40" width="${f1(len)}" height="9" rx="2" fill="${C2}" stroke="${OL}" stroke-width="1.6"/>` + span([x, 36], [x + len, 36], -12, s, 14), 'big'); });
+
+  const rpx = (v, lo, hi) => Math.round(42 + (v - lo) / (hi - lo) * 30);   // 수가 클수록 원을 크게 (반지름 42~72)
+  const COL = ['y', 'o', 'b', 'p', 'v', 'g'];
+  const dFig = (d, lo, hi, fill) => fg('g625_circ', 'd', `${d} cm`, rpx(d, lo, hi), fill, pick([0, 0, 0, -15, 15]));
+  const rFig = (r, lo, hi, fill) => fg('g625_circ', 'r', `${r} cm`, rpx(r, lo, hi), fill, pick([0, 0, 180, -20, 20, 160, 200]));
+  const partsQ = (ask, nm, why) => { const ord = shuffle([0, 1, 2, 3]), NM = ['지름', '원의 중심', '반지름', '원주'], of = n => LB[ord[NM.indexOf(n)]];
+    const list = [0, 1, 2, 3].map(k => `${LB[k]} ${NM[ord.indexOf(k)]}`).join(', ');
+    return { q: `${fg('g625_parts', ord.join(''), pick([0, 0, 90, 180, 270, 20, 340]))}\n${ask}`, c: LB, a: ord[NM.indexOf(nm)], e: `${why} 그림에서 ${list}이므로 ${nm}${C.hasBat(nm) ? '은' : '는'} ${of(nm)}이에요.` }; };
+  const estFig = (r, fill) => fg('g625_est', 'a', `${r} cm`, fill);
+  const estE = (d, a, b) => `원 안의 정사각형은 두 대각선의 길이가 각각 ${d} cm인 마름모로 볼 수 있어요. (원 안의 정사각형의 넓이) = ${d} × ${d} ÷ 2 = ${a} (cm²), (원 밖의 정사각형의 넓이) = ${d} × ${d} = ${b} (cm²)예요.`;
+  const estQ = (r, q, fig) => { const d = 2 * r, a = d * d / 2, b = d * d;
+    return mk(`${q}\n${fig}\n원 안의 정사각형의 넓이를 ㉠ cm², 원 밖의 정사각형의 넓이를 ㉡ cm²라고 하면\n「㉠ cm² < (원의 넓이), (원의 넓이) < ㉡ cm²」예요.\n㉠과 ㉡에 알맞은 수의 합은 얼마일까요?`, a + b, shuffle([a, b, 3 * r * r, 5 * r * r, 8 * r * r, r * r]), `${estE(d, a, b)} 그래서 ㉠과 ㉡의 합은 ${a} + ${b} = ${Y(a + b)}.`); };
+  Object.assign(T, {
+    2: () => { const half = Math.random() < 0.35, ex = half ? '(원주) ÷ (원주율) ÷ 2' : '(원주) ÷ (원주율)';
+      return partsQ(`위의 원에서 「${ex}」의 값과 길이가 같은 것은 어느 것일까요?`, half ? '반지름' : '지름', `(원주) ÷ (원주율) = (원의 지름)이에요.${half ? ' 지름을 2로 나누면 반지름이에요.' : ''}`); },
+    3: () => { const nm = pick(['원주', '원주', '원주', '지름', '반지름']);
+      return partsQ(`위의 원에서 ${nm}${C.hasBat(nm) ? '은' : '는'} 어느 것일까요?`, nm, { 원주: '원의 둘레를 원주라고 해요.', 지름: '원의 중심을 지나면서 원 위의 두 점을 이은 선분이 지름이에요.', 반지름: '원의 중심과 원 위의 한 점을 이은 선분이 반지름이에요.' }[nm]); },
+    14: () => { const d = R(2, 9); return circ(`${dFig(d, 2, 9, 'w')}\n위의 원의 원주는 몇 cm일까요?`, d, PI()); },
+    15: () => { const d = R(10, 30), obj = pick(['색종이', '접시', '시계', '훌라후프', '쟁반', '바퀴']); return circ(`${dFig(d, 10, 30, pick(COL))}\n위와 같은 원 모양의 ${obj}${C.hasBat(obj) ? '이' : '가'} 있어요. 이 ${obj}의 원주는 몇 cm일까요?`, d, PI()); },
+    17: () => { const r = R(5, 15); return estQ(r, `반지름이 ${r} cm인 원의 넓이를 어림하려고 해요.`, estFig(r, 'v')); },
+    18: () => { const r = R(16, 35), d = 2 * r; return estQ(r, `지름이 ${d} cm인 원의 넓이를 어림하려고 해요. 원 안에 꼭 맞는 정사각형과 원 밖에 꼭 맞는 정사각형을 그렸어요.`, fg('g625_est', 'b', `${d} cm`, 'b')); },
+    19: () => { const r = R(4, 14), d = 2 * r, a = d * d / 2, b = d * d, o = (x, y) => `${x}, ${y}`;
+      return mk(`반지름이 ${r} cm인 원의 넓이를 어림하려고 해요.\n${estFig(r, 'y')}\n원 안의 정사각형의 넓이와 원 밖의 정사각형의 넓이를 이용할 때, □ 안에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n「□ cm² < (원의 넓이), (원의 넓이) < □ cm²」`, o(a, b),
+        shuffle([o(r * r, a), o(r * r, b), o(a, 3 * r * r), o(b, 2 * b), o(a, 2 * b), o(3 * r * r, b), o(a, a + b)]), `${estE(d, a, b)} 그래서 ${a} cm² < (원의 넓이), (원의 넓이) < ${b} cm²예요.`); },
+    21: () => { const r = R(2, 9); return rect(r, PI(), `반지름이 ${r} cm인 원을 한없이 잘게 잘라 이어 붙여서 직사각형을 만들었어요.\n${fg('g625_cut', pick([24, 32]), '□ cm', '□ cm', 'w')}\n□ 안에 알맞은 수를 세로, 가로의 순서대로 쓴 것은 어느 것일까요?`); },
+    22: () => { const r = R(10, 20); return rect(r, PI(), `반지름이 ${r} cm인 원을 한없이 잘게 잘라 이어 붙여서 직사각형을 만들었어요.\n${fg('g625_cut', pick([16, 20]), '㉠ cm', '㉡ cm', 'o')}\n㉠, ㉡에 알맞은 수를 순서대로 쓴 것은 어느 것일까요?`); },
+    23: () => { const r = R(2, 12), P = PI(), w = r * P;
+      return areaR(`반지름이 ${r} cm인 원을 한없이 잘라 이어 붙여서 점점 직사각형에 가까워지는 도형을 만들었어요.\n${fg('g625_cut', pick([32, 40]), '', '', 'y')}\n원의 넓이는 몇 cm²일까요?`, r, P,
+        `(만든 도형의 가로) = (원주) × [1/2] = ${r} × 2 × ${f(P)} × [1/2] = ${f(w)} (cm), (세로) = (원의 반지름) = ${r} cm예요. (원의 넓이) = (직사각형의 넓이) = ${f(w)} × ${r} = ${f(w * r)} (cm²)예요.`); },
+    24: () => { const r = R(3, 12), p = f(PI());
+      return mk(`${rFig(r, 3, 12, 'b')}\n위의 원의 넓이를 구하려고 해요. 식을 바르게 세운 것은 어느 것일까요? (원주율: ${p})`, `${r} × ${r} × ${p}`,
+        shuffle([`${r} + 2 × ${p}`, `${r} + ${r} × ${p}`, `${r} × ${p}`, `${2 * r} × ${p}`, `${r} × 2 × ${p}`, `${2 * r} × ${2 * r} × ${p}`]),
+        `그림의 원은 반지름이 ${r} cm예요. (원의 넓이) = (반지름) × (반지름) × (원주율) = ${r} × ${r} × ${Y(p)}.`); },
+    25: () => { const r = R(2, 9); return areaR(`${rFig(r, 2, 9, 'y')}\n위의 원의 넓이는 몇 cm²일까요?`, r, PI()); },
+    26: () => { const r = R(10, 20), obj = pick(['거울', '시계', '접시', '쟁반', '방석', '과녁', '탁자']);
+      return areaR(`${rFig(r, 10, 20, pick(COL))}\n위와 같은 원 모양의 ${obj}${C.hasBat(obj) ? '이' : '가'} 있어요. 이 ${obj}의 넓이는 몇 cm²일까요?`, r, PI()); },
+    27: () => { const r = R(3, 12), d = 2 * r, p = f(PI());
+      return mk(`${dFig(d, 6, 24, 'b')}\n위의 원의 넓이를 구하는 식으로 알맞은 것은 어느 것일까요? (원주율: ${p})`, `${r} × ${r} × ${p}`,
+        shuffle([`${d} × ${p}`, `${r} × ${p}`, `${d} × ${d} × ${p}`, `${r} × ${p} × ${p}`, `${d} × 2 × ${p}`, `${d} × ${r} × ${p}`]),
+        `그림의 원은 지름이 ${d} cm이므로 반지름은 ${d} ÷ 2 = ${r} (cm)예요. (원의 넓이) = (반지름) × (반지름) × (원주율)이므로 ${r} × ${r} × ${Y(p)}.`); },
+    28: () => { const d = 2 * R(6, 15); return areaD(`${dFig(d, 12, 30, 'p')}\n위의 원의 넓이는 몇 cm²일까요?`, d, PI(), `그림의 원은 지름이 ${d} cm예요. (반지름) =`); },
+    29: () => { const d = 2 * R(2, 10); return areaD(`${fg('g625_bar', 60 + d * 7, `${d} cm`, 'y')}\n위의 노끈의 길이를 지름으로 하는 원을 만들었을 때, 원의 넓이는 몇 cm²일까요?`, d, PI(), `노끈의 길이가 ${d} cm이므로 반지름의 길이는`); },
+    30: () => { const d = 2 * R(2, 12), obj = pick(THING.slice(1));
+      return areaD(`${fg('g625_bar', 60 + d * 6, `${d} cm`, pick(['o', 'b', 'p', 'g', 'v']))}\n위의 ${obj}의 길이를 지름으로 하는 원을 그렸어요. 그린 원의 넓이는 몇 cm²일까요?`, d, PI(), `${obj}의 길이가 ${d} cm이므로 반지름의 길이는`); }
+  });
   const META = { 1: ['원주와 지름 알아보기', 95], 2: ['원주와 지름 알아보기', 80], 3: ['원주와 지름 알아보기', 88], 4: ['범위로 알아보는 원주와 지름의 관계', 88],
     5: ['원주율 알아보기', 91], 6: ['원주율 알아보기', 69], 7: ['원주율 구하기', 94], 8: ['원주율 구하기', 80], 9: ['원주율 구하기', 95], 10: ['원주율 구하기', 90],
     11: ['원주 구하기', 87], 12: ['원주 구하기', 87], 13: ['원주 구하기', 85], 14: ['원주 구하기', 91], 15: ['원주 구하기', 92], 16: ['지름, 반지름 구하기', 76],
