@@ -2544,12 +2544,12 @@ body.touch .tutbar { top: 22%; }
     if (on) noteFit(true);
   }
   $('noteBtn').addEventListener('click', () => { noteShow(!NOTE.open); M.set.noteOpen = NOTE.open; M.set.noteDay = noteDay(); saveM(); try { placeCalcPad(); } catch (_) {} });
-  // 필기노트 안의 계산기 버튼: 아이템 없이 언제든 꺼내요 (식을 세우는 문제에서만)
+  // 필기노트 안의 계산기 버튼: 아이템 없이 모든 문제에서 꺼내요
   $('noteCalc').addEventListener('click', () => {
     if (state !== 'question') return;
     if (!$('calcPad').hidden) { $('calcPad').hidden = true; updateCalcBtn(); return; }
     if (!calcOK()) { showToast('계산기는 식을 세우는 문제에서만 쓸 수 있어요. 연산 문제는 직접!'); return; }
-    openCalcPad(); showToast('계산기 등장! 식은 직접 세워요');
+    openCalcPad(); showToast('계산기 등장!');
   });
   $('noteClose').addEventListener('click', () => { noteShow(false); M.set.noteOpen = false; M.set.noteDay = noteDay(); saveM(); try { placeCalcPad(); } catch (_) {} $('noteBtn').focus({ preventScroll: true }); });
   $('notePane').addEventListener('click', e => {
@@ -18284,7 +18284,7 @@ body.touch .tutbar { top: 22%; }
   });
   // 게임 중: 힌트 · 시간 멈추기
   // 계산기: 식을 세우는 문제(적용·서술·실생활)에서만. 연산 문제는 직접 계산해요
-  const calcOK = () => { const set = QUESTIONS[current.gate.i]; return !!(set && set.src && set.src[0] >= 3); };
+  const calcOK = () => true;   // 계산기는 모든 문제에서 필기노트로 꺼낼 수 있어요
   let calcExpr = '', calcDone = false;
   function updateCalcBtn() {
     let ok = false; try { ok = !!(current && calcOK()); } catch (_) {}
