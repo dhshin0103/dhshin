@@ -2204,9 +2204,10 @@ body.touch .tutbar { top: 22%; }
       }
     }
     // 물음표 상자 속 아이템: 반짝 별 1개, 하트 1개, 나머지는 코인
-    // 물음표 상자 속 아이템: 거대화 별 1개, 보호막 1개, 하트 1개가 아무 상자에나 숨어 있고 나머지는 코인
+    // 물음표 상자 속 아이템: 거대화 별 · 보호막 · 하트 · 시간 멈춤 · 계산기가 아무 상자에나 하나씩 숨어 있고 나머지는 코인
     const qs = solids.filter(q => q.type === 'q');
-    { const idx = qs.map((_, i) => i).sort(() => Math.random() - 0.5); ['star', 'shield', 'heart'].forEach((it, j) => { if (qs.length > j + 1 && qs[idx[j]]) qs[idx[j]].item = it; }); if (qs.length === 1 && Math.random() < 0.5) qs[0].item = Math.random() < 0.5 ? 'star' : 'shield'; }
+    { const idx = qs.map((_, i) => i).sort(() => Math.random() - 0.5), its = ['star', 'shield'].concat(['heart', 'freeze', 'calc'].sort(() => Math.random() - 0.5));
+      its.forEach((it, j) => { if (qs.length > j + 1 && qs[idx[j]]) qs[idx[j]].item = it; }); if (qs.length === 1 && Math.random() < 0.5) qs[0].item = its[Math.floor(Math.random() * its.length)]; }
     GATE_X.slice(1).map((x, i) => [x, GATE_X[i + 2] || FLAG_X]).forEach(([a, b]) => {
       enemies.push({ x: a + 180, y: GROUND - 34, w: 44, h: 34, vx: -70, min: a + 120, max: b - 120, alive: true, squash: 0 });
     });
@@ -2249,19 +2250,22 @@ body.touch .tutbar { top: 22%; }
       coins = coins.filter(c => !(c.x > x - 34 && c.x < x + 86 && c.y > GROUND - 190));
       enemies.forEach(e => { if (e.type === 'fly' || e.type === 'boss' || e.min == null) return; if (e.min < x + 60 && e.max > x - 50) { if (e.x < x) e.max = Math.max(e.min + 40, x - 54); else e.min = Math.min(e.max - 40, x + 64); } });
     }
-    // 깜짝 아이템: 길 위에 1~2개가 둥둥 떠 있어요. 닿으면 바로 발동!
-    const kinds = Math.random() < 0.5 ? ['shield', 'giant'] : ['giant', 'shield'], cnt = 1 + (Math.random() < 0.6 ? 1 : 0);
+    // 깜짝 아이템(보호막 · 거대화 · 하트 · 시간 멈춤 · 계산기): 길 위에 2~3개가 둥둥 떠 있어요. 닿으면 바로 발동!
+    const kinds = ['shield', 'giant', 'heart', 'freeze', 'calc'].sort(() => Math.random() - 0.5), cnt = 2 + (Math.random() < 0.5 ? 1 : 0);
     const ks = []; for (let k = 0; k <= lastK; k++) ks.push(k); ks.sort(() => Math.random() - 0.5);
     for (const k of ks) {
       if (fitems.length >= cnt) break;
       const a = anchors[k] + 60, b = anchors[k + 1], xs = [];
       for (let x = a + 160; x <= b - 160; x += 20) if (clear(x - 30, x + 30) && !fakes.some(g => Math.abs(g.x + 26 - x) < 120) && !coins.some(c => Math.abs(c.x - x) < 26 && Math.abs(c.y - 330) < 50)) xs.push(x);
       if (!xs.length) continue;
-      fitems.push({ x: xs[Math.floor(Math.random() * xs.length)], y: 322 + Math.random() * 26, kind: kinds[fitems.length % 2], got: false });
+      fitems.push({ x: xs[Math.floor(Math.random() * xs.length)], y: 322 + Math.random() * 26, kind: kinds[fitems.length % kinds.length], got: false });
     }
   }
   function fieldItem(kind, x, y) {
     if (kind === 'giant') { stats.star = STAR_T; pops.push({ kind: 'star', x, y, vy: -260, life: 0.9 }); showToast('거대화! 10초 동안 4배 거인!'); tone([523, 659, 784, 1047, 1319], 0.07); }
+    else if (kind === 'heart') { pops.push({ kind: 'heart', x, y, vy: -260, life: 0.9 }); if (stats.hearts < 5) { stats.hearts++; showToast('하트 +1'); } else { addCoins(3); showToast('하트가 가득 찼어요! 대신 코인 +3'); } tone([660, 990], 0.1, 'triangle'); }
+    else if (kind === 'freeze') { stats.freeze = 20; pops.push({ kind: 'freeze', x, y, vy: -260, life: 0.9 }); showToast('시간 멈춤! 20초 동안 시간이 흐르지 않아요'); tone([784, 659, 523], 0.09, 'triangle'); }
+    else if (kind === 'calc') { pops.push({ kind: 'calc', x, y, vy: -260, life: 0.9 }); if (stats.calc) { addCoins(3); showToast('계산기는 이미 있어요! 대신 코인 +3'); } else { stats.calc = true; runCalc = true; showToast('계산기 획득! 식을 세우는 문제에서 꺼내 쓸 수 있어요'); } tone([523, 659, 784], 0.08, 'triangle'); }
     else { stats.shield = true; pops.push({ kind: 'shield', x, y, vy: -260, life: 0.9 }); showToast('보호막! 헷갈이에 한 번 부딪혀도 괜찮아요'); tone([523, 784], 0.1, 'triangle'); }
     try { ibSig = ''; } catch (_) {}
   }
@@ -2275,16 +2279,22 @@ body.touch .tutbar { top: 22%; }
     ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.85, y - r * 0.6); ctx.lineTo(x + r * 0.85, y + r * 0.05); ctx.quadraticCurveTo(x + r * 0.7, y + r * 0.8, x, y + r * 1.05); ctx.quadraticCurveTo(x - r * 0.7, y + r * 0.8, x - r * 0.85, y + r * 0.05); ctx.lineTo(x - r * 0.85, y - r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - r * 0.38, y + r * 0.02); ctx.lineTo(x - r * 0.08, y + r * 0.34); ctx.lineTo(x + r * 0.42, y - r * 0.28); ctx.stroke(); ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
   }
+  function fieldIcon(kind, x, y) {
+    if (kind === 'heart') { ctx.save(); ctx.translate(x, y + 1); heartShape(0, 0, 12); ctx.restore(); }
+    else if (kind === 'freeze') { ctx.fillStyle = '#d5efff'; ctx.strokeStyle = '#0077b3'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y + 1, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#0077b3'; ctx.fillRect(x - 6, y - 6, 4, 14); ctx.fillRect(x + 2, y - 6, 4, 14); ctx.fillRect(x - 4, y - 17, 8, 4); }
+    else if (kind === 'calc') { ctx.fillStyle = '#4f8de0'; ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2; rr(x - 11, y - 14, 22, 29, 4); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#dff3ff'; ctx.fillRect(x - 7, y - 10, 14, 7); for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 3 === 2 ? '#ffd34d' : '#fff'; ctx.fillRect(x - 7 + (i % 3) * 5, y + 1 + Math.floor(i / 3) * 6, 4, 4); } }
+    else shieldShape(x, y - 1, 13);
+  }
   function drawFieldItems(t) {
     for (const o of fitems) {
       if (o.got) continue;
       const x = o.x - camX; if (x < -40 || x > W + 40) continue;
       const y = o.y + Math.sin(t * 2.6 + o.x) * 7, pu = 1 + Math.sin(t * 5 + o.x) * 0.05;
-      ctx.fillStyle = o.kind === 'giant' ? 'rgba(255,211,77,.28)' : 'rgba(95,134,224,.25)'; ctx.beginPath(); ctx.arc(x, y, 27 * pu, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = o.kind === 'giant' ? 'rgba(255,211,77,.28)' : o.kind === 'heart' ? 'rgba(229,72,77,.22)' : 'rgba(95,134,224,.25)'; ctx.beginPath(); ctx.arc(x, y, 27 * pu, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 24 * pu, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 19, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke();
       if (o.kind === 'giant') { ctx.fillStyle = '#ffd34d'; ctx.strokeStyle = '#ab6400'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 7 : 16, an = -Math.PI / 2 + i * Math.PI / 5 + Math.sin(t * 2) * 0.15; ctx.lineTo(x + Math.cos(an) * r, y + Math.sin(an) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
-      else shieldShape(x, y - 1, 13);
+      else fieldIcon(o.kind, x, y);
     }
   }
   // 코인 20개마다 하트 +1 (최대 5)
@@ -2313,7 +2323,7 @@ body.touch .tutbar { top: 22%; }
     q.type = 'used';
     const px = q.x + q.w / 2, py = q.y - 8;
     if (q.item === 'star') { stats.star = STAR_T; pops.push({ kind: 'star', x: px, y: py, vy: -260, life: 0.9 }); showToast('반짝 별! 10초 동안 4배 거인!'); tone([523, 659, 784, 1047, 1319], 0.07); }
-    else if (q.item === 'shield') { fieldItem('shield', px, py); }
+    else if (q.item === 'shield' || q.item === 'freeze' || q.item === 'calc') { fieldItem(q.item, px, py); }
     else if (q.item === 'heart' && stats.hearts < 5) { stats.hearts++; pops.push({ kind: 'heart', x: px, y: py, vy: -260, life: 0.9 }); showToast('하트 +1'); tone([660, 990], 0.1, 'triangle'); }
     else { addCoins(1); pops.push({ kind: 'coin', x: px, y: py, vy: -420, life: 0.55 }); tone([988, 1319], 0.06); }
     // 상자 위에 있던 헷갈이도 튕겨 나가요
@@ -2783,15 +2793,14 @@ body.touch .tutbar { top: 22%; }
       }
     }
     for (const o of fitems) if (!o.got && Math.abs(p.x + p.w / 2 - o.x) < 32 && Math.abs(p.y + p.h / 2 - o.y) < 44) { o.got = true; fieldItem(o.kind, o.x, o.y); }
-    // 거인일 때: 몸에 닿는 벽돌·상자·계단을 모두 부숴요 (문제 문은 그대로)
+    // 거인일 때: 몸에 닿는 벽돌·계단을 부숴요. 코인·아이템이 든 물음표 상자와 문제 문은 깨지지 않고 그대로 남아요
     if (stats.star > 0) {
       const gsc = heroScale();
       if (gsc > 1.4) {
         const gw = 40 * gsc, gh = 48 * gsc, gx = p.x + p.w / 2 - gw / 2, gy = p.y + p.h - gh;
-        const hit = solids.filter(q => gx + gw > q.x && gx < q.x + q.w && gy + gh > q.y && gy < q.y + q.h);
+        const hit = solids.filter(q => q.type !== 'q' && gx + gw > q.x && gx < q.x + q.w && gy + gh > q.y && gy < q.y + q.h);
         if (hit.length) {
           hit.forEach(q => {
-            if (q.type === 'q') hitBlock(q);
             for (let k = 0; k < 4; k++) pops.push({ kind: 'brick', x: q.x + 10 + (k % 2) * 20, y: q.y + 10 + Math.floor(k / 2) * 20, vx: (k % 2 ? 1 : -1) * (120 + Math.random() * 160), vy: -380 - Math.random() * 220, g: 1600, life: 0.9, rot: Math.random() * 6, col: q.type === 'brick' ? '#c8673a' : '#a07a55' });
           });
           solids = solids.filter(q => !hit.includes(q));
@@ -3019,7 +3028,7 @@ body.touch .tutbar { top: 22%; }
       else if (o.kind === 'puff') { const k = 1 - o.life / 0.4; ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - k)})`; ctx.beginPath(); ctx.arc(0, 0, 6 + k * 10, 0, Math.PI * 2); ctx.fill(); }
       else if (o.kind === 'spark') { ctx.fillStyle = o.col; ctx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 2 : 6, an = i * Math.PI / 4; ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r); } ctx.closePath(); ctx.fill(); }
       else if (o.kind === 'star') { ctx.fillStyle = '#ffd34d'; ctx.strokeStyle = '#ab6400'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 8 : 18, an = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
-      else if (o.kind === 'shield') { shieldShape(0, 0, 14); }
+      else if (o.kind === 'shield' || o.kind === 'freeze' || o.kind === 'calc') { fieldIcon(o.kind, 0, 0); }
       else { heartShape(0, 0, 13); }
       ctx.restore();
     }
@@ -3070,7 +3079,8 @@ body.touch .tutbar { top: 22%; }
 
   // 문제의 문: 나무 문이 길을 막고 있어요. 문제를 풀면 자물쇠가 풀리고 문이 활짝 열려 지나갈 수 있어요
   function drawGates(t) {
-    for (const g of gates.concat(fakes)) {
+    const allG = gates.concat(fakes).sort((a, b) => a.x - b.x);
+    for (const g of allG) {
       const cx = g.x - camX + g.w / 2; if (cx < -90 || cx > W + 90) continue;
       const DW = 86, DH = 156, fx = cx - DW / 2, top = GROUND - DH, o = Math.min(1, g.open), ez = 1 - Math.pow(1 - o, 3);
       // 닫혀 있을 때: 문 위로 이어지는 빛 기둥 (뛰어넘을 수 없다는 표시)
@@ -3100,7 +3110,7 @@ body.touch .tutbar { top: 22%; }
       // 번호판 (풀면 초록 체크)
       ctx.fillStyle = '#003a5c'; ctx.beginPath(); ctx.arc(cx, top - 14, 23, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = g.fake && g.solved ? '#9aa4b1' : g.solved ? '#30a46c' : '#ffc53d'; ctx.beginPath(); ctx.arc(cx, top - 14, 19, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = g.solved ? '#fff' : '#003a5c'; ctx.font = (g.fake && g.solved ? '19px' : '22px') + ' Jua, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(g.fake ? (g.solved ? '꽝' : '?') : g.solved ? '✓' : String(g.i + 1), cx, top - 6);
+      ctx.fillStyle = g.solved ? '#fff' : '#003a5c'; ctx.font = (g.fake && g.solved ? '19px' : '22px') + ' Jua, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(g.fake && g.solved ? '꽝' : g.solved ? '✓' : String(allG.indexOf(g) + 1), cx, top - 6);
     }
   }
 
@@ -20026,7 +20036,7 @@ body.touch .tutbar { top: 22%; }
         return `<div class="sh-char${on ? ' on' : ''}${own ? '' : ' lock'}" style="background:${CHAR_BG[a]}"><img class="sh-cimg" src="${PC_BASE}${a}.webp" alt=""><b>${CHAR_NAMES[a]}</b><small>${own ? (c.free ? '기본 보유' : '보유 중') : `코인 ${c.price}`}</small>${btn}</div>`; }).join('')}</div>`;
     } else {
       body = `<div class="hs-bag"><b>내 가방</b>${ITEMS.map(it => `<span class="hs-bagit" title="${it.name}">${itemIcon(it)}<i>${M.items[it.id] || 0}</i></span>`).join('')}</div>
-        <p class="note bag-note">가방에 남아 있는 아이템은 게임 중에 그대로 쓸 수 있어요.<br><b>보호막</b>과 <b>거대화</b>는 이제 달리다가 <b>물음표(?) 상자</b>나 길 위의 <b>깜짝 방울</b>에서 나와요. 닿으면 바로 발동!<br>모은 코인은 <b>보물선 상점</b>에서 모자·망토·펫·이펙트로 캐릭터를 꾸미는 데 써요.</p>`;
+        <p class="note bag-note">가방에 남아 있는 아이템은 게임 중에 그대로 쓸 수 있어요.<br><b>보호막 · 거대화 · 하트 · 시간 멈춤 · 계산기</b>는 이제 달리다가 <b>물음표(?) 상자</b>나 길 위의 <b>깜짝 방울</b>에서 나와요. 닿으면 바로 발동!<br>모은 코인은 <b>보물선 상점</b>에서 모자·망토·펫·이펙트로 캐릭터를 꾸미는 데 써요.</p>`;
     }
     return body;
   }
