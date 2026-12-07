@@ -1092,6 +1092,7 @@ input.vol { width: min(200px, 50%); accent-color: #2f6fdb; }
 .cos-card .sh-btn { font-size: .78rem; } .cos-card .sh-btn.poor { opacity: .6; } .cos-card .sh-btn.cos-off { background: #fff; color: #1E3A5F; }
 .bag-note { line-height: 1.7; margin-top: 12px; }
 @media (max-width: 720px) { .cos-wrap { grid-template-columns: 1fr; } .cos-pv { max-width: 240px; margin: 0 auto; } .cos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#itemBar, .useblock, .vn-inv .vn-old { display: none !important; }
 /* 퀴즈 응원 메이트 */
 body.pad-on .qmate { bottom: 64px; }   /* 화면 버튼(1~4) 위로 올려 겹치지 않게 */
 .qmate { position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: 8px; z-index: 6; --pch: 92px; pointer-events: none; display: flex; align-items: flex-end; gap: 4px; }
@@ -1673,7 +1674,7 @@ body.touch .tutbar { top: 22%; }
     </div>
   </div>
   </div>
-  <p class="help">키보드: <kbd>←</kbd> <kbd>→</kbd> 이동 · <kbd>스페이스</kbd> 점프(두 번 누르면 이단 점프) · <kbd>1</kbd>~<kbd>4</kbd> 아이템</p>
+  <p class="help">키보드: <kbd>←</kbd> <kbd>→</kbd> 이동 · <kbd>스페이스</kbd> 점프(두 번 누르면 이단 점프)</p>
 </div>
 
 <div class="storyfs homefs" id="homeModal" role="dialog" aria-modal="true" aria-labelledby="homeTitle" hidden>
@@ -1867,7 +1868,7 @@ body.touch .tutbar { top: 22%; }
 <div class="gd"><span class="gd-k"><svg class="gd-art" viewBox="0 0 64 78" aria-hidden="true"><rect x="6" y="12" width="52" height="66" rx="9" fill="#5b6472"/><rect x="9" y="15" width="46" height="63" rx="7" fill="#8a94a3"/><rect x="13" y="19" width="38" height="59" rx="5" fill="#7a4420"/><rect x="15" y="21" width="34" height="57" rx="4" fill="#b5703a"/><rect x="19" y="25" width="26" height="19" rx="3" fill="#9a5a2b"/><rect x="19" y="49" width="26" height="24" rx="3" fill="#9a5a2b"/><circle cx="43" cy="47" r="2.600" fill="#ffd34d"/><path d="M28 55 v-3 a4 4 0 0 1 8 0 v3" stroke="#fcfcfd" stroke-width="2.200" fill="none"/><rect x="26" y="54.500" width="12" height="9.500" rx="2.200" fill="#ffd34d"/><circle cx="32" cy="11" r="10" fill="#003a5c"/><circle cx="32" cy="11" r="8" fill="#ffc53d"/><text x="32" y="15" text-anchor="middle" font-family="Jua" font-size="11" fill="#003a5c">1</text></svg></span><b>문제의 문</b><small>문에 닿으면 문제가 나와요. 맞히면 문이 열려요!</small></div>
 <div class="gd"><span class="gd-k"><svg class="gd-art" viewBox="0 0 60 62" aria-hidden="true"><path d="M30 20 q3 -7 4 -10" stroke="#6a4bbd" stroke-width="2.800" fill="none" stroke-linecap="round"/><circle cx="34" cy="7" r="7" fill="#ffd34d"/><text x="34" y="11" text-anchor="middle" font-family="Jua" font-size="11" fill="#7a4a00">?</text><ellipse cx="18" cy="57" rx="8" ry="4.500" fill="#6a4bbd"/><ellipse cx="42" cy="57" rx="8" ry="4.500" fill="#6a4bbd"/><path d="M6 52 C2 30 14 18 30 18 C46 18 58 30 54 52 Q46 60 38 53 Q30 60 22 53 Q14 60 6 52 Z" fill="#8e6bd8"/><ellipse cx="19" cy="27" rx="7" ry="3.500" fill="#fff" opacity=".28" transform="rotate(-25 19 27)"/><circle cx="21" cy="36" r="7.500" fill="#fff"/><circle cx="39" cy="36" r="7.500" fill="#fff"/><circle cx="23" cy="37" r="3.600" fill="#1c2024"/><circle cx="41" cy="37" r="3.600" fill="#1c2024"/><path d="M13 26 L25 23 M35 27 L47 25" stroke="#3b2a78" stroke-width="2.600" stroke-linecap="round"/><path d="M24 48 q3 -4 6 0 q3 4 6 0" stroke="#3b2a78" stroke-width="2.200" fill="none" stroke-linecap="round"/><ellipse cx="12" cy="45" rx="4" ry="2.500" fill="#ffaabe" opacity=".6"/><ellipse cx="48" cy="45" rx="4" ry="2.500" fill="#ffaabe" opacity=".6"/></svg></span><b>헷갈이</b><small>위에서 밟으면 물리쳐요. 옆에서 부딪히면 하트가 줄어요</small></div>
     </div>
-    <p class="gd-sub">달리는 중에는 <kbd>1</kbd>~<kbd>4</kbd> 로 아이템(거대화 · 시간 멈춤 · 하트 · 보호막)을 쓸 수 있어요.</p>
+    <p class="gd-sub">물음표 상자와 길 위의 방울에서 가끔 아이템(거대화 · 시간 멈춤 · 하트 · 보호막)이 나와요. 닿으면 바로 발동!</p>
     <p class="guide-mis" id="guideMis"></p>
     <div class="guide-foot"><label class="guide-chk"><input type="checkbox" id="guideSkip"> 다음부터 보지 않기</label><button type="button" class="btn" id="guideGo">알겠어요, 출발! ▶</button></div>
   </div>
@@ -2204,10 +2205,9 @@ body.touch .tutbar { top: 22%; }
       }
     }
     // 물음표 상자 속 아이템: 반짝 별 1개, 하트 1개, 나머지는 코인
-    // 물음표 상자 속 아이템: 거대화 별 · 보호막 · 하트 · 시간 멈춤 · 계산기가 아무 상자에나 하나씩 숨어 있고 나머지는 코인
+    // 물음표 상자: 대부분 코인이 나오고, 상자마다 30% 확률로 아이템(거대화 별 · 보호막 · 하트 · 시간 멈춤)이 나와요
     const qs = solids.filter(q => q.type === 'q');
-    { const idx = qs.map((_, i) => i).sort(() => Math.random() - 0.5), its = ['star', 'shield'].concat(['heart', 'freeze', 'calc'].sort(() => Math.random() - 0.5));
-      its.forEach((it, j) => { if (qs.length > j + 1 && qs[idx[j]]) qs[idx[j]].item = it; }); if (qs.length === 1 && Math.random() < 0.5) qs[0].item = its[Math.floor(Math.random() * its.length)]; }
+    { const its = ['star', 'shield', 'heart', 'freeze']; qs.forEach(q => { q.item = Math.random() < 0.3 ? its[Math.floor(Math.random() * its.length)] : 'coin'; }); }
     GATE_X.slice(1).map((x, i) => [x, GATE_X[i + 2] || FLAG_X]).forEach(([a, b]) => {
       enemies.push({ x: a + 180, y: GROUND - 34, w: 44, h: 34, vx: -70, min: a + 120, max: b - 120, alive: true, squash: 0 });
     });
@@ -2250,8 +2250,8 @@ body.touch .tutbar { top: 22%; }
       coins = coins.filter(c => !(c.x > x - 34 && c.x < x + 86 && c.y > GROUND - 190));
       enemies.forEach(e => { if (e.type === 'fly' || e.type === 'boss' || e.min == null) return; if (e.min < x + 60 && e.max > x - 50) { if (e.x < x) e.max = Math.max(e.min + 40, x - 54); else e.min = Math.min(e.max - 40, x + 64); } });
     }
-    // 깜짝 아이템(보호막 · 거대화 · 하트 · 시간 멈춤 · 계산기): 길 위에 2~3개가 둥둥 떠 있어요. 닿으면 바로 발동!
-    const kinds = ['shield', 'giant', 'heart', 'freeze', 'calc'].sort(() => Math.random() - 0.5), cnt = 2 + (Math.random() < 0.5 ? 1 : 0);
+    // 깜짝 아이템(보호막 · 거대화 · 하트 · 시간 멈춤): 길 위에 1~2개가 둥둥 떠 있어요. 닿으면 바로 발동!
+    const kinds = ['shield', 'giant', 'heart', 'freeze'].sort(() => Math.random() - 0.5), cnt = 1 + (Math.random() < 0.5 ? 1 : 0);
     const ks = []; for (let k = 0; k <= lastK; k++) ks.push(k); ks.sort(() => Math.random() - 0.5);
     for (const k of ks) {
       if (fitems.length >= cnt) break;
@@ -2323,7 +2323,7 @@ body.touch .tutbar { top: 22%; }
     q.type = 'used';
     const px = q.x + q.w / 2, py = q.y - 8;
     if (q.item === 'star') { stats.star = STAR_T; pops.push({ kind: 'star', x: px, y: py, vy: -260, life: 0.9 }); showToast('반짝 별! 10초 동안 4배 거인!'); tone([523, 659, 784, 1047, 1319], 0.07); }
-    else if (q.item === 'shield' || q.item === 'freeze' || q.item === 'calc') { fieldItem(q.item, px, py); }
+    else if (q.item === 'shield' || q.item === 'freeze') { fieldItem(q.item, px, py); }
     else if (q.item === 'heart' && stats.hearts < 5) { stats.hearts++; pops.push({ kind: 'heart', x: px, y: py, vy: -260, life: 0.9 }); showToast('하트 +1'); tone([660, 990], 0.1, 'triangle'); }
     else { addCoins(1); pops.push({ kind: 'coin', x: px, y: py, vy: -420, life: 0.55 }); tone([988, 1319], 0.06); }
     // 상자 위에 있던 헷갈이도 튕겨 나가요
@@ -2380,9 +2380,7 @@ body.touch .tutbar { top: 22%; }
     if (state === 'question' && e.key === '6') { e.preventDefault(); $('noteBtn').click(); return; }
     if (state === 'question' && e.key === ' ' && !$('qExplain').hidden && !e.repeat) { e.preventDefault(); $('twinBtn').click(); return; }
     // 문제 창: 6 힌트 뽑기, 7 계산기
-    if (state === 'question' && e.key === '7') { e.preventDefault(); if (!$('calcBtn').hidden && !$('calcBtn').disabled) $('calcBtn').click(); else showToast((M.items.calc || 0) <= 0 && !stats.calc ? '지금은 계산기가 없어요' : '계산기는 식을 세우는 문제에서만 쓸 수 있어요'); return; }
     // 달리는 중: 1 거대화, 2 시간 멈춤, 3 하트 +1, 4 보호막 (로블록스·마인크래프트 아이템 칸처럼)
-    if (state === 'play' && /^[1-4]$/.test(e.key) && !e.repeat) { e.preventDefault(); const el = $(IB[Number(e.key) - 1].bid); if (el) el.click(); return; }
     if (state === 'question' && /^[1-4]$/.test(e.key)) {
       const btn = $('qChoices').querySelectorAll('button')[Number(e.key) - 1];
       if (btn && !btn.disabled) btn.click();
@@ -2546,12 +2544,11 @@ body.touch .tutbar { top: 22%; }
     if (on) noteFit(true);
   }
   $('noteBtn').addEventListener('click', () => { noteShow(!NOTE.open); M.set.noteOpen = NOTE.open; M.set.noteDay = noteDay(); saveM(); try { placeCalcPad(); } catch (_) {} });
-  // 필기노트 안의 계산기 버튼: 계산기 아이템을 여기서 바로 꺼내요
+  // 필기노트 안의 계산기 버튼: 아이템 없이 언제든 꺼내요 (식을 세우는 문제에서만)
   $('noteCalc').addEventListener('click', () => {
     if (state !== 'question') return;
     if (!$('calcPad').hidden) { $('calcPad').hidden = true; updateCalcBtn(); return; }
-    if (!stats.calc && (M.items.calc || 0) <= 0) { showToast('지금은 계산기가 없어요'); return; }
-    if (!stats.calc) { M.items.calc--; stats.calc = true; runCalc = true; saveM(); ibSig = ''; }
+    if (!calcOK()) { showToast('계산기는 식을 세우는 문제에서만 쓸 수 있어요. 연산 문제는 직접!'); return; }
     openCalcPad(); showToast('계산기 등장! 식은 직접 세워요');
   });
   $('noteClose').addEventListener('click', () => { noteShow(false); M.set.noteOpen = false; M.set.noteDay = noteDay(); saveM(); try { placeCalcPad(); } catch (_) {} $('noteBtn').focus({ preventScroll: true }); });
@@ -2659,7 +2656,7 @@ body.touch .tutbar { top: 22%; }
       const main = $('guideModal').querySelector('.gd-main'), grid = $('guideModal').querySelector('.guide-grid'), sub = $('guideModal').querySelector('.gd-sub');
       if (main) main.innerHTML = `<div class="gd-main-tx"><b>왼쪽 조이스틱으로 움직여요!</b><small>화면 <strong>왼쪽 아래 둥근 조이스틱</strong>을 오른쪽으로 밀면 앞으로, 왼쪽으로 밀면 뒤로 가요. 손을 떼면 멈춰요</small></div><div class="gd-touch" aria-hidden="true"><span class="gt-l">◀ 뒤로</span><span class="gt-c">🕹</span><span class="gt-r">앞으로 ▶</span></div>`;
       if (grid) { const cs = grid.querySelectorAll('.gd'); if (cs[0]) cs[0].innerHTML = '<span class="gd-k"><span class="gd-jump">↑</span></span><b>점프 버튼</b><small>오른쪽 아래 버튼! 공중에서 한 번 더 누르면 이단 점프</small>'; if (cs[1]) cs[1].innerHTML = '<span class="gd-k"><span class="gd-ic">👆</span></span><b>정답 고르기</b><small>문제가 나오면 보기를 한 번만 누르면 답이 돼요</small>'; }
-      if (sub) sub.textContent = '위쪽 [내 아이템]을 누르면 거대화 · 시간 멈춤 · 하트 · 보호막을 쓸 수 있어요.'; }
+      if (sub) sub.textContent = '물음표 상자와 길 위의 방울에서 가끔 아이템이 나와요. 닿으면 바로 발동!'; }
     let mis = ''; try { mis = `<b>이번 단계 별 3개 조건</b> ${missionText(pick.i)}`; } catch (_) {}
     $('guideMis').innerHTML = mis; $('guideMis').hidden = !mis;
     $('guideSkip').checked = false; $('guideModal').hidden = false; $('guideGo').focus({ preventScroll: true });
@@ -17973,7 +17970,7 @@ body.touch .tutbar { top: 22%; }
   }
   let M;
   try { const raw = localStorage.getItem(KEY); M = raw ? Object.assign(defaultsM(), JSON.parse(raw)) : defaultsM(); } catch (_) { M = defaultsM(); }
-  if (M.items && M.items.calc == null) M.items.calc = 1;
+  M.items = { hint: 0, freeze: 0, heart: 0, shield: 0, calc: 0, giant: 0 };   // 보유 아이템은 없앴어요. 아이템은 길에서 먹으면 바로 발동하고 사라져요
   // 설정과 모험 기록
   M.set = Object.assign({ qn: 5, sound: true, diff: 'normal', speed: 'normal', vol: 80, learn: 'std' }, M.set || {});
   if (M.set.dv !== 3) { M.set.diff = 'normal'; M.set.dv = 3; }   // 게임 난이도 기본값은 보통이에요 (한 번만 적용)
@@ -18290,11 +18287,9 @@ body.touch .tutbar { top: 22%; }
   const calcOK = () => { const set = QUESTIONS[current.gate.i]; return !!(set && set.src && set.src[0] >= 3); };
   let calcExpr = '', calcDone = false;
   function updateCalcBtn() {
-    const has = !!(stats && stats.calc), n = M.items.calc || 0, ok = current && calcOK(), on = has || (n > 0 && ok);
-    $('calcBtn').hidden = !on || !ok;
-    $('calcBtn').innerHTML = '<span class="no5">7</span> ' + (has ? (ok ? '🧮 계산기 꺼내기' : '계산기 (연산 문제는 직접!)') : `🧮 계산기 쓰기 (${n})`);
-    $('calcBtn').disabled = !ok || !$('calcPad').hidden;
-    try { const nc = $('noteCalc'); nc.textContent = has ? '🧮 계산기' : `🧮 계산기 (${n})`; const can = has || n > 0; nc.classList.toggle('off', !can); nc.setAttribute('aria-disabled', String(!can)); } catch (_) {}
+    let ok = false; try { ok = !!(current && calcOK()); } catch (_) {}
+    $('calcBtn').hidden = true; $('calcBtn').disabled = true;   // 문제 창의 7번 계산기 버튼은 없앴어요. 필기노트 안에서 꺼내요
+    try { const nc = $('noteCalc'); nc.textContent = '🧮 계산기'; nc.classList.toggle('off', !ok); nc.setAttribute('aria-disabled', String(!ok)); } catch (_) {}
   }
   function calcEval(str) {
     const t = str.match(/\d+(?:\.\d+)?|[+\-×÷]/g); if (!t) return '0';
@@ -18629,8 +18624,7 @@ body.touch .tutbar { top: 22%; }
     $('vnMore').hidden = last;
     $('vnGo').hidden = !last;
     if (last) {
-      const inv = IB.filter(b => (M.items[b.id] || 0) > 0).map(b => `${b.lab} ${M.items[b.id]}`);
-      $('vnItems').innerHTML = `<span class="vn-inv"><b>🎒 내 아이템</b> ${inv.length ? inv.join(' · ') : '없어요 (코인 상점에서 살 수 있어요)'}<br><small>게임 화면 위쪽 [내 아이템]에서 필요할 때 바로 눌러 써요</small></span>`;
+      $('vnItems').innerHTML = `<span class="vn-inv"><b>🎁 깜짝 아이템</b> 물음표 상자와 길 위의 방울에서 가끔 나와요<br><small>보호막 · 거대화 · 하트 · 시간 멈춤! 닿으면 바로 발동해요</small></span>`;
       $('vnStart').focus({ preventScroll: true });
     } else $('vnBox').focus({ preventScroll: true });
   }
@@ -19943,9 +19937,9 @@ body.touch .tutbar { top: 22%; }
   function drawProfile() {
     try { checkBadges(); } catch (_) {}
     const tab = modalState.activeTab, got = M.badges.length;
-    const tabs = `<div class="me-tabs" role="tablist"><button type="button" role="tab" data-pt="info" aria-selected="${tab === 'info'}">내 정보</button><button type="button" role="tab" data-pt="items" aria-selected="${tab === 'items'}">내 가방</button><button type="button" role="tab" data-pt="badges" aria-selected="${tab === 'badges'}">배지 (${got}/${BADGES.length})${tab !== 'badges' && notifications.hasNewBadge ? hubDot : ''}</button></div>`;
-    if (tab === 'character') modalState.activeTab = 'info';
-    const inShop = tab === 'items';
+    const tabs = `<div class="me-tabs" role="tablist"><button type="button" role="tab" data-pt="info" aria-selected="${tab === 'info'}">내 정보</button><button type="button" role="tab" data-pt="badges" aria-selected="${tab === 'badges'}">배지 (${got}/${BADGES.length})${tab !== 'badges' && notifications.hasNewBadge ? hubDot : ''}</button></div>`;
+    if (tab === 'character' || tab === 'items') modalState.activeTab = 'info';
+    const inShop = false;
     $('meBody').innerHTML = tabs + (inShop ? `<div class="me-shop"><p class="me-shopcoin"><span class="chip">${COIN_IMG}${(+M.coins).toLocaleString('en-US')}</span></p>${shopBody(tab)}<p class="note hs-msg" role="status">${esc(HUB.msg || '')}</p></div>` : tab === 'badges' ? profileBadges() : profileInfo() + `<h3 class="set-sec me-charh" id="meChars">캐릭터 선택 <span class="chip">${COIN_IMG}${(+M.coins).toLocaleString('en-US')}</span></h3>${shopBody('character')}<p class="note hs-msg" role="status">${esc(HUB.msg || '')}</p>`);
     if (modalState.toChars) { modalState.toChars = false; const c = $('meChars'); if (c) setTimeout(() => { try { c.scrollIntoView({ block: 'start' }); } catch (_) {} }, 30); }
     if (tab === 'badges') {
