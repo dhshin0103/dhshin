@@ -199,13 +199,13 @@ const GEN_5_1_6 = (C => {
     [...String(keys)].forEach((k, i) => { const [A, B, t, mk0, side] = SEG[k], a = M(A), e = M(B); if (!side) body += sg(a, e, 1.9); if (mk0) body += rmark(e, a, M(mk0), 7); tags += tag(at(a, e, t), CIRC[i]); });
     return svg(250, 170, body + tags, 'big'); });
   // 밑변(파란 변)과 높이(빨간 점선)를 나타낸 평행사변형 (16번 보기). base b·t·l·r: 아래·위·왼쪽·오른쪽 변, k v: 위아래 변에 수직, p: 비스듬한 변에 수직, s: 이웃한 변을 높이라고 함
-  FIG.add('g516_pbh', (base, k, flip) => { const b = 10, h = 6, s = 4, M0 = fit([[0, 0], [b + s, h]], 30, 26, 94, 66), M = p => M0(+flip ? [b + s - p[0], p[1]] : p);
-    const B0 = M([0, 0]), B1 = M([b, 0]), T1 = M([b + s, h]), T0 = M([s, h]), c = ctr([B0, B1, T1, T0]), S = { b: [B0, B1], t: [T0, T1], l: [B0, T0], r: [B1, T1] };
-    let body = poly([B0, B1, T1, T0], FILL[4]) + sg(...S[base], 3.6, BLUE) + sl(...S[base], c, '밑변', 12, BLUE);
-    if (k === 's') { const o = S[{ b: 'l', t: 'r', l: 't', r: 'b' }[base]]; body += sg(...o, 3.6, RED) + sl(...o, c, '높이', 12, DRED); }
-    else if (k === 'v') { const A = M([6, h]), F = M([6, 0]); body += sg(A, F, 2, DRED, '5 4') + (base === 't' ? rmark(A, F, T1, 6) : rmark(F, A, B1, 6)) + put(mid(A, F), [+flip ? -1 : 1, 0], '높이', 12, DRED, 4); }
-    else { const Q = M([10.4, 0.6]), F = M([3.48, 5.2]); body += sg(Q, F, 2, DRED, '5 4') + (base === 'r' ? rmark(Q, F, T1, 6) : rmark(F, Q, B0, 6)) + put(mid(Q, F), [0, -1], '높이', 12, DRED, 3); }
-    return svg(154, 118, body, 'wide'); });
+  FIG.add('g516_pbh', (base, k, flip) => { const b = 10, h = 6, s = 4, M0 = fit([[0, 0], [b + s, h]], 12, 14, 130, 90), M = p => M0(+flip ? [b + s - p[0], p[1]] : p);
+    const B0 = M([0, 0]), B1 = M([b, 0]), T1 = M([b + s, h]), T0 = M([s, h]), S = { b: [B0, B1], t: [T0, T1], l: [B0, T0], r: [B1, T1] };
+    let body = poly([B0, B1, T1, T0], FILL[4]);
+    if (k === 's') { const o = S[{ b: 'l', t: 'r', l: 't', r: 'b' }[base]]; body += sg(...o, 4, RED); }
+    else if (k === 'v') { const A = M([6, h]), F = M([6, 0]); body += sg(A, F, 2.6, RED, '6 4') + (base === 't' ? rmark(A, F, T1, 7) : rmark(F, A, B1, 7)); }
+    else { const Q = M([10.4, 0.6]), F = M([3.48, 5.2]); body += sg(Q, F, 2.6, RED, '6 4') + (base === 'r' ? rmark(Q, F, T1, 7) : rmark(F, Q, B0, 7)); }
+    return svg(154, 118, body + sg(...S[base], 4, BLUE), 'wide'); });
   // 삼각형과 꼭짓점에서 밑변(파란 변)에 그은 선분 4개 (19번). ax: 높이가 닿는 자리, ex: 다른 선분이 닿는 자리 (밑변의 길이 14)
   FIG.add('g516_tseg', (ax, ex, flip) => { ax = +ax; ex = +ex; const M0 = fit([[0, 0], [14, 8]], 24, 14, 200, 122), M = p => M0(+flip ? [14 - p[0], p[1]] : p), A = M([ax, 8]), Bp = M([0, 0]), Cp = M([14, 0]), D = M([ax, 0]), E = M([ex, 0]);
     const ends = [Bp, D, E, Cp].sort((p, q) => p[0] - q[0]);
@@ -213,16 +213,16 @@ const GEN_5_1_6 = (C => {
   // 밑변(파란 변)과 높이를 나타낸 삼각형 (20번 보기). sh: 모양, bi: 밑변 번호, k c: 바른 높이, w: 다른 변에 수직인 선분, s: 변을 높이라고 함, rot: 돌린 각
   const TRI = [[[0, 0], [10, 0], [4, 7]], [[0, 0], [8, 0], [12, 6]], [[0, 0], [6, 0], [2.5, 9]]];
   FIG.add('g516_tbh', (sh, bi, k, rot) => { const t = rad(+rot), V = TRI[+sh].map(([x, y]) => [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t)]), i = +bi, j = (i + 1) % 3, hv = k === 'c' ? i : j;
-    const sd = (P, n) => [P[(n + 1) % 3], P[(n + 2) % 3]], F0 = foot(V[hv], ...sd(V, hv)), M = fit(k === 's' ? V : [...V, F0], 30, 24, 94, 70), P = V.map(M), F = M(F0), c = ctr(P), [A, B] = sd(P, i);
+    const sd = (P, n) => [P[(n + 1) % 3], P[(n + 2) % 3]], F0 = foot(V[hv], ...sd(V, hv)), M = fit(k === 's' ? V : [...V, F0], 14, 12, 126, 94), P = V.map(M), F = M(F0), [A, B] = sd(P, i);
     let body = poly(P, FILL[5]);
-    if (k === 's') { const o = sd(P, j); body += sg(...o, 3.6, RED) + sl(...o, c, '높이', 12, DRED); }
+    if (k === 's') { const o = sd(P, j); body += sg(...o, 4, RED); }
     else { const [A2, B2] = sd(P, hv), u = un(A2, B2), len = Math.hypot(B2[0] - A2[0], B2[1] - A2[1]), d = (F[0] - A2[0]) * u[0] + (F[1] - A2[1]) * u[1];
       if (d < -1) body += sg(A2, F, 1.6, GRAY, '3 3'); if (d > len + 1) body += sg(B2, F, 1.6, GRAY, '3 3');
-      body += sg(P[hv], F, 2, DRED, '5 4') + rmark(F, P[hv], d < len / 2 ? B2 : A2, 6) + sl(P[hv], F, d < -1 || d > len + 1 ? c : add(F, un(F, d < len / 2 ? B2 : A2), 40), '높이', 12, DRED, 0.5, 4); }
-    return svg(154, 118, body + sg(A, B, 3.6, BLUE) + sl(A, B, c, '밑변', 12, BLUE), 'wide'); });
+      body += sg(P[hv], F, 2.6, RED, '6 4') + rmark(F, P[hv], d < len / 2 ? B2 : A2, 7); }
+    return svg(154, 118, body + sg(A, B, 4, BLUE), 'wide'); });
   // 삼각형 (밑변 b, 높이 h). kind a: 높이가 안쪽, o: 높이가 바깥쪽(둔각삼각형)
   FIG.add('g516_tri', (b, h, kind, flip) => { b = +b; h = +h; const ax = kind === 'o' ? b + Math.max(0.3 * b, 0.25 * h) : 0.36 * b, fx = p => +flip ? [-p[0], p[1]] : p, R0 = [[0, 0], [b, 0], [ax, h], [ax, 0]].map(fx), M = fit(R0, 36, 22, 168, 118), [B0, B1, A, F] = R0.map(M);
-    return svg(240, 172, poly([B0, B1, A], FILL[2]) + (kind === 'o' ? sg(B1, F, 1.6, GRAY, '3 3') : '') + sg(A, F, 2, DRED, '5 4') + rmark(F, A, B0, 7) + put(mid(A, F), [(kind === 'o') !== !!+flip ? 1 : -1, 0], `${h} cm`, 12, DRED, 4) + put(mid(B0, B1), [0, 1], `${b} cm`, 12, BLUE, 4), 'big'); });
+    return svg(240, 172, poly([B0, B1, A], FILL[2]) + (kind === 'o' ? sg(B1, F, 1.6, GRAY, '3 3') : '') + sg(A, F, 2, DRED, '5 4') + rmark(F, A, B0, 7) + put(mid(A, F), [+flip ? -1 : 1, 0], `${h} cm`, 12, DRED, 4) + put(mid(B0, B1), [0, 1], `${b} cm`, 12, BLUE, 4), 'big'); });
   // 한쪽 각이 직각인 사다리꼴과 변의 이름 (27번). o B·T: 긴 밑변이 아래·위, L·R: 왼쪽·오른쪽. l1: 긴 밑변, l2: 높이인 변, l3: 짧은 밑변에 쓸 글자
   FIG.add('g516_rtrap', (o, l1, l2, l3) => { const tr = { B: p => p, T: ([x, y]) => [x, -y], L: ([x, y]) => [y, x], R: ([x, y]) => [-y, x] }[o], R0 = [[0, 0], [11, 0], [6, 6], [0, 6]].map(tr), M = fit(R0, 56, 30, 136, 110), [A, B, C, D] = R0.map(M), c = ctr([A, B, C, D]);
     return svg(248, 172, poly([A, B, C, D], FILL[1]) + rmark(A, B, D, 8) + rmark(D, A, C, 8) + sl(A, B, c, l1, 13, OL) + sl(A, D, c, l2, 15, DRED) + sl(D, C, c, l3, 15, DRED), 'big'); });
@@ -288,7 +288,7 @@ const GEN_5_1_6 = (C => {
       return mk(`다음 평행사변형에서 높이가 될 수 있는 것은 어느 것일까요?\n${fg('g516_ph', v, R(0, 1), keys.join(''))}`, ans, CIRC.filter(x => x !== ans),
         `평행사변형에서 평행한 두 변을 밑변이라 하고, 두 밑변 사이의 거리를 높이라고 해요. 평행한 두 변과 수직으로 만나는 선분 ${ans}이 높이예요. 대각선이나 비스듬한 선분은 높이가 될 수 없어요.`); },
     16: () => { const f = ([b, k]) => fg('g516_pbh', b, k, R(0, 1)), bad = pick([['b', 'p'], ['t', 'p'], ['l', 'v'], ['r', 'v'], ['b', 's'], ['t', 's'], ['l', 's'], ['r', 's']]);
-      return mk('다음 중 평행사변형의 밑변과 높이를 바르게 나타내지 않은 것은 어느 것일까요? (파란색 변이 밑변이에요.)', f(bad), sample([['b', 'v'], ['t', 'v'], ['l', 'p'], ['r', 'p']], 3).map(f),
+      return mk('다음 중 평행사변형의 밑변과 높이를 바르게 나타내지 않은 것은 어느 것일까요? (파란색 선은 밑변, 빨간색 선은 높이를 나타내요.)', f(bad), sample([['b', 'v'], ['t', 'v'], ['l', 'p'], ['r', 'p']], 3).map(f),
         `높이는 두 밑변 사이의 거리라서 밑변과 수직으로 만나야 해요. 잘못 나타낸 그림은 ${bad[1] === 's' ? '밑변과 수직이 아닌 이웃한 변을 높이라고 했어요.' : '높이라고 한 선분이 밑변이 아닌 다른 변과 수직이에요.'}`); },
     17: () => { const [b, h] = sample(range(3, 9), 2), ans = b * h;
       return mk(`평행사변형을 잘라 옮겨 붙여서 직사각형을 만들었어요. ㉮에 알맞은 수는 얼마일까요?\n${fg('g516_cut', b, h)}\n「(평행사변형의 넓이) = □ × □ = ㉮ (cm²)」`, ans,
@@ -302,18 +302,18 @@ const GEN_5_1_6 = (C => {
         `삼각형에서 꼭짓점에서 밑변에 수직으로 그은 선분을 높이라고 해요. 밑변과 직각으로 만나는 선분 ${ans}이 높이예요.`); },
     20: () => { const f = (k, sh = R(0, 2)) => fg('g516_tbh', sh, R(0, 2), k, pick([0, 90, 180, 270, 30, 150])), bk = pick(['w', 'w', 's']); let oks = [];
       for (let t = 0; t < 50 && oks.length < 3; t++) { const s = f('c', oks.length); if (!oks.includes(s)) oks.push(s); }
-      return mk('다음 중 삼각형의 밑변과 높이를 바르게 나타내지 않은 것은 어느 것일까요? (파란색 변이 밑변이에요.)', f(bk), oks,
+      return mk('다음 중 삼각형의 밑변과 높이를 바르게 나타내지 않은 것은 어느 것일까요? (파란색 선은 밑변, 빨간색 선은 높이를 나타내요.)', f(bk), oks,
         `밑변과 마주 보는 꼭짓점에서 밑변(또는 밑변을 늘인 선)에 수직으로 그은 선분을 높이라고 해요. 잘못 나타낸 그림은 ${bk === 's' ? '밑변과 수직이 아닌 다른 변을 높이라고 했어요.' : '높이라고 한 선분이 밑변이 아닌 다른 변과 수직이에요.'}`); },
     22: () => { const [b, h] = two(4, 14, 3, 10, (x, y) => x !== y && x * y % 2 === 0), ans = b * h / 2;
       return mk(`다음 삼각형의 넓이를 구하려고 해요. ㉮에 알맞은 수는 얼마일까요?\n${fg('g516_tri', b, h, pick(['a', 'o']), R(0, 1))}\n「(삼각형의 넓이) = □ × □ ÷ □ = ㉮ (cm²)」`, ans,
         shuffle([b * h, b * 2, h * 2, b + h, (b + h) * 2, ans + 2]), `밑변의 길이가 ${cm(b)}, 높이가 ${cm(h)}인 삼각형이에요. (삼각형의 넓이) = (밑변) × (높이) ÷ 2 = ${b} × ${h} ÷ 2 = ${ans} (cm²)예요.`); },
-    23: () => { const [p, q] = two(4, 20, 4, 20, (x, y) => x !== y && x * y % 2 === 0 && x <= y * 3 && y <= x * 3), A = p * q / 2, o = (k, v) => `${k}, ${v}`;
+    23: () => { const [p, q] = two(4, 20, 4, 20, (x, y) => x !== y && x * y % 2 === 0 && x <= y * 2 && y <= x * 2), A = p * q / 2, o = (k, v) => `${k}, ${v}`;
       return mk(`마름모의 넓이를 마름모를 둘러싼 직사각형의 넓이를 이용하여 구하려고 해요. ㉠, ㉡에 알맞은 수를 차례로 쓴 것은 어느 것일까요?\n${fg('g516_rh2', p, q)}\n「${p} × ${q} ÷ ㉠ = ㉡ (cm²)」`, o(2, A),
         shuffle([o(2, A + 4), o(2, A - 4), o(2, p * q), o(3, A), o(3, A - 4), o(4, A)]), `두 대각선의 길이가 ${cm(p)}, ${cm(q)}인 마름모를 둘러싼 직사각형의 넓이는 마름모의 넓이의 2배예요. (마름모의 넓이) = ${p} × ${q} ÷ 2 = ${A} (cm²)예요.`); },
     24: () => { const [w, h] = two(8, 20, 4, 12, (x, y) => x !== y && x * y % 2 === 0), A = w * h / 2;
       return mk(`직사각형의 네 변의 한가운데를 이어 마름모를 그렸어요. 이 마름모의 넓이는 몇 cm²일까요?\n${fg('g516_rhom', w, h, 'r', cm(w), cm(h), 0)}`, sq(A),
         shuffle([w * h, w + h, (w + h) * 2, A - 1, A + 1, A - 2, A + 2]).map(sq), `마름모의 두 대각선의 길이는 직사각형의 가로 ${cm(w)}, 세로 ${cm(h)}와 같아요. (마름모의 넓이) = ${w} × ${h} ÷ 2 = ${A} (cm²)예요.`); },
-    25: () => { const [p, q] = two(10, 40, 10, 40, (x, y) => x !== y && x * y % 2 === 0 && x <= y * 3 && y <= x * 3), A = p * q / 2, hz = R(0, 1);
+    25: () => { const [p, q] = two(10, 40, 10, 40, (x, y) => x !== y && x * y % 2 === 0 && x <= y * 2 && y <= x * 2), A = p * q / 2, hz = R(0, 1);
       return mk(`마름모의 넓이가 ${sq(A)}일 때, □ 안에 알맞은 수는 어느 것일까요?\n${hz ? fg('g516_rhom', p, q, 'd', cm(p), '□ cm', 1) : fg('g516_rhom', q, p, 'd', '□ cm', cm(p), 1)}`, q,
         [...(q % 2 ? [] : [q / 2]), ...shuffle([q - 1, q + 1, q - 2, q + 2, q + 3, q - 3])],
         `(마름모의 넓이) = (한 대각선) × (다른 대각선) ÷ 2이므로 ${p} × □ ÷ 2 = ${A}에서 □ = ${A} × 2 ÷ ${p} = ${q}예요.`); },
