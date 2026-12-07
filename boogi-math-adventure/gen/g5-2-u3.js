@@ -276,26 +276,27 @@ const GEN_5_2_3 = (C => {
   const how = m => m(1) !== md(m(0) + 1, 4) ? '뒤집어서' : '돌려서';
   const sideIx = (n, a, b) => md(a + 1, n) === b ? a : b;   // 꼭짓점 a, b를 잇는 변의 번호
   // 선대칭 다각형(대칭축은 x = 0). L: 대칭축 한쪽에 있는 변의 길이. 돌려준 점의 i번째가 꼭짓점 p + i
-  const symPts = (n, L) => { const k = L.length; for (;;) { const C = [[0, 0]]; let ok = true;
-      if (n % 2 === 0) { for (let j = 0; j < k - 1; j++) { const ph = rad(j === 0 ? R(35, 75) : R(-40, 70)), q = [C[j][0] + L[j] * Math.sin(ph), C[j][1] + L[j] * Math.cos(ph)]; if (q[0] < 0.3 * L[j]) ok = false; C.push(q); }
+  const symPts = (n, L) => { const k = L.length; for (let tr = 0; tr < 300; tr++) { const C = [[0, 0]]; let ok = true;
+      if (n % 2 === 0) { for (let j = 0; j < k - 1; j++) { const ph = rad(j === 0 ? R(35, 75) : R(-60, 75)), q = [C[j][0] + L[j] * Math.sin(ph), C[j][1] + L[j] * Math.cos(ph)]; if (q[0] < 0.3 * L[j]) ok = false; C.push(q); }
         const x = C[k - 1][0], l = L[k - 1]; if (!ok || x < 0.34 * l || x > 0.96 * l) continue; C.push([0, C[k - 1][1] + Math.sqrt(l * l - x * x)]); }
       else { const ph = rad(R(30, 70)), q = [L[0] * Math.sin(ph), L[0] * Math.cos(ph)], dx = L[2] / 2 - q[0]; if (Math.abs(dx) > 0.95 * L[1]) continue; C.push(q, [L[2] / 2, q[1] + Math.sqrt(L[1] * L[1] - dx * dx)]); }
       const P = [...C, ...(n % 2 === 0 ? C.slice(1, -1) : C.slice(1)).reverse().map(([x, y]) => [-x, y])], bb = bbox(P), as = (bb[2] - bb[0]) / (bb[3] - bb[1]);
-      if (turnOK(P, 22) && as > 0.45 && as < 2.2) return P; } };
-  const symTok = (n, p, V, L, sl, sf) => { const C = symPts(n, L), ys = C.map(q => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), e = (y1 - y0) * 0.12, flip = R(0, 1), dg = pick([0, 0, 90, 180, 270]);
+      if (turnOK(P, 22) && as > 0.45 && as < 2.2) return P; } return null; };
+  const symTok = (n, p, V, C, sl, sf) => { const ys = C.map(q => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), e = (y1 - y0) * 0.12, flip = R(0, 1), dg = pick([0, 0, 90, 180, 270]);
     const P = rot(C, dg, flip), ax = rot([[0, y0 - e], [0, y1 + e]], dg, flip);
     return ['P' + enc(P.map((_, i) => P[md(i - p, n)])), 'N' + V, ...(sl ? ['F' + (sf || 0.5), 'S' + sl.map(([i, s]) => `${md(i, n)}_${s}`).join('_')] : []), 'L' + enc(ax)]; };
   // 점대칭 다각형(대칭의 중심은 (0, 0)). 중심에서 본 방향이 차례로 돌아가게 놓아서 변이 엇갈리지 않아요
   const psPts = n => { const h = n / 2; for (;;) { const w = range(1, h).map(() => R(10, 22)), tot = sum(w), half = []; let th = R(0, 359); w.forEach(g => { const r = R(55, 100) / 100; half.push([r * Math.cos(rad(th)), r * Math.sin(rad(th))]); th += 180 * g / tot; });
       const P = [...half, ...half.map(([x, y]) => [-x, -y])]; if (turnOK(P, 22) && P.every((p, i) => dseg([0, 0], p, P[(i + 1) % n]) > 0.3)) return P; } };
   // 이웃한 세 변의 길이가 L인 점대칭 육각형 (길이가 정확해요)
-  const ps6 = L => { for (;;) { const r = sum(L) * R(22, 40) / 100, al = rad(R(35, 110)), v0 = [-r, 0], v3 = [r, 0], v1 = [-r + L[0] * Math.cos(al), -L[0] * Math.sin(al)], dx = v3[0] - v1[0], dy = v3[1] - v1[1], D = Math.hypot(dx, dy);
+  const ps6 = L => { for (let tr = 0; tr < 300; tr++) { const r = sum(L) * R(22, 40) / 100, al = rad(R(35, 110)), v0 = [-r, 0], v3 = [r, 0], v1 = [-r + L[0] * Math.cos(al), -L[0] * Math.sin(al)], dx = v3[0] - v1[0], dy = v3[1] - v1[1], D = Math.hypot(dx, dy);
       if (D > L[1] + L[2] - 0.05 || D < Math.abs(L[1] - L[2]) + 0.05) continue; const a = (L[1] * L[1] - L[2] * L[2] + D * D) / (2 * D), hh = Math.sqrt(Math.max(0, L[1] * L[1] - a * a)), sg = pick([1, -1]), v2 = [v1[0] + a * dx / D + sg * hh * dy / D, v1[1] + a * dy / D - sg * hh * dx / D];
       const an = v => Math.atan2(-v[1], v[0]) * 180 / Math.PI, a1 = an(v1), a2 = an(v2); if (!(a1 < 158 && a1 - a2 > 22 && a2 > 22)) continue;
-      const half = [v0, v1, v2], P = [...half, ...half.map(([x, y]) => [-x, -y])]; if (turnOK(P, 22) && P.every((p, i) => dseg([0, 0], p, P[(i + 1) % 6]) > 0.3 * r)) return P; } };
+      const half = [v0, v1, v2], P = [...half, ...half.map(([x, y]) => [-x, -y])]; if (turnOK(P, 22) && P.every((p, i) => dseg([0, 0], p, P[(i + 1) % 6]) > 0.3 * r)) return P; } return null; };
+  const symL = (n, lo, hi) => { for (;;) { const L = sample(range(lo, hi), n === 5 ? 3 : n / 2), C = symPts(n, L); if (C) return { L, C }; } };
   const spin = P => rot(P, R(0, 359), R(0, 1));
   // 모눈 위 도형이 세로축(x = 0) 대칭·점대칭(중심 (0, 0))에서 어긋난 넓이 (칸 수의 4배쯤)
-  const asym = (P, pt) => { let c = 0; for (let x = (pt ? -8 : 0) + 0.23; x < 8; x += 0.5) for (let y = -9.77; y < 10; y += 0.5) if (inside([x, y], P) !== inside(pt ? [-x, -y] : [-x, y], P)) c++; return pt ? c / 2 : c; };
+  const asym = (P, pt) => { let c = 0; for (let x = (pt ? -7 : 0) + 0.23; x < 7; x += 0.5) for (let y = -5.77; y < 9; y += 0.5) if (inside([x, y], P) !== inside(pt ? [-x, -y] : [-x, y], P)) c++; return pt ? c / 2 : c; };
   const gridFig = (P, g, more = []) => fg('g523_f', 'w', 'G' + g.join('_'), 'P' + enc(P), ...more);
 
   const congSideF = (n, lo, hi) => () => { let L, P, t, o; for (;;) { L = sample(range(lo, hi), n); [t, o] = sample(range(0, n - 1), 2); if (Math.min(L[t], L[o]) / Math.max(L[t], L[o]) > 0.72) continue; P = cyc(L); if (P && turnOK(P, 25)) break; }
@@ -359,25 +360,25 @@ const GEN_5_2_3 = (C => {
       return mk(`마름모 ${V}은 한 각의 크기가 ${deg(x)}인 선대칭도형이에요. 점 ${M.split('').join(', ')}은 각 변의 한가운데 점이에요. 이 도형의 대칭축은 어느 것일까요?\n${fig}`, ln(ok), [...mm, adj[0], adj[1]].map(ln),
         `마름모는 대각선인 ${ln(ok)}으로 접으면 완전히 겹쳐요. 직각이 없는 마름모는 마주 보는 두 변의 한가운데 점을 지나는 직선으로 접으면 완전히 겹치지 않아요.`); },
     13: () => { const { V, p, f, n } = lineSym(pick([6, 8])), i = R(0, n - 1), j = md(f(i) - 1, n);
-      return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 변 ${side(V, i)}의 대응변은 어느 것일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, sample(range(4, 12), n / 2)))}`, `변 ${side(V, j)}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== j)).map(k => `변 ${side(V, k)}`),
+      return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 변 ${side(V, i)}의 대응변은 어느 것일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, symL(n, 4, 12).C))}`, `변 ${side(V, j)}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== j)).map(k => `변 ${side(V, k)}`),
         `대칭축을 따라 접었을 때 겹치는 변이 대응변이에요. ${[i, md(i + 1, n)].map(x => f(x) === x ? `점 ${V[x]}은 대칭축 위에 있어 제자리에 있고` : `점 ${V[x]}은 점 ${V[f(x)]}과 겹치고`).join(', ').replace(/고$/, '므로')} 변 ${side(V, i)}의 대응변은 변 ${side(V, j)}이에요.`); },
     14: () => { let k, hs, ds, top, bot, P, G; do { k = R(2, 3); hs = sample(range(1, 7), k).sort((a, b) => b - a); ds = hs.map(() => R(1, 5)); top = R(hs[0], 8); bot = R(0, hs[k - 1]);
         P = [{ d: 0, h: top }, ...hs.map((h, i) => ({ d: ds[i], s: '왼쪽', h })), { d: 0, h: bot }, ...hs.map((h, i) => ({ d: ds[i], s: '오른쪽', h })).reverse()].map((p, i) => ({ ...p, l: LET[i] })); G = P.map(p => [p.s === '왼쪽' ? -p.d : p.d, 8 - p.h]); } while (!turnOK(G, 12));
       const q = pick(P.filter(p => p.d)), r = P.find(p => p.d && p !== q && p.h === q.h), mx = Math.max(...ds) + 1;
       return mk(`모눈종이에 빨간 점선을 대칭축으로 하는 선대칭도형을 그렸어요. 점 ${q.l}의 대응점은 어느 것일까요?\n${fg('g523_f', 'b', `G${-mx}_${7 - top}_${mx}_${9 - bot}`, 'P' + enc(G), 'N' + P.map(p => p.l).join(''), `L0_${6.6 - top}_0_${9.4 - bot}`)}`, `점 ${r.l}`, pts(shuffle(P.filter(p => p !== q && p !== r).map(p => p.l))),
         `대응점은 대칭축에서 같은 거리만큼 반대쪽으로 떨어진, 같은 높이의 점이에요. 점 ${q.l}은 대칭축에서 ${q.s}으로 ${q.d}칸 떨어져 있으므로 대응점은 같은 높이에서 ${r.s}으로 ${r.d}칸 떨어진 점 ${r.l}이에요.`); },
-    15: () => { const { V, p, f, n } = lineSym(pick([6, 8])), L = sample(range(3, 15), n / 2), half = range(0, n / 2 - 1).map(k => md(p + k, n)), t = R(0, n / 2 - 1), i = Math.random() < 0.5 ? half[t] : md(f(half[t]) - 1, n), j = md(f(i) - 1, n);
-      return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 변 ${side(V, i)}과 길이가 같은 변은 어느 것일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, L, half.map((s, k) => [s, cm(L[k])])))}`, `변 ${side(V, j)}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== j)).map(k => `변 ${side(V, k)}`),
+    15: () => { const { V, p, f, n } = lineSym(pick([6, 8])), { L, C } = symL(n, 3, 15), half = range(0, n / 2 - 1).map(k => md(p + k, n)), t = R(0, n / 2 - 1), i = Math.random() < 0.5 ? half[t] : md(f(half[t]) - 1, n), j = md(f(i) - 1, n);
+      return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 변 ${side(V, i)}과 길이가 같은 변은 어느 것일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, C, half.map((s, k) => [s, cm(L[k])])))}`, `변 ${side(V, j)}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== j)).map(k => `변 ${side(V, k)}`),
         `선대칭도형에서 대응변의 길이는 서로 같아요. 변 ${side(V, i)}의 대응변은 변 ${side(V, j)}이므로 두 변의 길이는 ${cm(L[t])}로 같아요.`); },
-    16: () => { const { V, p, n } = lineSym(5); let L; do { L = sample(range(4, 15), 3); } while (L[2] > 1.9 * (L[0] + L[1]) * 0.8); const k = R(0, 1), i = md(p - 1 - k, n), j = md(p + k, n);
-      return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 변 ${side(V, i)}의 길이는 몇 cm일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, L, [0, 1, 2].map(x => [p + x, cm(L[x])]), 0.3))}`, cm(L[k]),
+    16: () => { const { V, p, n } = lineSym(5), { L, C } = symL(5, 4, 15), k = R(0, 1), i = md(p - 1 - k, n), j = md(p + k, n);
+      return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 변 ${side(V, i)}의 길이는 몇 cm일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, C, [0, 1, 2].map(x => [p + x, cm(L[x])]), 0.3))}`, cm(L[k]),
         [L[1 - k], L[2], L[k] + 1, L[k] - 1, L[k] * 2].map(cm), `선대칭도형에서 대응변의 길이는 서로 같아요. 변 ${side(V, i)}의 대응변은 변 ${side(V, j)}이므로 (변 ${side(V, i)}) = (변 ${side(V, j)}) = ${cm(L[k])}`); },
     17: () => { const { V, p, f, n } = lineSym(pick([6, 8])), i = pick(range(0, n - 1).filter(k => k !== p && k !== md(p + n / 2, n))), ans = ang(V, i, f);
-      return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 각 ${ang(V, i)}과 크기가 같은 대응각은 어느 것일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, sample(range(4, 12), n / 2)))}`, `각 ${ans}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== f(i))).map(k => `각 ${ang(V, k)}`),
+      return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 각 ${ang(V, i)}과 크기가 같은 대응각은 어느 것일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, symL(n, 4, 12).C))}`, `각 ${ans}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== f(i))).map(k => `각 ${ang(V, k)}`),
         `선대칭도형에서 대응각의 크기는 서로 같아요. 점 ${ang(V, i).split('').join(', ')}의 대응점은 차례로 점 ${ans.split('').join(', ')}이므로 각 ${ang(V, i)}의 대응각은 각 ${ans}이에요.`); },
     18: () => { const k = R(0, 4), E = '선대칭도형에서 대응점끼리 이은 선분은 대칭축과 수직으로 만나고, 대칭축에 의해 똑같이 둘로 나누어져요.';
       if (k < 3) { const { V, p, n } = lineSym(pick([6, 8])), d = R(1, n / 2 - 1), a = md(p + d, n), b = md(p - d, n);
-        return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 대칭축에 의해 길이가 똑같이 둘로 나누어지는 선분은 어느 것일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, sample(range(4, 12), n / 2)))}`, `선분 ${seg(V, a, b)}`, shuffle(range(0, n - 1)).map(i => `선분 ${side(V, i)}`), `${E} 점 ${V[a]}과 점 ${V[b]}은 대응점이므로 선분 ${seg(V, a, b)}이 똑같이 둘로 나누어져요.`); }
+        return mk(`빨간 점선을 대칭축으로 하는 선대칭도형이에요. 대칭축에 의해 길이가 똑같이 둘로 나누어지는 선분은 어느 것일까요?\n${fg('g523_f', 'b', ...symTok(n, p, V, symL(n, 4, 12).C))}`, `선분 ${seg(V, a, b)}`, shuffle(range(0, n - 1)).map(i => `선분 ${side(V, i)}`), `${E} 점 ${V[a]}과 점 ${V[b]}은 대응점이므로 선분 ${seg(V, a, b)}이 똑같이 둘로 나누어져요.`); }
       const [a, b, x] = sample(LET.slice(0, 8).split(''), 3), head = `선대칭도형에서 점 ${a}의 대응점은 점 ${b}이고, 선분 ${a}${b}이 대칭축과 만나는 점은 점 ${x}이에요.`;
       if (k === 3) { const h = R(3, 15);
         return mk(`${head} 선분 ${a}${b}의 길이가 ${cm(2 * h)}일 때 선분 ${a}${x}의 길이는 몇 cm일까요?`, cm(h), [2 * h, 4 * h, h + 1, h - 1, h + 2].map(cm), `${E} (선분 ${a}${x}) = ${2 * h} ÷ 2 = ${h}(cm)`); }
@@ -407,7 +408,7 @@ const GEN_5_2_3 = (C => {
     26: () => { const { V, f, n } = pointSym(pick([6, 8])), O = n === 6 ? 'ㅇ' : 'ㅈ', i = R(0, n - 1), j = f(i);
       return mk(`점 ${O}을 대칭의 중심으로 하는 점대칭도형이에요. 변 ${side(V, i)}의 대응변은 어느 것일까요?\n${fg('g523_f', 'b', 'P' + enc(psPts(n)), 'N' + V, `D0_0_${O}`)}`, `변 ${side(V, j)}`, shuffle(range(0, n - 1).filter(k => k !== i && k !== j)).map(k => `변 ${side(V, k)}`),
         `점 ${O}을 중심으로 180° 돌렸을 때 겹치는 변이 대응변이에요. 점 ${V[i]}은 점 ${V[f(i)]}과, 점 ${V[md(i + 1, n)]}은 점 ${V[f(i + 1)]}과 겹치므로 변 ${side(V, i)}의 대응변은 변 ${side(V, j)}이에요.`); },
-    27: () => { const { V, f, n } = pointSym(6), L = sample(range(3, 15), 3), s = R(0, 5), k = R(0, 2), i = md(s + k, n), j = f(i), C = spin(ps6(L));
+    27: () => { const { V, f, n } = pointSym(6); let L, C; do { L = sample(range(3, 15), 3); C = ps6(L); } while (!C); C = spin(C); const s = R(0, 5), k = R(0, 2), i = md(s + k, n), j = f(i);
       return mk(`점 ㅇ을 대칭의 중심으로 하는 점대칭도형이에요. 변 ${side(V, j)}의 길이는 몇 cm일까요?\n${fg('g523_f', 'b', 'P' + enc(C.map((_, x) => C[md(x - s, 6)])), 'N' + V, 'S' + [0, 1, 2].map(x => `${md(s + x, 6)}_${cm(L[x])}`).join('_'), 'D0_0_ㅇ')}`, cm(L[k]),
         [...shuffle(L.filter((v, x) => x !== k)), L[k] + 1, L[k] - 1, L[k] * 2].map(cm), `점대칭도형에서 대응변의 길이는 서로 같아요. 변 ${side(V, j)}의 대응변은 변 ${side(V, i)}이므로 (변 ${side(V, j)}) = (변 ${side(V, i)}) = ${cm(L[k])}`); },
     28: () => { const V = 'ㄱㄴㄷㄹㅁㅂ', i = R(0, 5), a = V[i], b = V[md(i + 3, 6)], h = R(3, 15), P = psPts(6), q = P[md(i + 3, 6)], E = '대칭의 중심은 대응점끼리 이은 선분을 똑같이 둘로 나누어요.', one = Math.random() < 0.5;
