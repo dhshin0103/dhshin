@@ -2236,19 +2236,19 @@ body.touch .tutbar { top: 22%; }
     const pit = GROUND_SEGS.length > 1 ? [GROUND_SEGS[0][1], GROUND_SEGS[1][0]] : null;
     const clear = (x0, x1) => onGroundAt(x0) && onGroundAt(x1) && (!pit || x1 < pit[0] - 60 || x0 > pit[1] + 60)
       && !solids.some(q => q.x < x1 && q.x + q.w > x0) && !springs.some(q => q.x < x1 && q.x + q.w > x0) && !platforms.some(q => q.x < x1 && q.x + q.w > x0);
-    // 가짜 문: 문제 문 사이 구간에 1~2개. 닿으면 문제 없이 열려요
-    const segs = []; for (let k = 1; k < lastK; k++) segs.push(k);
-    segs.sort(() => Math.random() - 0.5);
-    const want = 1 + (Math.random() < 0.5 ? 1 : 0);
-    for (const k of segs) {
-      if (fakes.length >= want) break;
-      const a = anchors[k] + 60, b = anchors[k + 1], xs = [];
-      for (let x = a + 240; x <= b - 300; x += 20) if (clear(x - 60, x + 112)) xs.push(x);
-      if (!xs.length) continue;
-      const x = xs[Math.floor(Math.random() * xs.length)];
-      fakes.push({ x, w: 52, h: 260, solved: false, open: 0, fake: true });
+    // 문제 없는 문: 전체 문의 30~40%쯤(문제 5개면 2~3개). 연달아 나오기도 해요. 닿으면 문제 없이 바로 열려요
+    const nq = anchors.length - 2, want = Math.max(1, Math.round(nq * (0.45 + Math.random() * 0.2)));
+    let cand = [];
+    for (let k = 0; k < lastK; k++) { const a = anchors[k] + 60, b = anchors[k + 1]; for (let x = a + (k === 0 ? 320 : 200); x <= b - 280; x += 20) if (clear(x - 60, x + 112)) cand.push(x); }
+    const putFake = x => { fakes.push({ x, w: 52, h: 260, solved: false, open: 0, fake: true }); cand = cand.filter(c => Math.abs(c - x) >= 200); };
+    while (fakes.length < want && cand.length) {
+      let x = cand[Math.floor(Math.random() * cand.length)];
+      putFake(x);
+      // 가끔은 문제 없는 문이 바로 옆에 연달아 서 있어요
+      const x2 = x + 140;
+      if (fakes.length < want && Math.random() < 0.45 && clear(x2 - 20, x2 + 112) && !GATE_X.some(g => g > x2 - 60 && g < x2 + 150)) { putFake(x2); coins = coins.filter(c => !(c.x > x2 - 34 && c.x < x2 + 86 && c.y > GROUND - 190)); x = x2; }
       coins = coins.filter(c => !(c.x > x - 34 && c.x < x + 86 && c.y > GROUND - 190));
-      enemies.forEach(e => { if (e.type === 'fly' || e.type === 'boss' || e.min == null) return; if (e.min < x + 60 && e.max > x - 50) { if (e.x < x) e.max = Math.max(e.min + 40, x - 54); else e.min = Math.min(e.max - 40, x + 64); } });
+      enemies.forEach(e => { if (e.type === 'fly' || e.type === 'boss' || e.min == null) return; if (e.min < x + 60 && e.max > x - 200) { if (e.x < x - 140) e.max = Math.max(e.min + 40, x - 200); else e.min = Math.min(e.max - 40, x + 64); } });
     }
     // 깜짝 아이템(보호막 · 거대화 · 하트 · 시간 멈춤): 길 위에 1~2개가 둥둥 떠 있어요. 닿으면 바로 발동!
     const kinds = ['shield', 'giant', 'heart', 'freeze'].sort(() => Math.random() - 0.5), cnt = 1 + (Math.random() < 0.5 ? 1 : 0);
@@ -2269,10 +2269,9 @@ body.touch .tutbar { top: 22%; }
     else { stats.shield = true; pops.push({ kind: 'shield', x, y, vy: -260, life: 0.9 }); showToast('보호막! 헷갈이에 한 번 부딪혀도 괜찮아요'); tone([523, 784], 0.1, 'triangle'); }
     try { ibSig = ''; } catch (_) {}
   }
-  function openFake(g) {
-    g.solved = true; addCoins(2);
-    showToast(GENCORE.pick(['여기는 비어 있는 문이야! 그냥 지나가자~', '꽝! 문제가 없는 빈 문이야. 통과!', '어라, 아무것도 없네? 그냥 지나가요!']) + ' (코인 +2)');
-    try { tone([659, 523, 784], 0.07, 'triangle', 0.05); } catch (_) {}
+  function openFake(g) {   // 문제 없는 문: 아무 말 없이 문만 열리고 지나가요
+    g.solved = true;
+    try { tone([659, 784], 0.07, 'triangle', 0.05); } catch (_) {}
   }
   function shieldShape(x, y, r) {
     ctx.fillStyle = '#5f86e0'; ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.5; ctx.beginPath();
@@ -3106,8 +3105,8 @@ body.touch .tutbar { top: 22%; }
         ctx.fillStyle = '#ffd34d'; rr(cx - 15, ly, 30, 23, 5); ctx.fill(); ctx.fillStyle = '#7a4a00'; ctx.beginPath(); ctx.arc(cx, ly + 10, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(cx - 1.5, ly + 10, 3, 7); ctx.globalAlpha = 1; }
       // 번호판 (풀면 초록 체크)
       ctx.fillStyle = '#003a5c'; ctx.beginPath(); ctx.arc(cx, top - 14, 23, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = g.fake && g.solved ? '#9aa4b1' : g.solved ? '#30a46c' : '#ffc53d'; ctx.beginPath(); ctx.arc(cx, top - 14, 19, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = g.solved ? '#fff' : '#003a5c'; ctx.font = (g.fake && g.solved ? '19px' : '22px') + ' Jua, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(g.fake && g.solved ? '꽝' : g.solved ? '✓' : String(allG.indexOf(g) + 1), cx, top - 6);
+      ctx.fillStyle = g.solved ? '#30a46c' : '#ffc53d'; ctx.beginPath(); ctx.arc(cx, top - 14, 19, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = g.solved ? '#fff' : '#003a5c'; ctx.font = '22px Jua, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(g.solved ? '✓' : String(allG.indexOf(g) + 1), cx, top - 6);
     }
   }
 
