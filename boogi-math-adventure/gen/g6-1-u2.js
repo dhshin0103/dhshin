@@ -163,7 +163,7 @@ const GEN_6_1_2 = (C => {
     if (t === 'c') return { V: [...ring(n, 1, 0).map(([x, y]) => [x, y, 1.95 - 0.5 * (x + 1)]), ...ring(n, 1, 0)], F: PF };
     if (t === 'y') return { V: [...ring(n, 1, 0), [0, 0, 2.3]], F: YF };
     if (t === 'v') return { V: [...ring(n, 1, 2), [0, 0, 0]], F: YF };
-    if (t === 'l') { const tri = [[-0.8, 0], [0.8, 0], [0.1, 1.2]], c = Math.cos(rad(62)), s = Math.sin(rad(62)), end = tt => tri.map(([u, v]) => [u * c - tt * s, u * s + tt * c, v]); return { V: [...end(1.3), ...end(-1.3)], F: [[0, 1, 2], [3, 4, 5], ...sidesOf(3)] }; }
+    if (t === 'l') { const tri = [[-0.8, 0], [0.8, 0], [0.1, 1.2]], c = Math.cos(rad(50)), s = Math.sin(rad(50)), end = tt => tri.map(([u, v]) => [u * c - tt * s, u * s + tt * c, v]); return { V: [...end(1.3), ...end(-1.3)], F: [[0, 1, 2], [3, 4, 5], ...sidesOf(3)] }; }
     return { V: [...ring(n, 1, 1.9), ...ring(n, 1, 0)], F: PF }; };
   // bx: 그릴 칸 [x, y, w, h], sm: 작은 그림(선을 가늘게), st: 겨냥도 선 긋는 법(없으면 바르게. s 모두 실선, d 모두 점선, x 실선·점선 바꿈, n 보이지 않는 모서리 안 그림)
   const draw = (S, bx, sm, st = '') => { const { V, F } = S, c3 = [0, 1, 2].map(a => V.reduce((s, p) => s + p[a], 0) / V.length);
@@ -197,7 +197,7 @@ const GEN_6_1_2 = (C => {
   // ---- 모서리의 길이를 적은 각기둥. lens: 밑면의 변의 길이(변 차례대로, '_'로 나눔), hl: 높이
   FIG.add('g612_len', (kind, lens, hl) => { const S = solidOf(kind), n = S.V.length / 2, D = draw(S, [58, 26, 118, 134], false), Ls = String(lens).split('_'); let b = D.b;
     Ls.forEach((t, i) => { if (!t) return; const j = (i + 1) % n, front = D.vis[2 + i], p = D.P[front ? n + i : i], q = D.P[front ? n + j : j], m = mid(p, q), c = ctr(D.P.slice(front ? n : 0, front ? 2 * n : n)); let nx = -(q[1] - p[1]), ny = q[0] - p[0]; const l = Math.hypot(nx, ny) || 1; if ((m[0] - c[0]) * nx + (m[1] - c[1]) * ny < 0) { nx = -nx; ny = -ny; }
-      b += lab([m[0] + nx / l * 15, m[1] + ny / l * 11], `${t} cm`, 13, BLUE); });
+      const ux = nx / l, uy = ny / l; b += lab([m[0] + ux * 8, m[1] + uy * 12], `${t} cm`, 13, BLUE, ux > 0.35 ? 'start' : ux < -0.35 ? 'end' : 'middle'); });
     const r = range(0, n - 1).reduce((bi, i) => D.P[i][0] > D.P[bi][0] ? i : bi, 0), hm = mid(D.P[r], D.P[n + r]);
     return svg(240, 190, b + lab([hm[0] + 7, hm[1]], `${hl} cm`, 13, RED, 'start'), 'big'); });
   // ---- 각뿔의 네 곳을 화살표로 가리켜요. 위에서부터 각뿔의 꼭짓점, 옆면끼리 만나는 모서리, 밑면의 꼭짓점, 밑면의 모서리. perm: 그 차례로 붙일 기호 번호(0 ㉠ … 3 ㉣)
