@@ -276,9 +276,10 @@ const GEN_6_2_3 = (C => {
 
   // ---- 그림에서 가려지는 쌓기나무 살피기 (같은 줄로 겹쳐 보이는 자리: 앞·오른쪽으로 한 칸씩, 한 층씩 위)
   const Hc = (h, r, c) => (h[r] && h[r][c]) || 0;
-  const topVis = (h, r, c, v) => { let L = true, Rt = true; for (let k = 1; k <= 3; k++) { if (Hc(h, r + k, c + k) >= v + k) L = Rt = false; if (Hc(h, r + k, c + k - 1) >= v + k) L = false; if (Hc(h, r + k - 1, c + k) >= v + k) Rt = false; } return L || Rt; };
+  const topVis = (h, r, c, v, full) => { let L = true, Rt = true; for (let k = 1; k <= 3; k++) { if (Hc(h, r + k, c + k) >= v + k) L = Rt = false; if (Hc(h, r + k, c + k - 1) >= v + k) L = false; if (Hc(h, r + k - 1, c + k) >= v + k) Rt = false; } return full ? L && Rt : L || Rt; };
   const clear = h => cellsOf(h).every(([r, c]) => topVis(h, r, c, h[r][c]));   // 모든 자리의 윗면이 보여서 개수를 알 수 있어요
   const GC = (...a) => { for (;;) { const h = G(...a); if (clear(h)) return h; } };
+  const GF = (...a) => { for (;;) { const h = G(...a); if (cellsOf(h).every(([r, c]) => topVis(h, r, c, h[r][c], true))) return h; } };   // 윗면이 모두 온전히 보이는 모양 (위에서 본 모양 없이 그림만 줄 때)
   // 그림에 보이는 면을 모두 적은 글 (두 쌓은 모양의 그림이 같은지 견줄 때 써요)
   const sig = h => { const M = {}, pr = (r, c, z) => `${c - r}_${c + r - 2 * z}`, cubes = []; h.forEach((row, r) => row.forEach((n, c) => { for (let z = 1; z <= n; z++) cubes.push([r, c, z]); }));
     cubes.sort((p, q) => (p[0] + p[1] + p[2]) - (q[0] + q[1] + q[2]));
@@ -340,7 +341,7 @@ const GEN_6_2_3 = (C => {
     return mk(`쌓기나무로 쌓은 모양을 위, 앞, 옆에서 본 모양이에요.\n${big(GR(mkH(['A', 'B', 'C', 'D']), 'FS', '위'), GR(viewM(f), '', '앞'), GR(viewM(s), '', '옆'))}\n㉠, ㉡, ㉢, ㉣ 자리에 쌓인 쌓기나무의 수와 똑같은 모양으로 쌓는 데 필요한 쌓기나무의 수를 차례로 쓴 것은 어느 것일까요?`,
       fmt(v), shuffle(sw.concat(tweaks(v).map(fmt))).concat([`${v.join(', ')}, ${sum(h) + 1}`]),
       `앞에서 본 모양은 세로줄마다, 옆에서 본 모양은 가로줄마다 가장 높은 층을 나타내요. 두 모양에 모두 맞게 쌓으면 ${SYM.map((x, i) => `${x} ${v[i]}개`).join(', ')}예요. 필요한 쌓기나무는 ${v.join(' + ')} = ${sum(h)}(개)예요.`); });
-  const floorShapeF = (kf, withTop) => () => tryQ(() => { const h = GC(3, 3, 3, { hi: 8, cap: 18 }), k = kf(), g = flo(h, k); if (k === 2 && cnt(g) < 2) return null;
+  const floorShapeF = (kf, withTop) => () => tryQ(() => { const h = (withTop ? GC : GF)(3, 3, 3, { hi: 8, cap: 18 }), k = kf(), g = flo(h, k); if (k === 2 && cnt(g) < 2) return null;
     const oth = [1, 2, 3].filter(x => x !== k).map(x => flo(h, x));
     return askF(`쌓기나무로 쌓은 모양${withTop ? '과 1층 모양' : ''}이에요. 이 모양의 ${k}층 모양은 어느 것일까요?\n${big(SOL(h), ...(withTop ? [GR(flo(h, 1), 'F', '1층')] : []))}`, g,
       shuffle(oth.concat([mirror(g), flip(g)])).concat(toggles(g, flo(h, 1))).filter(x => cnt(x) > 0),
@@ -365,8 +366,8 @@ const GEN_6_2_3 = (C => {
     2: () => { const { o, pre } = tableF(), d = R(0, 3), left = Math.random() < 0.5, L = [2, 3, 1, 0][d], Rt = [3, 2, 0, 1][d], nm = x => `${x.e} ${x.n}`, a = left ? L : Rt;
       return mk(`${pre}\n탁자의 ${DIR[d]}에서 찍은 사진에서 꽃병의 ${left ? '왼쪽' : '오른쪽'}에 보이는 물건은 어느 것일까요?`, nm(o[a]), o.filter((_, k) => k !== a).map(nm),
         `${DIR[d]}에서 보면 ${J(o[d].n, '이', '가')} 꽃병 앞에 가장 가깝게 보여요. 그리고 꽃병의 왼쪽에는 ${o[L].n}, 오른쪽에는 ${J(o[Rt].n, '이', '가')} 보여요.`); },
-    3: topQ(() => { const nr = pick([2, 3]); return GC(nr, 3, 2, { hi: nr * 3 - 1 }); }, (h, top) => toggles(top)),
-    4: topQ(() => GC(3, 3, 3, { hi: 8, cap: 18 }), (h, top) => { const f2 = flo(h, 2); return shuffle([f2, mirror(top), flip(top), mirror(f2)]).concat(toggles(top)); }),
+    3: topQ(() => { const nr = pick([2, 3]); return GF(nr, 3, 2, { hi: nr * 3 - 1 }); }, (h, top) => toggles(top)),
+    4: topQ(() => GF(3, 3, 3, { hi: 8, cap: 18 }), (h, top) => { const f2 = flo(h, 2); return shuffle([f2, mirror(top), flip(top), mirror(f2)]).concat(toggles(top)); }),
     5: () => layer2F(GC(2, 3, 2, { lo: 4 })),
     6: () => layer2F(GC(3, 3, 2, { lo: 5, hi: 8 })),
     7: () => tryQ(() => { const { h, r, c, poss, S } = hiddenF(), big2 = Math.random() < 0.5; if (poss.join() !== '1,2') return null; const ans = big2 ? S + 2 : S + 1;
@@ -386,7 +387,7 @@ const GEN_6_2_3 = (C => {
     11: sideToBuildF(2),
     12: sideToBuildF(3),
     13: numQ(() => GC(2, 3, 3, { lo: 4 }), true, h => [flip(h), mirror(h), flip(mirror(h))]),
-    14: numQ(() => GC(3, 3, 3, { cap: 18 }), false, h => [trans(h), mirror(h), flip(h)]),
+    14: numQ(() => GF(3, 3, 3, { cap: 18 }), false, h => [trans(h), mirror(h), flip(h)]),
     15: fromNumQ(true),
     16: fromNumQ(false),
     17: fourF,
