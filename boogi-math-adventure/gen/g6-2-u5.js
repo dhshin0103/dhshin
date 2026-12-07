@@ -150,7 +150,7 @@ const GEN_6_2_5 = (C => {
   FIG.add('g625_parts', (ord, rot) => { const c = [110, 96], r = 58, t = +rot, L = [...String(ord)].map(k => LB[+k]), A = pol(c, r, t + 180), B = pol(c, r, t), E = pol(c, r, t + 90);
     let b = ci(c[0], c[1], r, '#fff') + sg(A, B) + sg(c, E) + pt(c, 3.6);
     b += span(B, A, 17, L[0], 15, BLUE);                                                       // 지름
-    b += span(E, c, 14, L[2], 15, BLUE);                                                       // 반지름
+    b += span(E, c, -14, L[2], 15, BLUE);                                                       // 반지름
     b += arrow(pol(c, 40, t + 42), pol(c, 6, t + 42)) + lab(pol(c, 50, t + 42), L[1], 15, BLUE);       // 원의 중심
     b += arrow(pol(c, r + 24, t - 132), pol(c, r + 2, t - 132)) + lab(pol(c, r + 33, t - 132), L[3], 15, BLUE);   // 원주
     return svg(220, 192, b, 'big'); });
@@ -181,7 +181,7 @@ const GEN_6_2_5 = (C => {
   const rpx = (v, lo, hi) => Math.round(42 + (v - lo) / (hi - lo) * 30);   // 수가 클수록 원을 크게 (반지름 42~72)
   const COL = ['y', 'o', 'b', 'p', 'v', 'g'];
   const dFig = (d, lo, hi, fill) => fg('g625_circ', 'd', `${d} cm`, rpx(d, lo, hi), fill, pick([0, 0, 0, -15, 15]));
-  const rFig = (r, lo, hi, fill) => fg('g625_circ', 'r', `${r} cm`, rpx(r, lo, hi), fill, pick([0, 0, 180, -20, 20, 160, 200]));
+  const rFig = (r, lo, hi, fill) => fg('g625_circ', 'r', `${r} cm`, Math.round(20 + rpx(r, lo, hi) * 0.72), fill, pick([0, 0, 180, 20, 160]));
   const partsQ = (ask, nm, why) => { const ord = shuffle([0, 1, 2, 3]), NM = ['지름', '원의 중심', '반지름', '원주'], of = n => LB[ord[NM.indexOf(n)]];
     const list = [0, 1, 2, 3].map(k => `${LB[k]} ${NM[ord.indexOf(k)]}`).join(', ');
     return { q: `${fg('g625_parts', ord.join(''), pick([0, 0, 90, 180, 270, 20, 340]))}\n${ask}`, c: LB, a: ord[NM.indexOf(nm)], e: `${why} 그림에서 ${list}이므로 ${nm}${C.hasBat(nm) ? '은' : '는'} ${of(nm)}이에요.` }; };
@@ -212,7 +212,7 @@ const GEN_6_2_5 = (C => {
         `그림의 원은 반지름이 ${r} cm예요. (원의 넓이) = (반지름) × (반지름) × (원주율) = ${r} × ${r} × ${Y(p)}.`); },
     25: () => { const r = R(2, 9); return areaR(`${rFig(r, 2, 9, 'y')}\n위의 원의 넓이는 몇 cm²일까요?`, r, PI()); },
     26: () => { const r = R(10, 20), obj = pick(['거울', '시계', '접시', '쟁반', '방석', '과녁', '탁자']);
-      return areaR(`${rFig(r, 10, 20, pick(COL))}\n위와 같은 원 모양의 ${obj}${C.hasBat(obj) ? '이' : '가'} 있어요. 이 ${obj}의 넓이는 몇 cm²일까요?`, r, PI()); },
+      return areaR(`${rFig(r, 2, 20, pick(COL))}\n위와 같은 원 모양의 ${obj}${C.hasBat(obj) ? '이' : '가'} 있어요. 이 ${obj}의 넓이는 몇 cm²일까요?`, r, PI()); },
     27: () => { const r = R(3, 12), d = 2 * r, p = f(PI());
       return mk(`${dFig(d, 6, 24, 'b')}\n위의 원의 넓이를 구하는 식으로 알맞은 것은 어느 것일까요? (원주율: ${p})`, `${r} × ${r} × ${p}`,
         shuffle([`${d} × ${p}`, `${r} × ${p}`, `${d} × ${d} × ${p}`, `${r} × ${p} × ${p}`, `${d} × 2 × ${p}`, `${d} × ${r} × ${p}`]),
